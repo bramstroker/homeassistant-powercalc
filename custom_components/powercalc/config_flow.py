@@ -492,8 +492,15 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
 
         profile = self.selected_profile
         source_entity = self.source_entity
-        if profile and source_entity and profile.discovery_by == DiscoveryBy.DEVICE and source_entity.device_entry:
-            entry_data[CONF_DEVICE] = source_entity.device_entry.id
+        if profile and source_entity and source_entity.device_entry:
+            # A multi switch entry belongs to the physical device, so its sensors and the relay picker
+            # stay together even when the flow was started from one channel entity.
+            device_scoped = (
+                profile.discovery_by == DiscoveryBy.DEVICE
+                or profile.calculation_strategy == CalculationStrategy.MULTI_SWITCH
+            )
+            if device_scoped:
+                entry_data[CONF_DEVICE] = resolve_device_discovery_source(self.hass, source_entity.device_entry).id
 
         return self.async_create_entry(title=str(self.name), data=entry_data)
 

@@ -374,6 +374,71 @@ async def test_switch_entities_from_a_channel_device_include_its_siblings(hass: 
     assert select.config["include_entities"] == ["switch.channel1", "switch.channel2"]
 
 
+async def test_multi_switch_entry_started_from_a_channel_binds_the_physical_device(
+    hass: HomeAssistant,
+) -> None:
+    """A multi switch entry must belong to the physical device, not to the channel it started from.
+
+    The sensors of such an entry describe the whole device, so they have to show up on the device
+    page of the strip or power strip instead of one of its outputs.
+    """
+    shelly_entry = MockConfigEntry(domain="shelly")
+    shelly_entry.add_to_hass(hass)
+    devices = mock_devices(
+        hass,
+        {
+            "parent": {
+                "manufacturer": "test",
+                "model": "multi_switch",
+                "name": "Test",
+                "config_entry_id": shelly_entry.entry_id,
+                "identifiers": {("shelly", "48F6EECD97B4")},
+            },
+            "channel0": {
+                "manufacturer": "test",
+                "model": "multi_switch",
+                "name": "Test Channel 1",
+                "config_entry_id": shelly_entry.entry_id,
+                "identifiers": {("shelly", "48F6EECD97B4-switch:0")},
+                "via_device_id": "parent",
+            },
+            "channel1": {
+                "manufacturer": "test",
+                "model": "multi_switch",
+                "name": "Test Channel 2",
+                "config_entry_id": shelly_entry.entry_id,
+                "identifiers": {("shelly", "48F6EECD97B4-switch:1")},
+                "via_device_id": "parent",
+            },
+        },
+    )
+
+    entities: dict[str, RegistryEntry] = {}
+    for entity_id, device_id in (("switch.channel1", "channel0"), ("switch.channel2", "channel1")):
+        entities[entity_id] = RegistryEntryWithDefaults(
+            entity_id=entity_id,
+            unique_id=entity_id,
+            device_id=device_id,
+            platform="switch",
+        )
+    mock_registry(hass, entities)
+
+    result = await initialize_device_discovery_flow(hass, devices["channel0"])
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_AVAILABILITY_ENTITY: "switch.channel1"},
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_ENTITIES: ["switch.channel1", "switch.channel2"]},
+    )
+    while result["type"] == data_entry_flow.FlowResultType.FORM:
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_DEVICE] == devices["parent"].id
+
+
 async def test_discovery_flow_once_per_unique_device(
     hass: HomeAssistant,
     mock_flow_init: AsyncMock,
