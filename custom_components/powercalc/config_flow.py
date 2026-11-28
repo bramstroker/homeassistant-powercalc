@@ -51,7 +51,7 @@ from .const import (
     CalculationStrategy,
     SensorType,
 )
-from .device_binding import get_child_device_ids, resolve_source_device
+from .device_binding import get_child_device_ids, resolve_device_discovery_source, resolve_source_device
 from .errors import ModelNotSupportedError, StrategyConfigurationError
 from .flow_helper.common import FlowType, PowercalcFormStep, Step, fill_schema_defaults, flatten_sections
 from .flow_helper.flows.cost import CostConfigFlow, CostOptionsFlow
@@ -251,7 +251,9 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
         entity_registry = er.async_get(self.hass)
         entities: list[str] = []
         if self.source_entity and self.source_entity.device_entry:
-            device_entry = self.source_entity.device_entry
+            # A Shelly channel is one output of a physical multi-channel device. Resolve it to that
+            # device first, so starting from any channel offers all sibling relays.
+            device_entry = resolve_device_discovery_source(self.hass, self.source_entity.device_entry)
             device_ids = [device_entry.id, *sorted(get_child_device_ids(self.hass, device_entry.id))]
             for device_id in device_ids:
                 entities.extend(
