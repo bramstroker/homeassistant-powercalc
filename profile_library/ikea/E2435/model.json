@@ -1,0 +1,31 @@
+{
+  "aliases": [
+    "4098"
+  ],
+  "calculation_strategy": "fixed",
+  "created_at": "2026-11-28T22:26:26Z",
+  "device_type": "smart_switch",
+  "device_specs": {
+    "form_factor": "plug",
+    "power_monitoring": true,
+    "connectivity": [
+      "matter",
+      "thread"
+    ]
+  },
+  "mains_voltage": 230,
+  "measure_description": "Measured with 33.7 W dummy load, averaged over 600 seconds, using the Powercalc Measure app (v0.14.3). The dummy load is subtracted per sample, so both values are the plug's own consumption.",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_method": "manual",
+  "name": "TOFSMYGGA smart plug",
+  "only_self_usage": true,
+  "product_url": "https://www.ikea.com/de/de/p/tofsmygga-steckdose-schwarz-fuer-draussen-smart-10622065/",
+  "standby_power": 0.23,
+  "standby_power_on": 0.52,
+  "authors": [
+    {
+      "name": "Maxik933",
+      "github": "Maxik933"
+    }
+  ]
+}
