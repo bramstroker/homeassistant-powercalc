@@ -1,6 +1,6 @@
 from dataclasses import replace
 import logging
-from typing import cast
+from typing import cast, overload
 
 from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import CONF_DEVICE
@@ -98,44 +98,53 @@ def get_child_device_ids(hass: HomeAssistant, device_id: str) -> set[str]:
     and integrations which predate that split, only set ``via_device_id``. That field is also used
     for unrelated devices behind a hub (a switch paired to a gateway, a scanner behind a proxy), so
     it is only followed for Shelly channel devices, whose identifier is derived from the parent's.
+
+    The registry is indexed in a single pass, so walking a deep device tree costs one registry scan
+    instead of one per visited parent.
     """
-    children: set[str] = set()
     devices = get_non_composite_devices(hass)
+    children_by_parent: dict[str, list[str]] = {}
+    linked_by_parent: dict[str, list[str]] = {}
+    for device in devices:
+        if device.id == device_id:
+            continue
+        if parent_id := getattr(device, "parent_device_id", None):
+            children_by_parent.setdefault(parent_id, []).append(device.id)
+        if device.via_device_id:
+            linked_by_parent.setdefault(device.via_device_id, []).append(device.id)
+
     devices_by_id = {device.id: device for device in devices}
+    children: set[str] = set()
     pending = [device_id]
     while pending:
         parent_id = pending.pop()
         parent = devices_by_id.get(parent_id)
-        for device in devices:
-            if device.id == device_id or device.id in children:
+        candidates = children_by_parent.get(parent_id, [])
+        if parent is not None:
+            candidates = candidates + [
+                child_id
+                for child_id in linked_by_parent.get(parent_id, [])
+                if _is_shelly_linked_child(devices_by_id[child_id], parent)
+            ]
+        for child_id in candidates:
+            if child_id in children:
                 continue
-            if not _is_structural_child(device, parent_id, parent):
-                continue
-            children.add(device.id)
-            pending.append(device.id)
+            children.add(child_id)
+            pending.append(child_id)
     return children
 
 
-def _is_structural_child(
-    device: DeviceEntry,
-    parent_id: str,
-    parent: DeviceEntry | None,
-) -> bool:
-    """Return whether the device is a structural child of the given parent device."""
-    if getattr(device, "parent_device_id", None) == parent_id:
-        return True
-    if device.via_device_id != parent_id or parent is None:
-        return False
+def _is_shelly_linked_child(device: DeviceEntry, parent: DeviceEntry) -> bool:
+    """Return whether the device is a Shelly channel of the parent, linked through via_device_id.
 
-    # via_device_id also links separate devices behind a hub, so only trust it when the child is a
-    # Shelly channel of that parent: same config entry and an identifier derived from the parent's.
-    if not get_config_entry_ids(device) & get_config_entry_ids(parent):
-        return False
-
-    return _is_shelly_channel(device, parent)
+    via_device_id also links separate devices behind a hub, so it is only trusted when the child
+    is a Shelly channel of that parent: same config entry and an identifier derived from the
+    parent's.
+    """
+    return bool(get_config_entry_ids(device) & get_config_entry_ids(parent)) and _is_shelly_channel(device, parent)
 
 
-def _is_shelly_channel(device: DeviceEntry, parent: DeviceEntry) -> bool:
+def _is_shelly_channel(device: AnyDeviceEntry, parent: AnyDeviceEntry) -> bool:
     """Return whether the device is a Shelly channel split off from the given parent device."""
     prefixes = tuple(f"{identifier}-" for domain, identifier in parent.identifiers if domain == "shelly")
     if not prefixes:
@@ -144,8 +153,20 @@ def _is_shelly_channel(device: DeviceEntry, parent: DeviceEntry) -> bool:
     return any(domain == "shelly" and identifier.startswith(prefixes) for domain, identifier in device.identifiers)
 
 
-def resolve_device_discovery_source(hass: HomeAssistant, device: DeviceEntry) -> DeviceEntry:
-    """Resolve channel and scanner representations to the physical device used for discovery."""
+@overload
+def resolve_device_discovery_source(hass: HomeAssistant, device: DeviceEntry) -> DeviceEntry: ...
+
+
+@overload
+def resolve_device_discovery_source(hass: HomeAssistant, device: AnyDeviceEntry) -> AnyDeviceEntry: ...
+
+
+def resolve_device_discovery_source(hass: HomeAssistant, device: AnyDeviceEntry) -> AnyDeviceEntry:
+    """Resolve channel and scanner representations to the physical device used for discovery.
+
+    Structural child entries (HA >= 2026.9, e.g. a Shelly channel relay) are handled explicitly:
+    they are representations of their parent device and resolve to it directly.
+    """
     visited = {device.id}
     while (parent := _get_device_discovery_parent(hass, device)) is not None:
         if parent.id in visited:
@@ -155,8 +176,20 @@ def resolve_device_discovery_source(hass: HomeAssistant, device: DeviceEntry) ->
     return device
 
 
-def _get_device_discovery_parent(hass: HomeAssistant, device: DeviceEntry) -> DeviceEntry | None:
-    """Follow explicit scanner ownership or Shelly's channel identifier convention."""
+def _get_structural_parent(hass: HomeAssistant, device: AnyDeviceEntry) -> DeviceEntry | None:
+    """Return the parent device of a structural child entry, if there is one (HA >= 2026.9)."""
+    parent_id = getattr(device, "parent_device_id", None)
+    if parent_id is None:
+        return None
+    parent = device_registry.async_get(hass).async_get(parent_id)
+    return parent if isinstance(parent, DeviceEntry) else None
+
+
+def _get_device_discovery_parent(hass: HomeAssistant, device: AnyDeviceEntry) -> DeviceEntry | None:
+    """Follow structural parentage, explicit scanner ownership or Shelly's channel identifier convention."""
+    if (parent := _get_structural_parent(hass, device)) is not None:
+        return parent
+
     for entry_id in get_config_entry_ids(device):
         entry = hass.config_entries.async_get_entry(entry_id)
         if entry is None:
@@ -175,10 +208,11 @@ def _get_device_discovery_parent(hass: HomeAssistant, device: DeviceEntry) -> De
     return None
 
 
-def _get_shelly_channel_parent(hass: HomeAssistant, device: DeviceEntry, entry_id: str) -> DeviceEntry | None:
-    if not device.via_device_id:
+def _get_shelly_channel_parent(hass: HomeAssistant, device: AnyDeviceEntry, entry_id: str) -> DeviceEntry | None:
+    via_device_id = getattr(device, "via_device_id", None)
+    if not via_device_id:
         return None
-    parent = device_registry.async_get(hass).async_get(device.via_device_id)
+    parent = device_registry.async_get(hass).async_get(via_device_id)
     if not isinstance(parent, DeviceEntry) or entry_id not in get_config_entry_ids(parent):
         return None
 
