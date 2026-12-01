@@ -9,6 +9,7 @@ from homeassistant.const import (
     STATE_OPEN,
     STATE_PLAYING,
     STATE_STANDBY,
+    STATE_UNAVAILABLE,
     STATE_UNKNOWN,
     EntityCategory,
     UnitOfPower,
@@ -425,6 +426,33 @@ async def test_active_group_drops_sensor_when_its_config_entry_is_unloaded(hass:
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
 
+    assert_entity_state(hass, "sensor.all_self_usage_power", STATE_UNKNOWN)
+
+
+async def test_active_group_drops_sensor_when_its_source_entity_becomes_unavailable(
+    hass: HomeAssistant,
+) -> None:
+    """A source entity going unavailable must not leave its last power value behind in the active group."""
+    await run_powercalc_setup(
+        hass,
+        None,
+        {CONF_CREATE_ACTIVE_GROUP: True},
+    )
+    await create_mock_config_entry(
+        hass,
+        {
+            CONF_ENTITY_ID: "switch.test1",
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_STANDBY_POWER: 0.2,
+            CONF_MODE: CalculationStrategy.FIXED,
+            CONF_FIXED: {CONF_POWER: 20},
+        },
+    )
+
+    await set_states(hass, [("switch.test1", STATE_ON)])
+    assert_entity_state(hass, "sensor.all_self_usage_power", "20.00")
+
+    await set_states(hass, [("switch.test1", STATE_UNAVAILABLE)])
     assert_entity_state(hass, "sensor.all_self_usage_power", STATE_UNKNOWN)
 
 
