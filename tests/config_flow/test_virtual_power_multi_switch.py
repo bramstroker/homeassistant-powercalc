@@ -247,126 +247,18 @@ async def test_switch_entities_automatically_populated_from_device(hass: HomeAss
     assert schema_keys[schema_keys.index(CONF_ENTITIES)].default() == expected_entities
 
 
-async def test_switch_entities_from_child_devices(hass: HomeAssistant) -> None:
-    """Switches of Shelly channel devices must be selectable for the parent device.
+@pytest.mark.parametrize("start_device", ["parent", "channel0"])
+async def test_switch_entities_cover_the_whole_physical_device(hass: HomeAssistant, start_device: str) -> None:
+    """Every relay of the physical device is offered, whichever of its devices the flow starts from.
 
     The Shelly integration splits one physical multi-channel device into a parent device plus one
-    child device per channel. Starting the flow from the parent must offer the switches that live
-    on the channel children, and must not offer a switch that only hangs behind the same parent
-    through ``via_device_id`` (a device behind a hub).
+    child device per channel. Starting from either of them has to offer both relays, while a switch
+    that only hangs behind the parent through ``via_device_id`` (a device behind a hub) is unrelated
+    and must stay out of the picker.
     """
-    devices = mock_devices(
-        hass,
-        {
-            "parent": {
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test",
-                "identifiers": {("shelly", "48F6EECD97B4")},
-            },
-            "channel0": {
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test Channel 1",
-                "identifiers": {("shelly", "48F6EECD97B4-switch:0")},
-                "via_device_id": "parent",
-            },
-            "channel1": {
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test Channel 2",
-                "identifiers": {("shelly", "48F6EECD97B4-switch:1")},
-                "via_device_id": "parent",
-            },
-            "hub-node": {
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Switch behind the hub",
-                "identifiers": {("zwave_js", "node5")},
-                "via_device_id": "parent",
-            },
-        },
-    )
+    devices = mock_shelly_multichannel_devices(hass)
 
-    entities: dict[str, RegistryEntry] = {}
-    for entity_id, device_id in (
-        ("switch.channel1", "channel0"),
-        ("switch.channel2", "channel1"),
-        ("switch.hub_node", "hub-node"),
-    ):
-        entities[entity_id] = RegistryEntryWithDefaults(
-            entity_id=entity_id,
-            unique_id=entity_id,
-            device_id=device_id,
-            platform="switch",
-        )
-    mock_registry(hass, entities)
-
-    result = await initialize_device_discovery_flow(hass, devices["parent"])
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_AVAILABILITY_ENTITY: "switch.channel1"},
-    )
-
-    assert result["step_id"] == Step.MULTI_SWITCH
-    data_schema: vol.Schema = result["data_schema"]
-    select: EntitySelector = data_schema.schema[CONF_ENTITIES]
-    assert select.config["include_entities"] == ["switch.channel1", "switch.channel2"]
-
-
-async def test_switch_entities_from_a_channel_device_include_its_siblings(hass: HomeAssistant) -> None:
-    """Starting the flow from one channel must offer every relay of the physical device.
-
-    Users pick the entity they see, which for a Shelly multi-channel device is one channel. The
-    picker has to resolve that channel to its parent device; otherwise the sibling relay is missing
-    and the created sensor only covers one output.
-    """
-    shelly_entry = MockConfigEntry(domain="shelly")
-    shelly_entry.add_to_hass(hass)
-    devices = mock_devices(
-        hass,
-        {
-            "parent": {
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test",
-                "config_entry_id": shelly_entry.entry_id,
-                "identifiers": {("shelly", "48F6EECD97B4")},
-            },
-            "channel0": {
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test Channel 1",
-                "config_entry_id": shelly_entry.entry_id,
-                "identifiers": {("shelly", "48F6EECD97B4-switch:0")},
-                "via_device_id": "parent",
-            },
-            "channel1": {
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test Channel 2",
-                "config_entry_id": shelly_entry.entry_id,
-                "identifiers": {("shelly", "48F6EECD97B4-switch:1")},
-                "via_device_id": "parent",
-            },
-        },
-    )
-
-    entities: dict[str, RegistryEntry] = {}
-    for entity_id, device_id in (("switch.channel1", "channel0"), ("switch.channel2", "channel1")):
-        entities[entity_id] = RegistryEntryWithDefaults(
-            entity_id=entity_id,
-            unique_id=entity_id,
-            device_id=device_id,
-            platform="switch",
-        )
-    mock_registry(hass, entities)
-
-    result = await initialize_device_discovery_flow(hass, devices["channel0"])
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_AVAILABILITY_ENTITY: "switch.channel1"},
-    )
+    result = await open_relay_picker(hass, devices, start_device)
 
     assert result["step_id"] == Step.MULTI_SWITCH
     data_schema: vol.Schema = result["data_schema"]
@@ -382,52 +274,9 @@ async def test_multi_switch_entry_started_from_a_channel_binds_the_physical_devi
     The sensors of such an entry describe the whole device, so they have to show up on the device
     page of the strip or power strip instead of one of its outputs.
     """
-    shelly_entry = MockConfigEntry(domain="shelly")
-    shelly_entry.add_to_hass(hass)
-    devices = mock_devices(
-        hass,
-        {
-            "parent": {
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test",
-                "config_entry_id": shelly_entry.entry_id,
-                "identifiers": {("shelly", "48F6EECD97B4")},
-            },
-            "channel0": {
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test Channel 1",
-                "config_entry_id": shelly_entry.entry_id,
-                "identifiers": {("shelly", "48F6EECD97B4-switch:0")},
-                "via_device_id": "parent",
-            },
-            "channel1": {
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test Channel 2",
-                "config_entry_id": shelly_entry.entry_id,
-                "identifiers": {("shelly", "48F6EECD97B4-switch:1")},
-                "via_device_id": "parent",
-            },
-        },
-    )
+    devices = mock_shelly_multichannel_devices(hass)
 
-    entities: dict[str, RegistryEntry] = {}
-    for entity_id, device_id in (("switch.channel1", "channel0"), ("switch.channel2", "channel1")):
-        entities[entity_id] = RegistryEntryWithDefaults(
-            entity_id=entity_id,
-            unique_id=entity_id,
-            device_id=device_id,
-            platform="switch",
-        )
-    mock_registry(hass, entities)
-
-    result = await initialize_device_discovery_flow(hass, devices["channel0"])
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_AVAILABILITY_ENTITY: "switch.channel1"},
-    )
+    result = await open_relay_picker(hass, devices, "channel0")
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
         {CONF_ENTITIES: ["switch.channel1", "switch.channel2"]},
@@ -566,6 +415,71 @@ async def test_light_switches_selectable(hass: HomeAssistant) -> None:
         {CONF_ENTITIES: ["switch.test1", "light.test2"]},
     )
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+
+
+def mock_shelly_multichannel_devices(hass: HomeAssistant) -> dict[str, DeviceEntry]:
+    """Register one physical Shelly multi-channel device split into parent and channel children.
+
+    The channels are linked to the parent through ``via_device_id``, the way cores without
+    ``parent_device_id`` register them. ``hub-node`` is an unrelated switch behind the same parent
+    and must never show up in the relay picker.
+    """
+    shelly_entry = MockConfigEntry(domain="shelly")
+    shelly_entry.add_to_hass(hass)
+    devices = mock_devices(
+        hass,
+        {
+            "parent": {
+                "config_entry_id": shelly_entry.entry_id,
+                "manufacturer": "test",
+                "model": "multi_switch",
+                "name": "Test",
+                "identifiers": {("shelly", "48F6EECD97B4")},
+            },
+            "channel0": {
+                "config_entry_id": shelly_entry.entry_id,
+                "manufacturer": "test",
+                "model": "multi_switch",
+                "name": "Test Channel 1",
+                "identifiers": {("shelly", "48F6EECD97B4-switch:0")},
+                "via_device_id": "parent",
+            },
+            "channel1": {
+                "config_entry_id": shelly_entry.entry_id,
+                "manufacturer": "test",
+                "model": "multi_switch",
+                "name": "Test Channel 2",
+                "identifiers": {("shelly", "48F6EECD97B4-switch:1")},
+                "via_device_id": "parent",
+            },
+            "hub-node": {
+                "config_entry_id": shelly_entry.entry_id,
+                "manufacturer": "test",
+                "model": "multi_switch",
+                "name": "Switch behind the hub",
+                "identifiers": {("zwave_js", "node5")},
+                "via_device_id": "parent",
+            },
+        },
+    )
+    mock_entities_in_registry(
+        hass,
+        {
+            "switch.channel1": {"device_id": "channel0"},
+            "switch.channel2": {"device_id": "channel1"},
+            "switch.hub_node": {"device_id": "hub-node"},
+        },
+    )
+    return devices
+
+
+async def open_relay_picker(hass: HomeAssistant, devices: dict[str, DeviceEntry], start_device: str) -> FlowResult:
+    """Run the device discovery flow up to the multi switch step and return it."""
+    result = await initialize_device_discovery_flow(hass, devices[start_device])
+    return await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_AVAILABILITY_ENTITY: "switch.channel1"},
+    )
 
 
 async def initialize_device_discovery_flow(hass: HomeAssistant, device_entry: DeviceEntry) -> FlowResult:

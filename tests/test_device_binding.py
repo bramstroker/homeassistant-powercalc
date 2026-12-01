@@ -83,20 +83,32 @@ def test_get_related_device_ids_for_unknown_device(hass: HomeAssistant) -> None:
     assert get_related_device_ids(hass, "missing-device") == {"missing-device"}
 
 
+def _fake_device(
+    device_id: str,
+    *,
+    parent_device_id: str | None = None,
+    via_device_id: str | None = None,
+    identifiers: set[tuple[str, str]] | None = None,
+    config_entry_id: str = "entry",
+) -> SimpleNamespace:
+    """Build a device registry fake that stays valid on every supported Home Assistant core."""
+    return SimpleNamespace(
+        id=device_id,
+        parent_device_id=parent_device_id,
+        via_device_id=via_device_id,
+        identifiers=identifiers or set(),
+        config_entry_id=config_entry_id,
+        config_entries={config_entry_id},
+        primary_config_entry=config_entry_id,
+    )
+
+
 def test_get_child_device_ids_follows_parent_device_id(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
     """A structural child is linked with parent_device_id, at any depth."""
-    parent = SimpleNamespace(
-        id="parent", parent_device_id=None, via_device_id=None, identifiers=set(), config_entry_id="entry"
-    )
-    child = SimpleNamespace(
-        id="child", parent_device_id="parent", via_device_id=None, identifiers=set(), config_entry_id="entry"
-    )
-    grandchild = SimpleNamespace(
-        id="grandchild", parent_device_id="child", via_device_id=None, identifiers=set(), config_entry_id="entry"
-    )
-    unrelated = SimpleNamespace(
-        id="unrelated", parent_device_id=None, via_device_id=None, identifiers=set(), config_entry_id="entry"
-    )
+    parent = _fake_device("parent")
+    child = _fake_device("child", parent_device_id="parent")
+    grandchild = _fake_device("grandchild", parent_device_id="child")
+    unrelated = _fake_device("unrelated")
     monkeypatch.setattr(
         device_binding,
         "get_non_composite_devices",
@@ -108,23 +120,11 @@ def test_get_child_device_ids_follows_parent_device_id(hass: HomeAssistant, monk
 
 def test_get_child_device_ids_follows_shelly_channels(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
     """Cores without parent_device_id link Shelly channels through via_device_id."""
-    parent = SimpleNamespace(
-        id="parent",
-        parent_device_id=None,
-        via_device_id=None,
-        identifiers={("shelly", "48F6EECD97B4")},
-        config_entry_id="entry",
-        config_entries={"entry"},
-        primary_config_entry="entry",
-    )
-    channel = SimpleNamespace(
-        id="channel",
-        parent_device_id=None,
+    parent = _fake_device("parent", identifiers={("shelly", "48F6EECD97B4")})
+    channel = _fake_device(
+        "channel",
         via_device_id="parent",
         identifiers={("shelly", "48F6EECD97B4-switch:0")},
-        config_entry_id="entry",
-        config_entries={"entry"},
-        primary_config_entry="entry",
     )
     monkeypatch.setattr(device_binding, "get_non_composite_devices", lambda _hass: [parent, channel])
 
@@ -133,23 +133,12 @@ def test_get_child_device_ids_follows_shelly_channels(hass: HomeAssistant, monke
 
 def test_get_child_device_ids_requires_same_config_entry(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
     """A Shelly channel identifier alone is not enough; the child must belong to the parent's entry."""
-    parent = SimpleNamespace(
-        id="parent",
-        parent_device_id=None,
-        via_device_id=None,
-        identifiers={("shelly", "48F6EECD97B4")},
-        config_entry_id="entry-a",
-        config_entries={"entry-a"},
-        primary_config_entry="entry-a",
-    )
-    channel = SimpleNamespace(
-        id="channel",
-        parent_device_id=None,
+    parent = _fake_device("parent", identifiers={("shelly", "48F6EECD97B4")}, config_entry_id="entry-a")
+    channel = _fake_device(
+        "channel",
         via_device_id="parent",
         identifiers={("shelly", "48F6EECD97B4-switch:0")},
         config_entry_id="entry-b",
-        config_entries={"entry-b"},
-        primary_config_entry="entry-b",
     )
     monkeypatch.setattr(device_binding, "get_non_composite_devices", lambda _hass: [parent, channel])
 
@@ -160,24 +149,8 @@ def test_get_child_device_ids_ignores_devices_behind_a_hub(
     hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """via_device_id also links separate devices behind a hub, which must not count as children."""
-    hub = SimpleNamespace(
-        id="hub",
-        parent_device_id=None,
-        via_device_id=None,
-        identifiers={("zwave_js", "hub")},
-        config_entry_id="entry",
-        config_entries={"entry"},
-        primary_config_entry="entry",
-    )
-    node = SimpleNamespace(
-        id="node",
-        parent_device_id=None,
-        via_device_id="hub",
-        identifiers={("zwave_js", "node5")},
-        config_entry_id="entry",
-        config_entries={"entry"},
-        primary_config_entry="entry",
-    )
+    hub = _fake_device("hub", identifiers={("zwave_js", "hub")})
+    node = _fake_device("node", via_device_id="hub", identifiers={("zwave_js", "node5")})
     monkeypatch.setattr(device_binding, "get_non_composite_devices", lambda _hass: [hub, node])
 
     assert device_binding.get_child_device_ids(hass, "hub") == set()
@@ -256,6 +229,28 @@ def test_bluetooth_scanner_source_can_be_a_structural_child(
 
     expected_device = scanner if missing_parent else parent
     assert resolve_device_discovery_source(hass, scanner) == expected_device
+
+
+@requires_child_devices
+def test_child_entry_resolves_to_its_parent_device(hass: HomeAssistant, device_registry: DeviceRegistry) -> None:
+    """A structural child entry resolves to its parent device, without any identifier convention.
+
+    Child entries such as a Shelly channel relay are representations of their parent device, so
+    the flow that starts from one has to find the physical device through the structural link.
+    """
+    entry = MockConfigEntry(domain="shelly")
+    entry.add_to_hass(hass)
+    parent = device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("shelly", "48F6EECD97B4")},
+    )
+    child = device_registry.async_get_or_create_child(
+        config_entry_id=entry.entry_id,
+        parent_device_id=parent.id,
+        identifiers={("shelly", "relay0")},
+    )
+
+    assert resolve_device_discovery_source(hass, child) == parent
 
 
 @pytest.mark.parametrize(
