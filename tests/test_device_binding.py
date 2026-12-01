@@ -131,6 +131,20 @@ def test_get_child_device_ids_follows_shelly_channels(hass: HomeAssistant, monke
     assert device_binding.get_child_device_ids(hass, "parent") == {"channel"}
 
 
+def test_get_child_device_ids_walks_each_child_once(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A child linked through both parent_device_id and via_device_id is only walked once."""
+    parent = _fake_device("parent", identifiers={("shelly", "48F6EECD97B4")})
+    child = _fake_device(
+        "child",
+        parent_device_id="parent",
+        via_device_id="parent",
+        identifiers={("shelly", "48F6EECD97B4-switch:0")},
+    )
+    monkeypatch.setattr(device_binding, "get_non_composite_devices", lambda _hass: [parent, child])
+
+    assert device_binding.get_child_device_ids(hass, "parent") == {"child"}
+
+
 def test_get_child_device_ids_requires_same_config_entry(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
     """A Shelly channel identifier alone is not enough; the child must belong to the parent's entry."""
     parent = _fake_device("parent", identifiers={("shelly", "48F6EECD97B4")}, config_entry_id="entry-a")
