@@ -35,6 +35,7 @@ from custom_components.powercalc.const import (
     CONF_POWER_SENSOR_CATEGORY,
     CONF_SENSOR_TYPE,
     CONF_STANDBY_POWER,
+    CONF_STANDBY_POWER_ON,
     CONF_STATES_POWER,
     CONF_UTILITY_METER_TYPES,
     DOMAIN,
@@ -474,6 +475,28 @@ async def test_no_group_created_when_both_switches_disabled(hass: HomeAssistant)
 
     assert hass.states.get("sensor.all_standby_power") is None
     assert hass.states.get("sensor.all_self_usage_power") is None
+
+
+async def test_standby_power_on_option(hass: HomeAssistant) -> None:
+    """A manually configured sensor can declare the power it draws while it is switched on."""
+    await run_powercalc_setup(
+        hass,
+        {
+            CONF_ENTITY_ID: "input_boolean.test1",
+            CONF_STANDBY_POWER: 0.5,
+            CONF_STANDBY_POWER_ON: 0.5,
+            CONF_MODE: CalculationStrategy.FIXED,
+            CONF_FIXED: {CONF_POWER: 10},
+        },
+    )
+
+    await set_states(hass, [("input_boolean.test1", STATE_ON)])
+    assert_entity_state(hass, "sensor.test1_power", "10.50")
+    assert_entity_state(hass, "sensor.all_standby_power", "0.50")
+
+    await set_states(hass, [("input_boolean.test1", STATE_OFF)])
+    assert_entity_state(hass, "sensor.test1_power", "0.50")
+    assert_entity_state(hass, "sensor.all_standby_power", "0.50")
 
 
 async def test_standby_energy_sensor_keeps_group_name(hass: HomeAssistant) -> None:
