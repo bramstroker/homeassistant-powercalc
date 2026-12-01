@@ -1,0 +1,11 @@
+{
+  "name": "Samsung",
+  "aliases": [
+    "SmartThings",
+    "Samsung Electronics",
+    "Samsung SmartThings"
+  ],
+  "website": "https://www.samsung.com",
+  "country": "KR",
+  "description": "South Korean electronics maker, owner of the SmartThings smart-home platform and its hubs."
+}
