@@ -1,5 +1,8 @@
 {
   "name": "SmartThings Hub v2",
+  "aliases": [
+    "V2_HUB"
+  ],
   "discovery_by": "device",
   "device_type": "network",
   "device_specs": {
