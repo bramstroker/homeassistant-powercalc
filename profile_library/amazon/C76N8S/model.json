@@ -31,7 +31,7 @@
   "standby_power": 2.6,
   "measure_method": "script",
   "measure_device": "Shelly Plus Plug US",
-  "measure_description": "Volume curve measured with Powercalc Measure while a one-hour pink noise track played from Spotify (automatic streaming disabled, as Alexa devices cannot be streamed to). The screen shows the now-playing view during playback and its brightness follows room light, so the curve includes the display; the room was at 10-21 lux. Standby is the mean of 14.1 hours idle: 2.07 W in a dark room and 3.05 W in a lit one.",
+  "measure_description": "Volume curve measured with Powercalc Measure while a pink noise track played from Spotify (\"Pink Noise - 1 Hour\" by Sound Dreamer) (automatic streaming disabled, as Alexa devices cannot be streamed to). The screen shows the now-playing view during playback and its brightness follows room light, so the curve includes the display; the room was at 10-21 lux. Standby is the mean of 14.1 hours idle: 2.07 W in a dark room and 3.05 W in a lit one.",
   "measure_settings": {
     "DUMMY_LOAD": false,
     "SAMPLE_COUNT": 1,
