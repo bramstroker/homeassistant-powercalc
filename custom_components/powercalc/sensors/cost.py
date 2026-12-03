@@ -403,14 +403,10 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
             return False
 
         delta = new_energy - self._last_energy
-        if self._reset_on_source_reset and (
-            delta < 0 or (skipping_cost and self._meter_started_new_cycle(energy_state))
-        ):
+        if self._should_reset_cost(energy_state, delta, skipping_cost):
             self._total_cost = Decimal(0)
             self._attr_last_reset = dt_util.utcnow()
-        elif delta == 0:
-            return conflict_cleared
-        elif delta < 0 and new_energy >= self._last_energy * Decimal("0.9"):
+        elif delta == 0 or self._last_energy > new_energy >= self._last_energy * Decimal("0.9"):
             # Ignore small downward corrections on lifetime meters.
             return conflict_cleared
         elif not skipping_cost and price is not None:
@@ -419,7 +415,15 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         self._last_energy = new_energy
         return True
 
-    def _meter_started_new_cycle(self, energy_state: State) -> bool:
+    def _should_reset_cost(self, energy_state: State, delta: Decimal, skipping_cost: bool) -> bool:
+        if not self._reset_on_source_reset:
+            return False
+        if delta < 0:
+            return True
+        if not skipping_cost:
+            return False
+
+        # A new cycle can go unnoticed if the meter passes the old reading during a conflict.
         assert self._attr_last_reset is not None
         source_reset = dt_util.parse_datetime(energy_state.attributes.get(ATTR_LAST_RESET) or "")
         return source_reset is not None and source_reset > self._attr_last_reset
