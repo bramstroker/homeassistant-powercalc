@@ -245,6 +245,11 @@ from the price sensor's unit and uses the Home Assistant currency if the price s
 provides no unit. Both `€/kWh` and `EUR/kWh` produce an `EUR` cost sensor. Home Assistant
 can display it with the `€` symbol.
 
+If the price currency differs from the currency of an existing total, PowerCalc keeps
+the total and reports the price currency in the `price_currency_conflict` attribute.
+It skips consumption during the conflict and resumes pricing when the source reports
+a usable price in the original currency. Reset and calibration require a known currency.
+
 ## Peak and off-peak tariffs
 
 Powercalc does not yet have native fields for separate fixed `peak` and `offpeak`
