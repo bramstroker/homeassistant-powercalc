@@ -241,21 +241,29 @@ recognizable energy unit, it is assumed to already be in kWh.
 The same applies to a price sensor: when its unit is expressed per another energy unit
 (for example `EUR/MWh`, as some dynamic tariff integrations report), the price is
 converted to a per-kWh price before it is applied. The first usable price sets the
-currency of a new cost sensor. An existing total keeps its currency. Both `€/kWh`
-and `EUR/kWh` use `EUR` for the cost sensor and share the same Recorder statistics.
-Fixed prices and price readings without a unit use the Home Assistant currency.
+currency for new sensors, saved totals without a unit, and old placeholder zeros
+saved in the Home Assistant currency before a meter reading. An established total
+keeps its currency. Both `€/kWh` and `EUR/kWh` use `EUR` for the cost sensor and
+share the same Recorder statistics. Symbols such as `£`, `$`, and `kr` match their
+corresponding code when it is the configured Home Assistant currency. Fixed prices
+and price readings without a unit use the Home Assistant currency.
+
+If the tariff sensor reports cents, use a price sensor that converts the amount to
+the major currency unit, for example from `20 ct/kWh` to `0.20 EUR/kWh`.
 
 If a tariff reports a different currency from the existing total, the cost sensor
 keeps displaying its total and logs the mismatch. It skips consumption during the
 mismatch and resumes from a fresh meter reading when a usable price in the original
-currency returns.
+currency returns. This also applies if the price is unavailable but its unit still
+specifies a different currency.
 
 After an upgrade, this can also happen if an older version saved a total in Home
 Assistant's currency because the price sensor started later. If the tariff already
 reports the correct currency, [create a standalone cost sensor](#cost-sensor-for-an-existing-energy-sensor)
 for the same energy sensor with a new entity ID to start a fresh total and statistics
 series in the tariff currency. Give the new sensor a different name and, in YAML,
-a different `unique_id` as well.
+a different `unique_id` as well. A new entity ID also starts a fresh statistics series
+if Recorder already saved an earlier placeholder zero in a different currency.
 
 ## Peak and off-peak tariffs
 
