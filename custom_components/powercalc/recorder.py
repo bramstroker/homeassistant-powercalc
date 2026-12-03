@@ -1,19 +1,35 @@
 """Recorder platform for PowerCalc."""
 
+from collections.abc import Iterator
+from itertools import product
+
 from homeassistant.const import CURRENCY_EURO
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import async_get_platforms
 
 from .const import DOMAIN
-from .sensors.cost import EURO_CURRENCY_CODE, CostSensor
+from .sensors.cost import CURRENCY_CODES, EURO_CURRENCY_CODE, CostSensor
 
 
 @callback
 def async_custom_equivalent_units(hass: HomeAssistant) -> dict[str, dict[str | None, str]]:
-    """Continue cost statistics recorded with the legacy euro symbol."""
-    return {
-        entity.entity_id: {CURRENCY_EURO: EURO_CURRENCY_CODE}
-        for platform in async_get_platforms(hass, DOMAIN)
-        for entity in platform.entities.values()
-        if isinstance(entity, CostSensor) and entity.native_unit_of_measurement == EURO_CURRENCY_CODE
-    }
+    """Continue cost statistics recorded with earlier spellings of the same currency."""
+    equivalent_units: dict[str, dict[str | None, str]] = {}
+    for platform in async_get_platforms(hass, DOMAIN):
+        for entity in platform.entities.values():
+            if not isinstance(entity, CostSensor):
+                continue
+            code = entity.native_unit_of_measurement
+            if code is not None and code in CURRENCY_CODES:
+                equivalent_units[entity.entity_id] = dict.fromkeys(_legacy_currency_units(code), code)
+    return equivalent_units
+
+
+def _legacy_currency_units(code: str) -> Iterator[str]:
+    """Yield the case variants and any symbol formerly used for the currency."""
+    if code == EURO_CURRENCY_CODE:
+        yield CURRENCY_EURO
+    for letters in product(*[(letter.lower(), letter) for letter in code]):
+        unit = "".join(letters)
+        if unit != code:
+            yield unit

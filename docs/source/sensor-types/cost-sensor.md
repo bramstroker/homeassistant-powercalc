@@ -2,8 +2,8 @@
 
 Powercalc can create **cost sensors** which track how much the consumed energy costs.
 A cost sensor multiplies the energy consumed by an energy price and accumulates the
-result over time. The created sensor has device class `monetary` and uses your Home
-Assistant currency as unit of measurement, so it can be used on dashboards and in the
+result over time. The sensor has device class `monetary` and uses the currency of the
+energy price, so it can be used on dashboards and in the
 [energy dashboard](https://www.home-assistant.io/docs/energy/).
 
 The energy price is configured **globally**, either as a fixed price or by pointing to a
@@ -241,14 +241,20 @@ recognizable energy unit, it is assumed to already be in kWh.
 The same applies to a price sensor: when its unit is expressed per another energy unit
 (for example `EUR/MWh`, as some dynamic tariff integrations report), the price is
 converted to a per-kWh price before it is applied. The cost sensor takes its currency
-from the price sensor's unit and uses the Home Assistant currency if the price sensor
-provides no unit. Both `€/kWh` and `EUR/kWh` produce an `EUR` cost sensor. Home Assistant
-can display it with the `€` symbol.
+from the price sensor's unit. Fixed prices and price readings without a unit use
+the Home Assistant currency. Both `€/kWh` and `EUR/kWh` produce an `EUR` cost sensor.
+Home Assistant can display it with the `€` symbol.
 
 If the price currency differs from the currency of an existing total, PowerCalc marks
 the sensor as unavailable, keeps the accumulated total, and logs both currencies. It
-skips consumption during the conflict and resumes pricing when the source reports a
-usable price in the original currency. Reset and calibration require a known currency.
+skips consumption during the conflict and resumes pricing when the source provides a
+usable price in the original currency and an energy reading is available.
+
+For a permanent change, [create a standalone cost sensor](#cost-sensor-for-an-existing-energy-sensor)
+with a new name, select the same energy sensor, and configure the new price. The
+original sensor's history stays under its existing entity ID and the new sensor starts
+a separate statistics series in the new currency. Reset and calibration set a balance
+in the currency of an available cost sensor.
 
 ## Peak and off-peak tariffs
 
