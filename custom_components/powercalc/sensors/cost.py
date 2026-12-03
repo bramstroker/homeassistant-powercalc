@@ -248,7 +248,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
     _attr_state_class = SensorStateClass.TOTAL
     _attr_should_poll = False
     _attr_icon = COST_ICON
-    _unrecorded_attributes = frozenset({ATTR_LAST_ENERGY})
+    _unrecorded_attributes = frozenset({ATTR_LAST_ENERGY, ATTR_PRICE_CURRENCY_CONFLICT})
 
     def __init__(
         self,
@@ -385,19 +385,20 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         return False
 
     def _track_energy(self, energy_state: State | None) -> bool:
-        """Advance the energy reading and charge it when the tariff currency matches."""
+        """Track the reading and return whether the cost or its state attributes changed."""
         new_energy = _parse_scaled(energy_state, _to_kwh_factor)
         if energy_state is None or new_energy is None:
             return False
 
         price = self._current_price
         skipping_cost = self._conflicting_currency is not None
-        if skipping_cost and price is not None:
+        conflict_cleared = skipping_cost and price is not None
+        if conflict_cleared:
             self._conflicting_currency = None
 
         if self._last_energy is None:
             self._last_energy = new_energy
-            return skipping_cost
+            return True
         if self._total_cost is None or (price is None and not skipping_cost):
             return False
 
@@ -408,10 +409,10 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
             self._total_cost = Decimal(0)
             self._attr_last_reset = dt_util.utcnow()
         elif delta == 0:
-            return skipping_cost
+            return conflict_cleared
         elif delta < 0 and new_energy >= self._last_energy * Decimal("0.9"):
             # Ignore small downward corrections on lifetime meters.
-            return skipping_cost
+            return conflict_cleared
         elif not skipping_cost and price is not None:
             self._total_cost += (new_energy if delta < 0 else delta) * price
 

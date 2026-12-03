@@ -420,6 +420,24 @@ async def test_restored_cost_sensor_pauses_on_mismatched_price_currency(
     assert_entity_state(hass, cost_id, attributes={ATTR_UNIT_OF_MEASUREMENT: "EUR"})
 
 
+async def test_restored_cost_sensor_keeps_home_assistant_currency_when_euro_tariff_arrives(
+    hass: HomeAssistant,
+) -> None:
+    """A legacy total in the HA currency may have been accumulated in that currency."""
+    cost_id = "sensor.test_cost"
+    price_id = "sensor.energy_price"
+    hass.config.currency = "USD"
+    mock_restore_cache(hass, [State(cost_id, "125", {ATTR_UNIT_OF_MEASUREMENT: "USD", "last_energy": "100"})])
+    await _setup_cost_sensor(hass, {CONF_CREATE_COST_SENSOR: True}, {CONF_ENERGY_PRICE_SENSOR: price_id})
+
+    await set_states(hass, [(price_id, "0.20", {ATTR_UNIT_OF_MEASUREMENT: "€/kWh"})])
+    await set_states(hass, [("sensor.existing_energy", "110", _KWH)])
+    _assert_cost(hass, 125)
+    assert_entity_state(
+        hass, cost_id, attributes={ATTR_UNIT_OF_MEASUREMENT: "USD", ATTR_PRICE_CURRENCY_CONFLICT: "EUR"}
+    )
+
+
 @pytest.mark.parametrize("meter_ready", [True, False], ids=["meter-first", "price-first"])
 @pytest.mark.parametrize("meter_value", [5, 105])
 async def test_recovering_utility_meter_cost_recognizes_cycle_reset(

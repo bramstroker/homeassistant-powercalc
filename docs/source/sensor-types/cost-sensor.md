@@ -241,15 +241,17 @@ recognizable energy unit, it is assumed to already be in kWh.
 The same applies to a price sensor: when its unit is expressed per another energy unit
 (for example `EUR/MWh`, as some dynamic tariff integrations report), the price is
 converted to a per-kWh price before it is applied. The first usable price sets the
-cost sensor's currency unless a currency was restored with its total. Both
-`€/kWh` and `EUR/kWh` use `EUR` for the cost sensor and share the same Recorder
-statistics. Fixed prices and price readings without a unit use the Home Assistant
-currency.
+currency of a new cost sensor. An existing total keeps its currency. Both `€/kWh`
+and `EUR/kWh` use `EUR` for the cost sensor and share the same Recorder statistics.
+Fixed prices and price readings without a unit use the Home Assistant currency.
 
 If a tariff reports a different currency from the existing total, the cost sensor
 keeps displaying its total and logs the mismatch. It skips consumption during the
 mismatch and resumes from a fresh meter reading when a usable price in the original
 currency returns.
+
+After an upgrade, this can also happen if an older version saved a total in Home
+Assistant's currency because the price sensor started later.
 
 ## Peak and off-peak tariffs
 
