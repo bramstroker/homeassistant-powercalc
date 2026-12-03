@@ -614,18 +614,18 @@
   "entity": {
     "sensor": {
       "measure_session_status": {
-        "name": "Measure session status",
+        "name": "Status sesji pomiaru",
         "state": {
-          "idle": "Idle",
-          "validating": "Validating",
-          "ready": "Ready",
-          "awaiting_confirmation": "Awaiting confirmation",
-          "running": "Running",
-          "cancelling": "Cancelling",
-          "cancelled": "Cancelled",
-          "completed": "Completed",
-          "failed": "Failed",
-          "resumable": "Resumable"
+          "idle": "Stan bezczynności",
+          "validating": "Weryfikacja",
+          "ready": "Gotowe",
+          "awaiting_confirmation": "Oczekiwanie na potwierdzenie",
+          "running": "Pracuje",
+          "cancelling": "Anulowanie",
+          "cancelled": "Anulowane",
+          "completed": "Ukończone",
+          "failed": "Niepowodzenie",
+          "resumable": "Wznawialne"
         }
       },
       "power": {

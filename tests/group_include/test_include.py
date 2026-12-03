@@ -752,7 +752,13 @@ async def test_area_groups_as_subgroups(
 ) -> None:
     area_bathroom = area_registry.async_get_or_create("Bathroom")
     area_registry.async_get_or_create("Bedroom")
-    mock_device_with_entities(hass, "light.bathroom_mirror", "lidl", "HG06462A", area_id=area_bathroom.id)
+    entity_registry = mock_device_with_entities(
+        hass,
+        "light.bathroom_mirror",
+        "lidl",
+        "HG06462A",
+        area_id=area_bathroom.id,
+    )
     await set_states(hass, [("light.bathroom_mirror", STATE_ON)])
 
     await _create_powercalc_config_entry(hass, "light.bathroom_mirror")
@@ -778,6 +784,11 @@ async def test_area_groups_as_subgroups(
     )
 
     await run_powercalc_setup(hass)
+
+    for entity_id in ["sensor.groupa_power", "sensor.groupa_energy"]:
+        entity_entry = entity_registry.async_get(entity_id)
+        assert entity_entry is not None
+        assert entity_entry.area_id == area_bathroom.id
 
     assert_entity_state(
         hass,

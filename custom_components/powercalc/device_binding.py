@@ -5,7 +5,7 @@ from typing import cast, overload
 from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import CONF_DEVICE
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry
+from homeassistant.helpers import area_registry, device_registry
 from homeassistant.helpers.device import async_entity_id_to_device
 from homeassistant.helpers.device_registry import DeviceEntry
 from homeassistant.helpers.entity import Entity
@@ -405,7 +405,7 @@ def bind_entity_to_registry_metadata(
         return
 
     bind_entity_to_device(entity_reg, entity_entry, device_entry)
-    bind_entity_to_area(entity_reg, entity_entry, sensor_config.get(CONF_AREA) if sensor_config else None)
+    bind_entity_to_area(hass, entity_reg, entity_entry, sensor_config.get(CONF_AREA) if sensor_config else None)
 
 
 @callback
@@ -430,16 +430,19 @@ def bind_entity_to_device(
 
 @callback
 def bind_entity_to_area(
+    hass: HomeAssistant,
     entity_reg: er.EntityRegistry,
     entity_entry: RegistryEntry,
-    area_id: str | None,
+    configured_area: str | None,
 ) -> None:
-    """Bind a Powercalc entity to the configured area."""
-    if not area_id:
+    """Bind a Powercalc entity to an area configured by ID or name."""
+    if not configured_area:
         return
 
-    if entity_entry.area_id == area_id:
+    area_reg = area_registry.async_get(hass)
+    area = area_reg.async_get_area(configured_area) or area_reg.async_get_area_by_name(configured_area)
+    if area is None or entity_entry.area_id == area.id:
         return
 
-    _LOGGER.debug("Binding %s to area %s", entity_entry.entity_id, area_id)
-    entity_reg.async_update_entity(entity_entry.entity_id, area_id=area_id)
+    _LOGGER.debug("Binding %s to area %s", entity_entry.entity_id, area.id)
+    entity_reg.async_update_entity(entity_entry.entity_id, area_id=area.id)
