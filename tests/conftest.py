@@ -15,10 +15,13 @@ from unittest.mock import AsyncMock, Mock, patch
 from _pytest.fixtures import SubRequest
 import aiohttp
 import aioresponses.core
+from homeassistant.components.recorder import Recorder, migration
 from homeassistant.const import CONF_ENTITY_ID
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import recorder as recorder_helper
 from homeassistant.helpers.storage import STORAGE_DIR
 import pytest
+from sqlalchemy.orm import Session
 
 from custom_components.powercalc.const import (
     BUILT_IN_LIBRARY_DIR,
@@ -79,6 +82,15 @@ def configure_hass_config_dir(request: SubRequest) -> None:
     # same state a clean checkout has. Downloaded profiles are kept, they are only a cache.
     with contextlib.suppress(FileNotFoundError):
         os.remove(hass.config.path(STORAGE_DIR, BUILT_IN_LIBRARY_DIR, "library.json"))
+
+
+@pytest.fixture
+def mock_recorder_before_hass(request: SubRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    if "recorder_mock" in request.fixturenames:
+        request.getfixturevalue("recorder_db_url")
+        # Python 3.14 evaluates these TYPE_CHECKING annotations when the plugin autospecs them.
+        monkeypatch.setattr(migration, "Recorder", Recorder, raising=False)
+        monkeypatch.setattr(recorder_helper, "Session", Session, raising=False)
 
 
 @pytest.fixture(autouse=True)

@@ -1,5 +1,9 @@
+from datetime import timedelta
 import logging
 
+from freezegun import freeze_time
+from homeassistant.components.recorder import Recorder
+from homeassistant.components.recorder.statistics import validate_statistics
 from homeassistant.components.sensor import ATTR_LAST_RESET, ATTR_STATE_CLASS, SensorDeviceClass, SensorStateClass
 from homeassistant.components.utility_meter.const import DAILY
 from homeassistant.const import (
@@ -12,9 +16,11 @@ from homeassistant.const import (
     CONF_NAME,
     CONF_UNIQUE_ID,
     STATE_ON,
+    STATE_UNKNOWN,
     UnitOfEnergy,
 )
 from homeassistant.core import HomeAssistant, State
+from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 import pytest
 
@@ -62,7 +68,11 @@ from tests.common import (
 )
 from tests.ha_test import (
     MockConfigEntry,
+    async_wait_recording_done,
+    do_adhoc_statistics,
+    get_start_time,
     mock_restore_cache,
+    statistics_during_period,
 )
 
 _KWH = {ATTR_UNIT_OF_MEASUREMENT: UnitOfEnergy.KILO_WATT_HOUR}
@@ -280,30 +290,92 @@ async def test_cost_sensor_price_at_consumption(hass: HomeAssistant) -> None:
     _assert_cost(hass, 6.0)
 
 
+@pytest.mark.parametrize("price_ready", [True, False], ids=["price-first", "cost-first"])
 @pytest.mark.parametrize(
-    "price_unit,expected_unit",
+    "ha_currency,price_unit,expected_unit",
     [
-        ("€/kWh", "€"),
-        ("EUR/kWh", "EUR"),
-        ("USD/kWh", "USD"),
-        (None, "EUR"),  # no unit on price sensor -> fall back to HA currency
+        ("EUR", "€/kWh", "EUR"),
+        ("USD", "€/kWh", "EUR"),
+        ("EUR", "EUR/kWh", "EUR"),
+        ("EUR", "USD/kWh", "USD"),
+        ("GBP", None, "GBP"),
     ],
 )
 async def test_cost_sensor_unit_derived_from_price_sensor(
     hass: HomeAssistant,
+    price_ready: bool,
+    ha_currency: str,
     price_unit: str | None,
     expected_unit: str,
 ) -> None:
-    """The cost sensor's unit is taken from the price sensor's currency when available."""
+    """The price sensor determines the currency in either startup order."""
+    hass.config.currency = ha_currency
     attributes = {ATTR_UNIT_OF_MEASUREMENT: price_unit} if price_unit is not None else None
-    await set_states(hass, [("sensor.energy_price", "0.20", attributes)])
+    price_reading = [("sensor.energy_price", "0.20", attributes)]
+    if price_ready:
+        await set_states(hass, price_reading)
     await _setup_cost_sensor(
         hass,
         {CONF_CREATE_COST_SENSOR: True},
         {CONF_ENERGY_PRICE_SENSOR: "sensor.energy_price"},
     )
+    if not price_ready:
+        assert_entity_state(hass, "sensor.test_cost", STATE_UNKNOWN)
+        await set_states(hass, price_reading)
 
     assert_entity_state(hass, "sensor.test_cost", attributes={ATTR_UNIT_OF_MEASUREMENT: expected_unit})
+    await set_states(hass, [("sensor.existing_energy", "0", _KWH)])
+    await set_states(hass, [("sensor.existing_energy", "10", _KWH)])
+    _assert_cost(hass, 2.0)
+
+
+async def test_cost_sensor_continues_euro_statistics(hass: HomeAssistant, recorder_mock: Recorder) -> None:
+    """Keep the old euro series and its amounts when the cost sensor switches to EUR."""
+    await hass.async_start()
+    recorder_mock.engine.echo = False
+    assert await async_setup_component(hass, "sensor", {})
+    await async_wait_recording_done(hass)
+    cost_id = "sensor.test_cost"
+    legacy_attributes = {
+        ATTR_DEVICE_CLASS: SensorDeviceClass.MONETARY,
+        ATTR_STATE_CLASS: SensorStateClass.TOTAL,
+        ATTR_UNIT_OF_MEASUREMENT: "€",
+    }
+    start = get_start_time(dt_util.utcnow()) + timedelta(minutes=5)
+    with freeze_time(start) as freezer:
+        await set_states(hass, [(cost_id, "5", legacy_attributes)])
+        freezer.move_to(start + timedelta(minutes=1))
+        await set_states(hass, [(cost_id, "7", legacy_attributes)])
+        await async_wait_recording_done(hass)
+        freezer.move_to(start + timedelta(minutes=5))
+        do_adhoc_statistics(hass, start=start)
+        await async_wait_recording_done(hass)
+
+        hass.states.async_remove(cost_id)
+        mock_restore_cache(hass, [State(cost_id, "7", {**legacy_attributes, "last_energy": "10"})])
+        hass.config.currency = "USD"
+        await _setup_cost_sensor(
+            hass,
+            {CONF_CREATE_COST_SENSOR: True},
+            {CONF_ENERGY_PRICE_SENSOR: "sensor.energy_price"},
+        )
+        assert_entity_state(hass, cost_id, attributes={ATTR_UNIT_OF_MEASUREMENT: "EUR"})
+        _assert_cost(hass, 7.0)
+        assert not await hass.async_add_executor_job(validate_statistics, hass)
+
+        freezer.move_to(start + timedelta(minutes=6))
+        await set_states(hass, [("sensor.energy_price", "0.20", {ATTR_UNIT_OF_MEASUREMENT: "€/kWh"})])
+        await set_states(hass, [("sensor.existing_energy", "20", _KWH)])
+        await async_wait_recording_done(hass)
+        freezer.move_to(start + timedelta(minutes=10))
+        do_adhoc_statistics(hass, start=start + timedelta(minutes=5))
+        await async_wait_recording_done(hass)
+
+    statistics = await hass.async_add_executor_job(
+        lambda: statistics_during_period(hass, start, statistic_ids={cost_id}, period="5minute")
+    )
+    assert [row["state"] for row in statistics[cost_id]] == [7.0, 9.0]
+    assert [row["sum"] for row in statistics[cost_id]] == [2.0, 4.0]
 
 
 @pytest.mark.parametrize(
@@ -434,7 +506,7 @@ async def test_unusable_price_sensor_defers_cost(hass: HomeAssistant, initial_pr
 
     await set_states(hass, [("sensor.existing_energy", "0", _KWH)])  # baseline
     await set_states(hass, [("sensor.existing_energy", "10", _KWH)])  # no usable price -> deferred
-    _assert_cost(hass, 0)
+    assert_entity_state(hass, "sensor.test_cost", STATE_UNKNOWN)
 
     await set_states(hass, [("sensor.energy_price", "0.30")])
     await set_states(hass, [("sensor.existing_energy", "12", _KWH)])  # +12 kWh * 0.30 (10 deferred + 2 new)
