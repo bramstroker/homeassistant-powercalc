@@ -10,8 +10,7 @@
     "power_monitoring": true,
     "connectivity": [
       "matter",
-      "thread",
-      "zigbee"
+      "thread"
     ]
   },
   "mains_voltage": 230,
