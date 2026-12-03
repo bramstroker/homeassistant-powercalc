@@ -7,6 +7,7 @@
   "discovery_by": "device",
   "device_type": "generic_iot",
   "device_specs": {
+    "rated_power": 3,
     "connectivity": [
       "wifi"
     ]
