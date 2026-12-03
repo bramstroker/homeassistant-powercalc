@@ -273,6 +273,7 @@ ATTR_SOURCE_GROUP = "source_group"
 ATTR_SOURCE_DOMAIN = "source_domain"
 
 SERVICE_ACTIVATE_PLAYBOOK = "activate_playbook"
+SERVICE_CHANGE_COST_CURRENCY = "change_cost_currency"
 SERVICE_CALIBRATE_COST = "calibrate_cost"
 SERVICE_CALIBRATE_UTILITY_METER = "calibrate_utility_meter"
 SERVICE_CALIBRATE_ENERGY = "calibrate_energy"

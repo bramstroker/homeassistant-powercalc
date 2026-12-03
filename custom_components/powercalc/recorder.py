@@ -26,10 +26,10 @@ def async_custom_equivalent_units(hass: HomeAssistant) -> dict[str, dict[str | N
 
 
 def _legacy_currency_units(code: str) -> Iterator[str]:
-    """Yield the case variants and any symbol formerly used for the currency."""
+    """Older versions recorded the price unit verbatim, including mixed-case ISO codes."""
     if code == EURO_CURRENCY_CODE:
         yield CURRENCY_EURO
     for letters in product(*[(letter.lower(), letter) for letter in code]):
         unit = "".join(letters)
-        if unit != code:
+        if unit != code and unit != "GBp":
             yield unit

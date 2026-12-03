@@ -1205,6 +1205,21 @@
       },
       "name": "Energiaérzékelő kalibrálása"
     },
+    "change_cost_currency": {
+      "name": "Költségérzékelők pénznemének módosítása",
+      "description": "Archiválja a korábbi adatokat, és új egyenleget állít be a tarifa új pénznemében.",
+      "fields": {
+        "entity_id": {
+          "name": "Költségérzékelők"
+        },
+        "currency": {
+          "name": "A tarifa új pénzneme"
+        },
+        "value": {
+          "name": "Nyitóegyenleg"
+        }
+      }
+    },
     "calibrate_cost": {
       "description": "Beállítja a költségérzékelőt egy adott pénzbeli értékre.",
       "fields": {

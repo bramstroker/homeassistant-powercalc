@@ -1205,6 +1205,21 @@
       },
       "name": "Kalibrovat senzor energie"
     },
+    "change_cost_currency": {
+      "name": "Změnit měnu nákladů",
+      "description": "Archivuje dosavadní historii a nastaví zůstatek v nové měně tarifu.",
+      "fields": {
+        "entity_id": {
+          "name": "Senzory nákladů"
+        },
+        "currency": {
+          "name": "Nová měna tarifu"
+        },
+        "value": {
+          "name": "Počáteční zůstatek"
+        }
+      }
+    },
     "calibrate_cost": {
       "description": "Nastaví senzor nákladů na zadanou peněžní hodnotu.",
       "fields": {

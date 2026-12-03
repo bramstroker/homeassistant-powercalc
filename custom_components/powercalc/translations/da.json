@@ -1205,6 +1205,21 @@
       },
       "name": "Kalibrer energisensor"
     },
+    "change_cost_currency": {
+      "name": "Skift valuta for omkostninger",
+      "description": "Arkiverer historikken og starter en saldo i takstens nye valuta.",
+      "fields": {
+        "entity_id": {
+          "name": "Omkostningssensorer"
+        },
+        "currency": {
+          "name": "Ny takstvaluta"
+        },
+        "value": {
+          "name": "Startsaldo"
+        }
+      }
+    },
     "calibrate_cost": {
       "description": "Indstiller omkostningssensoren til en given pengeværdi.",
       "fields": {

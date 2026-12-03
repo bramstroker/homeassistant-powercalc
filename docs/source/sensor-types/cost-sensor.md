@@ -250,11 +250,29 @@ the sensor as unavailable, keeps the accumulated total, and logs both currencies
 skips consumption during the conflict and resumes pricing when the source provides a
 usable price in the original currency and an energy reading is available.
 
-For a permanent change, [create a standalone cost sensor](#cost-sensor-for-an-existing-energy-sensor)
-with a new name, select the same energy sensor, and configure the new price. The
-original sensor's history stays under its existing entity ID and the new sensor starts
-a separate statistics series in the new currency. Reset and calibration set a balance
-in the currency of an available cost sensor.
+### Permanently changing currency
+
+When a tariff changes currency permanently, open **Developer tools → Actions** and
+select **Powercalc: Change cost currency**. Select the affected cost sensors and enter
+the new tariff currency (for example `EUR`). The starting balance defaults to zero.
+Both the tariff and the energy reading must be available.
+
+```yaml
+action: powercalc.change_cost_currency
+data:
+  entity_id:
+    - sensor.fridge_cost
+    - sensor.fridge_energy_daily_cost
+  currency: EUR
+  value: "0"
+```
+
+This works for standalone, device and utility meter cost sensors. Each sensor keeps its
+entity ID and its reset schedule. Powercalc starts pricing from the current meter reading.
+When Recorder is enabled, Powercalc archives the previous states and statistics under a
+separate ID. The action response lists the archive ID for each selected sensor. Historical amounts retain their
+original currency. Ordinary reset and calibration apply to an available sensor in its
+existing currency.
 
 ## Peak and off-peak tariffs
 

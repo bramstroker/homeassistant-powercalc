@@ -1205,6 +1205,21 @@
       },
       "name": "Kalibroi energia-anturi"
     },
+    "change_cost_currency": {
+      "name": "Vaihda kustannusanturien valuuttaa",
+      "description": "Arkistoi aiemmat tiedot ja aloittaa saldon tariffin uudessa valuutassa.",
+      "fields": {
+        "entity_id": {
+          "name": "Kustannusanturit"
+        },
+        "currency": {
+          "name": "Tariffin uusi valuutta"
+        },
+        "value": {
+          "name": "Alkusaldo"
+        }
+      }
+    },
     "calibrate_cost": {
       "description": "Asettaa kustannusanturin määritettyyn rahalliseen arvoon.",
       "fields": {

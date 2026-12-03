@@ -1205,6 +1205,21 @@
       },
       "name": "Calibrați senzorul de energie"
     },
+    "change_cost_currency": {
+      "name": "Schimbă moneda senzorilor de cost",
+      "description": "Arhivează istoricul și stabilește un sold în noua monedă a tarifului.",
+      "fields": {
+        "entity_id": {
+          "name": "Senzori de cost"
+        },
+        "currency": {
+          "name": "Noua monedă a tarifului"
+        },
+        "value": {
+          "name": "Sold inițial"
+        }
+      }
+    },
     "calibrate_cost": {
       "description": "Setează senzorul de cost la o anumită valoare monetară.",
       "fields": {

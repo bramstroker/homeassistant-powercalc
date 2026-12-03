@@ -1205,6 +1205,21 @@
       },
       "name": "Kalibriši senzor energije"
     },
+    "change_cost_currency": {
+      "name": "Promeni valutu senzora troškova",
+      "description": "Arhivira istoriju i postavlja stanje u novoj valuti tarife.",
+      "fields": {
+        "entity_id": {
+          "name": "Senzori troškova"
+        },
+        "currency": {
+          "name": "Nova valuta tarife"
+        },
+        "value": {
+          "name": "Početno stanje"
+        }
+      }
+    },
     "calibrate_cost": {
       "description": "Postavlja senzor troškova na zadatu novčanu vrednost.",
       "fields": {

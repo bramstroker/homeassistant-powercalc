@@ -1205,6 +1205,21 @@
       },
       "name": "Kalibrácia snímača energie"
     },
+    "change_cost_currency": {
+      "name": "Zmeniť menu nákladov",
+      "description": "Archivuje doterajšiu históriu a nastaví zostatok v novej mene tarify.",
+      "fields": {
+        "entity_id": {
+          "name": "Snímače nákladov"
+        },
+        "currency": {
+          "name": "Nová mena tarify"
+        },
+        "value": {
+          "name": "Počiatočný zostatok"
+        }
+      }
+    },
     "calibrate_cost": {
       "description": "Nastaví snímač nákladov na danú peňažnú hodnotu.",
       "fields": {

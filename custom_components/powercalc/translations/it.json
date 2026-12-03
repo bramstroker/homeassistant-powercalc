@@ -1205,6 +1205,21 @@
       },
       "name": "Calibra il sensore di energia"
     },
+    "change_cost_currency": {
+      "name": "Cambia la valuta dei sensori di costo",
+      "description": "Archivia lo storico e avvia un saldo nella nuova valuta della tariffa.",
+      "fields": {
+        "entity_id": {
+          "name": "Sensori di costo"
+        },
+        "currency": {
+          "name": "Nuova valuta della tariffa"
+        },
+        "value": {
+          "name": "Saldo iniziale"
+        }
+      }
+    },
     "calibrate_cost": {
       "description": "Imposta il sensore di costo su un determinato valore monetario.",
       "fields": {

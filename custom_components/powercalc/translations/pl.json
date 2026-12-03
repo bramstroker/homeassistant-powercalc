@@ -1205,6 +1205,21 @@
       },
       "name": "Kalibracja sensora energii"
     },
+    "change_cost_currency": {
+      "name": "Zmień walutę kosztów",
+      "description": "Archiwizuje historię i ustawia saldo w nowej walucie taryfy.",
+      "fields": {
+        "entity_id": {
+          "name": "Czujniki kosztów"
+        },
+        "currency": {
+          "name": "Nowa waluta taryfy"
+        },
+        "value": {
+          "name": "Saldo początkowe"
+        }
+      }
+    },
     "calibrate_cost": {
       "description": "Ustawia czujnik kosztów na daną wartość pieniężną.",
       "fields": {

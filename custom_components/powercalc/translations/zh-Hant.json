@@ -1205,6 +1205,21 @@
       },
       "name": "校正能源感測器"
     },
+    "change_cost_currency": {
+      "name": "變更費用感測器的貨幣",
+      "description": "封存歷史記錄，並以新費率的貨幣設定起始餘額。",
+      "fields": {
+        "entity_id": {
+          "name": "費用感測器"
+        },
+        "currency": {
+          "name": "新費率的貨幣"
+        },
+        "value": {
+          "name": "起始餘額"
+        }
+      }
+    },
     "calibrate_cost": {
       "description": "將費用感測器設為指定的金額。",
       "fields": {
