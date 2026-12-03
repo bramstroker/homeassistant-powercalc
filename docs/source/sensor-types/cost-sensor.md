@@ -136,10 +136,10 @@ in the global configuration and on a per sensor basis.
 
 ## Cost sensor for an existing energy sensor
 
-You can also create a **standalone** cost sensor for an energy sensor that was **not**
-created by Powercalc, for example an energy sensor from a smart plug or utility
-integration. In the GUI, add a new Powercalc sensor and choose **Cost sensor (from
-existing energy sensor)**, then select the energy sensor and give it a name.
+You can also create a **standalone** cost sensor for an existing energy sensor from
+Powercalc, a smart plug, or another integration. In the GUI, add a new Powercalc sensor
+and choose **Cost sensor (from existing energy sensor)**, then select the energy sensor
+and give it a name.
 
 The price comes from the [global
 configuration](../configuration/global-configuration.md), unless you fill in the
@@ -251,7 +251,11 @@ mismatch and resumes from a fresh meter reading when a usable price in the origi
 currency returns.
 
 After an upgrade, this can also happen if an older version saved a total in Home
-Assistant's currency because the price sensor started later.
+Assistant's currency because the price sensor started later. If the tariff already
+reports the correct currency, [create a standalone cost sensor](#cost-sensor-for-an-existing-energy-sensor)
+for the same energy sensor with a new entity ID to start a fresh total and statistics
+series in the tariff currency. Give the new sensor a different name and, in YAML,
+a different `unique_id` as well.
 
 ## Peak and off-peak tariffs
 
