@@ -1,0 +1,31 @@
+{
+  "name": "Gas",
+  "aliases": [
+    "Shelly Gas"
+  ],
+  "description": "Wi-Fi combustible gas sensor (LPG and CNG versions)",
+  "discovery_by": "device",
+  "device_type": "generic_iot",
+  "device_specs": {
+    "connectivity": [
+      "wifi"
+    ]
+  },
+  "calculation_strategy": "fixed",
+  "fixed_config": {
+    "power": 2.1
+  },
+  "measure_method": "manual",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_device_firmware": "1.7.6",
+  "measure_description": "LPG version (WS2CG), firmware 1.14.0, idle with no gas detected. Mean of 25 hours starting 30 minutes after power-up: 2.12 W, range 1.9-2.4 W. The first minutes after power-up read slightly higher (2.3-2.7 W) while the sensor warms up.",
+  "mains_voltage": 120,
+  "created_at": "2026-12-03T00:00:00Z",
+  "product_url": "https://kb.shelly.cloud/knowledge-base/shelly-gas",
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}
