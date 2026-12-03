@@ -683,6 +683,10 @@
       },
       "title": "需要重新為 Powercalc 設定 {name} 選擇裝置"
     },
+    "cost_currency_conflict": {
+      "title": "幣別不一致，已暫停費用計算",
+      "description": "費用感測器 `{entity_id}` 的累計金額以 {total_currency} 計價。費率使用 {price_currency}。將費率恢復為原幣別即可繼續計算。\n\n如需永久更換幣別，請為同一能源感測器建立獨立的費用感測器，並使用新的實體 ID。"
+    },
     "deprecated_platform_yaml": {
       "description": "使用 `sensor->platform` 設定感測器的方式已棄用。您需要將設定改為 `powercalc->sensors`。點擊「了解更多」以取得進一步說明。",
       "title": "Powercalc YAML 設定已搬移"

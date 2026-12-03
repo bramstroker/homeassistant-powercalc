@@ -683,6 +683,10 @@
       },
       "title": "O dispositivo da configuração do Powercalc {name} tem de ser selecionado novamente"
     },
+    "cost_currency_conflict": {
+      "title": "Cálculo de custos em pausa devido a moedas diferentes",
+      "description": "O total do sensor de custos `{entity_id}` está em {total_currency}. O preço é apresentado em {price_currency}. Reponha a moeda original do preço para retomar o cálculo.\n\nSe a alteração for permanente, crie um sensor de custos independente para o mesmo sensor de energia, com um novo ID de entidade."
+    },
     "deprecated_platform_yaml": {
       "description": "A configuração de sensores usando `sensor->platform` foi descontinuada. Deve mudar a sua configuração para `powercalc->sensors`. Clicar em 'Saber mais' para instruções mais detalhadas.",
       "title": "A configuração YAML do Powercalc foi movida"

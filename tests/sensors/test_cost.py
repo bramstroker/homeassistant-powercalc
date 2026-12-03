@@ -22,6 +22,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.entity_platform import async_get_platforms
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
@@ -623,9 +624,12 @@ async def test_recovering_utility_meter_cost_recognizes_cycle_reset(
     _assert_cost(hass, 1, cost_id)
 
 
-async def test_fixed_price_pauses_when_home_assistant_currency_changes(hass: HomeAssistant) -> None:
+async def test_fixed_price_pauses_when_home_assistant_currency_changes(
+    hass: HomeAssistant, issue_registry: ir.IssueRegistry
+) -> None:
     cost_id = "sensor.test_cost"
     energy_id = "sensor.existing_energy"
+    issue_id = f"cost_currency_conflict_{cost_id}"
     await _setup_cost_sensor(hass, {CONF_CREATE_COST_SENSOR: True}, {CONF_ENERGY_PRICE: 0.25})
     await hass.config.async_update(location_name="Updated")
     await set_states(hass, [(energy_id, "100", _KWH)])
@@ -636,14 +640,37 @@ async def test_fixed_price_pauses_when_home_assistant_currency_changes(hass: Hom
     assert_entity_state(
         hass, cost_id, attributes={ATTR_UNIT_OF_MEASUREMENT: "EUR", ATTR_PRICE_CURRENCY_CONFLICT: "USD"}
     )
+    issue = issue_registry.async_get_issue(DOMAIN, issue_id)
+    assert issue is not None
+    assert issue.severity == ir.IssueSeverity.WARNING
+    assert issue.translation_key == "cost_currency_conflict"
+    assert issue.translation_placeholders == {"entity_id": cost_id, "total_currency": "EUR", "price_currency": "USD"}
 
     # The first valid reading after the original currency returns is the new baseline.
     await set_states(hass, [(energy_id, STATE_UNAVAILABLE, _KWH)])
     await hass.config.async_update(currency="EUR")
+    await hass.async_block_till_done()
+    assert issue_registry.async_get_issue(DOMAIN, issue_id) is not None
     await set_states(hass, [(energy_id, "130", _KWH)])
     _assert_cost(hass, 2.5)
+    assert issue_registry.async_get_issue(DOMAIN, issue_id) is None
     await set_states(hass, [(energy_id, "140", _KWH)])
     _assert_cost(hass, 5)
+
+
+async def test_restored_cost_currency_issue_is_removed_with_sensor(
+    hass: HomeAssistant, issue_registry: ir.IssueRegistry
+) -> None:
+    cost_id = "sensor.test_cost"
+    issue_id = f"cost_currency_conflict_{cost_id}"
+    attributes = {ATTR_UNIT_OF_MEASUREMENT: "EUR", ATTR_PRICE_CURRENCY_CONFLICT: "USD", "last_energy": "100"}
+    mock_restore_cache(hass, [State(cost_id, "125", attributes)])
+    await _setup_cost_sensor(hass, {CONF_CREATE_COST_SENSOR: True}, {CONF_ENERGY_PRICE_SENSOR: "sensor.energy_price"})
+
+    assert issue_registry.async_get_issue(DOMAIN, issue_id) is not None
+    platform = next(platform for platform in async_get_platforms(hass, DOMAIN) if cost_id in platform.entities)
+    await platform.async_remove_entity(cost_id)
+    assert issue_registry.async_get_issue(DOMAIN, issue_id) is None
 
 
 @pytest.mark.parametrize(

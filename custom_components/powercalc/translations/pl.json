@@ -683,6 +683,10 @@
       },
       "title": "Urządzenie dla konfiguracji Powercalc {name} musi zostać wybrane ponownie"
     },
+    "cost_currency_conflict": {
+      "title": "Obliczanie kosztów wstrzymane z powodu różnicy walut",
+      "description": "Łączna kwota czujnika kosztów `{entity_id}` jest wyrażona w walucie {total_currency}. Cena jest podana w walucie {price_currency}. Przywróć pierwotną walutę ceny, aby wznowić obliczanie.\n\nW przypadku trwałej zmiany utwórz osobny czujnik kosztów dla tego samego czujnika energii z nowym identyfikatorem encji."
+    },
     "deprecated_platform_yaml": {
       "description": "Konfigurowanie czujników przy użyciu `sensor->platform` zostało uznane za przestarzałe. Musisz zmienić konfigurację na `powercalc->sensors`. Aby uzyskać dalsze instrukcje, kliknij 'Dowiedz się więcej'.",
       "title": "Konfiguracja Powercalc w trybie YAML została zmieniona (breaking change)"

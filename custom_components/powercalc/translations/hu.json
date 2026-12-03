@@ -683,6 +683,10 @@
       },
       "title": "A(z) {name} Powercalc-konfiguráció eszközét újra ki kell választani"
     },
+    "cost_currency_conflict": {
+      "title": "A költségszámítás eltérő pénznemek miatt szünetel",
+      "description": "A(z) `{entity_id}` költségérzékelő összesített értékének pénzneme {total_currency}. Az ár pénzneme {price_currency}. A számítás folytatásához állítsa vissza az ár eredeti pénznemét.\n\nTartós váltás esetén hozzon létre külön költségérzékelőt ugyanahhoz az energiaérzékelőhöz, új entitásazonosítóval."
+    },
     "deprecated_platform_yaml": {
       "description": "Az érzékelők „sensor->platform” alatti beállítása elavult. Helyezze át a konfigurációt a „powercalc->sensors” alá. További útmutatásért kattintson a További információ lehetőségre.",
       "title": "A Powercalc YAML-konfigurációja áthelyezésre került"

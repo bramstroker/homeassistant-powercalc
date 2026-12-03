@@ -252,10 +252,11 @@ If the tariff sensor reports cents, use a price sensor that converts the amount 
 the major currency unit, for example from `20 ct/kWh` to `0.20 EUR/kWh`.
 
 If a tariff reports a different currency from the existing total, the cost sensor
-keeps displaying its total and logs the mismatch. It skips consumption during the
-mismatch and resumes from a fresh meter reading when a usable price in the original
-currency returns. This also applies if the price is unavailable but its unit still
-specifies a different currency.
+keeps displaying its total and shows a warning under **Settings > System > Repairs**.
+It skips consumption during the mismatch and resumes from a fresh meter reading when
+a usable price in the original currency returns. The warning then clears automatically.
+This also applies if the price is unavailable but its unit still specifies a different
+currency.
 
 After an upgrade, this can also happen if an older version saved a total in Home
 Assistant's currency because the price sensor started later. If the tariff already

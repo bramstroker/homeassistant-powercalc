@@ -683,6 +683,10 @@
       },
       "title": "Powercalc-määrityksen {name} laite on valittava uudelleen"
     },
+    "cost_currency_conflict": {
+      "title": "Kustannuslaskenta keskeytetty valuuttaeron vuoksi",
+      "description": "Kustannusanturin `{entity_id}` kokonaissumma on valuutassa {total_currency}. Hinta on valuutassa {price_currency}. Palauta hinnan alkuperäinen valuutta, jotta laskenta jatkuu.\n\nJos muutos on pysyvä, luo samalle energia-anturille erillinen kustannusanturi uudella entiteettitunnuksella."
+    },
     "deprecated_platform_yaml": {
       "description": "Anturien määrittäminen kohdassa \"sensor->platform\" on vanhentunut. Siirrä määritys kohtaan \"Powercalc->sensors\". Napsauta Lisätietoja nähdäksesi lisäohjeet.",
       "title": "Powercalc YAML -määritys on siirtynyt"

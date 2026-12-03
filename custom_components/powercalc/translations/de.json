@@ -683,6 +683,10 @@
       },
       "title": "Das Gerät für die Powercalc-Konfiguration {name} muss erneut ausgewählt werden"
     },
+    "cost_currency_conflict": {
+      "title": "Kostenberechnung wegen unterschiedlicher Währungen pausiert",
+      "description": "Die Gesamtsumme des Kostensensors `{entity_id}` lautet auf {total_currency}. Der Preis ist in {price_currency} angegeben. Stelle die ursprüngliche Währung des Preises wieder her, um die Berechnung fortzusetzen.\n\nErstelle bei einem dauerhaften Wechsel einen eigenständigen Kostensensor für denselben Energiesensor mit einer neuen Entitäts-ID."
+    },
     "deprecated_platform_yaml": {
       "description": "Das Konfigurieren von Sensoren mit `sensor->platform` ist veraltet. Sie müssen Ihre Konfiguration auf `powercalc->sensors` umstellen. Klicken Sie auf 'Mehr erfahren' für weitere Anweisungen.",
       "title": "Powercalc YAML Konfiguration wurde verschoben"

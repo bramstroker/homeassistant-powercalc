@@ -2,6 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
+from functools import partial
 import logging
 
 from homeassistant.components.sensor import ATTR_LAST_RESET, SensorDeviceClass, SensorEntity, SensorStateClass
@@ -16,6 +17,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType
@@ -294,6 +296,8 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
 
         await self._async_restore_total()
         self._update_price(self._read_price_state())
+        self._update_currency_issue()
+        self.async_on_remove(partial(ir.async_delete_issue, self.hass, DOMAIN, self._currency_issue_id))
         self.async_on_remove(self.hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, self._handle_config_change))
 
         if self._price_entity_id is not None:
@@ -404,6 +408,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         if self._conflicting_currency == currency:
             return False
         self._conflicting_currency = currency
+        self._update_currency_issue()
         _LOGGER.warning(
             "%s: Cost calculation paused because price currency %s differs from total currency %s",
             self.entity_id,
@@ -411,6 +416,34 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
             total_currency,
         )
         return True
+
+    @property
+    def _currency_issue_id(self) -> str:
+        return f"cost_currency_conflict_{self.entity_id}"
+
+    @callback
+    def _update_currency_issue(self) -> None:
+        price_currency = self._conflicting_currency
+        if price_currency is None:
+            ir.async_delete_issue(self.hass, DOMAIN, self._currency_issue_id)
+            return
+
+        total_currency = self.native_unit_of_measurement
+        assert total_currency is not None
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            self._currency_issue_id,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="cost_currency_conflict",
+            translation_placeholders={
+                "entity_id": self.entity_id,
+                "total_currency": total_currency,
+                "price_currency": price_currency,
+            },
+            learn_more_url="https://docs.powercalc.nl/sensor-types/cost-sensor/#how-the-cost-is-calculated",
+        )
 
     def equivalent_currency_units(self) -> dict[str | None, str]:
         """Return the tariff and Recorder units that represent the same amounts as this sensor."""
@@ -442,6 +475,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         conflict_cleared = skipping_cost and price is not None
         if conflict_cleared:
             self._conflicting_currency = None
+            self._update_currency_issue()
 
         if self._last_energy is None:
             self._last_energy = new_energy
