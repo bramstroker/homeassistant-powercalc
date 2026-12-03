@@ -25,6 +25,33 @@ Select `Group` -> `Custom` and follow the instructions.
 
     Currently sensors registering negative energy values are not supported in groups.
 
+### Energy history
+
+With Recorder enabled, **Energy history** is available for new Custom groups
+that sum energy sensors.
+
+- **Combine member history** combines the hourly energy statistics of the selected
+  members.
+- **Replace a meter** combines the history of one archived meter
+  with that of one current meter. Select the old statistic even if its entity
+  has been removed. Choose the hour when the new meter took over. The archived
+  meter contributes up to that hour and the current meter contributes from that
+  hour onward.
+
+The preview shows the sources, the import period, the resulting total and any
+gaps PowerCalc detected. The new group energy sensor starts at the previewed
+total and adds new consumption as its members update. Use this sensor for
+automations.
+
+In the Energy dashboard, select the statistic whose name ends in **(PowerCalc)**.
+It has its own `powercalc:` statistic ID. It contains the imported history and
+the group's subsequent consumption, both at hourly resolution. New consumption
+appears after the hour closes. If Recorder cannot save a batch, PowerCalc retries
+it automatically.
+
+PowerCalc can replay readings while they are still in Recorder. If the readings
+were purged, the hourly series can have gaps.
+
 ## Create group with YAML
 
 You can combine the `entities` option and `create_group` to group individual power sensors into a group.

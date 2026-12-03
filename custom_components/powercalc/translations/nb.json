@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "LUT-profilen støtter ikke én av fargemodusene til lyset ditt. Se loggen for mer informasjon",
       "lut_wrong_domain": "Bare entiteter i light-domenet kan bruke LUT-modus",
       "playbook_mandatory": "Du må oppgi minst én playbook",
-      "unknown": "Ukjent feil oppstod. Se loggen for mer informasjon"
+      "unknown": "Ukjent feil oppstod. Se loggen for mer informasjon",
+      "history_unavailable": "Energihistorikk krever Recorder og en gruppe som summerer energisensorer.",
+      "history_no_data": "Det finnes ingen brukbar statistikk for dette valget."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Tving energiberegning",
               "group_energy_start_at_zero": "Start på null",
               "create_energy_sensor": "Opprett energisensor",
-              "create_utility_meters": "Opprett forbruksmålere"
+              "create_utility_meters": "Opprett forbruksmålere",
+              "history_mode": "Energihistorikk"
             },
             "data_description": {
               "device": "Legg til gruppeentitetene Powercalc oppretter, på en eksisterende enhet",
@@ -593,6 +596,21 @@
         "title": "WLED-konfigurasjon",
         "data_description": {
           "current_entity": "Velg eventuelt en sensor som oppgir beregnet strøm i mA. Bare nødvendig når Powercalc ikke finner WLED-sensoren for beregnet strøm automatisk, for eksempel når lysstyrkebegrenseren er konfigurert per utgang."
+        }
+      },
+      "group_history": {
+        "title": "Energihistorikk",
+        "data": {
+          "archived_statistic": "Statistikk for den forrige måleren",
+          "switch_time": "Tidspunkt for målerbytte (hel time)",
+          "import_history": "Importer energihistorikk"
+        }
+      },
+      "group_history_preview": {
+        "title": "Se gjennom energihistorikken",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nKilder med hull: {gaps}\n\nVelg timestatistikken med navn som slutter på (PowerCalc) i energipanelet.",
+        "data": {
+          "import_history": "Importer energihistorikk"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Fast verdi",
         "power_template": "Mal",
         "states_power": "Tilstandseffektkartlegging"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "Slå sammen medlemmenes historikk",
+        "replacement": "Bytt en måler"
       }
     }
   },

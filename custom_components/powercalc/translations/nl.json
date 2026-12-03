@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "Het LUT profiel ondersteund 1 van de kleur modes van je lamp niet. Bekijk de logs voor uitgebreide informatie",
       "lut_wrong_domain": "Alleen lamp entiteiten kunnen de LUT mode gebruiken",
       "playbook_mandatory": "Je moet minimaal één playbook definiëren",
-      "unknown": "Onbekende fout opgetreden, bekijk de logs voor extra informatie"
+      "unknown": "Onbekende fout opgetreden, bekijk de logs voor extra informatie",
+      "history_unavailable": "Energiehistorie vereist Recorder en een groep die energiesensoren optelt.",
+      "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Forceer berekenen energie",
               "group_energy_start_at_zero": "Start op nul",
               "create_energy_sensor": "Energiesensoren aanmaken",
-              "create_utility_meters": "Utiliteit meters aanmaken"
+              "create_utility_meters": "Utiliteit meters aanmaken",
+              "history_mode": "Energiehistorie"
             },
             "data_description": {
               "device": "Powercalc-groepsentiteiten toevoegen aan bestaand apparaat",
@@ -593,6 +596,21 @@
         "title": "WLED configuratie",
         "data_description": {
           "current_entity": "Selecteer optioneel een sensor die de geschatte stroom in mA levert. Alleen nodig wanneer Powercalc de WLED-sensor voor geschatte stroom niet automatisch kan vinden, bijvoorbeeld wanneer de helderheidsbegrenzer per uitgang is geconfigureerd."
+        }
+      },
+      "group_history": {
+        "title": "Energiehistorie",
+        "data": {
+          "archived_statistic": "Statistiek van de oude meter",
+          "switch_time": "Tijdstip meterwissel (heel uur)",
+          "import_history": "Energiehistorie importeren"
+        }
+      },
+      "group_history_preview": {
+        "title": "Energiehistorie controleren",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nBronnen met gaten: {gaps}\n\nKies in het Energiedashboard de uurstatistiek waarvan de naam eindigt op (PowerCalc).",
+        "data": {
+          "import_history": "Energiehistorie importeren"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Power",
         "power_template": "Sjabloon",
         "states_power": "Statuskoppeling"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "Historie van groepsleden combineren",
+        "replacement": "Een meter vervangen"
       }
     }
   },

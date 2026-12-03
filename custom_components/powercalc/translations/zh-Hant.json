@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "LUT 設定檔不支援您燈具的其中一種色彩模式。詳細資訊請查看日誌",
       "lut_wrong_domain": "只有燈光實體可以使用 LUT 模式",
       "playbook_mandatory": "您至少需要指定一個劇本",
-      "unknown": "發生未知錯誤，詳細資訊請查看日誌"
+      "unknown": "發生未知錯誤，詳細資訊請查看日誌",
+      "history_unavailable": "能源歷史需要 Recorder，以及一個加總能源感測器的群組。",
+      "history_no_data": "此選擇沒有可用的統計資料。"
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "強制計算能源",
               "group_energy_start_at_zero": "從零開始",
               "create_energy_sensor": "建立能源感測器",
-              "create_utility_meters": "建立功耗表"
+              "create_utility_meters": "建立功耗表",
+              "history_mode": "能源歷史"
             },
             "data_description": {
               "device": "將 powercalc 建立的群組實體加入現有裝置",
@@ -593,6 +596,21 @@
         "title": "WLED 設定",
         "data_description": {
           "current_entity": "可選擇提供預估電流（mA）的感測器。只有在 Powercalc 無法自動找到 WLED 預估電流感測器時才需要，例如亮度限制器是依各輸出個別設定的情況。"
+        }
+      },
+      "group_history": {
+        "title": "能源歷史",
+        "data": {
+          "archived_statistic": "舊電表統計",
+          "switch_time": "電表更換時間（整點）",
+          "import_history": "匯入能源歷史"
+        }
+      },
+      "group_history_preview": {
+        "title": "檢查能源歷史",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\n有資料缺漏的來源: {gaps}\n\n在能源儀表板中選擇名稱以 (PowerCalc) 結尾的每小時統計資料。",
+        "data": {
+          "import_history": "匯入能源歷史"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "固定值",
         "power_template": "模板",
         "states_power": "狀態對應"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "合併成員歷史",
+        "replacement": "更換電表"
       }
     }
   },

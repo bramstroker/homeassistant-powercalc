@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "El perfil de tabla de búsqueda (LUT) no soporta uno de los modos de color de tu luz. Observa los registros para más información",
       "lut_wrong_domain": "Solo entidades de luz pueden usar el modo tabla de búsqueda (LUT)",
       "playbook_mandatory": "Tienes que especificar al menos una reproducción",
-      "unknown": "Ha ocurrido un error desconocido, por favor, observa los registros para información adicional"
+      "unknown": "Ha ocurrido un error desconocido, por favor, observa los registros para información adicional",
+      "history_unavailable": "El historial de energía requiere Recorder y un grupo que sume sensores de energía.",
+      "history_no_data": "No hay estadísticas utilizables para esta selección."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Forzar cálculo de energía",
               "group_energy_start_at_zero": "Comenzar en cero",
               "create_energy_sensor": "Crear sensor de energía",
-              "create_utility_meters": "Crear contadores eléctricos"
+              "create_utility_meters": "Crear contadores eléctricos",
+              "history_mode": "Historial de energía"
             },
             "data_description": {
               "device": "Añadir las entidades de grupo que powercalc crea a un dispositivo existente",
@@ -593,6 +596,21 @@
         "title": "Configuración WLED",
         "data_description": {
           "current_entity": "Selecciona opcionalmente un sensor que proporcione la corriente estimada en mA. Solo es necesario cuando Powercalc no puede encontrar automáticamente el sensor de corriente estimada de WLED, por ejemplo, cuando el limitador de brillo está configurado por salida."
+        }
+      },
+      "group_history": {
+        "title": "Historial de energía",
+        "data": {
+          "archived_statistic": "Estadística del contador anterior",
+          "switch_time": "Hora del cambio de contador (en punto)",
+          "import_history": "Importar el historial de energía"
+        }
+      },
+      "group_history_preview": {
+        "title": "Revisar el historial de energía",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nFuentes con lagunas: {gaps}\n\nEn el panel de Energía, selecciona la estadística por hora cuyo nombre termina en (PowerCalc).",
+        "data": {
+          "import_history": "Importar el historial de energía"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Valor fijo",
         "power_template": "Plantilla",
         "states_power": "Mapeo de estados"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "Combinar el historial de los miembros",
+        "replacement": "Sustituir un contador"
       }
     }
   },

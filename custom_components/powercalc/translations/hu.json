@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "A LUT-profil nem támogatja a lámpa egyik színmódját. További információért tekintse meg a naplókat",
       "lut_wrong_domain": "LUT-módot csak light entitások használhatnak",
       "playbook_mandatory": "Adjon meg legalább egy playbookot",
-      "unknown": "Ismeretlen hiba történt. További információért tekintse meg a naplókat"
+      "unknown": "Ismeretlen hiba történt. További információért tekintse meg a naplókat",
+      "history_unavailable": "Az energiaelőzményekhez a Recorder és egy energiaérzékelőket összegző csoport szükséges.",
+      "history_no_data": "Ehhez a kiválasztáshoz nincs használható statisztika."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Energia kiszámításának kényszerítése",
               "group_energy_start_at_zero": "Indítás nulláról",
               "create_energy_sensor": "Energiaérzékelő létrehozása",
-              "create_utility_meters": "Közüzemi mérők létrehozása"
+              "create_utility_meters": "Közüzemi mérők létrehozása",
+              "history_mode": "Energiaelőzmények"
             },
             "data_description": {
               "device": "Adja hozzá a Powercalc által létrehozott csoportentitásokat egy meglévő eszközhöz",
@@ -593,6 +596,21 @@
         "title": "WLED beállításai",
         "data_description": {
           "current_entity": "Opcionálisan válasszon egy, az áram becsült értékét mA-ben biztosító érzékelőt. Csak akkor szükséges, ha a Powercalc nem találja meg automatikusan a WLED becsültáram-érzékelőjét, például ha a fényerőkorlátozó kimenetenként van beállítva."
+        }
+      },
+      "group_history": {
+        "title": "Energiaelőzmények",
+        "data": {
+          "archived_statistic": "Az előző mérő statisztikája",
+          "switch_time": "A mérőcsere időpontja (egész óra)",
+          "import_history": "Energiaelőzmények importálása"
+        }
+      },
+      "group_history_preview": {
+        "title": "Az energiaelőzmények ellenőrzése",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nHiányos források: {gaps}\n\nAz Energia irányítópulton válassza azt az óránkénti statisztikát, amelynek neve (PowerCalc) végződésű.",
+        "data": {
+          "import_history": "Energiaelőzmények importálása"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Rögzített érték",
         "power_template": "Sablon",
         "states_power": "Állapottérképezés"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "A tagok előzményeinek egyesítése",
+        "replacement": "Mérő cseréje"
       }
     }
   },

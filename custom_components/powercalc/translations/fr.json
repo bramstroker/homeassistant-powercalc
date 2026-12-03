@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "Le profil LUT ne prend pas en charge l'un des modes de couleur de votre lumière. Voir les journaux pour plus d'informations",
       "lut_wrong_domain": "Seules les entités lumineuses peuvent utiliser le mode LUT",
       "playbook_mandatory": "Vous devez spécifier au moins un playbook",
-      "unknown": "Une erreur inconnue s'est produite, veuillez consulter les journaux pour plus d'informations"
+      "unknown": "Une erreur inconnue s'est produite, veuillez consulter les journaux pour plus d'informations",
+      "history_unavailable": "L’historique énergétique requiert Recorder et un groupe qui additionne des capteurs d’énergie.",
+      "history_no_data": "Aucune statistique exploitable pour cette sélection."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Forcer le calcul de l'énergie",
               "group_energy_start_at_zero": "Commencer à zéro",
               "create_energy_sensor": "Créer un capteur d'énergie",
-              "create_utility_meters": "Créer des compteurs d'électricité"
+              "create_utility_meters": "Créer des compteurs d'électricité",
+              "history_mode": "Historique énergétique"
             },
             "data_description": {
               "device": "Ajouter les entités de groupe créées par Powercalc à un appareil existant",
@@ -593,6 +596,21 @@
         "title": "Configuration WLED",
         "data_description": {
           "current_entity": "Sélectionnez éventuellement un capteur fournissant le courant estimé en mA. Nécessaire uniquement lorsque Powercalc ne peut pas trouver automatiquement le capteur de courant estimé WLED, par exemple lorsque le limiteur de luminosité est configuré par sortie."
+        }
+      },
+      "group_history": {
+        "title": "Historique énergétique",
+        "data": {
+          "archived_statistic": "Statistique de l’ancien compteur",
+          "switch_time": "Heure de remplacement du compteur (heure pleine)",
+          "import_history": "Importer l’historique énergétique"
+        }
+      },
+      "group_history_preview": {
+        "title": "Vérifier l’historique énergétique",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nSources avec des données manquantes: {gaps}\n\nDans le tableau de bord Énergie, sélectionnez la statistique horaire dont le nom se termine par (PowerCalc).",
+        "data": {
+          "import_history": "Importer l’historique énergétique"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Puissance",
         "power_template": "Modèle",
         "states_power": "Correspondance des états"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "Combiner les historiques des membres",
+        "replacement": "Remplacer un compteur"
       }
     }
   },

@@ -1,11 +1,14 @@
 from abc import abstractmethod
-from collections.abc import Callable
+from asyncio import CancelledError, Task, timeout
+from collections.abc import Callable, Mapping
+from contextlib import suppress
 from datetime import datetime, timedelta
 from decimal import Decimal
 import logging
 import time
 from typing import Any
 
+from homeassistant.components.recorder import get_instance
 from homeassistant.components.sensor import (
     DOMAIN as SENSOR_DOMAIN,
     RestoreSensor,
@@ -42,11 +45,13 @@ from homeassistant.helpers.event import (
     async_call_later,
     async_track_state_change_event,
     async_track_time_interval,
+    async_track_utc_time_change,
 )
 from homeassistant.helpers.json import JSONEncoder
 from homeassistant.helpers.singleton import singleton
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
 
 from custom_components.powercalc.analytics.analytics import collect_analytics
 from custom_components.powercalc.const import (
@@ -68,6 +73,7 @@ from custom_components.powercalc.const import (
     CONF_GROUP_ENERGY_ENTITIES,
     CONF_GROUP_ENERGY_START_AT_ZERO,
     CONF_GROUP_ENERGY_UPDATE_INTERVAL,
+    CONF_GROUP_HISTORY_IMPORT_ID,
     CONF_GROUP_MEMBER_DEVICES,
     CONF_GROUP_MEMBER_SENSORS,
     CONF_GROUP_POWER_ENTITIES,
@@ -115,6 +121,18 @@ from custom_components.powercalc.sensors.abstract import (
 )
 from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEnergySensor, VirtualStandbyEnergySensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
+from custom_components.powercalc.sensors.group.history import (
+    BEFORE_FIRST_READING,
+    HistoryData,
+    LiveHistory,
+    MeterReading,
+    async_export_statistics,
+    async_read_missed_states,
+    async_save_history,
+    history_statistic_id,
+    history_store,
+    recorder_is_loaded,
+)
 from custom_components.powercalc.sensors.power import PowerSensor
 from custom_components.powercalc.unit import (
     ENERGY_UNIT_PREFIX_MAPPING,
@@ -251,13 +269,17 @@ async def build_entity_include_filter(
     entry: ConfigEntry,
 ) -> EntityFilter:
     """Build and cache the entity filter based on the entry data."""
+    return _build_entity_include_filter(hass, entry.data)
+
+
+def _build_entity_include_filter(hass: HomeAssistant, config: Mapping[str, Any]) -> EntityFilter:
     filters: list[EntityFilter] = []
-    if CONF_AREA in entry.data:
-        filters.append(AreaFilter(hass, entry.data[CONF_AREA]))
-    if CONF_FLOOR in entry.data:
-        filters.append(FloorFilter(hass, entry.data[CONF_FLOOR]))
-    if CONF_GROUP_MEMBER_DEVICES in entry.data:
-        filters.append(DeviceFilter(set(entry.data[CONF_GROUP_MEMBER_DEVICES])))
+    if CONF_AREA in config:
+        filters.append(AreaFilter(hass, config[CONF_AREA]))
+    if CONF_FLOOR in config:
+        filters.append(FloorFilter(hass, config[CONF_FLOOR]))
+    if CONF_GROUP_MEMBER_DEVICES in config:
+        filters.append(DeviceFilter(set(config[CONF_GROUP_MEMBER_DEVICES])))
     return CompositeFilter(filters, FilterOperator.OR)
 
 
@@ -284,22 +306,39 @@ async def resolve_entity_ids_recursively(
         return resolved_ids
     seen_entry_ids.add(entry.entry_id)
 
-    _add_member_entry_ids(hass, entry, device_class, resolved_ids)
-    _add_specified_sensors(entry, device_class, resolved_ids)
-    await _add_include_based_sensors(hass, entry, device_class, resolved_ids)
-    await _add_subgroup_entities(hass, entry, device_class, resolved_ids, seen_entry_ids)
+    await resolve_group_members(hass, entry.data, device_class, resolved_ids, seen_entry_ids, entry)
+    return resolved_ids
 
+
+async def resolve_group_members(
+    hass: HomeAssistant,
+    config: Mapping[str, Any],
+    device_class: SensorDeviceClass,
+    resolved_ids: set[str] | None = None,
+    seen_entry_ids: set[str] | None = None,
+    entry: ConfigEntry | None = None,
+) -> set[str]:
+    """Resolve the same group members for setup and for a pre-creation preview."""
+    if resolved_ids is None:
+        resolved_ids = set()
+    if seen_entry_ids is None:
+        seen_entry_ids = set()
+
+    _add_member_entry_ids(hass, config, device_class, resolved_ids)
+    _add_specified_sensors(config, device_class, resolved_ids)
+    await _add_include_based_sensors(hass, config, device_class, resolved_ids, entry)
+    await _add_subgroup_entities(hass, config, device_class, resolved_ids, seen_entry_ids)
     return resolved_ids
 
 
 def _add_member_entry_ids(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    config: Mapping[str, Any],
     device_class: SensorDeviceClass,
     resolved_ids: set[str],
 ) -> None:
     """Add power/energy sensors from the group member entries."""
-    member_entry_ids = entry.data.get(CONF_GROUP_MEMBER_SENSORS) or []
+    member_entry_ids = config.get(CONF_GROUP_MEMBER_SENSORS) or []
     for member_entry_id in member_entry_ids:
         member_entry = hass.config_entries.async_get_entry(member_entry_id)
         if member_entry is None:
@@ -317,43 +356,39 @@ def _resolve_key_based_on_device_class(member_entry: ConfigEntry, device_class: 
     return ENTRY_DATA_POWER_ENTITY if device_class == SensorDeviceClass.POWER else ENTRY_DATA_ENERGY_ENTITY
 
 
-def _add_specified_sensors(entry: ConfigEntry, device_class: SensorDeviceClass, resolved_ids: set[str]) -> None:
+def _add_specified_sensors(config: Mapping[str, Any], device_class: SensorDeviceClass, resolved_ids: set[str]) -> None:
     """Add additional power/energy sensors specified by the user."""
     conf_key = CONF_GROUP_POWER_ENTITIES if device_class == SensorDeviceClass.POWER else CONF_GROUP_ENERGY_ENTITIES
-    resolved_ids.update(entry.data.get(conf_key) or [])
+    resolved_ids.update(config.get(conf_key) or [])
 
 
 async def _add_include_based_sensors(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    config: Mapping[str, Any],
     device_class: SensorDeviceClass,
     resolved_ids: set[str],
+    entry: ConfigEntry | None,
 ) -> None:
     """Add entities from the defined areas, devices and floors."""
-    if all(k not in entry.data for k in (CONF_AREA, CONF_FLOOR, CONF_GROUP_MEMBER_DEVICES)):
+    if all(key not in config for key in (CONF_AREA, CONF_FLOOR, CONF_GROUP_MEMBER_DEVICES)):
         return
 
-    result = await find_entities(
-        hass,
-        await build_entity_include_filter(hass, entry),
-        bool(entry.data.get(CONF_INCLUDE_NON_POWERCALC_SENSORS)),
+    entity_filter = (
+        await build_entity_include_filter(hass, entry) if entry else _build_entity_include_filter(hass, config)
     )
+    result = await find_entities(hass, entity_filter, bool(config.get(CONF_INCLUDE_NON_POWERCALC_SENSORS)))
     resolved_ids.update(filter_entity_list_by_class(result.resolved, device_class))
 
 
 async def _add_subgroup_entities(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    config: Mapping[str, Any],
     device_class: SensorDeviceClass,
     resolved_ids: set[str],
     seen_entry_ids: set[str],
 ) -> None:
     """Recursively add entities from subgroups."""
-    subgroups = entry.data.get(CONF_SUB_GROUPS)
-    if not subgroups:
-        return
-
-    for subgroup_entry_id in subgroups:
+    for subgroup_entry_id in config.get(CONF_SUB_GROUPS) or []:
         subgroup_entry = hass.config_entries.async_get_entry(subgroup_entry_id)
         if subgroup_entry is None:
             _LOGGER.error("Subgroup config entry not found: %s", subgroup_entry_id)
@@ -422,7 +457,7 @@ def create_grouped_energy_sensor(
         should_create_riemann = True
     if group_type == GroupType.DOMAIN and sensor_config.get(CONF_DOMAIN) == "all":
         should_create_riemann = False
-    if power_sensor and should_create_riemann:
+    if power_sensor and should_create_riemann and not sensor_config.get(CONF_GROUP_HISTORY_IMPORT_ID):
         return VirtualEnergySensor(
             hass=hass,
             source_entity=power_sensor.entity_id,
@@ -434,7 +469,10 @@ def create_grouped_energy_sensor(
             unit_prefix=sensor_config.get(CONF_ENERGY_SENSOR_UNIT_PREFIX, UnitPrefix.NONE),
         )
 
-    return GroupedEnergySensor(
+    sensor_class = (
+        HistoricalGroupedEnergySensor if sensor_config.get(CONF_GROUP_HISTORY_IMPORT_ID) else GroupedEnergySensor
+    )
+    return sensor_class(
         hass=hass,
         name=name,
         entities=energy_sensor_ids,
@@ -609,7 +647,7 @@ class GroupedSensor(BaseEntity, SensorEntity):
         """Set the new state and update the entity."""
         if state == STATE_UNAVAILABLE or not isinstance(state, Decimal):
             self._attr_available = self._ignore_unavailable_state
-            self.async_write_ha_state()
+            self._publish_group_state()
             return
 
         self._attr_available = True
@@ -626,7 +664,7 @@ class GroupedSensor(BaseEntity, SensorEntity):
             def _update_interval_callback(now: datetime) -> None:
                 self._update_interval_exceeded_callback = None
                 self._last_update_time = time.time()
-                self.async_write_ha_state()
+                self._publish_group_state()
 
             self._update_interval_exceeded_callback = async_call_later(
                 self.hass,
@@ -637,6 +675,10 @@ class GroupedSensor(BaseEntity, SensorEntity):
 
         self._cancel_update_interval_exceeded_callback()
         self._last_update_time = current_time
+        self._publish_group_state()
+
+    @callback
+    def _publish_group_state(self) -> None:
         self.async_write_ha_state()
 
     def _should_throttle(self, current_time: float) -> bool:
@@ -941,6 +983,230 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
             self.entity_id,
             self._attr_native_value,
         )
+
+
+class HistoricalGroupedEnergySensor(GroupedEnergySensor):
+    """Continue the live group total and export closed hours to an external statistic."""
+
+    _attr_available = False
+
+    async def async_added_to_hass(self) -> None:
+        import_id = str(self._sensor_config[CONF_GROUP_HISTORY_IMPORT_ID])
+        self._statistic_id = history_statistic_id(import_id)
+        self._history_store = history_store(self.hass, import_id)
+        self._history_data: HistoryData | None = None
+        self._live_history: LiveHistory | None = None
+        self._activation_task: Task[None] | None = None
+        self._publish_task: Task[None] | None = None
+        self._export_task: Task[None] | None = None
+        self._publish_pending = False
+        self._state_write_pending = False
+        self._export_requested = False
+        self._removing = False
+        self._history_loaded = False
+        self._catching_up: list[State] | None = None
+        self._prev_state_store = await PreviousStateStore.async_get_instance(self.hass)
+        await GroupedSensor.async_added_to_hass(self)
+        self._attr_extra_state_attributes = {
+            **(self._attr_extra_state_attributes or {}),
+            "energy_statistic_id": self._statistic_id,
+        }
+
+    async def async_will_remove_from_hass(self) -> None:
+        self._removing = True
+        for task in (self._activation_task, self._export_task):
+            if task and not task.done():
+                task.cancel()
+                with suppress(CancelledError):
+                    await task
+        if self._publish_task and not self._publish_task.done():
+            await self._publish_task
+        if self._history_loaded and not self.hass.is_stopping:
+            self._publish_pending = True
+            await self._async_publish_checkpoint()
+        await super().async_will_remove_from_hass()
+
+    async def on_start(self, _: HomeAssistant) -> None:
+        self._activation_task = self.hass.async_create_background_task(
+            self._async_activate_history(),
+            f"Initialize energy history for {self.entity_id}",
+        )
+
+    async def _async_activate_history(self) -> None:
+        try:
+            await self._async_load_history()
+            await self._async_catch_up()
+        except (HomeAssistantError, TimeoutError) as err:
+            _LOGGER.warning("Could not resume energy history for %s: %s", self.entity_id, err)
+            return
+        self._history_loaded = True
+        self.async_on_remove(
+            async_track_utc_time_change(self.hass, self._request_export, minute=range(0, 60, 5), second=10)
+        )
+
+    async def _async_load_history(self) -> None:
+        data = await self._history_store.async_load()
+        if data is None or not recorder_is_loaded(self.hass):
+            raise HomeAssistantError("The energy history checkpoint or Recorder is unavailable")
+        self._history_data = data
+        self._attr_native_unit_of_measurement = data["unit"]
+        self._live_history = LiveHistory(
+            unit=data["unit"],
+            total=Decimal(data["total"]),
+            readings={
+                entity_id: MeterReading.load(value)
+                for entity_id, value in data["readings"].items()
+                if entity_id in self.entities
+            },
+            hour=datetime.fromisoformat(data["hour"]),
+            pending={start: Decimal(total) for start, total in data["pending"].items()},
+            display_offset=Decimal(data["display_offset"]),
+        )
+
+    async def _async_catch_up(self) -> None:
+        assert self._live_history is not None
+        live = self._live_history
+        self._catching_up = []
+        unsubscribe = async_track_state_change_event(self.hass, self.entities, self.on_state_change)
+        try:
+            missed = await self._async_replay_retained_states()
+        except HomeAssistantError, TimeoutError, CancelledError:
+            unsubscribe()
+            self._catching_up = None
+            raise
+        self.async_on_remove(unsubscribe)
+
+        for state in sorted([*missed, *self._catching_up], key=lambda state: state.last_updated):
+            live.apply_state(state)
+        self._catching_up = None
+        self._native_value_exact = live.total + live.display_offset
+        await self.initial_update()
+        self._request_export(dt_util.utcnow())
+
+    async def _async_replay_retained_states(self) -> list[State]:
+        assert self._live_history is not None
+        assert self._history_data is not None
+        live = self._live_history
+        stop = dt_util.utcnow()
+        retained_since = stop - timedelta(days=get_instance(self.hass).keep_days)
+        replay_members = self.entities & (set(live.readings) | set(self._history_data["members"]))
+        if not replay_members:
+            return []
+
+        if live.hour < retained_since:
+            _LOGGER.warning("Some meter states for %s are older than Recorder retention", self.entity_id)
+            live.hour = retained_since.replace(minute=0, second=0, microsecond=0)
+            live.readings.clear()
+        start = max(live.hour - BEFORE_FIRST_READING, retained_since)
+        async with timeout(60):
+            return await async_read_missed_states(self.hass, replay_members, start, stop)
+
+    @callback
+    def _request_export(self, now: datetime) -> None:
+        assert self._live_history is not None
+        self._live_history.close_hours(now)
+        if self._live_history.pending:
+            _LOGGER.debug(
+                "%s: Queued %s hourly statistics through %s",
+                self.entity_id,
+                len(self._live_history.pending),
+                self._live_history.hour,
+            )
+            self._export_requested = True
+            self._queue_checkpoint()
+
+    @callback
+    def on_state_change(self, event: Event[EventStateChangedData]) -> None:
+        if self._catching_up is not None:
+            if state := event.data["new_state"]:
+                self._catching_up.append(state)
+            return
+        super().on_state_change(event)
+
+    def calculate_delta(self, state: State) -> Decimal:
+        assert self._live_history is not None
+        before = self._live_history.total
+        self._live_history.apply_state(state)
+        return self._live_history.total - before
+
+    def _set_native_value(self, value: Decimal, write_state: bool = True) -> None:
+        self._native_value_exact = value
+        if write_state:
+            if self._live_history:
+                # Calibration affects the live display, not the consumption statistics.
+                self._live_history.display_offset = value - self._live_history.total
+            self._publish_group_state()
+
+    @callback
+    def _publish_group_state(self) -> None:
+        self._state_write_pending = True
+        self._queue_checkpoint()
+
+    @callback
+    def _queue_checkpoint(self) -> None:
+        if self._history_data is None or self._live_history is None or self._removing or self.hass.is_stopping:
+            return
+        self._publish_pending = True
+        if self._publish_task is None or self._publish_task.done():
+            self._publish_task = self.hass.async_create_task(
+                self._async_publish_checkpoint(), f"Save energy checkpoint for {self.entity_id}"
+            )
+
+    async def _async_publish_checkpoint(self) -> None:
+        assert self._history_data is not None
+        assert self._live_history is not None
+        live = self._live_history
+        while self._publish_pending:
+            self._publish_pending = False
+            write_state = self._state_write_pending
+            self._state_write_pending = False
+            value = live.total + live.display_offset
+            available = self._attr_available
+            data: HistoryData = {
+                **self._history_data,
+                "hour": live.hour.isoformat(),
+                "total": str(live.total),
+                "display_offset": str(live.display_offset),
+                "readings": {entity_id: reading.as_dict() for entity_id, reading in live.readings.items()},
+                "pending": {start: str(total) for start, total in live.pending.items()},
+            }
+            try:
+                await async_save_history(self._history_store, data)
+            except HomeAssistantError as err:
+                self._state_write_pending |= write_state
+                _LOGGER.error("Could not save the energy checkpoint for %s: %s", self.entity_id, err)
+                return
+            self._history_data = data
+            attributes = self._attr_extra_state_attributes or {}
+            status = "pending" if data["pending"] else "ready"
+            if not self._removing and (write_state or attributes.get("history_status") != status):
+                self._attr_extra_state_attributes = {**attributes, "history_status": status}
+                if write_state:
+                    self._attr_native_value = round(value, self._rounding_digits)
+                latest_availability = self._attr_available
+                self._attr_available = available
+                self.async_write_ha_state()
+                self._attr_available = latest_availability
+        can_export = self._export_task is None or self._export_task.done()
+        if self._export_requested and not self._removing and can_export:
+            self._export_requested = False
+            if pending := self._history_data["pending"]:
+                self._export_task = self.hass.async_create_background_task(
+                    self._async_export_hours(pending), f"Export energy statistics for {self.entity_id}"
+                )
+
+    async def _async_export_hours(self, pending: dict[str, str]) -> None:
+        assert self._live_history is not None
+        try:
+            await async_export_statistics(
+                self.hass, self._statistic_id, f"{self.name} (PowerCalc)", self._live_history.unit, pending
+            )
+        except (HomeAssistantError, TimeoutError) as err:
+            _LOGGER.warning("Energy statistics for %s will be retried: %s", self.entity_id, err)
+            return
+        for hour in pending:
+            self._live_history.pending.pop(hour, None)
+        self._queue_checkpoint()
 
 
 class PreviousStateStore:

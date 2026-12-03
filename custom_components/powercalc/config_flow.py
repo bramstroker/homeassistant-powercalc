@@ -67,6 +67,7 @@ from .flow_helper.flows.global_configuration import (
     get_global_powercalc_config,
 )
 from .flow_helper.flows.group import (
+    HISTORY_MODE,
     GroupConfigFlow,
     GroupOptionsFlow,
 )
@@ -368,6 +369,7 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
             PowercalcFormStep(
                 step=Step.UTILITY_METER_OPTIONS,
                 schema=SCHEMA_UTILITY_METER_OPTIONS,
+                next_step=Step.GROUP_HISTORY if self.sensor_config.get(HISTORY_MODE) else None,
             ),
             user_input,
         )

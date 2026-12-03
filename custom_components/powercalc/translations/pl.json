@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "Profil LUT nie obsługuje jednego z trybów kolorów Twojego światła. Zobacz logi, aby uzyskać więcej informacji",
       "lut_wrong_domain": "Tylko encje świateł mogą korzystać z trybu LUT",
       "playbook_mandatory": "Musisz podać co najmniej jeden playbook",
-      "unknown": "Wystąpił nieznany błąd, sprawdź logi, aby uzyskać dodatkowe informacje"
+      "unknown": "Wystąpił nieznany błąd, sprawdź logi, aby uzyskać dodatkowe informacje",
+      "history_unavailable": "Historia energii wymaga modułu Recorder i grupy sumującej czujniki energii.",
+      "history_no_data": "Brak użytecznych statystyk dla tego wyboru."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Wymuś obliczanie energii",
               "group_energy_start_at_zero": "Zacznij od zera",
               "create_energy_sensor": "Utwórz sensor energii",
-              "create_utility_meters": "Utwórz liczniki mediów"
+              "create_utility_meters": "Utwórz liczniki mediów",
+              "history_mode": "Historia energii"
             },
             "data_description": {
               "device": "Dodaj encje grupy utworzone przez Powercalc dla istniejącego urządzenia",
@@ -593,6 +596,21 @@
         "title": "Konfiguracja WLED",
         "data_description": {
           "current_entity": "Opcjonalnie wybierz sensor udostępniający szacowany prąd w mA. Jest to potrzebne tylko wtedy, gdy Powercalc nie może automatycznie znaleźć sensora szacowanego prądu WLED, na przykład gdy ogranicznik jasności jest skonfigurowany dla każdego wyjścia."
+        }
+      },
+      "group_history": {
+        "title": "Historia energii",
+        "data": {
+          "archived_statistic": "Statystyka poprzedniego licznika",
+          "switch_time": "Czas wymiany licznika (pełna godzina)",
+          "import_history": "Importuj historię energii"
+        }
+      },
+      "group_history_preview": {
+        "title": "Sprawdź historię energii",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nŹródła z lukami: {gaps}\n\nW panelu Energia wybierz statystykę godzinową, której nazwa kończy się na (PowerCalc).",
+        "data": {
+          "import_history": "Importuj historię energii"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Power",
         "power_template": "Szablon",
         "states_power": "Mapowanie stanów"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "Połącz historię członków",
+        "replacement": "Wymień licznik"
       }
     }
   },

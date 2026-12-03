@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "LUT-profiili ei tue yhtä valosi väritiloista. Katso lisätietoja lokista",
       "lut_wrong_domain": "Vain light-entiteetit voivat käyttää LUT-tilaa",
       "playbook_mandatory": "Määritä vähintään yksi playbook",
-      "unknown": "Tuntematon virhe. Katso lisätietoja lokista"
+      "unknown": "Tuntematon virhe. Katso lisätietoja lokista",
+      "history_unavailable": "Energiahistoria edellyttää Recorderia ja ryhmää, joka laskee energiasensorit yhteen.",
+      "history_no_data": "Valinnalle ei ole käyttökelpoisia tilastoja."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Pakota energian laskenta",
               "group_energy_start_at_zero": "Aloita nollasta",
               "create_energy_sensor": "Luo energia-anturi",
-              "create_utility_meters": "Luo kulutusmittarit"
+              "create_utility_meters": "Luo kulutusmittarit",
+              "history_mode": "Energiahistoria"
             },
             "data_description": {
               "device": "Lisää Powercalcin luomat ryhmäentiteetit olemassa olevaan laitteeseen",
@@ -593,6 +596,21 @@
         "title": "WLED määritys",
         "data_description": {
           "current_entity": "Valitse halutessasi anturi, joka ilmoittaa arvioidun virran mA:ina. Tarvitaan vain, jos Powercalc ei löydä WLED:n arvioidun virran anturia automaattisesti, esimerkiksi kun kirkkauden rajoitin on määritetty lähdöittäin."
+        }
+      },
+      "group_history": {
+        "title": "Energiahistoria",
+        "data": {
+          "archived_statistic": "Edellisen mittarin tilasto",
+          "switch_time": "Mittarin vaihtoajankohta (tasatunti)",
+          "import_history": "Tuo energiahistoria"
+        }
+      },
+      "group_history_preview": {
+        "title": "Tarkista energiahistoria",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nLähteet, joissa on aukkoja: {gaps}\n\nValitse energianäkymässä tuntitilasto, jonka nimi päättyy tekstiin (PowerCalc).",
+        "data": {
+          "import_history": "Tuo energiahistoria"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Kiinteä arvo",
         "power_template": "Malli",
         "states_power": "Tilojen tehomääritys"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "Yhdistä jäsenten historiatiedot",
+        "replacement": "Vaihda mittari"
       }
     }
   },

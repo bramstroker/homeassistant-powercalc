@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "Profil LUT nepodporuje jeden z barevných režimů vašeho světla. Další informace najdete v protokolech",
       "lut_wrong_domain": "Režim LUT mohou používat pouze entity světel",
       "playbook_mandatory": "Musíte zadat alespoň jeden playbook",
-      "unknown": "Došlo k neznámé chybě, další informace najdete v protokolech"
+      "unknown": "Došlo k neznámé chybě, další informace najdete v protokolech",
+      "history_unavailable": "Historie energie vyžaduje Recorder a skupinu, která sčítá energetické senzory.",
+      "history_no_data": "Pro tento výběr nejsou k dispozici použitelné statistiky."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Vynutit výpočet energie",
               "group_energy_start_at_zero": "Začít na nule",
               "create_energy_sensor": "Vytvořit senzor energie",
-              "create_utility_meters": "Vytvořit měřiče spotřeby"
+              "create_utility_meters": "Vytvořit měřiče spotřeby",
+              "history_mode": "Historie energie"
             },
             "data_description": {
               "device": "Přidat skupinové entity vytvořené Powercalc k existujícímu zařízení",
@@ -593,6 +596,21 @@
         "title": "Konfigurace WLED",
         "data_description": {
           "current_entity": "Volitelně vyberte senzor poskytující odhadovaný proud v mA. Je potřeba pouze tehdy, když Powercalc nemůže automaticky najít senzor odhadovaného proudu WLED, například když je omezovač jasu nastaven pro jednotlivé výstupy."
+        }
+      },
+      "group_history": {
+        "title": "Historie energie",
+        "data": {
+          "archived_statistic": "Statistika předchozího měřiče",
+          "switch_time": "Čas výměny měřiče (celá hodina)",
+          "import_history": "Importovat historii energie"
+        }
+      },
+      "group_history_preview": {
+        "title": "Zkontrolovat historii energie",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nZdroje s mezerami: {gaps}\n\nNa panelu Energie vyberte hodinovou statistiku, jejíž název končí na (PowerCalc).",
+        "data": {
+          "import_history": "Importovat historii energie"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Pevná hodnota",
         "power_template": "Šablona",
         "states_power": "Mapování stavů"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "Sloučit historii členů",
+        "replacement": "Vyměnit měřič"
       }
     }
   },

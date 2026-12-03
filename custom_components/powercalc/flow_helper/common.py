@@ -15,6 +15,8 @@ class Step(StrEnum):
     AVAILABILITY_ENTITY = "availability_entity"
     BASIC_OPTIONS = "basic_options"
     GROUP_CUSTOM = "group_custom"
+    GROUP_HISTORY = "group_history"
+    GROUP_HISTORY_PREVIEW = "group_history_preview"
     GROUP_DOMAIN = "group_domain"
     GROUP_SUBTRACT = "group_subtract"
     GROUP_TRACKED_UNTRACKED = "group_tracked_untracked"

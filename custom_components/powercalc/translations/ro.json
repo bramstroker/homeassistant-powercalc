@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "Profilul LUT nu acceptă unul dintre modurile de culoare ale luminii dumneavoastră. Consultați jurnalele pentru mai multe informații",
       "lut_wrong_domain": "Numai entitățile luminoase pot folosi modul LUT",
       "playbook_mandatory": "Trebuie să specificați cel puțin un playbook",
-      "unknown": "A apărut o eroare necunoscută, vă rugăm să consultați jurnalele pentru informații suplimentare"
+      "unknown": "A apărut o eroare necunoscută, vă rugăm să consultați jurnalele pentru informații suplimentare",
+      "history_unavailable": "Istoricul energiei necesită Recorder și un grup care însumează senzorii de energie.",
+      "history_no_data": "Nu există statistici utilizabile pentru această selecție."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Forțează calcularea energiei",
               "group_energy_start_at_zero": "Începe de la zero",
               "create_energy_sensor": "Creați un senzor de energie",
-              "create_utility_meters": "Creați contoare"
+              "create_utility_meters": "Creați contoare",
+              "history_mode": "Istoricul energiei"
             },
             "data_description": {
               "device": "Adăugați entitățile de grup pe care powercalc le creează pe un dispozitiv existent",
@@ -593,6 +596,21 @@
         "title": "Configurare WLED",
         "data_description": {
           "current_entity": "Selectați opțional un senzor care furnizează curentul estimat în mA. Necesar doar atunci când Powercalc nu poate găsi automat senzorul WLED pentru curentul estimat, de exemplu atunci când limitatorul de luminozitate este configurat pentru fiecare ieșire."
+        }
+      },
+      "group_history": {
+        "title": "Istoricul energiei",
+        "data": {
+          "archived_statistic": "Statistica vechiului contor",
+          "switch_time": "Ora înlocuirii contorului (oră fixă)",
+          "import_history": "Importă istoricul energiei"
+        }
+      },
+      "group_history_preview": {
+        "title": "Verifică istoricul energiei",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nSurse cu date lipsă: {gaps}\n\nÎn panoul Energie, selectează statistica orară al cărei nume se termină cu (PowerCalc).",
+        "data": {
+          "import_history": "Importă istoricul energiei"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Valoare fixă",
         "power_template": "Șablon",
         "states_power": "Mapare stări"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "Combină istoricul membrilor",
+        "replacement": "Înlocuiește un contor"
       }
     }
   },

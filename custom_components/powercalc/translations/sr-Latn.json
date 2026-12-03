@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "LUT profil ne podržava jedan od režima boja vašeg svetla. Pogledajte evidenciju (logs) za više informacija",
       "lut_wrong_domain": "Samo entiteti svetla (light) mogu koristiti LUT režim",
       "playbook_mandatory": "Potrebno je da navedete bar jedan playbook",
-      "unknown": "Došlo je do nepoznate greške, pogledajte evidenciju (logs) za dodatne informacije"
+      "unknown": "Došlo je do nepoznate greške, pogledajte evidenciju (logs) za dodatne informacije",
+      "history_unavailable": "Istorija energije zahteva Recorder i grupu koja sabira senzore energije.",
+      "history_no_data": "Nema upotrebljivih statistika za ovaj izbor."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Prinudno izračunaj energiju",
               "group_energy_start_at_zero": "Počni od nule",
               "create_energy_sensor": "Kreiraj senzor energije",
-              "create_utility_meters": "Kreiraj brojila potrošnje (utility meters)"
+              "create_utility_meters": "Kreiraj brojila potrošnje (utility meters)",
+              "history_mode": "Istorija energije"
             },
             "data_description": {
               "device": "Dodajte grupne entitete koje powercalc kreira postojećem uređaju",
@@ -593,6 +596,21 @@
         "title": "WLED konfiguracija",
         "data_description": {
           "current_entity": "Opciono izaberite senzor koji daje procenjenu jačinu struje u mA. Potrebno samo kada Powercalc ne može automatski da pronađe WLED senzor procenjene struje, na primer kada je ograničavač osvetljenosti konfigurisan po izlazu."
+        }
+      },
+      "group_history": {
+        "title": "Istorija energije",
+        "data": {
+          "archived_statistic": "Statistika prethodnog brojila",
+          "switch_time": "Vreme zamene brojila (pun sat)",
+          "import_history": "Uvezi istoriju energije"
+        }
+      },
+      "group_history_preview": {
+        "title": "Pregledaj istoriju energije",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nIzvori sa prazninama: {gaps}\n\nNa kontrolnoj tabli za energiju izaberite statistiku po satima čiji se naziv završava sa (PowerCalc).",
+        "data": {
+          "import_history": "Uvezi istoriju energije"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Fiksna vrednost",
         "power_template": "Šablon",
         "states_power": "Mapiranje stanja"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "Objedini istoriju članova",
+        "replacement": "Zameni brojilo"
       }
     }
   },

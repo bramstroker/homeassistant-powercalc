@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "Das LUT-Profil unterstützt einen der Farbmodi Ihres Lichts nicht. Siehe in die Logs für weitere Informationen",
       "lut_wrong_domain": "Nur Licht Entitäten können den LUT Modus verwenden",
       "playbook_mandatory": "Sie müssen mindestens ein Playbook angeben",
-      "unknown": "Unbekannter Fehler aufgetreten, bitte sehen in die Logs für weitere Informationen"
+      "unknown": "Unbekannter Fehler aufgetreten, bitte sehen in die Logs für weitere Informationen",
+      "history_unavailable": "Der Energieverlauf erfordert Recorder und eine Gruppe, die Energiesensoren summiert.",
+      "history_no_data": "Für diese Auswahl gibt es keine verwendbaren Statistiken."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Erzwinge Berechnung der Energie",
               "group_energy_start_at_zero": "Starte bei Null",
               "create_energy_sensor": "Energiesensor erstellen",
-              "create_utility_meters": "Utilitymeter erstellen"
+              "create_utility_meters": "Utilitymeter erstellen",
+              "history_mode": "Energieverlauf"
             },
             "data_description": {
               "device": "Füge die von Powercalc erstellten Gruppenentitäten einem bestehenden Gerät hinzu",
@@ -593,6 +596,21 @@
         "title": "WLED Konfiguration",
         "data_description": {
           "current_entity": "Optional einen Sensor auswählen, der den geschätzten Strom in mA bereitstellt. Nur erforderlich, wenn Powercalc den WLED-Sensor für den geschätzten Strom nicht automatisch finden kann, z. B. wenn der Helligkeitsbegrenzer pro Ausgang konfiguriert ist."
+        }
+      },
+      "group_history": {
+        "title": "Energieverlauf",
+        "data": {
+          "archived_statistic": "Statistik des bisherigen Zählers",
+          "switch_time": "Zeitpunkt des Zählerwechsels (volle Stunde)",
+          "import_history": "Energieverlauf importieren"
+        }
+      },
+      "group_history_preview": {
+        "title": "Energieverlauf prüfen",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nQuellen mit Lücken: {gaps}\n\nWähle im Energie-Dashboard die Stundenstatistik aus, deren Name auf (PowerCalc) endet.",
+        "data": {
+          "import_history": "Energieverlauf importieren"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Fester Wert",
         "power_template": "Vorlage",
         "states_power": "Zustandszuordnung"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "Verläufe der Mitglieder zusammenführen",
+        "replacement": "Zähler ersetzen"
       }
     }
   },

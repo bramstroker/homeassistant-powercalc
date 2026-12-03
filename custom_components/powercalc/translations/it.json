@@ -22,7 +22,9 @@
       "lut_unsupported_color_mode": "Il profilo LUT non supporta una delle modalità di colore della luce. Vedi i registri per maggiori informazioni",
       "lut_wrong_domain": "Solo le luci possono utilizzare la modalità LUT",
       "playbook_mandatory": "È necessario specificare almeno un playbook",
-      "unknown": "Si è verificato un errore sconosciuto, consultare i registri per ulteriori informazioni"
+      "unknown": "Si è verificato un errore sconosciuto, consultare i registri per ulteriori informazioni",
+      "history_unavailable": "La cronologia dell’energia richiede Recorder e un gruppo che sommi i sensori di energia.",
+      "history_no_data": "Non ci sono statistiche utilizzabili per questa selezione."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -274,7 +276,8 @@
               "force_calculate_group_energy": "Forza calcolo energia",
               "group_energy_start_at_zero": "Inizia a zero",
               "create_energy_sensor": "Crea sensore di energia",
-              "create_utility_meters": "Crea contatori di consumo"
+              "create_utility_meters": "Crea contatori di consumo",
+              "history_mode": "Cronologia dell’energia"
             },
             "data_description": {
               "device": "Aggiungi le entità del gruppo powercalc create a un dispositivo esistente",
@@ -593,6 +596,21 @@
         "title": "Configurazione WLED",
         "data_description": {
           "current_entity": "Seleziona facoltativamente un sensore che fornisca la corrente stimata in mA. Necessario solo quando Powercalc non riesce a trovare automaticamente il sensore della corrente stimata WLED, ad esempio quando il limitatore di luminosità è configurato per uscita."
+        }
+      },
+      "group_history": {
+        "title": "Cronologia dell’energia",
+        "data": {
+          "archived_statistic": "Statistica del contatore precedente",
+          "switch_time": "Orario di sostituzione del contatore (ora intera)",
+          "import_history": "Importa la cronologia dell’energia"
+        }
+      },
+      "group_history_preview": {
+        "title": "Controlla la cronologia dell’energia",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nFonti con dati mancanti: {gaps}\n\nNel pannello Energia, seleziona la statistica oraria il cui nome termina con (PowerCalc).",
+        "data": {
+          "import_history": "Importa la cronologia dell’energia"
         }
       }
     }
@@ -1181,6 +1199,12 @@
         "power": "Power",
         "power_template": "Modello",
         "states_power": "Mappatura stati"
+      }
+    },
+    "history_mode": {
+      "choices": {
+        "group": "Unisci la cronologia dei membri",
+        "replacement": "Sostituisci un contatore"
       }
     }
   },
