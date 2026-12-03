@@ -1205,20 +1205,6 @@
       },
       "name": "Calibrer le capteur d'énergie"
     },
-    "change_cost_currency": {
-      "name": "Changer la devise des capteurs de coût",
-      "description": "Archive l’historique et démarre un solde dans la nouvelle devise du tarif.",
-      "fields": {
-        "currency": {
-          "name": "Nouvelle devise du tarif",
-          "description": "Saisissez la devise du tarif actuel."
-        },
-        "value": {
-          "name": "Solde initial",
-          "description": "Définissez le montant initial dans la nouvelle devise. La valeur par défaut est zéro."
-        }
-      }
-    },
     "calibrate_cost": {
       "description": "Définit le capteur de coût sur une valeur monétaire donnée.",
       "fields": {

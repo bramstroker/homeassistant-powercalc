@@ -1205,20 +1205,6 @@
       },
       "name": "Kalibrer energisensor"
     },
-    "change_cost_currency": {
-      "name": "Endre valuta for kostnadssensorer",
-      "description": "Arkiverer historikken og starter en saldo i tariffens nye valuta.",
-      "fields": {
-        "currency": {
-          "name": "Ny tariffvaluta",
-          "description": "Angi valutaen for gjeldende tariff."
-        },
-        "value": {
-          "name": "Åpningssaldo",
-          "description": "Angi startbeløpet i den nye valutaen. Standardverdien er null."
-        }
-      }
-    },
     "calibrate_cost": {
       "description": "Setter kostnadssensoren til en gitt pengeverdi.",
       "fields": {

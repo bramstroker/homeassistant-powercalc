@@ -3,7 +3,7 @@
 Powercalc can create **cost sensors** which track how much the consumed energy costs.
 A cost sensor multiplies the energy consumed by an energy price and accumulates the
 result over time. The sensor has device class `monetary` and uses the currency of the
-energy price, so it can be used on dashboards and in the
+energy price. You can use it on dashboards, including the
 [energy dashboard](https://www.home-assistant.io/docs/energy/).
 
 The energy price is configured **globally**, either as a fixed price or by pointing to a
@@ -240,43 +240,16 @@ recognizable energy unit, it is assumed to already be in kWh.
 
 The same applies to a price sensor: when its unit is expressed per another energy unit
 (for example `EUR/MWh`, as some dynamic tariff integrations report), the price is
-converted to a per-kWh price before it is applied. The cost sensor takes its currency
-from the price sensor's unit. Fixed prices and price readings without a unit use
-the Home Assistant currency. Both `€/kWh` and `EUR/kWh` produce an `EUR` cost sensor.
-Home Assistant can display it with the `€` symbol.
+converted to a per-kWh price before it is applied. The first usable price sets the
+cost sensor's currency unless a currency was restored with its total. Both
+`€/kWh` and `EUR/kWh` use `EUR` for the cost sensor and share the same Recorder
+statistics. Fixed prices and price readings without a unit use the Home Assistant
+currency.
 
-If the price currency differs from the currency of an existing total, PowerCalc marks
-the sensor as unavailable, keeps the accumulated total, and logs both currencies. It
-skips consumption during the conflict and resumes pricing when the source provides a
-usable price in the original currency and an energy reading is available.
-
-### Permanently changing currency
-
-When a tariff changes currency permanently, open **Developer tools → Actions** and
-select **Powercalc: Change cost currency**. Select the affected cost sensors and enter
-the new tariff currency (for example `EUR`). The starting balance defaults to zero.
-Both the tariff and the energy reading must be available.
-
-```yaml
-action: powercalc.change_cost_currency
-target:
-  entity_id:
-    - sensor.fridge_cost
-    - sensor.fridge_energy_daily_cost
-data:
-  currency: EUR
-  value: "0"
-```
-
-This works for standalone, device and utility meter cost sensors. Each sensor keeps its
-entity ID and its reset schedule. Powercalc starts pricing from the current meter reading.
-When Recorder is enabled, Powercalc archives the previous states and statistics under a
-separate ID. The action response lists the archive ID for each selected sensor. The
-archived amounts retain their original currency. If the sensor is used in the Energy
-dashboard, earlier costs disappear from the dashboard because it still reads the
-original entity ID, which now holds only the new currency's statistics.
-
-Ordinary reset and calibration apply to an available sensor in its existing currency.
+If a tariff reports a different currency from the existing total, the cost sensor
+keeps displaying its total and logs the mismatch. It skips consumption during the
+mismatch and resumes from a fresh meter reading when a usable price in the original
+currency returns.
 
 ## Peak and off-peak tariffs
 

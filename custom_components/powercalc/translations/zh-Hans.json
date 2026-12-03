@@ -1205,20 +1205,6 @@
       },
       "name": "校准能源传感器"
     },
-    "change_cost_currency": {
-      "name": "更改费用传感器的货币",
-      "description": "归档历史记录，并使用新费率的货币设置起始余额。",
-      "fields": {
-        "currency": {
-          "name": "新费率的货币",
-          "description": "输入当前费率使用的货币。"
-        },
-        "value": {
-          "name": "起始余额",
-          "description": "设置以新货币计价的初始总额。默认值为零。"
-        }
-      }
-    },
     "calibrate_cost": {
       "description": "将费用传感器设置为指定的金额。",
       "fields": {

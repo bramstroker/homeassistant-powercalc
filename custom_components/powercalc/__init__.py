@@ -121,7 +121,6 @@ from .sensors.group.config_entry_utils import (
     get_entries_having_subgroup,
     remove_power_sensor_from_associated_groups,
 )
-from .service.cost_currency import register_cost_currency_service
 from .service.gui_configuration import SERVICE_SCHEMA, change_gui_configuration
 
 PLATFORMS = [Platform.SENSOR, Platform.SELECT]
@@ -306,7 +305,6 @@ def create_discovery_manager_instance(
 
 def register_services(hass: HomeAssistant) -> None:
     """Register generic services"""
-    register_cost_currency_service(hass)
 
     async def _handle_change_gui_service(call: ServiceCall) -> None:
         await change_gui_configuration(hass, call)

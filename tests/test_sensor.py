@@ -55,7 +55,6 @@ from custom_components.powercalc.const import (
     SERVICE_CALIBRATE_COST,
     SERVICE_CALIBRATE_ENERGY,
     SERVICE_CALIBRATE_UTILITY_METER,
-    SERVICE_CHANGE_COST_CURRENCY,
     SERVICE_CHANGE_GUI_CONFIGURATION,
     SERVICE_DEBUG_GROUP,
     SERVICE_GET_ACTIVE_PLAYBOOK,
@@ -690,7 +689,6 @@ async def test_entity_services_registered(hass: HomeAssistant) -> None:
         SERVICE_DEBUG_GROUP,
         SERVICE_RELOAD,
         SERVICE_UPDATE_LIBRARY,
-        SERVICE_CHANGE_COST_CURRENCY,
         SERVICE_CHANGE_GUI_CONFIGURATION,
     ]
     assert sorted(powercalc_services.keys()) == sorted(expected_services)

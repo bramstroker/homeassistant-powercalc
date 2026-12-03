@@ -15,9 +15,8 @@ from homeassistant.const import (
 )
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.generated.currencies import ACTIVE_CURRENCIES, HISTORIC_CURRENCIES
 from homeassistant.helpers.event import async_track_state_change_event
-from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
+from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
@@ -48,9 +47,7 @@ from .utility_meter import VirtualUtilityMeter
 COST_ICON = "mdi:cash"
 ATTR_LAST_ENERGY = "last_energy"
 ATTR_PRICE_CURRENCY_CONFLICT = "price_currency_conflict"
-ATTR_STORED_COST = "cost"
 EURO_CURRENCY_CODE = "EUR"
-CURRENCY_CODES = ACTIVE_CURRENCIES | HISTORIC_CURRENCIES
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -62,7 +59,7 @@ def _parse_scaled(state: State | None, unit_to_factor: Callable[[str | None], De
     way; ``unit_to_factor`` maps the state's unit of measurement to the multiplier to apply.
     """
     value = parse_decimal(state)
-    if value is None:
+    if value is None or not value.is_finite():
         return None
     assert state is not None  # a parsed value implies the state is present and numeric
     return value * unit_to_factor(state.attributes.get(ATTR_UNIT_OF_MEASUREMENT))
@@ -100,7 +97,7 @@ def _price_per_kwh_factor(unit: str | None) -> Decimal:
     return Decimal(1)
 
 
-def currency_from_price_unit(unit: str | None) -> str | None:
+def _currency_from_price_unit(unit: str | None) -> str | None:
     """Derive the monetary unit from an energy price sensor's unit of measurement.
 
     Price sensors typically express their unit as ``<currency>/kWh`` (for example
@@ -112,11 +109,6 @@ def currency_from_price_unit(unit: str | None) -> str | None:
     currency = unit.split("/", 1)[0].strip()
     if currency == CURRENCY_EURO:
         return EURO_CURRENCY_CODE
-    if currency == "GBp":  # Pence sterling, one hundredth of a pound.
-        return currency
-    code = currency.upper()
-    if code in CURRENCY_CODES:
-        return code
     return currency or None
 
 
@@ -137,24 +129,6 @@ class PriceConfig:
     def effective_price(self, price: Decimal) -> Decimal:
         """Apply the surcharge and multiplier to a raw price per kWh."""
         return (price + self.surcharge) * self.multiplier
-
-
-@dataclass(frozen=True, slots=True)
-class CostSensorExtraStoredData(ExtraStoredData):
-    """Preserve cost data hidden from the published state during a currency conflict."""
-
-    cost: Decimal
-    last_energy: Decimal | None
-    last_reset: datetime | None
-    conflicting_currency: str
-
-    def as_dict(self) -> dict[str, str | None]:
-        return {
-            ATTR_STORED_COST: str(self.cost),
-            ATTR_LAST_ENERGY: str(self.last_energy) if self.last_energy is not None else None,
-            ATTR_LAST_RESET: self.last_reset.isoformat() if self.last_reset is not None else None,
-            ATTR_PRICE_CURRENCY_CONFLICT: self.conflicting_currency,
-        }
 
 
 def resolve_price_config(hass: HomeAssistant, sensor_config: ConfigType) -> PriceConfig:
@@ -301,7 +275,6 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         self._last_energy: Decimal | None = None
         self._current_price: Decimal | None = None
         self._conflicting_currency: str | None = None
-        self._changing_currency = False
         # Only a resetting (per utility meter cycle) sensor uses last_reset; a lifetime cost
         # sensor accumulates monotonically and leaves it None.
         self._attr_last_reset: datetime | None = None
@@ -310,12 +283,11 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
     async def async_added_to_hass(self) -> None:
         """Restore state and start tracking the source energy and price sensors."""
         await super().async_added_to_hass()
-        await self._async_restore_total()
 
-        # Seed the current price and, for a price sensor, track its changes so consumption
-        # is always settled at the price that was in effect when it was consumed.
+        await self._async_restore_total()
         self._update_price(self._read_price_state())
         self.async_on_remove(self.hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, self._handle_config_change))
+
         if self._price_entity_id is not None:
             self.async_on_remove(
                 async_track_state_change_event(
@@ -336,232 +308,128 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
     async def _async_restore_total(self) -> None:
         state = await self.async_get_last_state()
         attributes = state.attributes if state is not None else {}
-        if (extra_data := await self.async_get_last_extra_data()) is not None:
-            attributes = {**attributes, **extra_data.as_dict()}
-
         self._last_energy = parse_decimal(attributes.get(ATTR_LAST_ENERGY))
         if self._reset_on_source_reset:
             self._attr_last_reset = dt_util.parse_datetime(attributes.get(ATTR_LAST_RESET) or "") or dt_util.utcnow()
 
-        restored_cost = parse_decimal(attributes.get(ATTR_STORED_COST, state))
-        if restored_cost is None:
+        total = parse_decimal(state)
+        if total is None:
             return
-
-        currency = currency_from_price_unit(attributes.get(ATTR_UNIT_OF_MEASUREMENT))
-        if currency is None:
-            # A zero without a stored unit does not establish a currency.
-            if restored_cost == 0:
-                return
-            currency = self.hass.config.currency
-
-        self._attr_native_unit_of_measurement = currency
-        self._total_cost = restored_cost
+        currency = _currency_from_price_unit(attributes.get(ATTR_UNIT_OF_MEASUREMENT))
+        if currency is None and total == 0:
+            # An old zero without a unit does not establish a currency.
+            return
+        self._total_cost = total
+        self._attr_native_unit_of_measurement = currency or self.hass.config.currency
         self._conflicting_currency = attributes.get(ATTR_PRICE_CURRENCY_CONFLICT)
-        _LOGGER.debug("%s: Restored cost total: %s %s", self.entity_id, restored_cost, currency)
 
     @callback
     def _handle_energy_state_change(self, event: Event[EventStateChangedData]) -> None:
-        """Accumulate cost based on the delta of the energy sensor and the current price."""
-        if self._changing_currency:
-            return
-        new_energy = _parse_scaled(event.data["new_state"], _to_kwh_factor)
-        if new_energy is None:
-            return
-
-        if self._conflicting_currency is not None:
-            self._track_energy_during_conflict(new_energy)
-            if self._current_price is not None:
-                self._conflicting_currency = None
-                self.async_write_ha_state()
-            return
-
-        # First reading only establishes a baseline to measure deltas from.
-        if self._last_energy is None:
-            self._last_energy = new_energy
-            return
-
-        self._accumulate(new_energy, self._current_price)
+        if self._track_energy(event.data["new_state"]):
+            self.async_write_ha_state()
 
     @callback
     def _handle_price_state_change(self, event: Event[EventStateChangedData]) -> None:
-        """Settle the energy consumed so far at the previous price, then adopt the new price."""
-        # Recalculate the outstanding energy delta with the previously known price before switching.
-        if self._changing_currency:
-            return
-        if self.available and self._last_energy is not None and self._current_price is not None:
-            current_energy = self._read_current_energy()
-            if current_energy is not None:
-                self._accumulate(current_energy, self._current_price)
-
-        if self._update_price(event.data["new_state"]):
-            self.async_write_ha_state()
+        self._change_price(event.data["new_state"])
 
     @callback
     def _handle_config_change(self, event: Event) -> None:
-        if not self._changing_currency and "currency" in event.data and self._update_price(self._read_price_state()):
-            self.async_write_ha_state()
+        if "currency" in event.data:
+            self._change_price(self._read_price_state())
 
     def _read_price_state(self) -> State | None:
-        return self.hass.states.get(self._price_entity_id) if self._price_entity_id else None
+        return self.hass.states.get(self._price_entity_id) if self._price_entity_id is not None else None
+
+    def _change_price(self, price_state: State | None) -> None:
+        """Settle any outstanding consumption at the previous price before switching."""
+        settled = (
+            self._current_price is not None
+            and self._conflicting_currency is None
+            and self._track_energy(self.hass.states.get(self._source_energy_entity))
+        )
+        if self._update_price(price_state) or settled:
+            self.async_write_ha_state()
 
     def _update_price(self, price_state: State | None) -> bool:
-        """Update the tariff and report whether the sensor state needs to be published."""
-        currency, price = self._read_tariff(price_state)
-
-        if self._total_cost is not None and currency is not None and currency != self.native_unit_of_measurement:
-            return self._reject_price_currency(currency)
-
+        """Update the price and report whether to publish a change in currency or conflict state."""
+        self._current_price = None
+        if self._price_entity_id is None:
+            price = self._price_config.fixed_price
+        else:
+            price = _parse_scaled(price_state, _price_per_kwh_factor)
         if price is None:
-            self._current_price = None
             return False
+
+        unit = price_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) if price_state is not None else None
+        currency = _currency_from_price_unit(unit) or self.hass.config.currency
+        if self.native_unit_of_measurement is not None and currency != self.native_unit_of_measurement:
+            if self._conflicting_currency == currency:
+                return False
+            self._conflicting_currency = currency
+            _LOGGER.warning(
+                "%s: Cost calculation paused because price currency %s differs from total currency %s",
+                self.entity_id,
+                currency,
+                self.native_unit_of_measurement,
+            )
+            return True
 
         self._current_price = self._price_config.effective_price(price)
         if self._conflicting_currency is not None:
-            # Keep the previous meter reading until a new reading can reveal a cycle reset.
-            if (current_energy := self._read_current_energy()) is None:
-                return False
-            self._track_energy_during_conflict(current_energy)
-            self._conflicting_currency = None
-            return True
-
+            # The first available meter reading closes the unpriced interval.
+            return self._track_energy(self.hass.states.get(self._source_energy_entity))
         if self._total_cost is None:
             self._attr_native_unit_of_measurement = currency
             self._total_cost = Decimal(0)
             return True
-
         return False
 
-    def _read_tariff(self, price_state: State | None) -> tuple[str | None, Decimal | None]:
-        currency: str | None
-        if self._price_entity_id is None:
-            currency = self.hass.config.currency
-            price = self._price_config.fixed_price
-        else:
-            currency = (
-                currency_from_price_unit(price_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)) if price_state else None
-            )
-            price = _parse_scaled(price_state, _price_per_kwh_factor)
-
-        if currency is None and price is not None:
-            currency = self.hass.config.currency
-
-        return currency, price
-
-    def validate_currency_change(self, currency: str) -> str:
-        """Check the requested currency and return the currency of the existing series."""
-        if self._changing_currency:
-            raise HomeAssistantError(f"{self.entity_id}: Currency change already in progress")
-
-        current_currency, price = self._read_tariff(self._read_price_state())
-        energy = self._read_current_energy()
-        old_currency = self.native_unit_of_measurement
-        if (
-            self._conflicting_currency != currency
-            or current_currency != currency
-            or old_currency is None
-            or old_currency == currency
-        ):
-            raise HomeAssistantError(
-                f"{self.entity_id}: The current tariff must conflict with the total and match {currency}"
-            )
-        if price is None or not price.is_finite() or energy is None or not energy.is_finite():
-            raise HomeAssistantError(f"{self.entity_id}: A current tariff and energy reading are required")
-
-        return old_currency
-
-    async def async_change_currency(self, currency: str, balance: Decimal) -> str | None:
-        """Archive the previous series and start a balance in the confirmed currency."""
-        old_currency = self.validate_currency_change(currency)
-        archive_id = None
-        if "recorder" in self.hass.config.components:
-            try:
-                from custom_components.powercalc.service.cost_history import async_archive_cost_history
-            except ImportError as err:
-                raise HomeAssistantError(
-                    "This Home Assistant Recorder version cannot archive Powercalc cost history"
-                ) from err
-
-            self._changing_currency = True
-            try:
-                archive_id = await async_archive_cost_history(self.hass, self.entity_id, old_currency)
-            finally:
-                self._changing_currency = False
-                if archive_id is None:
-                    self._update_price(self._read_price_state())
-                    self.async_write_ha_state()
-        self._attr_native_unit_of_measurement = currency
-        self._total_cost = balance
-        self._last_energy = self._read_current_energy()
-        self._attr_last_reset = dt_util.utcnow() if self._reset_on_source_reset else None
-        self._conflicting_currency = None
-        self._update_price(self._read_price_state())
-        self.async_write_ha_state()
-        return archive_id
-
-    def _reject_price_currency(self, currency: str) -> bool:
-        self._current_price = None
-        if self._conflicting_currency == currency:
+    def _track_energy(self, energy_state: State | None) -> bool:
+        """Advance the energy reading and charge it when the tariff currency matches."""
+        new_energy = _parse_scaled(energy_state, _to_kwh_factor)
+        if energy_state is None or new_energy is None:
             return False
-        self._conflicting_currency = currency
-        _LOGGER.warning(
-            "%s: Cost calculation paused because the price currency %s differs from the total currency %s",
-            self.entity_id,
-            currency,
-            self.native_unit_of_measurement,
-        )
-        return True
 
-    def _track_energy_during_conflict(self, new_energy: Decimal) -> None:
-        """Advance the meter reading and handle cycle resets without charging for the energy."""
-        if self._reset_on_source_reset and self._attr_last_reset is not None:
-            state = self.hass.states.get(self._source_energy_entity)
-            source_reset = dt_util.parse_datetime(state.attributes.get(ATTR_LAST_RESET) or "") if state else None
-            if source_reset is not None and source_reset > self._attr_last_reset:
-                self._total_cost = Decimal(0)
-                self._attr_last_reset = source_reset
-                self._last_energy = new_energy
-                return
-        if self._last_energy is not None and new_energy < self._last_energy:
-            if self._reset_on_source_reset:
-                self._reset_total()
-            elif new_energy >= self._last_energy * Decimal("0.9"):
-                return
-        self._last_energy = new_energy
+        price = self._current_price
+        skipping_cost = self._conflicting_currency is not None
+        if skipping_cost and price is not None:
+            self._conflicting_currency = None
 
-    def _accumulate(self, new_energy: Decimal, price: Decimal | None) -> None:
-        """Add the cost of the consumed energy at the given price and advance the baseline."""
-        # Leave _last_energy untouched when no price is known, so the consumption is
-        # priced once a price becomes available again.
-        if price is None or self._last_energy is None or self._total_cost is None:
-            return
+        if self._last_energy is None:
+            self._last_energy = new_energy
+            return skipping_cost
+        if self._total_cost is None or (price is None and not skipping_cost):
+            return False
 
         delta = new_energy - self._last_energy
-        if delta == 0:
-            return
-        if delta < 0:
-            if self._reset_on_source_reset:
-                # The source (utility meter) reset for a new cycle, start the cost cycle over.
-                self._reset_total()
-                self._last_energy = new_energy
-                self.async_write_ha_state()
-                return
-            # Match Home Assistant's total_increasing reset threshold. Keep the baseline
-            # through small dips so recovery does not charge for the same energy again.
-            if new_energy >= self._last_energy * Decimal("0.9"):
-                return
-            # The energy sensor got reset (e.g. restart or calibrate), treat the new value as the delta.
-            delta = new_energy
+        if self._reset_on_source_reset and (
+            delta < 0 or (skipping_cost and self._meter_started_new_cycle(energy_state))
+        ):
+            self._total_cost = Decimal(0)
+            self._attr_last_reset = dt_util.utcnow()
+        elif delta == 0:
+            return skipping_cost
+        elif delta < 0 and new_energy >= self._last_energy * Decimal("0.9"):
+            # Ignore small downward corrections on lifetime meters.
+            return skipping_cost
+        elif not skipping_cost and price is not None:
+            self._total_cost += (new_energy if delta < 0 else delta) * price
 
-        self._total_cost += delta * price
         self._last_energy = new_energy
-        self.async_write_ha_state()
+        return True
+
+    def _meter_started_new_cycle(self, energy_state: State) -> bool:
+        assert self._attr_last_reset is not None
+        source_reset = dt_util.parse_datetime(energy_state.attributes.get(ATTR_LAST_RESET) or "")
+        return source_reset is not None and source_reset > self._attr_last_reset
 
     @callback
     def async_reset(self) -> None:
         """Reset the cost sensor to zero from the current source energy reading."""
         self._require_known_currency()
         _LOGGER.debug("%s: Reset cost sensor", self.entity_id)
-        self._reset_total()
+        self._total_cost = Decimal(0)
+        self._attr_last_reset = dt_util.utcnow()
         self._set_current_energy_baseline()
         self.async_write_ha_state()
 
@@ -574,20 +442,12 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         self.async_write_ha_state()
 
     def _require_known_currency(self) -> None:
-        if self._conflicting_currency is not None:
-            raise HomeAssistantError(f"{self.entity_id}: Confirm the currency change before setting a balance")
         if self._total_cost is None:
             raise HomeAssistantError(f"{self.entity_id}: Wait for the price sensor to determine the currency")
 
-    def _reset_total(self) -> None:
-        self._total_cost = Decimal(0)
-        self._attr_last_reset = dt_util.utcnow()
-
-    def _read_current_energy(self) -> Decimal | None:
-        return _parse_scaled(self.hass.states.get(self._source_energy_entity), _to_kwh_factor)
-
     def _set_current_energy_baseline(self) -> None:
-        if (current_energy := self._read_current_energy()) is not None:
+        current_energy = _parse_scaled(self.hass.states.get(self._source_energy_entity), _to_kwh_factor)
+        if current_energy is not None:
             self._last_energy = current_energy
 
     @property
@@ -598,22 +458,11 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         return round(self._total_cost, self._rounding_digits)
 
     @property
-    def available(self) -> bool:  # ty: ignore[incompatible-property-override]
-        """Expose the total only while its currency is compatible with the price."""
-        return self._conflicting_currency is None
-
-    @property
-    def extra_restore_state_data(self) -> CostSensorExtraStoredData | None:
-        """Store the total and its baseline when Home Assistant publishes unavailable."""
-        if self._conflicting_currency is None or self._total_cost is None:
-            return None
-        return CostSensorExtraStoredData(
-            self._total_cost, self._last_energy, self._attr_last_reset, self._conflicting_currency
-        )
-
-    @property
     def extra_state_attributes(self) -> dict[str, str] | None:  # ty: ignore[incompatible-property-override]
         """Return the state attributes of the cost sensor."""
-        if self._last_energy is None:
-            return None
-        return {ATTR_LAST_ENERGY: str(self._last_energy)}
+        attributes = {}
+        if self._last_energy is not None:
+            attributes[ATTR_LAST_ENERGY] = str(self._last_energy)
+        if self._conflicting_currency is not None:
+            attributes[ATTR_PRICE_CURRENCY_CONFLICT] = self._conflicting_currency
+        return attributes or None

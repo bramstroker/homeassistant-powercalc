@@ -1205,20 +1205,6 @@
       },
       "name": "Crear sensor de energía"
     },
-    "change_cost_currency": {
-      "name": "Cambiar la moneda de los sensores de coste",
-      "description": "Archiva el historial e inicia un saldo en la nueva moneda de la tarifa.",
-      "fields": {
-        "currency": {
-          "name": "Nueva moneda de la tarifa",
-          "description": "Introduce la moneda de la tarifa actual."
-        },
-        "value": {
-          "name": "Saldo inicial",
-          "description": "Establece el total inicial en la nueva moneda. El valor predeterminado es cero."
-        }
-      }
-    },
     "calibrate_cost": {
       "description": "Establece el sensor de costos en un valor monetario determinado.",
       "fields": {

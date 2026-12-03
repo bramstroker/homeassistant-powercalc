@@ -1205,20 +1205,6 @@
       },
       "name": "Calibrar sensor de consumo"
     },
-    "change_cost_currency": {
-      "name": "Alterar a moeda dos sensores de custo",
-      "description": "Arquiva o histórico e inicia um saldo na nova moeda da tarifa.",
-      "fields": {
-        "currency": {
-          "name": "Nova moeda da tarifa",
-          "description": "Informe a moeda da tarifa atual."
-        },
-        "value": {
-          "name": "Saldo inicial",
-          "description": "Defina o total inicial na nova moeda. O valor padrão é zero."
-        }
-      }
-    },
     "calibrate_cost": {
       "description": "Define o sensor de custo para um determinado valor monetário.",
       "fields": {

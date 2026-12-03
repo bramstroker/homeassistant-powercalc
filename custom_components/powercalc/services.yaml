@@ -58,29 +58,6 @@ calibrate_utility_meter:
       required: true
       selector:
         text:
-change_cost_currency:
-  name: Change cost currency
-  description: Archive the old history and start a balance in the new tariff currency.
-  target:
-    entity:
-      integration: powercalc
-      domain: sensor
-      device_class: monetary
-  fields:
-    currency:
-      name: New tariff currency
-      description: Enter the currency reported by the current tariff.
-      example: EUR
-      required: true
-      selector:
-        text:
-    value:
-      name: Starting balance
-      description: Set the initial total in the new currency. Defaults to zero.
-      example: "0"
-      default: "0"
-      selector:
-        text:
 change_gui_config:
   name: Change GUI config
   description: Batch change configuration of all Powercalc config entries

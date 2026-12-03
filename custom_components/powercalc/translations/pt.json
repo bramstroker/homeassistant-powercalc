@@ -1205,20 +1205,6 @@
       },
       "name": "Calibrar sensor de energia"
     },
-    "change_cost_currency": {
-      "name": "Alterar a moeda dos sensores de custo",
-      "description": "Arquiva o histórico e inicia um saldo na nova moeda do tarifário.",
-      "fields": {
-        "currency": {
-          "name": "Nova moeda do tarifário",
-          "description": "Introduza a moeda do tarifário atual."
-        },
-        "value": {
-          "name": "Saldo inicial",
-          "description": "Defina o total inicial na nova moeda. O valor predefinido é zero."
-        }
-      }
-    },
     "calibrate_cost": {
       "description": "Define o sensor de custo para um determinado valor monetário.",
       "fields": {

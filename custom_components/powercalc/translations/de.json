@@ -1205,20 +1205,6 @@
       },
       "name": "Energiesensor kalibrieren"
     },
-    "change_cost_currency": {
-      "name": "Währung der Kostensensoren ändern",
-      "description": "Archiviert den bisherigen Verlauf und beginnt mit einem Guthaben in der neuen Tarifwährung.",
-      "fields": {
-        "currency": {
-          "name": "Neue Tarifwährung",
-          "description": "Gib die Währung des aktuellen Tarifs ein."
-        },
-        "value": {
-          "name": "Anfangssaldo",
-          "description": "Lege den Anfangsbetrag in der neuen Währung fest. Der Standardwert ist null."
-        }
-      }
-    },
     "calibrate_cost": {
       "description": "Setzt den Kostensensor auf einen angegebenen Geldwert.",
       "fields": {

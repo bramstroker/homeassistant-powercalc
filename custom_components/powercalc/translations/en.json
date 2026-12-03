@@ -1205,20 +1205,6 @@
       },
       "name": "Calibrate energy sensor"
     },
-    "change_cost_currency": {
-      "name": "Change cost currency",
-      "description": "Archive the old history and start a balance in the new tariff currency.",
-      "fields": {
-        "currency": {
-          "name": "New tariff currency",
-          "description": "Enter the currency reported by the current tariff."
-        },
-        "value": {
-          "name": "Starting balance",
-          "description": "Set the initial total in the new currency. Defaults to zero."
-        }
-      }
-    },
     "calibrate_cost": {
       "description": "Sets the cost sensor to a given monetary value.",
       "fields": {
