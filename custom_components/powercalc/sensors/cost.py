@@ -15,7 +15,7 @@ from homeassistant.const import (
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_track_state_change_event
-from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
@@ -46,6 +46,7 @@ from .utility_meter import VirtualUtilityMeter
 COST_ICON = "mdi:cash"
 ATTR_LAST_ENERGY = "last_energy"
 ATTR_PRICE_CURRENCY_CONFLICT = "price_currency_conflict"
+ATTR_STORED_COST = "cost"
 EURO_CURRENCY_CODE = "EUR"
 
 _LOGGER = logging.getLogger(__name__)
@@ -131,6 +132,24 @@ class PriceConfig:
         if price is None:
             return None
         return (price + self.surcharge) * self.multiplier
+
+
+@dataclass(frozen=True, slots=True)
+class CostSensorExtraStoredData(ExtraStoredData):
+    """Preserve cost data hidden from the published state during a currency conflict."""
+
+    cost: Decimal
+    last_energy: Decimal | None
+    last_reset: datetime | None
+    conflicting_currency: str
+
+    def as_dict(self) -> dict[str, str | None]:
+        return {
+            ATTR_STORED_COST: str(self.cost),
+            ATTR_LAST_ENERGY: str(self.last_energy) if self.last_energy is not None else None,
+            ATTR_LAST_RESET: self.last_reset.isoformat() if self.last_reset is not None else None,
+            ATTR_PRICE_CURRENCY_CONFLICT: self.conflicting_currency,
+        }
 
 
 def resolve_price_config(hass: HomeAssistant, sensor_config: ConfigType) -> PriceConfig:
@@ -251,7 +270,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
     _attr_state_class = SensorStateClass.TOTAL
     _attr_should_poll = False
     _attr_icon = COST_ICON
-    _unrecorded_attributes = frozenset({ATTR_LAST_ENERGY, ATTR_PRICE_CURRENCY_CONFLICT})
+    _unrecorded_attributes = frozenset({ATTR_LAST_ENERGY})
 
     def __init__(
         self,
@@ -288,22 +307,26 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         """Restore state and start tracking the source energy and price sensors."""
         await super().async_added_to_hass()
 
-        if (state := await self.async_get_last_state()) is not None:
-            if (restored_cost := parse_decimal(state)) is not None:
-                currency = _currency_from_price_unit(state.attributes.get(ATTR_UNIT_OF_MEASUREMENT))
-                if currency is not None:
-                    self._attr_native_unit_of_measurement = currency
-                # Legacy totals without a unit used the configured currency as a fallback.
-                if self._state is not None or currency is not None or restored_cost != 0:
-                    self._state = restored_cost
-                    self._conflicting_currency = state.attributes.get(ATTR_PRICE_CURRENCY_CONFLICT)
-            self._last_energy = parse_decimal(state.attributes.get(ATTR_LAST_ENERGY))
+        state = await self.async_get_last_state()
+        attributes = state.attributes if state is not None else {}
+        if (extra_data := await self.async_get_last_extra_data()) is not None:
+            attributes = {**attributes, **extra_data.as_dict()}
+
+        if (restored_cost := parse_decimal(attributes.get(ATTR_STORED_COST, state))) is not None:
+            currency = _currency_from_price_unit(attributes.get(ATTR_UNIT_OF_MEASUREMENT))
+            if currency is not None:
+                self._attr_native_unit_of_measurement = currency
+            # Legacy totals without a unit used the configured currency as a fallback.
+            if self._state is not None or currency is not None or restored_cost != 0:
+                self._state = restored_cost
+                self._conflicting_currency = attributes.get(ATTR_PRICE_CURRENCY_CONFLICT)
+        self._last_energy = parse_decimal(attributes.get(ATTR_LAST_ENERGY))
 
         # A resetting (per utility meter cycle) cost sensor exposes last_reset so long-term
         # statistics treat each cycle reset as a new cycle rather than negative consumption.
         # Restore it across restarts, falling back to now for a freshly created sensor.
         if self._reset_on_source_reset:
-            restored = dt_util.parse_datetime(state.attributes.get(ATTR_LAST_RESET, "")) if state else None
+            restored = dt_util.parse_datetime(attributes.get(ATTR_LAST_RESET) or "")
             self._attr_last_reset = restored or dt_util.utcnow()
 
         _LOGGER.debug("%s: Restoring cost sensor state: %s", self.entity_id, self._state)
@@ -467,11 +490,22 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         return Decimal(round(self._state, self._rounding_digits))
 
     @property
+    def available(self) -> bool:  # ty: ignore[incompatible-property-override]
+        """Expose the total only while its currency is compatible with the price."""
+        return self._conflicting_currency is None
+
+    @property
+    def extra_restore_state_data(self) -> CostSensorExtraStoredData | None:
+        """Store the total and its baseline when Home Assistant publishes unavailable."""
+        if self._conflicting_currency is None or self._state is None:
+            return None
+        return CostSensorExtraStoredData(
+            self._state, self._last_energy, self._attr_last_reset, self._conflicting_currency
+        )
+
+    @property
     def extra_state_attributes(self) -> dict[str, str] | None:  # ty: ignore[incompatible-property-override]
         """Return the state attributes of the cost sensor."""
-        attributes = {}
-        if self._last_energy is not None:
-            attributes[ATTR_LAST_ENERGY] = str(self._last_energy)
-        if self._conflicting_currency is not None:
-            attributes[ATTR_PRICE_CURRENCY_CONFLICT] = self._conflicting_currency
-        return attributes or None
+        if self._last_energy is None:
+            return None
+        return {ATTR_LAST_ENERGY: str(self._last_energy)}
