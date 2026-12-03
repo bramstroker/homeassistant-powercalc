@@ -100,7 +100,7 @@ def _price_per_kwh_factor(unit: str | None) -> Decimal:
     return Decimal(1)
 
 
-def _currency_from_price_unit(unit: str | None) -> str | None:
+def currency_from_price_unit(unit: str | None) -> str | None:
     """Derive the monetary unit from an energy price sensor's unit of measurement.
 
     Price sensors typically express their unit as ``<currency>/kWh`` (for example
@@ -340,15 +340,14 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
             attributes = {**attributes, **extra_data.as_dict()}
 
         self._last_energy = parse_decimal(attributes.get(ATTR_LAST_ENERGY))
-        self._attr_last_reset = dt_util.parse_datetime(attributes.get(ATTR_LAST_RESET) or "")
-        if self._reset_on_source_reset and self._attr_last_reset is None:
-            self._attr_last_reset = dt_util.utcnow()
+        if self._reset_on_source_reset:
+            self._attr_last_reset = dt_util.parse_datetime(attributes.get(ATTR_LAST_RESET) or "") or dt_util.utcnow()
 
         restored_cost = parse_decimal(attributes.get(ATTR_STORED_COST, state))
         if restored_cost is None:
             return
 
-        currency = _currency_from_price_unit(attributes.get(ATTR_UNIT_OF_MEASUREMENT))
+        currency = currency_from_price_unit(attributes.get(ATTR_UNIT_OF_MEASUREMENT))
         if currency is None:
             # A zero without a stored unit does not establish a currency.
             if restored_cost == 0:
@@ -439,7 +438,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
             price = self._price_config.fixed_price
         else:
             currency = (
-                _currency_from_price_unit(price_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)) if price_state else None
+                currency_from_price_unit(price_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)) if price_state else None
             )
             price = _parse_scaled(price_state, _price_per_kwh_factor)
 
@@ -475,7 +474,12 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         old_currency = self.validate_currency_change(currency)
         archive_id = None
         if "recorder" in self.hass.config.components:
-            from custom_components.powercalc.service.cost_history import async_archive_cost_history
+            try:
+                from custom_components.powercalc.service.cost_history import async_archive_cost_history
+            except ImportError as err:
+                raise HomeAssistantError(
+                    "This Home Assistant Recorder version cannot archive Powercalc cost history"
+                ) from err
 
             self._changing_currency = True
             try:
@@ -488,7 +492,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         self._attr_native_unit_of_measurement = currency
         self._total_cost = balance
         self._last_energy = self._read_current_energy()
-        self._attr_last_reset = dt_util.utcnow()
+        self._attr_last_reset = dt_util.utcnow() if self._reset_on_source_reset else None
         self._conflicting_currency = None
         self._update_price(self._read_price_state())
         self.async_write_ha_state()

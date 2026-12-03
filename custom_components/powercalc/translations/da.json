@@ -1209,14 +1209,13 @@
       "name": "Skift valuta for omkostninger",
       "description": "Arkiverer historikken og starter en saldo i takstens nye valuta.",
       "fields": {
-        "entity_id": {
-          "name": "Omkostningssensorer"
-        },
         "currency": {
-          "name": "Ny takstvaluta"
+          "name": "Ny takstvaluta",
+          "description": "Angiv valutaen for den aktuelle takst."
         },
         "value": {
-          "name": "Startsaldo"
+          "name": "Startsaldo",
+          "description": "Angiv det oprindelige beløb i den nye valuta. Standardværdien er nul."
         }
       }
     },

@@ -1209,14 +1209,13 @@
       "name": "Changer la devise des capteurs de coût",
       "description": "Archive l’historique et démarre un solde dans la nouvelle devise du tarif.",
       "fields": {
-        "entity_id": {
-          "name": "Capteurs de coût"
-        },
         "currency": {
-          "name": "Nouvelle devise du tarif"
+          "name": "Nouvelle devise du tarif",
+          "description": "Saisissez la devise du tarif actuel."
         },
         "value": {
-          "name": "Solde initial"
+          "name": "Solde initial",
+          "description": "Définissez le montant initial dans la nouvelle devise. La valeur par défaut est zéro."
         }
       }
     },

@@ -1209,14 +1209,13 @@
       "name": "Cambia la valuta dei sensori di costo",
       "description": "Archivia lo storico e avvia un saldo nella nuova valuta della tariffa.",
       "fields": {
-        "entity_id": {
-          "name": "Sensori di costo"
-        },
         "currency": {
-          "name": "Nuova valuta della tariffa"
+          "name": "Nuova valuta della tariffa",
+          "description": "Inserisci la valuta della tariffa attuale."
         },
         "value": {
-          "name": "Saldo iniziale"
+          "name": "Saldo iniziale",
+          "description": "Imposta il totale iniziale nella nuova valuta. Il valore predefinito è zero."
         }
       }
     },

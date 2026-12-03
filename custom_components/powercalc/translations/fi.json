@@ -1209,14 +1209,13 @@
       "name": "Vaihda kustannusanturien valuuttaa",
       "description": "Arkistoi aiemmat tiedot ja aloittaa saldon tariffin uudessa valuutassa.",
       "fields": {
-        "entity_id": {
-          "name": "Kustannusanturit"
-        },
         "currency": {
-          "name": "Tariffin uusi valuutta"
+          "name": "Tariffin uusi valuutta",
+          "description": "Anna nykyisen tariffin valuutta."
         },
         "value": {
-          "name": "Alkusaldo"
+          "name": "Alkusaldo",
+          "description": "Aseta alkusaldo uudessa valuutassa. Oletusarvo on nolla."
         }
       }
     },

@@ -1209,14 +1209,13 @@
       "name": "Promeni valutu senzora troškova",
       "description": "Arhivira istoriju i postavlja stanje u novoj valuti tarife.",
       "fields": {
-        "entity_id": {
-          "name": "Senzori troškova"
-        },
         "currency": {
-          "name": "Nova valuta tarife"
+          "name": "Nova valuta tarife",
+          "description": "Unesite valutu trenutne tarife."
         },
         "value": {
-          "name": "Početno stanje"
+          "name": "Početno stanje",
+          "description": "Podesite početni iznos u novoj valuti. Podrazumevana vrednost je nula."
         }
       }
     },

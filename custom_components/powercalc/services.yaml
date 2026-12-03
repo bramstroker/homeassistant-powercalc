@@ -61,25 +61,22 @@ calibrate_utility_meter:
 change_cost_currency:
   name: Change cost currency
   description: Archive the old history and start a balance in the new tariff currency.
+  target:
+    entity:
+      integration: powercalc
+      domain: sensor
+      device_class: monetary
   fields:
-    entity_id:
-      name: Cost sensors
-      required: true
-      selector:
-        entity:
-          multiple: true
-          filter:
-            - integration: powercalc
-              domain: sensor
-              device_class: monetary
     currency:
       name: New tariff currency
+      description: Enter the currency reported by the current tariff.
       example: EUR
       required: true
       selector:
         text:
     value:
       name: Starting balance
+      description: Set the initial total in the new currency. Defaults to zero.
       example: "0"
       default: "0"
       selector:

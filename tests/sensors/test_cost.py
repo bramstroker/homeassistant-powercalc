@@ -1,9 +1,13 @@
+import asyncio
 from datetime import timedelta
 import logging
+import sys
+from unittest.mock import patch
 
 from freezegun import freeze_time
 from homeassistant.components.recorder import Recorder
-from homeassistant.components.recorder.statistics import validate_statistics
+from homeassistant.components.recorder.history import get_significant_states
+from homeassistant.components.recorder.statistics import get_metadata, validate_statistics
 from homeassistant.components.sensor import ATTR_LAST_RESET, ATTR_STATE_CLASS, SensorDeviceClass, SensorStateClass
 from homeassistant.components.utility_meter.const import DAILY
 from homeassistant.const import (
@@ -27,6 +31,7 @@ from homeassistant.helpers.restore_state import async_get as async_get_restore_s
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 import pytest
+from sqlalchemy.exc import OperationalError
 
 from custom_components.powercalc.const import (
     CONF_COST,
@@ -68,6 +73,7 @@ from custom_components.powercalc.sensors.cost import (
 )
 from custom_components.powercalc.sensors.group.tracked_untracked import TrackedPowerSensorFactory
 from custom_components.powercalc.sensors.utility_meter import create_utility_meter
+from custom_components.powercalc.service import cost_history
 from tests.common import (
     assert_entity_state,
     get_simple_fixed_config,
@@ -566,7 +572,13 @@ async def test_confirm_new_currency_on_standalone_cost_sensor(hass: HomeAssistan
     with pytest.raises(HomeAssistantError, match="energy reading"):
         await hass.services.async_call(DOMAIN, "change_cost_currency", data, blocking=True)
     await set_states(hass, [(energy_id, "110", _KWH)])
-    for overrides in [{"currency": "GBP"}, {"value": "NaN"}, {ATTR_ENTITY_ID: energy_id}]:
+    for overrides in [
+        {"currency": "GBP"},
+        {"currency": " "},
+        {"value": "NaN"},
+        {ATTR_ENTITY_ID: energy_id},
+        {ATTR_ENTITY_ID: "none"},
+    ]:
         with pytest.raises(HomeAssistantError):
             await hass.services.async_call(DOMAIN, "change_cost_currency", {**data, **overrides}, blocking=True)
     await hass.services.async_call(DOMAIN, "change_cost_currency", data, blocking=True)
@@ -973,6 +985,7 @@ async def test_utility_meter_cost_sensor_exposes_last_reset(hass: HomeAssistant)
 
 async def test_lifetime_cost_sensor_has_no_last_reset(hass: HomeAssistant) -> None:
     """A lifetime (non-resetting) cost sensor accumulates monotonically and sets no last_reset."""
+    mock_restore_cache(hass, [State("sensor.test_cost", "1", {ATTR_LAST_RESET: "2024-01-01T00:00:00+00:00"})])
     await _setup_cost_sensor(hass, {CONF_CREATE_COST_SENSOR: True}, {CONF_ENERGY_PRICE: 0.25})
 
     await set_states(hass, [("sensor.existing_energy", "0", _KWH)])
@@ -1270,9 +1283,6 @@ async def test_cost_sensors_for_tracked_untracked_group(hass: HomeAssistant) -> 
 
 
 async def test_confirm_currency_archives_statistics(hass: HomeAssistant, recorder_mock: Recorder) -> None:
-    from homeassistant.components.recorder.history import get_significant_states
-    from homeassistant.components.recorder.statistics import get_metadata
-
     await hass.async_start()
     recorder_mock.engine.echo = False
     assert await async_setup_component(hass, "sensor", {})
@@ -1293,12 +1303,17 @@ async def test_confirm_currency_archives_statistics(hass: HomeAssistant, recorde
         await hass.async_block_till_done()
         assert_entity_state(hass, cost_id, STATE_UNAVAILABLE)
         await set_states(hass, [(energy_id, "20", _KWH)])
-        data = {ATTR_ENTITY_ID: cost_id, "currency": "USD", "value": "10"}
         response = await hass.services.async_call(
-            DOMAIN, "change_cost_currency", data, blocking=True, return_response=True
+            DOMAIN,
+            "change_cost_currency",
+            {"currency": "usd", "value": "10"},
+            target={ATTR_ENTITY_ID: cost_id},
+            blocking=True,
+            return_response=True,
         )
         archive = response["archives"][cost_id]
         assert_entity_state(hass, cost_id, attributes={ATTR_UNIT_OF_MEASUREMENT: "USD"})
+        assert ATTR_LAST_RESET not in hass.states.get(cost_id).attributes
         _assert_cost(hass, 10)
         freezer.move_to(start + timedelta(minutes=6))
         await set_states(hass, [(energy_id, "24", _KWH)])
@@ -1356,13 +1371,6 @@ async def test_device_and_daily_cost_keep_their_ids_and_reset_schedule(hass: Hom
 async def test_archiving_failure_leaves_cost_recoverable(
     hass: HomeAssistant, recorder_mock: Recorder, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import asyncio
-    from unittest.mock import patch
-
-    from sqlalchemy.exc import OperationalError
-
-    from custom_components.powercalc.service import cost_history
-
     await hass.async_start()
     await _setup_cost_sensor(hass, {CONF_CREATE_COST_SENSOR: True}, {CONF_ENERGY_PRICE_SENSOR: "sensor.tariff"})
     price_id = "sensor.tariff"
@@ -1383,15 +1391,26 @@ async def test_archiving_failure_leaves_cost_recoverable(
     async def change() -> None:
         await hass.services.async_call(DOMAIN, "change_cost_currency", data, blocking=True)
 
-    for failure in (False, OperationalError("update", {}, Exception())):
+    with (
+        patch.dict(sys.modules, {cost_history.__name__: None}),
+        pytest.raises(HomeAssistantError, match="Recorder version cannot archive"),
+    ):
+        await change()
+
+    for failure, message in (
+        (None, "History archive already exists"),
+        (OperationalError("update", {}, Exception()), "Recorder could not archive"),
+        (TypeError("signature changed"), "Recorder version cannot archive"),
+        (AttributeError("method removed"), "Recorder version cannot archive"),
+    ):
         with (
             patch.object(
                 type(recorder_mock.states_meta_manager),
                 "update_metadata",
                 return_value=False,
-                side_effect=failure or None,
+                side_effect=failure,
             ),
-            pytest.raises((HomeAssistantError, OperationalError)),
+            pytest.raises(HomeAssistantError, match=message),
         ):
             await change()
         assert_entity_state(hass, cost_id, STATE_UNAVAILABLE)
@@ -1419,3 +1438,44 @@ async def test_archiving_failure_leaves_cost_recoverable(
     _assert_cost(hass, 0)
     await set_states(hass, [(energy_id, "20", _KWH)])
     _assert_cost(hass, 2)
+
+
+async def test_partial_currency_change_reports_completed_targets(
+    hass: HomeAssistant,
+    recorder_mock: Recorder,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    await hass.async_start()
+    await _setup_cost_sensor(
+        hass,
+        {CONF_CREATE_COST_SENSOR: True, CONF_CREATE_UTILITY_METERS: True, CONF_UTILITY_METER_TYPES: [DAILY]},
+        {CONF_ENERGY_PRICE: 0.25},
+    )
+    for reading in ("0", "10", "20"):
+        await set_states(hass, [("sensor.existing_energy", reading, _KWH)], block_count=2)
+    meter_cost_id = "sensor.sensor_existing_energy_daily_cost"
+    cost_id = "sensor.test_cost"
+    await hass.config.async_update(currency="USD")
+    await hass.async_block_till_done()
+
+    archive = cost_history.async_archive_cost_history
+
+    async def fail_second(hass: HomeAssistant, entity_id: str, currency: str) -> str:
+        if entity_id == meter_cost_id:
+            raise RuntimeError("Recorder could not archive cost history")
+        return await archive(hass, entity_id, currency)
+
+    monkeypatch.setattr(cost_history, "async_archive_cost_history", fail_second)
+    with pytest.raises(
+        HomeAssistantError,
+        match=rf"Currency changed for {cost_id}.*Could not change currency for {meter_cost_id}.*Recorder",
+    ):
+        await hass.services.async_call(
+            DOMAIN,
+            "change_cost_currency",
+            {"currency": "USD"},
+            target={ATTR_ENTITY_ID: [cost_id, meter_cost_id]},
+            blocking=True,
+        )
+    assert_entity_state(hass, cost_id, attributes={ATTR_UNIT_OF_MEASUREMENT: "USD"})
+    assert_entity_state(hass, meter_cost_id, STATE_UNAVAILABLE)

@@ -259,10 +259,11 @@ Both the tariff and the energy reading must be available.
 
 ```yaml
 action: powercalc.change_cost_currency
-data:
+target:
   entity_id:
     - sensor.fridge_cost
     - sensor.fridge_energy_daily_cost
+data:
   currency: EUR
   value: "0"
 ```
@@ -270,9 +271,12 @@ data:
 This works for standalone, device and utility meter cost sensors. Each sensor keeps its
 entity ID and its reset schedule. Powercalc starts pricing from the current meter reading.
 When Recorder is enabled, Powercalc archives the previous states and statistics under a
-separate ID. The action response lists the archive ID for each selected sensor. Historical amounts retain their
-original currency. Ordinary reset and calibration apply to an available sensor in its
-existing currency.
+separate ID. The action response lists the archive ID for each selected sensor. The
+archived amounts retain their original currency. If the sensor is used in the Energy
+dashboard, earlier costs disappear from the dashboard because it still reads the
+original entity ID, which now holds only the new currency's statistics.
+
+Ordinary reset and calibration apply to an available sensor in its existing currency.
 
 ## Peak and off-peak tariffs
 

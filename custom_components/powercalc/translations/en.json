@@ -1209,14 +1209,13 @@
       "name": "Change cost currency",
       "description": "Archive the old history and start a balance in the new tariff currency.",
       "fields": {
-        "entity_id": {
-          "name": "Cost sensors"
-        },
         "currency": {
-          "name": "New tariff currency"
+          "name": "New tariff currency",
+          "description": "Enter the currency reported by the current tariff."
         },
         "value": {
-          "name": "Starting balance"
+          "name": "Starting balance",
+          "description": "Set the initial total in the new currency. Defaults to zero."
         }
       }
     },

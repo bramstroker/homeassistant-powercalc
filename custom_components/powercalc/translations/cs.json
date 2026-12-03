@@ -1209,14 +1209,13 @@
       "name": "Změnit měnu nákladů",
       "description": "Archivuje dosavadní historii a nastaví zůstatek v nové měně tarifu.",
       "fields": {
-        "entity_id": {
-          "name": "Senzory nákladů"
-        },
         "currency": {
-          "name": "Nová měna tarifu"
+          "name": "Nová měna tarifu",
+          "description": "Zadejte měnu aktuálního tarifu."
         },
         "value": {
-          "name": "Počáteční zůstatek"
+          "name": "Počáteční zůstatek",
+          "description": "Nastavte počáteční částku v nové měně. Výchozí hodnota je nula."
         }
       }
     },

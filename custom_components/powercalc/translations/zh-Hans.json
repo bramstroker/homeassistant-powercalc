@@ -1209,14 +1209,13 @@
       "name": "更改费用传感器的货币",
       "description": "归档历史记录，并使用新费率的货币设置起始余额。",
       "fields": {
-        "entity_id": {
-          "name": "费用传感器"
-        },
         "currency": {
-          "name": "新费率的货币"
+          "name": "新费率的货币",
+          "description": "输入当前费率使用的货币。"
         },
         "value": {
-          "name": "起始余额"
+          "name": "起始余额",
+          "description": "设置以新货币计价的初始总额。默认值为零。"
         }
       }
     },

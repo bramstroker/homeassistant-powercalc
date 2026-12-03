@@ -1209,14 +1209,13 @@
       "name": "Költségérzékelők pénznemének módosítása",
       "description": "Archiválja a korábbi adatokat, és új egyenleget állít be a tarifa új pénznemében.",
       "fields": {
-        "entity_id": {
-          "name": "Költségérzékelők"
-        },
         "currency": {
-          "name": "A tarifa új pénzneme"
+          "name": "A tarifa új pénzneme",
+          "description": "Add meg a jelenlegi tarifa pénznemét."
         },
         "value": {
-          "name": "Nyitóegyenleg"
+          "name": "Nyitóegyenleg",
+          "description": "Állítsd be a kezdőösszeget az új pénznemben. Az alapérték nulla."
         }
       }
     },

@@ -1209,14 +1209,13 @@
       "name": "Ändra valuta för kostnadssensorer",
       "description": "Arkiverar historiken och startar ett saldo i tariffens nya valuta.",
       "fields": {
-        "entity_id": {
-          "name": "Kostnadssensorer"
-        },
         "currency": {
-          "name": "Ny tariffvaluta"
+          "name": "Ny tariffvaluta",
+          "description": "Ange valutan för den aktuella tariffen."
         },
         "value": {
-          "name": "Ingående saldo"
+          "name": "Ingående saldo",
+          "description": "Ange startbeloppet i den nya valutan. Standardvärdet är noll."
         }
       }
     },

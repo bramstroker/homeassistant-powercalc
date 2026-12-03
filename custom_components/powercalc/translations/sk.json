@@ -1209,14 +1209,13 @@
       "name": "Zmeniť menu nákladov",
       "description": "Archivuje doterajšiu históriu a nastaví zostatok v novej mene tarify.",
       "fields": {
-        "entity_id": {
-          "name": "Snímače nákladov"
-        },
         "currency": {
-          "name": "Nová mena tarify"
+          "name": "Nová mena tarify",
+          "description": "Zadajte menu aktuálnej tarify."
         },
         "value": {
-          "name": "Počiatočný zostatok"
+          "name": "Počiatočný zostatok",
+          "description": "Nastavte počiatočnú sumu v novej mene. Predvolená hodnota je nula."
         }
       }
     },

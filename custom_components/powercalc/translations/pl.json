@@ -1209,14 +1209,13 @@
       "name": "Zmień walutę kosztów",
       "description": "Archiwizuje historię i ustawia saldo w nowej walucie taryfy.",
       "fields": {
-        "entity_id": {
-          "name": "Czujniki kosztów"
-        },
         "currency": {
-          "name": "Nowa waluta taryfy"
+          "name": "Nowa waluta taryfy",
+          "description": "Wprowadź walutę bieżącej taryfy."
         },
         "value": {
-          "name": "Saldo początkowe"
+          "name": "Saldo początkowe",
+          "description": "Ustaw kwotę początkową w nowej walucie. Wartość domyślna to zero."
         }
       }
     },

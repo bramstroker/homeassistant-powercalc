@@ -1209,14 +1209,13 @@
       "name": "變更費用感測器的貨幣",
       "description": "封存歷史記錄，並以新費率的貨幣設定起始餘額。",
       "fields": {
-        "entity_id": {
-          "name": "費用感測器"
-        },
         "currency": {
-          "name": "新費率的貨幣"
+          "name": "新費率的貨幣",
+          "description": "輸入目前費率使用的貨幣。"
         },
         "value": {
-          "name": "起始餘額"
+          "name": "起始餘額",
+          "description": "設定以新貨幣計價的初始總額。預設值為零。"
         }
       }
     },

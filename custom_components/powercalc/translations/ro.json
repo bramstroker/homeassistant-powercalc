@@ -1209,14 +1209,13 @@
       "name": "Schimbă moneda senzorilor de cost",
       "description": "Arhivează istoricul și stabilește un sold în noua monedă a tarifului.",
       "fields": {
-        "entity_id": {
-          "name": "Senzori de cost"
-        },
         "currency": {
-          "name": "Noua monedă a tarifului"
+          "name": "Noua monedă a tarifului",
+          "description": "Introdu moneda tarifului curent."
         },
         "value": {
-          "name": "Sold inițial"
+          "name": "Sold inițial",
+          "description": "Setează totalul inițial în noua monedă. Valoarea implicită este zero."
         }
       }
     },

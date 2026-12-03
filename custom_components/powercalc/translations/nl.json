@@ -1209,14 +1209,13 @@
       "name": "Valuta van kostensensor wijzigen",
       "description": "Archiveer de oude historie en begin met een saldo in de nieuwe tariefvaluta.",
       "fields": {
-        "entity_id": {
-          "name": "Kostensensoren"
-        },
         "currency": {
-          "name": "Nieuwe tariefvaluta"
+          "name": "Nieuwe tariefvaluta",
+          "description": "Voer de valuta van het huidige tarief in."
         },
         "value": {
-          "name": "Beginsaldo"
+          "name": "Beginsaldo",
+          "description": "Stel het begintotaal in de nieuwe valuta in. De standaardwaarde is nul."
         }
       }
     },

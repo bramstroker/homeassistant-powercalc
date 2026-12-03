@@ -11,10 +11,14 @@ from homeassistant.components.recorder.tasks import RecorderTask
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import slugify
+from sqlalchemy.exc import SQLAlchemyError
 
 _LOGGER = logging.getLogger(__name__)
 
 
+# RecorderTask, queue_task and both metadata managers are internal to Home Assistant.
+# The same managers back entity renames. The Recorder integration tests exercise this path
+# across supported Home Assistant versions to catch changes to these APIs.
 @dataclass(slots=True)
 class ArchiveCostHistoryTask(RecorderTask):
     entity_id: str
@@ -45,7 +49,14 @@ async def async_archive_cost_history(hass: HomeAssistant, entity_id: str, curren
     archive_base = f"powercalc.{entity_id.split('.', 1)[1]}"
     archive_id = archive_base[: 255 - len(suffix)] + suffix
     done: Future[None] = Future()
-    get_instance(hass).queue_task(ArchiveCostHistoryTask(entity_id, archive_id, done))
-    await asyncio.shield(asyncio.wrap_future(done))
+    try:
+        get_instance(hass).queue_task(ArchiveCostHistoryTask(entity_id, archive_id, done))
+        await asyncio.shield(asyncio.wrap_future(done))
+    except (AttributeError, TypeError) as err:
+        raise HomeAssistantError(
+            f"{entity_id}: This Home Assistant Recorder version cannot archive Powercalc cost history"
+        ) from err
+    except SQLAlchemyError as err:
+        raise HomeAssistantError(f"{entity_id}: Recorder could not archive cost history") from err
     _LOGGER.info("Archived %s history in %s under %s", entity_id, currency, archive_id)
     return archive_id

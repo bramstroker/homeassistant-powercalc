@@ -1209,14 +1209,13 @@
       "name": "Alterar a moeda dos sensores de custo",
       "description": "Arquiva o histórico e inicia um saldo na nova moeda do tarifário.",
       "fields": {
-        "entity_id": {
-          "name": "Sensores de custo"
-        },
         "currency": {
-          "name": "Nova moeda do tarifário"
+          "name": "Nova moeda do tarifário",
+          "description": "Introduza a moeda do tarifário atual."
         },
         "value": {
-          "name": "Saldo inicial"
+          "name": "Saldo inicial",
+          "description": "Defina o total inicial na nova moeda. O valor predefinido é zero."
         }
       }
     },
