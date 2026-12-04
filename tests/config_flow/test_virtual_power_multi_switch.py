@@ -4,14 +4,14 @@ from homeassistant import data_entry_flow
 from homeassistant.const import CONF_DEVICE, CONF_ENTITIES, CONF_ENTITY_ID, CONF_NAME, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
-from homeassistant.helpers.device_registry import ChildDeviceEntry, DeviceEntry, DeviceRegistry
+from homeassistant.helpers.device_registry import DeviceEntry, DeviceRegistry
 from homeassistant.helpers.entity_registry import EntityRegistry, RegistryEntry
 from homeassistant.helpers.selector import EntitySelector
 import pytest
 import voluptuous as vol
 
 from custom_components.powercalc import DiscoveryManager
-from custom_components.powercalc.common import SourceEntity
+from custom_components.powercalc.common import AnyDeviceEntry, SourceEntity
 from custom_components.powercalc.config_flow import Step
 from custom_components.powercalc.const import (
     CONF_AVAILABILITY_ENTITY,
@@ -430,7 +430,7 @@ def mock_shelly_multichannel_devices(
     hass: HomeAssistant,
     device_registry: DeviceRegistry,
     entity_registry: EntityRegistry,
-) -> dict[str, DeviceEntry | ChildDeviceEntry]:
+) -> dict[str, AnyDeviceEntry]:
     """Register one physical Shelly multi-channel device split into parent and channel children.
 
     From Home Assistant 2026.12 on the Shelly integration registers the channels as structural
@@ -484,7 +484,7 @@ def mock_shelly_multichannel_devices(
 
 async def open_relay_picker(
     hass: HomeAssistant,
-    devices: dict[str, DeviceEntry | ChildDeviceEntry],
+    devices: dict[str, AnyDeviceEntry],
     start_device: str,
 ) -> FlowResult:
     """Run the device discovery flow up to the multi switch step and return it."""
@@ -497,8 +497,8 @@ async def open_relay_picker(
 
 async def initialize_device_discovery_flow(
     hass: HomeAssistant,
-    device_entry: DeviceEntry | ChildDeviceEntry,
-    model_device: DeviceEntry | ChildDeviceEntry | None = None,
+    device_entry: AnyDeviceEntry,
+    model_device: AnyDeviceEntry | None = None,
 ) -> FlowResult:
     model_device = model_device or device_entry
     source_entity = SourceEntity(
