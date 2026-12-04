@@ -1202,7 +1202,7 @@
       }
     },
     "history_mode": {
-      "choices": {
+      "options": {
         "group": "Unisci la cronologia dei membri",
         "replacement": "Sostituisci un contatore"
       }

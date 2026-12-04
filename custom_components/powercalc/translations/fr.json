@@ -1202,7 +1202,7 @@
       }
     },
     "history_mode": {
-      "choices": {
+      "options": {
         "group": "Combiner les historiques des membres",
         "replacement": "Remplacer un compteur"
       }

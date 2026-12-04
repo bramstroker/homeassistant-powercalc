@@ -1202,7 +1202,7 @@
       }
     },
     "history_mode": {
-      "choices": {
+      "options": {
         "group": "Verläufe der Mitglieder zusammenführen",
         "replacement": "Zähler ersetzen"
       }

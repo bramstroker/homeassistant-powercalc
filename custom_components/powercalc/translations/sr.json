@@ -1202,7 +1202,7 @@
       }
     },
     "history_mode": {
-      "choices": {
+      "options": {
         "group": "Обједини историју чланова",
         "replacement": "Замени бројило"
       }

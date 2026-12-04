@@ -1202,7 +1202,7 @@
       }
     },
     "history_mode": {
-      "choices": {
+      "options": {
         "group": "A tagok előzményeinek egyesítése",
         "replacement": "Mérő cseréje"
       }

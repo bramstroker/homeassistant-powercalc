@@ -1202,7 +1202,7 @@
       }
     },
     "history_mode": {
-      "choices": {
+      "options": {
         "group": "Sloučit historii členů",
         "replacement": "Vyměnit měřič"
       }

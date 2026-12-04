@@ -1202,7 +1202,7 @@
       }
     },
     "history_mode": {
-      "choices": {
+      "options": {
         "group": "Zlúčiť históriu členov",
         "replacement": "Vymeniť merač"
       }
