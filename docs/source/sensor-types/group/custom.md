@@ -48,10 +48,9 @@ dashboard and any integration that reads these sensors' statistics see the full
 history. The energy sensor starts at the previewed total and adds new
 consumption as its members update.
 
-The imported energy statistics count up to zero at the moment the group was
-created, so Developer tools shows negative sums for the imported hours. The
-Energy dashboard only uses the differences between hours, so it is not
-affected.
+The imported statistics retain the cumulative energy use. Once Recorder
+compiles a five-minute sample for the new group, PowerCalc aligns the live
+statistics with the end of the imported history.
 
 If the group's sensor already has statistics from before the import period,
 for example because the entity ID was used before, PowerCalc keeps those and
