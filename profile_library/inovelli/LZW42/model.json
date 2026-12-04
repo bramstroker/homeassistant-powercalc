@@ -32,7 +32,7 @@
     "SLEEP_TIME": 2.0,
     "VERSION": "v0.12.0:app"
   },
-  "name": "LZW42",
+  "name": "Red Series RGBW A19 Smart Bulb",
   "standby_power": 0.4,
   "standby_power_estimated": true,
   "voltage_range": {
