@@ -24,7 +24,9 @@
       "playbook_mandatory": "You need to specify at least one playbook",
       "unknown": "Unknown error occured, please see the logs for additional information",
       "history_unavailable": "Energy history requires Recorder and a group that sums energy sensors.",
-      "history_no_data": "No usable statistics for this selection."
+      "history_no_data": "No usable statistics for this selection.",
+      "history_switch_time": "The switch time must be on a whole hour in UTC, because statistics are stored per UTC hour.",
+      "history_not_cumulative": "Every energy member must be a cumulative energy sensor (state class total or total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

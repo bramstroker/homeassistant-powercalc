@@ -24,7 +24,9 @@
       "playbook_mandatory": "Du må oppgi minst én playbook",
       "unknown": "Ukjent feil oppstod. Se loggen for mer informasjon",
       "history_unavailable": "Energihistorikk krever Recorder og en gruppe som summerer energisensorer.",
-      "history_no_data": "Det finnes ingen brukbar statistikk for dette valget."
+      "history_no_data": "Det finnes ingen brukbar statistikk for dette valget.",
+      "history_switch_time": "Byttetidspunktet må være på en hel time i UTC, fordi statistikk lagres per UTC-time.",
+      "history_not_cumulative": "Alle energimedlemmer må være kumulative energisensorer (tilstandsklasse total eller total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

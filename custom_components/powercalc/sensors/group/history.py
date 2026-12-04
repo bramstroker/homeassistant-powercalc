@@ -2,7 +2,7 @@
 
 from asyncio import CancelledError, Task, timeout
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -36,6 +36,8 @@ PLAN_POWER_UNIT = UnitOfPower.WATT
 RECORDER_TIMEOUT = 60
 type StatisticType = Literal["change", "last_reset", "max", "mean", "min", "state", "sum"]
 IMPORT_RETRY_DELAYS = [30, 60, 120, 300, 600]
+# Recorder compiles live statistics every 5 minutes; stop waiting for them after a day.
+MAX_LIVE_STATISTICS_WAITS = 288
 
 
 class HistoryMode(StrEnum):
@@ -58,6 +60,14 @@ class HistoryData(TypedDict):
 
 class HistoryConflictError(HomeAssistantError):
     """The group sensor already has statistics for the planned period."""
+
+
+class HistoryPlanError(HomeAssistantError):
+    """The selection cannot produce a history; error_key names the config flow error to show."""
+
+    def __init__(self, message: str, error_key: str = "history_no_data") -> None:
+        super().__init__(message)
+        self.error_key = error_key
 
 
 @dataclass
@@ -115,7 +125,7 @@ async def async_remove_history(hass: HomeAssistant, import_id: str) -> None:
 
 
 @callback
-def recorder_is_loaded(hass: HomeAssistant) -> bool:
+def is_recorder_loaded(hass: HomeAssistant) -> bool:
     return "recorder" in hass.config.components
 
 
@@ -144,41 +154,52 @@ async def async_plan_history(
     cutoff = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
     replacement = bool(energy.archived or power.archived)
     if replacement and (switch is None or switch > cutoff):
-        raise HomeAssistantError("Invalid switch time")
+        raise HistoryPlanError("Invalid switch time", "history_switch_time")
     for sources in (energy, power):
         if sources.archived and (len(sources.members) != 1 or sources.archived in sources.members):
-            raise HomeAssistantError("A meter replacement needs exactly one current meter")
+            raise HistoryPlanError("A meter replacement needs exactly one current meter")
     for entity_id in energy.members:
         state = hass.states.get(entity_id)
         if state is None or state.attributes.get("state_class") not in (
             SensorStateClass.TOTAL,
             SensorStateClass.TOTAL_INCREASING,
         ):
-            raise HomeAssistantError(f"{entity_id} does not expose a cumulative energy state")
+            raise HistoryPlanError(f"{entity_id} does not expose a cumulative energy state", "history_not_cumulative")
 
     energy_ids = energy.members | ({energy.archived} if energy.archived else set())
     power_ids = power.members | ({power.archived} if power.archived else set())
     async with timeout(RECORDER_TIMEOUT):
         metadata = await statistics.async_list_statistic_ids(hass, energy_ids | power_ids)
-    energy_units = _statistic_units(metadata, energy_ids, EnergyConverter.VALID_UNITS, "has_sum")
-    power_units = _statistic_units(metadata, power_ids, PowerConverter.VALID_UNITS, "has_mean")
+    energy_units = _statistic_units(metadata, energy_ids, EnergyConverter.VALID_UNITS, _has_sum)
+    power_units = _statistic_units(metadata, power_ids, PowerConverter.VALID_UNITS, _has_arithmetic_mean)
 
     plan = HistoryPlan(cutoff, sources=energy_ids | power_ids)
     instance = get_instance(hass)
     await instance.async_add_executor_job(_read_energy_history, hass, plan, energy, energy_units, switch)
     await instance.async_add_executor_job(_read_power_history, hass, plan, power, power_units, switch)
     if not plan.energy_points and not plan.power_points:
-        raise HomeAssistantError("No usable statistics")
+        raise HistoryPlanError("No usable statistics")
     return plan
 
 
+def _has_sum(item: dict[str, Any]) -> bool:
+    return bool(item.get("has_sum"))
+
+
+def _has_arithmetic_mean(item: dict[str, Any]) -> bool:
+    return item.get("mean_type") == StatisticMeanType.ARITHMETIC
+
+
 def _statistic_units(
-    metadata: list[dict[str, Any]], statistic_ids: set[str], valid_units: Iterable[str | None], flag: str
+    metadata: list[dict[str, Any]],
+    statistic_ids: set[str],
+    valid_units: Iterable[str | None],
+    is_usable: Callable[[dict[str, Any]], bool],
 ) -> dict[str, str]:
     units: dict[str, str] = {}
     for item in metadata:
         unit = item.get("statistics_unit_of_measurement")
-        if item["statistic_id"] in statistic_ids and isinstance(unit, str) and unit in valid_units and item.get(flag):
+        if item["statistic_id"] in statistic_ids and isinstance(unit, str) and unit in valid_units and is_usable(item):
             units[item["statistic_id"]] = unit
     return units
 
@@ -221,7 +242,7 @@ def _read_energy_history(
         if history.has_gaps or (source in sources.members and history.reading is None):
             plan.gaps.add(source)
         if source == sources.archived and not history.has_points:
-            raise HomeAssistantError(f"No usable history in the selected period for {source}")
+            raise HistoryPlanError(f"No usable history in the selected period for {source}")
     if not changes:
         return
     changes[plan.cutoff - HOUR] += Decimal(0)
@@ -237,7 +258,7 @@ def _add_energy_changes(
     period: Period,
     source_unit: str | None,
 ) -> SourceHistory:
-    """Add each hour's change in sum; the reading is the meter state at the end of the last hour."""
+    """Add each hour's change in sum; the reading is the meter state at the end of the last recorded hour."""
     start, end = period.start, period.end
     previous_sum = None
     previous_end = None
@@ -251,8 +272,9 @@ def _add_energy_changes(
             continue
         if hour >= start:
             if previous_sum is None:
-                # The first sum of a new meter already contains its usage since it started.
-                change = total if hour == start and start != EPOCH else Decimal(0)
+                # Recorder starts a meter's sum at zero, so the first sum is the usage in its first hour.
+                # A meter that starts after the switch has missed usage we cannot recover.
+                change = total if hour == start or start == EPOCH else Decimal(0)
                 has_gaps = start != EPOCH and hour > start
             elif previous_end is not None and previous_end < start:
                 # An older baseline would include consumption from before the meter switch.
@@ -264,7 +286,8 @@ def _add_energy_changes(
                     has_gaps = True
             changes[hour] += change
             has_points = True
-            reading = _convert(row.get("state"), source_unit, PLAN_ENERGY_UNIT) if hour + HOUR == end else None
+            # The live sensor measures from this reading, so the plan total and baseline stay in step.
+            reading = _convert(row.get("state"), source_unit, PLAN_ENERGY_UNIT)
         previous_sum = total
         previous_end = hour + HOUR
     return SourceHistory(reading, has_points, has_gaps or previous_end != end)
@@ -273,12 +296,20 @@ def _add_energy_changes(
 def _read_power_history(
     hass: HomeAssistant, plan: HistoryPlan, sources: HistorySources, units: dict[str, str], switch: datetime | None
 ) -> None:
-    """Sum the hourly mean power of the members; an hour is only complete when every source has it."""
+    """Sum the hourly mean power of the members, keeping only hours that every recorded source has.
+
+    A source without any power statistics is reported as a gap rather than blocking all hours.
+    """
     if not sources.members:
         return
     archived = {sources.archived} if sources.archived else set()
-    for source in sorted(sources.members | archived):
-        period = _source_period(source, sources, switch, plan.cutoff)
+    all_sources = sorted(sources.members | archived)
+    periods = {source: _source_period(source, sources, switch, plan.cutoff) for source in all_sources}
+    totals: defaultdict[datetime, Decimal] = defaultdict(Decimal)
+    counts: defaultdict[datetime, int] = defaultdict(int)
+    recorded_periods: list[Period] = []
+    for source in all_sources:
+        period = periods[source]
         rows = _read_rows(hass, source, period, units, {"mean"})
         hours = set()
         for row in rows:
@@ -286,17 +317,35 @@ def _read_power_history(
             mean = _convert(row.get("mean"), units.get(source), PLAN_POWER_UNIT)
             if mean is None:
                 continue
-            plan.power_points[hour] = plan.power_points.get(hour, Decimal(0)) + mean
+            totals[hour] += mean
+            counts[hour] += 1
             hours.add(hour)
         if not hours:
             if source in archived:
-                raise HomeAssistantError(f"No usable history in the selected period for {source}")
+                raise HistoryPlanError(f"No usable history in the selected period for {source}")
             plan.gaps.add(source)
             continue
+        recorded_periods.append(period)
         first_expected_hour = min(hours) if period.start == EPOCH else period.start
         expected = (period.end - first_expected_hour) // HOUR
         if len(hours) != expected:
             plan.gaps.add(source)
+    plan.power_points.update(_filter_complete_hours(totals, counts, recorded_periods))
+
+
+def _filter_complete_hours(
+    totals: dict[datetime, Decimal], counts: dict[datetime, int], periods: list[Period]
+) -> dict[datetime, Decimal]:
+    """Keep the hours in which every source whose period covers the hour has a value."""
+    complete: dict[datetime, Decimal] = {}
+    for hour, total in totals.items():
+        expected_sources = 0
+        for period in periods:
+            if period.start <= hour < period.end:
+                expected_sources += 1
+        if counts[hour] == expected_sources:
+            complete[hour] = total
+    return complete
 
 
 def _convert(value: object, source_unit: str | None, unit: str) -> Decimal | None:
@@ -321,12 +370,16 @@ async def async_save_plan(hass: HomeAssistant, import_id: str, plan: HistoryPlan
             "points": {hour.isoformat(): str(mean) for hour, mean in plan.power_points.items()},
             "readings": {},
         }
-    for kind, data in parts.items():
-        store = history_store(hass, import_id, kind)
-        await store.async_save(data)
-        # Store logs write errors instead of raising them.
-        if await store.async_load() != data:
-            raise HomeAssistantError("PowerCalc could not save the energy history plan")
+    try:
+        for kind, data in parts.items():
+            store = history_store(hass, import_id, kind)
+            await store.async_save(data)
+            # Store logs write errors instead of raising them.
+            if await store.async_load() != data:
+                raise HomeAssistantError(f"PowerCalc could not save the {kind} history plan")
+    except HomeAssistantError:
+        await async_remove_history(hass, import_id)
+        raise
 
 
 async def async_import_history(
@@ -338,21 +391,48 @@ async def async_import_history(
     """
     cutoff = datetime.fromisoformat(data["cutoff"])
     instance = get_instance(hass)
-    async with timeout(RECORDER_TIMEOUT):
-        unit = await _async_get_statistic_unit(hass, statistic_id, unit)
-        existing = await instance.async_add_executor_job(_read_statistic, hass, statistic_id, cutoff, unit, kind)
-    planned = _build_import(statistic_id, kind, unit, data)
-    if existing:
-        if _is_imported(existing, planned, kind):
-            return
-        raise HistoryConflictError(f"{statistic_id} already has statistics before {cutoff.isoformat()}")
+    existing = await _async_read_existing(hass, statistic_id, kind, unit, data)
+    if existing.is_imported:
+        return
 
+    planned, unit = existing.planned, existing.unit
     statistics.async_import_statistics(hass, planned.metadata, planned.rows)
     async with timeout(RECORDER_TIMEOUT):
         await _async_wait_for_recorder(instance)
         imported = await instance.async_add_executor_job(_read_statistic, hass, statistic_id, cutoff, unit, kind)
     if not _is_imported(imported, planned, kind):
         raise HomeAssistantError(f"Recorder could not confirm the history import for {statistic_id}")
+
+
+@dataclass(frozen=True)
+class ExistingStatistics:
+    planned: StatisticsImport
+    unit: str
+    is_imported: bool
+
+
+async def async_check_history_conflict(
+    hass: HomeAssistant, statistic_id: str, kind: HistoryKind, unit: str, data: HistoryData
+) -> None:
+    """Raise HistoryConflictError when the sensor already has other statistics for the planned period."""
+    await _async_read_existing(hass, statistic_id, kind, unit, data)
+
+
+async def _async_read_existing(
+    hass: HomeAssistant, statistic_id: str, kind: HistoryKind, unit: str, data: HistoryData
+) -> ExistingStatistics:
+    """Compare the sensor's statistics before the cutoff with the plan."""
+    cutoff = datetime.fromisoformat(data["cutoff"])
+    instance = get_instance(hass)
+    async with timeout(RECORDER_TIMEOUT):
+        unit = await _async_get_statistic_unit(hass, statistic_id, unit)
+        existing = await instance.async_add_executor_job(_read_statistic, hass, statistic_id, cutoff, unit, kind)
+    planned = _build_import(statistic_id, kind, unit, data)
+    if not existing:
+        return ExistingStatistics(planned, unit, is_imported=False)
+    if _is_imported(existing, planned, kind):
+        return ExistingStatistics(planned, unit, is_imported=True)
+    raise HistoryConflictError(f"{statistic_id} already has statistics before {cutoff.isoformat()}")
 
 
 async def _async_wait_for_recorder(instance: Recorder) -> None:
@@ -496,11 +576,12 @@ class HistoryImporter:
         self._task: Task[None] | None = None
         self._cancel_pending: CALLBACK_TYPE | None = None
         self._attempts = 0
+        self._live_statistics_waits = 0
         self._history_imported = False
 
     @callback
     def start(self, statistic_id: str, unit: str) -> None:
-        if recorder_is_loaded(self._hass):
+        if is_recorder_loaded(self._hass):
             self._task = self._hass.async_create_background_task(
                 self._async_import(statistic_id, unit), f"Import PowerCalc {self._kind} history for {statistic_id}"
             )
@@ -525,8 +606,14 @@ class HistoryImporter:
             if self._kind == HistoryKind.ENERGY and not await _async_align_live_energy(
                 self._hass, statistic_id, datetime.fromisoformat(data["cutoff"])
             ):
-                self._wait_for_live_statistics(statistic_id, unit)
-                return
+                if self._live_statistics_waits < MAX_LIVE_STATISTICS_WAITS:
+                    self._live_statistics_waits += 1
+                    self._wait_for_live_statistics(statistic_id, unit)
+                    return
+                _LOGGER.warning(
+                    "Recorder compiled no live statistics for %s, so its imported history was not aligned",
+                    statistic_id,
+                )
         except HistoryConflictError as err:
             _LOGGER.warning("Skipped the %s history import: %s", self._kind, err)
         except (HomeAssistantError, TimeoutError) as err:

@@ -24,7 +24,9 @@
       "playbook_mandatory": "Musíte zadat alespoň jeden playbook",
       "unknown": "Došlo k neznámé chybě, další informace najdete v protokolech",
       "history_unavailable": "Historie energie vyžaduje Recorder a skupinu, která sčítá energetické senzory.",
-      "history_no_data": "Pro tento výběr nejsou k dispozici použitelné statistiky."
+      "history_no_data": "Pro tento výběr nejsou k dispozici použitelné statistiky.",
+      "history_switch_time": "Čas výměny musí připadat na celou hodinu v UTC, protože statistiky se ukládají po hodinách UTC.",
+      "history_not_cumulative": "Každý energetický člen musí být kumulativní energetický senzor (třída stavu total nebo total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

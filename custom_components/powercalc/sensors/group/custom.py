@@ -118,9 +118,13 @@ from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEner
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
 from custom_components.powercalc.sensors.group.history import (
     PLAN_ENERGY_UNIT,
+    HistoryConflictError,
+    HistoryData,
     HistoryImporter,
     HistoryKind,
+    async_check_history_conflict,
     history_store,
+    is_recorder_loaded,
 )
 from custom_components.powercalc.sensors.power import PowerSensor
 from custom_components.powercalc.unit import (
@@ -986,12 +990,32 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
         total = Decimal(data["points"][max(data["points"])])
         value = convert_to_decimal(total, PLAN_ENERGY_UNIT, self.native_unit_of_measurement)
         assert value is not None
+        if await self._async_has_history_conflict(value, data):
+            return False
         for entity_id, reading in data["readings"].items():
             if entity_id in self._entities:
                 baseline = State(entity_id, reading, {ATTR_UNIT_OF_MEASUREMENT: PLAN_ENERGY_UNIT})
                 self._prev_state_store.set_entity_state(self.entity_id, entity_id, baseline)
         self._set_native_value(value)
         return True
+
+    async def _async_has_history_conflict(self, total: Decimal, data: HistoryData) -> bool:
+        """Whether the history import will be skipped because the entity already has statistics.
+
+        Starting at the imported total would then show up as one large jump in the existing statistics.
+        """
+        if not is_recorder_loaded(self.hass):
+            return False
+        unit = self.native_unit_of_measurement or PLAN_ENERGY_UNIT
+        try:
+            await async_check_history_conflict(self.hass, self.entity_id, HistoryKind.ENERGY, unit, data)
+        except HistoryConflictError as err:
+            _LOGGER.warning("%s: Not starting at the imported total of %s: %s", self.entity_id, total, err)
+            return True
+        except (HomeAssistantError, TimeoutError) as err:
+            # The importer checks again and skips on a conflict; a transient failure must not lose the total.
+            _LOGGER.debug("%s: Could not check for existing statistics: %s", self.entity_id, err)
+        return False
 
 
 class PreviousStateStore:

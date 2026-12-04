@@ -34,7 +34,8 @@ that sum energy sensors.
   members.
 - **Replace a meter** combines the history of one archived meter
   with that of one current meter. Select the old statistic even if its entity
-  has been removed. Choose the hour when the new meter took over. The archived
+  has been removed. Choose the hour when the new meter took over; it must be a
+  whole hour in UTC, because statistics are stored per UTC hour. The archived
   meter contributes up to that hour and the current meter contributes from that
   hour onward. Optionally select the old meter's power statistic as well.
 
@@ -43,7 +44,9 @@ gaps PowerCalc detected.
 
 PowerCalc imports the history into the long-term statistics of the group's own
 sensors: hourly energy into the energy sensor and, when the group has power
-members, the summed hourly mean power into the power sensor. The Energy
+members, the summed hourly mean power into the power sensor. Power history
+covers only the hours for which every recorded power member has statistics, so
+a member that started recording later shortens it. The Energy
 dashboard and any integration that reads these sensors' statistics see the full
 history. The energy sensor starts at the previewed total and adds new
 consumption as its members update.
@@ -53,8 +56,8 @@ compiles a five-minute sample for the new group, PowerCalc aligns the live
 statistics with the end of the imported history.
 
 If the group's sensor already has statistics from before the import period,
-for example because the entity ID was used before, PowerCalc keeps those and
-skips the import.
+for example because the entity ID was used before, PowerCalc keeps those,
+skips the import and starts the energy sensor without the imported total.
 
 ## Create group with YAML
 

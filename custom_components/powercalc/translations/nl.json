@@ -24,7 +24,9 @@
       "playbook_mandatory": "Je moet minimaal één playbook definiëren",
       "unknown": "Onbekende fout opgetreden, bekijk de logs voor extra informatie",
       "history_unavailable": "Energiehistorie vereist Recorder en een groep die energiesensoren optelt.",
-      "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar."
+      "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar.",
+      "history_switch_time": "Het wisselmoment moet op een heel uur in UTC vallen, omdat statistieken per UTC-uur worden opgeslagen.",
+      "history_not_cumulative": "Elk energielid moet een cumulatieve energiesensor zijn (statusklasse total of total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

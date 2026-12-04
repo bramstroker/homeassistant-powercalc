@@ -24,7 +24,9 @@
       "playbook_mandatory": "Sie müssen mindestens ein Playbook angeben",
       "unknown": "Unbekannter Fehler aufgetreten, bitte sehen in die Logs für weitere Informationen",
       "history_unavailable": "Der Energieverlauf erfordert Recorder und eine Gruppe, die Energiesensoren summiert.",
-      "history_no_data": "Für diese Auswahl gibt es keine verwendbaren Statistiken."
+      "history_no_data": "Für diese Auswahl gibt es keine verwendbaren Statistiken.",
+      "history_switch_time": "Der Wechselzeitpunkt muss auf einer vollen Stunde in UTC liegen, da Statistiken pro UTC-Stunde gespeichert werden.",
+      "history_not_cumulative": "Jedes Energiemitglied muss ein kumulativer Energiesensor sein (Zustandsklasse total oder total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

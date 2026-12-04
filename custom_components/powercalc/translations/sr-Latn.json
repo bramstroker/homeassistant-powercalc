@@ -24,7 +24,9 @@
       "playbook_mandatory": "Potrebno je da navedete bar jedan playbook",
       "unknown": "Došlo je do nepoznate greške, pogledajte evidenciju (logs) za dodatne informacije",
       "history_unavailable": "Istorija energije zahteva Recorder i grupu koja sabira senzore energije.",
-      "history_no_data": "Nema upotrebljivih statistika za ovaj izbor."
+      "history_no_data": "Nema upotrebljivih statistika za ovaj izbor.",
+      "history_switch_time": "Vreme zamene mora biti na pun sat po UTC-u, jer se statistika čuva po UTC satima.",
+      "history_not_cumulative": "Svaki energetski član mora biti kumulativni senzor energije (klasa stanja total ili total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

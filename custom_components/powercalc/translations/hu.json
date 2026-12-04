@@ -24,7 +24,9 @@
       "playbook_mandatory": "Adjon meg legalább egy playbookot",
       "unknown": "Ismeretlen hiba történt. További információért tekintse meg a naplókat",
       "history_unavailable": "Az energiaelőzményekhez a Recorder és egy energiaérzékelőket összegző csoport szükséges.",
-      "history_no_data": "Ehhez a kiválasztáshoz nincs használható statisztika."
+      "history_no_data": "Ehhez a kiválasztáshoz nincs használható statisztika.",
+      "history_switch_time": "A csere időpontjának egész órára kell esnie UTC szerint, mert a statisztikák UTC-óránként tárolódnak.",
+      "history_not_cumulative": "Minden energiatagnak kumulatív energiaérzékelőnek kell lennie (állapotosztály: total vagy total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

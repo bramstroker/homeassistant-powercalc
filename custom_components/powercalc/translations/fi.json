@@ -24,7 +24,9 @@
       "playbook_mandatory": "Määritä vähintään yksi playbook",
       "unknown": "Tuntematon virhe. Katso lisätietoja lokista",
       "history_unavailable": "Energiahistoria edellyttää Recorderia ja ryhmää, joka laskee energiasensorit yhteen.",
-      "history_no_data": "Valinnalle ei ole käyttökelpoisia tilastoja."
+      "history_no_data": "Valinnalle ei ole käyttökelpoisia tilastoja.",
+      "history_switch_time": "Vaihtoajan on oltava tasatunti UTC-ajassa, koska tilastot tallennetaan UTC-tunneittain.",
+      "history_not_cumulative": "Jokaisen energiajäsenen on oltava kumulatiivinen energiasensori (tilaluokka total tai total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

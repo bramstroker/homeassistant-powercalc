@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+import logging
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
@@ -66,11 +67,12 @@ from custom_components.powercalc.sensors.group.history import (
     HistoryKind,
     HistoryMode,
     HistoryPlan,
+    HistoryPlanError,
     HistorySources,
     async_list_statistics,
     async_plan_history,
     async_save_plan,
-    recorder_is_loaded,
+    is_recorder_loaded,
 )
 from custom_components.powercalc.sensors.group.tracked_untracked import find_auto_tracked_power_entities
 from custom_components.powercalc.sensors.power import PowerSensor
@@ -78,6 +80,8 @@ from custom_components.powercalc.validation import vol
 
 if TYPE_CHECKING:
     from custom_components.powercalc.config_flow import PowercalcCommonFlow, PowercalcConfigFlow, PowercalcOptionsFlow
+
+_LOGGER = logging.getLogger(__name__)
 
 # Constants
 UNIQUE_ID_TRACKED_UNTRACKED = "pc_tracked_untracked"
@@ -303,7 +307,7 @@ def create_schema_group_custom(
             },
         )
 
-    if not is_option_flow and recorder_is_loaded(hass):
+    if not is_option_flow and is_recorder_loaded(hass):
         options_schema = options_schema.extend(
             {
                 vol.Optional(HISTORY_MODE): selector.SelectSelector(
@@ -466,7 +470,7 @@ class GroupConfigFlow(GroupFlow):
             if group_type == GroupType.CUSTOM:
                 validate_group_input(ui)
                 if ui.get(HISTORY_MODE) and (
-                    not recorder_is_loaded(self.flow.hass)
+                    not is_recorder_loaded(self.flow.hass)
                     or not ui.get(CONF_CREATE_ENERGY_SENSOR, True)
                     or ui.get(CONF_FORCE_CALCULATE_GROUP_ENERGY)
                 ):
@@ -520,16 +524,22 @@ class GroupConfigFlow(GroupFlow):
         if not replacement or user_input is not None:
             try:
                 self._history_plan = await self._async_plan_history(self._get_history_period(user_input))
-            except HomeAssistantError, TimeoutError:
+            except (HomeAssistantError, TimeoutError) as err:
+                if isinstance(err, HistoryPlanError):
+                    error_key = err.error_key
+                    _LOGGER.debug("Group history selection is not usable: %s", err)
+                else:
+                    error_key = "history_no_data"
+                    _LOGGER.warning("Could not read the group history: %s", str(err) or type(err).__name__)
                 if not replacement:
                     return self.flow.async_show_form(
                         step_id=Step.GROUP_HISTORY,
                         data_schema=vol.Schema(
                             {vol.Required(IMPORT_HISTORY, default=False): selector.BooleanSelector()}
                         ),
-                        errors={"base": "history_no_data"},
+                        errors={"base": error_key},
                     )
-                errors = {"base": "history_no_data"}
+                errors = {"base": error_key}
             else:
                 return await self.async_step_group_history_preview()
 
@@ -562,10 +572,10 @@ class GroupConfigFlow(GroupFlow):
             return HistoryPeriod()
         parsed = dt_util.parse_datetime(user_input[SWITCH_TIME])
         if parsed is None:
-            raise HomeAssistantError("Invalid switch time")
+            raise HistoryPlanError("Invalid switch time", "history_switch_time")
         switch = dt_util.as_utc(parsed)
         if switch.minute or switch.second or switch.microsecond:
-            raise HomeAssistantError("Switch time must be on the UTC hour")
+            raise HistoryPlanError("Switch time must be on the UTC hour", "history_switch_time")
         return HistoryPeriod(
             archived_energy=user_input[ARCHIVED_STATISTIC],
             archived_power=user_input.get(ARCHIVED_POWER_STATISTIC),

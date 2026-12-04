@@ -24,7 +24,9 @@
       "playbook_mandatory": "Você precisa especificar pelo menos um roteiro",
       "unknown": "Ocorreu um erro desconhecido. Consulte os logs para obter informações adicionais",
       "history_unavailable": "O histórico de energia requer o Recorder e um grupo que some sensores de energia.",
-      "history_no_data": "Não há estatísticas utilizáveis para esta seleção."
+      "history_no_data": "Não há estatísticas utilizáveis para esta seleção.",
+      "history_switch_time": "O horário da troca deve ser em uma hora cheia em UTC, pois as estatísticas são armazenadas por hora UTC.",
+      "history_not_cumulative": "Cada membro de energia deve ser um sensor de energia cumulativo (classe de estado total ou total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

@@ -24,7 +24,9 @@
       "playbook_mandatory": "Musisz podać co najmniej jeden playbook",
       "unknown": "Wystąpił nieznany błąd, sprawdź logi, aby uzyskać dodatkowe informacje",
       "history_unavailable": "Historia energii wymaga modułu Recorder i grupy sumującej czujniki energii.",
-      "history_no_data": "Brak użytecznych statystyk dla tego wyboru."
+      "history_no_data": "Brak użytecznych statystyk dla tego wyboru.",
+      "history_switch_time": "Czas wymiany musi przypadać na pełną godzinę w UTC, ponieważ statystyki są zapisywane co godzinę UTC.",
+      "history_not_cumulative": "Każdy element energii musi być skumulowanym czujnikiem energii (klasa stanu total lub total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

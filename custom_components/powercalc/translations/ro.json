@@ -24,7 +24,9 @@
       "playbook_mandatory": "Trebuie să specificați cel puțin un playbook",
       "unknown": "A apărut o eroare necunoscută, vă rugăm să consultați jurnalele pentru informații suplimentare",
       "history_unavailable": "Istoricul energiei necesită Recorder și un grup care însumează senzorii de energie.",
-      "history_no_data": "Nu există statistici utilizabile pentru această selecție."
+      "history_no_data": "Nu există statistici utilizabile pentru această selecție.",
+      "history_switch_time": "Ora schimbării trebuie să fie la o oră fixă în UTC, deoarece statisticile sunt stocate pe ore UTC.",
+      "history_not_cumulative": "Fiecare membru de energie trebuie să fie un senzor de energie cumulativ (clasa de stare total sau total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
