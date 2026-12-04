@@ -1,7 +1,9 @@
 {
   "name": "Apple",
-  "aliases": [],
+  "aliases": [
+    "Apple Inc."
+  ],
   "website": "https://www.apple.com",
   "country": "US",
-  "description": "American maker of the HomePod and Apple TV."
+  "description": "American maker of the HomePod, Apple TV and AirPort base stations."
 }
