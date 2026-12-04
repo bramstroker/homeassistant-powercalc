@@ -72,6 +72,7 @@ from custom_components.powercalc.sensors.group.history import (
     async_list_statistics,
     async_plan_history,
     async_save_plan,
+    get_history_cutoff,
     is_recorder_loaded,
 )
 from custom_components.powercalc.sensors.group.tracked_untracked import find_auto_tracked_power_entities
@@ -443,6 +444,7 @@ class GroupConfigFlow(GroupFlow):
         super().__init__(flow)
         self.flow: PowercalcConfigFlow = flow
         self._history_plan: HistoryPlan | None = None
+        self._history_period = HistoryPeriod()
 
     async def async_step_menu_group(self, _: dict[str, Any] | None = None) -> ConfigFlowResult:
         menu = [Step.GROUP_CUSTOM, Step.GROUP_DOMAIN, Step.GROUP_SUBTRACT, Step.GROUP_TRACKED_UNTRACKED]
@@ -523,14 +525,10 @@ class GroupConfigFlow(GroupFlow):
         errors = None
         if not replacement or user_input is not None:
             try:
-                self._history_plan = await self._async_plan_history(self._get_history_period(user_input))
+                self._history_period = self._get_history_period(user_input)
+                self._history_plan = await self._async_plan_history(self._history_period)
             except (HomeAssistantError, TimeoutError) as err:
-                if isinstance(err, HistoryPlanError):
-                    error_key = err.error_key
-                    _LOGGER.debug("Group history selection is not usable: %s", err)
-                else:
-                    error_key = "history_no_data"
-                    _LOGGER.warning("Could not read the group history: %s", str(err) or type(err).__name__)
+                error_key = self._get_history_error_key(err)
                 if not replacement:
                     return self.flow.async_show_form(
                         step_id=Step.GROUP_HISTORY,
@@ -594,6 +592,14 @@ class GroupConfigFlow(GroupFlow):
             period.switch,
         )
 
+    @staticmethod
+    def _get_history_error_key(err: HomeAssistantError | TimeoutError) -> str:
+        if isinstance(err, HistoryPlanError):
+            _LOGGER.debug("Group history selection is not usable: %s", err)
+            return err.error_key
+        _LOGGER.warning("Could not read the group history: %s", str(err) or type(err).__name__)
+        return "history_no_data"
+
     async def async_step_group_history_preview(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Confirm the exact history that PowerCalc will import."""
         plan = self._history_plan
@@ -602,14 +608,22 @@ class GroupConfigFlow(GroupFlow):
         if user_input is not None:
             if not user_input[IMPORT_HISTORY]:
                 return self._finish_history()
-            import_id = str(uuid4())
-            try:
-                await async_save_plan(self.flow.hass, import_id, plan)
-            except HomeAssistantError:
-                errors = {"base": "history_unavailable"}
+            if plan.cutoff != get_history_cutoff():
+                try:
+                    plan = await self._async_plan_history(self._history_period)
+                except (HomeAssistantError, TimeoutError) as err:
+                    errors = {"base": self._get_history_error_key(err)}
+                else:
+                    self._history_plan = plan
             else:
-                self.flow.sensor_config[CONF_GROUP_HISTORY_IMPORT_ID] = import_id
-                return self._finish_history()
+                import_id = str(uuid4())
+                try:
+                    await async_save_plan(self.flow.hass, import_id, plan)
+                except HomeAssistantError:
+                    errors = {"base": "history_unavailable"}
+                else:
+                    self.flow.sensor_config[CONF_GROUP_HISTORY_IMPORT_ID] = import_id
+                    return self._finish_history()
 
         total = plan.energy_total
         return self.flow.async_show_form(

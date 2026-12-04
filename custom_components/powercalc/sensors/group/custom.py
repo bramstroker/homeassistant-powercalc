@@ -118,13 +118,9 @@ from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEner
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
 from custom_components.powercalc.sensors.group.history import (
     PLAN_ENERGY_UNIT,
-    HistoryConflictError,
     HistoryData,
     HistoryImporter,
     HistoryKind,
-    async_check_history_conflict,
-    history_store,
-    is_recorder_loaded,
 )
 from custom_components.powercalc.sensors.power import PowerSensor
 from custom_components.powercalc.unit import (
@@ -607,10 +603,13 @@ class GroupedSensor(BaseEntity, SensorEntity):
         excluded_entities = self._sensor_config.get(CONF_EXCLUDE_ENTITIES) or []
         self._entities = {entity for entity in entities if entity not in excluded_entities}
 
-    async def on_start(self, _: HomeAssistant) -> None:
+    async def on_start(self, _: HomeAssistant, /) -> None:
         """Initialize group sensor when HA is starting."""
         if self._history_importer and self.native_unit_of_measurement:
             self._history_importer.start(self.entity_id, self.native_unit_of_measurement)
+        await self._async_start_tracking_members()
+
+    async def _async_start_tracking_members(self) -> None:
         await self.init_domain_group()
 
         if not self._entities:
@@ -838,6 +837,7 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
             UnitOfEnergy.WATT_HOUR,
         )
         self._prev_state_store: PreviousStateStore = PreviousStateStore(hass)
+        self._awaiting_history = False
 
     async def async_added_to_hass(self) -> None:
         """Register state listeners."""
@@ -846,9 +846,32 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
         # Clean up any entities that are no longer part of the group
         self._prev_state_store.cleanup_entity_states(self.entity_id, self._entities)
 
-        await self.restore_last_state()
+        restored = await self.restore_last_state()
+        self._awaiting_history = not restored and self._history_importer is not None
+        if self._awaiting_history:
+            self._attr_available = False
 
         await super().async_added_to_hass()
+
+    async def on_start(self, hass: HomeAssistant, /) -> None:
+        if self._awaiting_history and self._history_importer and self.native_unit_of_measurement:
+            self._history_importer.start(
+                self.entity_id, self.native_unit_of_measurement, on_checked=self._async_start_with_history
+            )
+            return
+        await super().on_start(hass)
+
+    async def _async_start_with_history(self, data: HistoryData | None) -> None:
+        if data is not None:
+            total = Decimal(data["points"][max(data["points"])])
+            value = convert_to_decimal(total, PLAN_ENERGY_UNIT, self.native_unit_of_measurement)
+            assert value is not None
+            for entity_id, reading in data["readings"].items():
+                if entity_id in self._entities:
+                    baseline = State(entity_id, reading, {ATTR_UNIT_OF_MEASUREMENT: PLAN_ENERGY_UNIT})
+                    self._prev_state_store.set_entity_state(self.entity_id, entity_id, baseline)
+            self._set_native_value(value, write_state=False)
+        await self._async_start_tracking_members()
 
     async def async_reset(self) -> None:
         """Reset the group sensor and underlying member sensor when supported."""
@@ -954,7 +977,7 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
 
         return delta
 
-    async def restore_last_state(self) -> None:
+    async def restore_last_state(self) -> bool:
         """Restore the last known state of the group sensor."""
         last_state = await self.async_get_last_state()
         last_sensor_state = await self.async_get_last_sensor_data()
@@ -964,13 +987,13 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
         restored = parse_decimal(last_sensor_state.native_value) if last_sensor_state else None
         if restored is None and last_state:
             if last_state.state in UNAVAILABLE_STATES:
-                return
+                return False
             restored = parse_decimal(last_state.state)
 
         if restored is None:
-            if not await self._async_start_from_history():
+            if self._history_importer is None:
                 _LOGGER.warning("%s: Could not restore last state", self.entity_id)
-            return
+            return False
 
         self._set_native_value(restored)
         _LOGGER.debug(
@@ -978,44 +1001,7 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
             self.entity_id,
             self._attr_native_value,
         )
-
-    async def _async_start_from_history(self) -> bool:
-        """Start a new sensor at the imported total, measuring members from their meter readings at the cutoff."""
-        import_id = self._sensor_config.get(CONF_GROUP_HISTORY_IMPORT_ID)
-        if not import_id:
-            return False
-        data = await history_store(self.hass, str(import_id), HistoryKind.ENERGY).async_load()
-        if data is None:
-            return False
-        total = Decimal(data["points"][max(data["points"])])
-        value = convert_to_decimal(total, PLAN_ENERGY_UNIT, self.native_unit_of_measurement)
-        assert value is not None
-        if await self._async_has_history_conflict(value, data):
-            return False
-        for entity_id, reading in data["readings"].items():
-            if entity_id in self._entities:
-                baseline = State(entity_id, reading, {ATTR_UNIT_OF_MEASUREMENT: PLAN_ENERGY_UNIT})
-                self._prev_state_store.set_entity_state(self.entity_id, entity_id, baseline)
-        self._set_native_value(value)
         return True
-
-    async def _async_has_history_conflict(self, total: Decimal, data: HistoryData) -> bool:
-        """Whether the history import will be skipped because the entity already has statistics.
-
-        Starting at the imported total would then show up as one large jump in the existing statistics.
-        """
-        if not is_recorder_loaded(self.hass):
-            return False
-        unit = self.native_unit_of_measurement or PLAN_ENERGY_UNIT
-        try:
-            await async_check_history_conflict(self.hass, self.entity_id, HistoryKind.ENERGY, unit, data)
-        except HistoryConflictError as err:
-            _LOGGER.warning("%s: Not starting at the imported total of %s: %s", self.entity_id, total, err)
-            return True
-        except (HomeAssistantError, TimeoutError) as err:
-            # The importer checks again and skips on a conflict; a transient failure must not lose the total.
-            _LOGGER.debug("%s: Could not check for existing statistics: %s", self.entity_id, err)
-        return False
 
 
 class PreviousStateStore:

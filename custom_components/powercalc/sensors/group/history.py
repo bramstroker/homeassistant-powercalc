@@ -2,7 +2,7 @@
 
 from asyncio import CancelledError, Task, timeout
 from collections import defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable
 from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -144,6 +144,10 @@ async def async_list_statistics(hass: HomeAssistant, kind: HistoryKind) -> dict[
     }
 
 
+def get_history_cutoff() -> datetime:
+    return dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
+
+
 async def async_plan_history(
     hass: HomeAssistant,
     energy: HistorySources,
@@ -151,7 +155,7 @@ async def async_plan_history(
     switch: datetime | None = None,
 ) -> HistoryPlan:
     """Combine the hourly history of each source, reading one source at a time to bound memory."""
-    cutoff = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
+    cutoff = get_history_cutoff()
     replacement = bool(energy.archived or power.archived)
     if replacement and (switch is None or switch > cutoff):
         raise HistoryPlanError("Invalid switch time", "history_switch_time")
@@ -382,28 +386,6 @@ async def async_save_plan(hass: HomeAssistant, import_id: str, plan: HistoryPlan
         raise
 
 
-async def async_import_history(
-    hass: HomeAssistant, statistic_id: str, kind: HistoryKind, unit: str, data: HistoryData
-) -> None:
-    """Import the planned hours into a group sensor's own statistics.
-
-    Importing is idempotent: a retry that finds the planned hours already stored counts as done.
-    """
-    cutoff = datetime.fromisoformat(data["cutoff"])
-    instance = get_instance(hass)
-    existing = await _async_read_existing(hass, statistic_id, kind, unit, data)
-    if existing.is_imported:
-        return
-
-    planned, unit = existing.planned, existing.unit
-    statistics.async_import_statistics(hass, planned.metadata, planned.rows)
-    async with timeout(RECORDER_TIMEOUT):
-        await _async_wait_for_recorder(instance)
-        imported = await instance.async_add_executor_job(_read_statistic, hass, statistic_id, cutoff, unit, kind)
-    if not _is_imported(imported, planned, kind):
-        raise HomeAssistantError(f"Recorder could not confirm the history import for {statistic_id}")
-
-
 @dataclass(frozen=True)
 class ExistingStatistics:
     planned: StatisticsImport
@@ -411,11 +393,22 @@ class ExistingStatistics:
     is_imported: bool
 
 
-async def async_check_history_conflict(
-    hass: HomeAssistant, statistic_id: str, kind: HistoryKind, unit: str, data: HistoryData
+async def async_import_history(
+    hass: HomeAssistant, statistic_id: str, kind: HistoryKind, data: HistoryData, existing: ExistingStatistics
 ) -> None:
-    """Raise HistoryConflictError when the sensor already has other statistics for the planned period."""
-    await _async_read_existing(hass, statistic_id, kind, unit, data)
+    """Write and verify the planned hours after checking the target for conflicts."""
+    if existing.is_imported:
+        return
+
+    cutoff = datetime.fromisoformat(data["cutoff"])
+    instance = get_instance(hass)
+    planned, unit = existing.planned, existing.unit
+    statistics.async_import_statistics(hass, planned.metadata, planned.rows)
+    async with timeout(RECORDER_TIMEOUT):
+        await _async_wait_for_recorder(instance)
+        imported = await instance.async_add_executor_job(_read_statistic, hass, statistic_id, cutoff, unit, kind)
+    if not _is_imported(imported, planned, kind):
+        raise HomeAssistantError(f"Recorder could not confirm the history import for {statistic_id}")
 
 
 async def _async_read_existing(
@@ -578,13 +571,24 @@ class HistoryImporter:
         self._attempts = 0
         self._live_statistics_waits = 0
         self._history_imported = False
+        self._on_checked: Callable[[HistoryData | None], Awaitable[None]] | None = None
 
     @callback
-    def start(self, statistic_id: str, unit: str) -> None:
-        if is_recorder_loaded(self._hass):
-            self._task = self._hass.async_create_background_task(
-                self._async_import(statistic_id, unit), f"Import PowerCalc {self._kind} history for {statistic_id}"
-            )
+    def start(
+        self,
+        statistic_id: str,
+        unit: str,
+        *,
+        on_checked: Callable[[HistoryData | None], Awaitable[None]] | None = None,
+    ) -> None:
+        self._on_checked = on_checked
+        self._start_task(statistic_id, unit)
+
+    @callback
+    def _start_task(self, statistic_id: str, unit: str) -> None:
+        self._task = self._hass.async_create_background_task(
+            self._async_import(statistic_id, unit), f"Import PowerCalc {self._kind} history for {statistic_id}"
+        )
 
     async def async_stop(self) -> None:
         if self._cancel_pending:
@@ -598,10 +602,20 @@ class HistoryImporter:
     async def _async_import(self, statistic_id: str, unit: str) -> None:
         data = await self._store.async_load()
         if data is None:
+            await self._async_finish_check(None)
+            return
+        if not is_recorder_loaded(self._hass):
+            if self._on_checked is not None:
+                # A later import could no longer seed the live meter once it starts without history.
+                _LOGGER.warning("Skipped the history import for %s because Recorder is not loaded", statistic_id)
+                await self._store.async_remove()
+                await self._async_finish_check(None)
             return
         try:
             if not self._history_imported:
-                await async_import_history(self._hass, statistic_id, self._kind, unit, data)
+                existing = await _async_read_existing(self._hass, statistic_id, self._kind, unit, data)
+                await self._async_finish_check(data)
+                await async_import_history(self._hass, statistic_id, self._kind, data, existing)
                 self._history_imported = True
             if self._kind == HistoryKind.ENERGY and not await _async_align_live_energy(
                 self._hass, statistic_id, datetime.fromisoformat(data["cutoff"])
@@ -616,17 +630,24 @@ class HistoryImporter:
                 )
         except HistoryConflictError as err:
             _LOGGER.warning("Skipped the %s history import: %s", self._kind, err)
+            await self._async_finish_check(None)
         except (HomeAssistantError, TimeoutError) as err:
             self._schedule_retry(statistic_id, unit, err)
             return
         await self._store.async_remove()
+
+    async def _async_finish_check(self, data: HistoryData | None) -> None:
+        if self._on_checked is not None:
+            on_checked = self._on_checked
+            self._on_checked = None
+            await on_checked(data)
 
     @callback
     def _wait_for_live_statistics(self, statistic_id: str, unit: str) -> None:
         @callback
         def _resume(_: object) -> None:
             self._cancel_pending = None
-            self.start(statistic_id, unit)
+            self._start_task(statistic_id, unit)
 
         self._cancel_pending = self._hass.bus.async_listen_once(EVENT_RECORDER_5MIN_STATISTICS_GENERATED, _resume)
 
@@ -645,6 +666,6 @@ class HistoryImporter:
         @callback
         def _retry(_: datetime) -> None:
             self._cancel_pending = None
-            self.start(statistic_id, unit)
+            self._start_task(statistic_id, unit)
 
         self._cancel_pending = async_call_later(self._hass, delay, _retry)
