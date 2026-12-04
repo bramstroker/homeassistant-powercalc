@@ -105,6 +105,17 @@ def get_child_devices(hass: HomeAssistant, device_id: str) -> list[AnyDeviceEntr
     return list(device_registry.async_entries_for_parent_device(device_reg, device_id))
 
 
+def resolve_structural_parent(hass: HomeAssistant, device: AnyDeviceEntry) -> AnyDeviceEntry:
+    """Return the structural parent of a device, following only ``parent_device_id``.
+
+    The relay picker resolves its source with this instead of
+    :func:`resolve_device_discovery_source`. A relay that an older core links to the physical
+    device only through ``via_device_id`` has to stay the device the picker offers; resolving it
+    to the parent would offer the parent's structural children and drop the selected relay.
+    """
+    return _get_structural_parent(hass, device) or device
+
+
 def _is_shelly_channel(device: AnyDeviceEntry, parent: AnyDeviceEntry) -> bool:
     """Return whether the device is a Shelly channel split off from the given parent device."""
     prefixes = tuple(f"{identifier}-" for domain, identifier in parent.identifiers if domain == "shelly")

@@ -273,6 +273,35 @@ async def test_switch_entities_cover_the_whole_physical_device(
 
 
 @requires_child_devices
+async def test_switch_entities_keep_a_relay_linked_only_through_via_device_id(
+    hass: HomeAssistant,
+    device_registry: DeviceRegistry,
+    entity_registry: EntityRegistry,
+) -> None:
+    """Starting from a relay behind a hub offers that relay, not the parent's structural children.
+
+    Shelly used ``via_device_id`` for its channels before Home Assistant 2026.12. When such a relay
+    hangs off a parent that also has structural children, resolving the parent for the picker would
+    list the siblings and drop the relay the user selected.
+    """
+    devices = mock_shelly_multichannel_devices(hass, device_registry, entity_registry)
+
+    result = await initialize_device_discovery_flow(hass, devices["via-relay"], devices["parent"])
+    availability_selector: EntitySelector = result["data_schema"].schema[CONF_AVAILABILITY_ENTITY]
+    assert availability_selector.config["include_entities"] == ["switch.via_relay"]
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_AVAILABILITY_ENTITY: "switch.via_relay"},
+    )
+
+    assert result["step_id"] == Step.MULTI_SWITCH
+    data_schema: vol.Schema = result["data_schema"]
+    select: EntitySelector = data_schema.schema[CONF_ENTITIES]
+    assert select.config["include_entities"] == ["switch.via_relay"]
+
+
+@requires_child_devices
 async def test_multi_switch_entry_started_from_a_channel_binds_the_physical_device(
     hass: HomeAssistant,
     device_registry: DeviceRegistry,
@@ -434,8 +463,9 @@ def mock_shelly_multichannel_devices(
     """Register one physical Shelly multi-channel device split into parent and channel children.
 
     From Home Assistant 2026.12 on the Shelly integration registers the channels as structural
-    child devices linked with ``parent_device_id``. ``hub-node`` is an unrelated switch behind the
-    same parent and must never show up in the relay picker.
+    child devices linked with ``parent_device_id``. ``via-relay`` is a channel device of the same
+    parent that an older core links only through ``via_device_id``. ``hub-node`` is an unrelated
+    switch behind the same parent; neither may show up in the picker of the parent or its channels.
     """
     shelly_entry = MockConfigEntry(domain="shelly")
     shelly_entry.add_to_hass(hass)
@@ -463,6 +493,14 @@ def mock_shelly_multichannel_devices(
         identifiers={("zwave_js", "node5")},
         via_device_id=parent.id,
     )
+    via_relay = device_registry.async_get_or_create(
+        config_entry_id=shelly_entry.entry_id,
+        manufacturer="test",
+        model="multi_switch",
+        name="Relay linked through via_device_id",
+        identifiers={("shelly", "48F6EECD97B4-switch:2")},
+        via_device_id=parent.id,
+    )
     for index, channel in enumerate(channels, start=1):
         entity_registry.async_get_or_create(
             "switch",
@@ -478,8 +516,21 @@ def mock_shelly_multichannel_devices(
         device_id=hub_node.id,
         suggested_object_id="hub_node",
     )
+    entity_registry.async_get_or_create(
+        "switch",
+        "shelly",
+        "via_relay",
+        device_id=via_relay.id,
+        suggested_object_id="via_relay",
+    )
 
-    return {"parent": parent, "channel0": channels[0], "channel1": channels[1], "hub-node": hub_node}
+    return {
+        "parent": parent,
+        "channel0": channels[0],
+        "channel1": channels[1],
+        "hub-node": hub_node,
+        "via-relay": via_relay,
+    }
 
 
 async def open_relay_picker(

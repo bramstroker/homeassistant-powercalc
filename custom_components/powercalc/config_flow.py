@@ -51,7 +51,12 @@ from .const import (
     CalculationStrategy,
     SensorType,
 )
-from .device_binding import get_child_devices, resolve_device_discovery_source, resolve_source_device
+from .device_binding import (
+    get_child_devices,
+    resolve_device_discovery_source,
+    resolve_source_device,
+    resolve_structural_parent,
+)
 from .errors import ModelNotSupportedError, StrategyConfigurationError
 from .flow_helper.common import FlowType, PowercalcFormStep, Step, fill_schema_defaults, flatten_sections
 from .flow_helper.flows.cost import CostConfigFlow, CostOptionsFlow
@@ -253,13 +258,12 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
         if self.source_entity and self.source_entity.device_entry:
             # A multi-channel device is one physical device plus one structural child per channel.
             # Resolve the selected device to the physical device first, so starting from any channel
-            # offers all sibling relays of that device.
+            # offers all sibling relays of that device. Only structural parentage counts here:
+            # following `via_device_id` like discovery does would replace a relay behind a hub by the
+            # parent's structural children and drop the relay the user selected.
             source_device = self.source_entity.device_entry
-            device_ids = [source_device.id]
-            physical_device = resolve_device_discovery_source(self.hass, source_device)
-            child_devices = get_child_devices(self.hass, physical_device.id)
-            if child_devices:
-                device_ids = [physical_device.id, *(child.id for child in child_devices)]
+            physical_device = resolve_structural_parent(self.hass, source_device)
+            device_ids = [physical_device.id, *(child.id for child in get_child_devices(self.hass, physical_device.id))]
             for device_id in device_ids:
                 entities.extend(
                     entity.entity_id
