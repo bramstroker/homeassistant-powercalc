@@ -4,7 +4,7 @@ from homeassistant import data_entry_flow
 from homeassistant.const import CONF_DEVICE, CONF_ENTITIES, CONF_ENTITY_ID, CONF_NAME, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
-from homeassistant.helpers.device_registry import DeviceEntry
+from homeassistant.helpers.device_registry import ChildDeviceEntry, DeviceEntry, DeviceRegistry
 from homeassistant.helpers.entity_registry import EntityRegistry, RegistryEntry
 from homeassistant.helpers.selector import EntitySelector
 import pytest
@@ -36,8 +36,8 @@ from tests.common import (
     create_mock_config_entry,
     mock_device,
     mock_device_with_entities,
-    mock_devices,
     mock_entities_in_registry,
+    requires_child_devices,
     run_powercalc_setup,
     set_states,
 )
@@ -247,16 +247,22 @@ async def test_switch_entities_automatically_populated_from_device(hass: HomeAss
     assert schema_keys[schema_keys.index(CONF_ENTITIES)].default() == expected_entities
 
 
+@requires_child_devices
 @pytest.mark.parametrize("start_device", ["parent", "channel0"])
-async def test_switch_entities_cover_the_whole_physical_device(hass: HomeAssistant, start_device: str) -> None:
+async def test_switch_entities_cover_the_whole_physical_device(
+    hass: HomeAssistant,
+    device_registry: DeviceRegistry,
+    entity_registry: EntityRegistry,
+    start_device: str,
+) -> None:
     """Every relay of the physical device is offered, whichever of its devices the flow starts from.
 
     The Shelly integration splits one physical multi-channel device into a parent device plus one
-    child device per channel. Starting from either of them has to offer both relays, while a switch
-    that only hangs behind the parent through ``via_device_id`` (a device behind a hub) is unrelated
-    and must stay out of the picker.
+    structural child device per channel (HA >= 2026.12). Starting from either of them has to offer
+    both relays, while a switch that only hangs behind the parent through ``via_device_id`` (a
+    device behind a hub) is unrelated and must stay out of the picker.
     """
-    devices = mock_shelly_multichannel_devices(hass)
+    devices = mock_shelly_multichannel_devices(hass, device_registry, entity_registry)
 
     result = await open_relay_picker(hass, devices, start_device)
 
@@ -266,15 +272,18 @@ async def test_switch_entities_cover_the_whole_physical_device(hass: HomeAssista
     assert select.config["include_entities"] == ["switch.channel1", "switch.channel2"]
 
 
+@requires_child_devices
 async def test_multi_switch_entry_started_from_a_channel_binds_the_physical_device(
     hass: HomeAssistant,
+    device_registry: DeviceRegistry,
+    entity_registry: EntityRegistry,
 ) -> None:
     """A multi switch entry must belong to the physical device, not to the channel it started from.
 
     The sensors of such an entry describe the whole device, so they have to show up on the device
     page of the strip or power strip instead of one of its outputs.
     """
-    devices = mock_shelly_multichannel_devices(hass)
+    devices = mock_shelly_multichannel_devices(hass, device_registry, entity_registry)
 
     result = await open_relay_picker(hass, devices, "channel0")
     result = await hass.config_entries.flow.async_configure(
@@ -417,72 +426,81 @@ async def test_light_switches_selectable(hass: HomeAssistant) -> None:
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
 
 
-def mock_shelly_multichannel_devices(hass: HomeAssistant) -> dict[str, DeviceEntry]:
+def mock_shelly_multichannel_devices(
+    hass: HomeAssistant,
+    device_registry: DeviceRegistry,
+    entity_registry: EntityRegistry,
+) -> dict[str, DeviceEntry | ChildDeviceEntry]:
     """Register one physical Shelly multi-channel device split into parent and channel children.
 
-    The channels are linked to the parent through ``via_device_id``, the way cores without
-    ``parent_device_id`` register them. ``hub-node`` is an unrelated switch behind the same parent
-    and must never show up in the relay picker.
+    From Home Assistant 2026.12 on the Shelly integration registers the channels as structural
+    child devices linked with ``parent_device_id``. ``hub-node`` is an unrelated switch behind the
+    same parent and must never show up in the relay picker.
     """
     shelly_entry = MockConfigEntry(domain="shelly")
     shelly_entry.add_to_hass(hass)
-    devices = mock_devices(
-        hass,
-        {
-            "parent": {
-                "config_entry_id": shelly_entry.entry_id,
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test",
-                "identifiers": {("shelly", "48F6EECD97B4")},
-            },
-            "channel0": {
-                "config_entry_id": shelly_entry.entry_id,
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test Channel 1",
-                "identifiers": {("shelly", "48F6EECD97B4-switch:0")},
-                "via_device_id": "parent",
-            },
-            "channel1": {
-                "config_entry_id": shelly_entry.entry_id,
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Test Channel 2",
-                "identifiers": {("shelly", "48F6EECD97B4-switch:1")},
-                "via_device_id": "parent",
-            },
-            "hub-node": {
-                "config_entry_id": shelly_entry.entry_id,
-                "manufacturer": "test",
-                "model": "multi_switch",
-                "name": "Switch behind the hub",
-                "identifiers": {("zwave_js", "node5")},
-                "via_device_id": "parent",
-            },
-        },
+    parent = device_registry.async_get_or_create(
+        config_entry_id=shelly_entry.entry_id,
+        manufacturer="test",
+        model="multi_switch",
+        name="Test",
+        identifiers={("shelly", "48F6EECD97B4")},
     )
-    mock_entities_in_registry(
-        hass,
-        {
-            "switch.channel1": {"device_id": "channel0"},
-            "switch.channel2": {"device_id": "channel1"},
-            "switch.hub_node": {"device_id": "hub-node"},
-        },
+    channels = [
+        device_registry.async_get_or_create_child(
+            config_entry_id=shelly_entry.entry_id,
+            parent_device_id=parent.id,
+            name=f"Test Channel {index + 1}",
+            identifiers={("shelly", f"48F6EECD97B4-switch:{index}")},
+        )
+        for index in range(2)
+    ]
+    hub_node = device_registry.async_get_or_create(
+        config_entry_id=shelly_entry.entry_id,
+        manufacturer="test",
+        model="multi_switch",
+        name="Switch behind the hub",
+        identifiers={("zwave_js", "node5")},
+        via_device_id=parent.id,
     )
-    return devices
+    for index, channel in enumerate(channels, start=1):
+        entity_registry.async_get_or_create(
+            "switch",
+            "shelly",
+            f"channel{index}",
+            device_id=channel.id,
+            suggested_object_id=f"channel{index}",
+        )
+    entity_registry.async_get_or_create(
+        "switch",
+        "zwave_js",
+        "hub_node",
+        device_id=hub_node.id,
+        suggested_object_id="hub_node",
+    )
+
+    return {"parent": parent, "channel0": channels[0], "channel1": channels[1], "hub-node": hub_node}
 
 
-async def open_relay_picker(hass: HomeAssistant, devices: dict[str, DeviceEntry], start_device: str) -> FlowResult:
+async def open_relay_picker(
+    hass: HomeAssistant,
+    devices: dict[str, DeviceEntry | ChildDeviceEntry],
+    start_device: str,
+) -> FlowResult:
     """Run the device discovery flow up to the multi switch step and return it."""
-    result = await initialize_device_discovery_flow(hass, devices[start_device])
+    result = await initialize_device_discovery_flow(hass, devices[start_device], devices["parent"])
     return await hass.config_entries.flow.async_configure(
         result["flow_id"],
         {CONF_AVAILABILITY_ENTITY: "switch.channel1"},
     )
 
 
-async def initialize_device_discovery_flow(hass: HomeAssistant, device_entry: DeviceEntry) -> FlowResult:
+async def initialize_device_discovery_flow(
+    hass: HomeAssistant,
+    device_entry: DeviceEntry | ChildDeviceEntry,
+    model_device: DeviceEntry | ChildDeviceEntry | None = None,
+) -> FlowResult:
+    model_device = model_device or device_entry
     source_entity = SourceEntity(
         object_id=device_entry.name,
         name=device_entry.name,
@@ -496,7 +514,7 @@ async def initialize_device_discovery_flow(hass: HomeAssistant, device_entry: De
             hass,
             {},
             source_entity,
-            ModelInfo(device_entry.manufacturer, device_entry.model),
+            ModelInfo(model_device.manufacturer, model_device.model),
         ),
     ]
     return await initialize_discovery_flow(

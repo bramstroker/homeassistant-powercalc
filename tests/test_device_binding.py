@@ -26,6 +26,7 @@ from custom_components.powercalc.const import (
     SensorType,
 )
 from custom_components.powercalc.device_binding import (
+    get_child_devices,
     get_config_entry_ids,
     get_first_device_for_config_entry,
     get_non_composite_devices,
@@ -83,91 +84,31 @@ def test_get_related_device_ids_for_unknown_device(hass: HomeAssistant) -> None:
     assert get_related_device_ids(hass, "missing-device") == {"missing-device"}
 
 
-def _fake_device(
-    device_id: str,
-    *,
-    parent_device_id: str | None = None,
-    via_device_id: str | None = None,
-    identifiers: set[tuple[str, str]] | None = None,
-    config_entry_id: str = "entry",
-) -> SimpleNamespace:
-    """Build a device registry fake that stays valid on every supported Home Assistant core."""
-    return SimpleNamespace(
-        id=device_id,
-        parent_device_id=parent_device_id,
-        via_device_id=via_device_id,
-        identifiers=identifiers or set(),
-        config_entry_id=config_entry_id,
-        config_entries={config_entry_id},
-        primary_config_entry=config_entry_id,
-    )
-
-
-def test_get_child_device_ids_follows_parent_device_id(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A structural child is linked with parent_device_id, at any depth."""
-    parent = _fake_device("parent")
-    child = _fake_device("child", parent_device_id="parent")
-    grandchild = _fake_device("grandchild", parent_device_id="child")
-    unrelated = _fake_device("unrelated")
-    monkeypatch.setattr(
-        device_binding,
-        "get_non_composite_devices",
-        lambda _hass: [parent, child, grandchild, unrelated],
-    )
-
-    assert device_binding.get_child_device_ids(hass, "parent") == {"child", "grandchild"}
-
-
-def test_get_child_device_ids_follows_shelly_channels(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Cores without parent_device_id link Shelly channels through via_device_id."""
-    parent = _fake_device("parent", identifiers={("shelly", "48F6EECD97B4")})
-    channel = _fake_device(
-        "channel",
-        via_device_id="parent",
-        identifiers={("shelly", "48F6EECD97B4-switch:0")},
-    )
-    monkeypatch.setattr(device_binding, "get_non_composite_devices", lambda _hass: [parent, channel])
-
-    assert device_binding.get_child_device_ids(hass, "parent") == {"channel"}
-
-
-def test_get_child_device_ids_walks_each_child_once(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A child linked through both parent_device_id and via_device_id is only walked once."""
-    parent = _fake_device("parent", identifiers={("shelly", "48F6EECD97B4")})
-    child = _fake_device(
-        "child",
-        parent_device_id="parent",
-        via_device_id="parent",
-        identifiers={("shelly", "48F6EECD97B4-switch:0")},
-    )
-    monkeypatch.setattr(device_binding, "get_non_composite_devices", lambda _hass: [parent, child])
-
-    assert device_binding.get_child_device_ids(hass, "parent") == {"child"}
-
-
-def test_get_child_device_ids_requires_same_config_entry(hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A Shelly channel identifier alone is not enough; the child must belong to the parent's entry."""
-    parent = _fake_device("parent", identifiers={("shelly", "48F6EECD97B4")}, config_entry_id="entry-a")
-    channel = _fake_device(
-        "channel",
-        via_device_id="parent",
-        identifiers={("shelly", "48F6EECD97B4-switch:0")},
-        config_entry_id="entry-b",
-    )
-    monkeypatch.setattr(device_binding, "get_non_composite_devices", lambda _hass: [parent, channel])
-
-    assert device_binding.get_child_device_ids(hass, "parent") == set()
-
-
-def test_get_child_device_ids_ignores_devices_behind_a_hub(
-    hass: HomeAssistant, monkeypatch: pytest.MonkeyPatch
+@requires_child_devices
+def test_get_child_devices_returns_structural_children(
+    hass: HomeAssistant, device_registry: DeviceRegistry
 ) -> None:
-    """via_device_id also links separate devices behind a hub, which must not count as children."""
-    hub = _fake_device("hub", identifiers={("zwave_js", "hub")})
-    node = _fake_device("node", via_device_id="hub", identifiers={("zwave_js", "node5")})
-    monkeypatch.setattr(device_binding, "get_non_composite_devices", lambda _hass: [hub, node])
+    """Structural children are linked with parent_device_id, not by convention or via_device_id."""
+    entry = MockConfigEntry(domain="shelly")
+    entry.add_to_hass(hass)
+    parent = device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("shelly", "48F6EECD97B4")},
+    )
+    channel = device_registry.async_get_or_create_child(
+        config_entry_id=entry.entry_id,
+        parent_device_id=parent.id,
+        identifiers={("shelly", "48F6EECD97B4-switch:0")},
+    )
+    unrelated = device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("zwave_js", "node5")},
+        via_device_id=parent.id,
+    )
 
-    assert device_binding.get_child_device_ids(hass, "hub") == set()
+    assert get_child_devices(hass, parent.id) == [channel]
+    assert get_child_devices(hass, channel.id) == []
+    assert get_child_devices(hass, unrelated.id) == []
 
 
 @pytest.mark.parametrize(

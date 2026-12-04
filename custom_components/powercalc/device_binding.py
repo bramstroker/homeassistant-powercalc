@@ -91,57 +91,18 @@ def get_related_device_ids(hass: HomeAssistant, device_id: str) -> set[str]:
     return related
 
 
-def get_child_device_ids(hass: HomeAssistant, device_id: str) -> set[str]:
-    """Return the IDs of the structural child devices of a device, at any depth.
+def get_child_devices(hass: HomeAssistant, device_id: str) -> list[AnyDeviceEntry]:
+    """Return the structural child devices of a device.
 
-    Home Assistant links a structural child to its parent with ``parent_device_id``. Older cores,
-    and integrations which predate that split, only set ``via_device_id``. That field is also used
-    for unrelated devices behind a hub (a switch paired to a gateway, a scanner behind a proxy), so
-    it is only followed for Shelly channel devices, whose identifier is derived from the parent's.
-
-    The registry is indexed in a single pass, so walking a deep device tree costs one registry scan
-    instead of one per visited parent.
+    Home Assistant links a structural child to its parent with ``parent_device_id`` and keeps the
+    child entries out of ``device_registry.devices``, so they are looked up through the registry
+    API instead of by enumerating the registry (HA >= 2026.9). Cores without child devices have no
+    structural children at all.
     """
-    devices = get_non_composite_devices(hass)
-    children_by_parent: dict[str, list[str]] = {}
-    linked_by_parent: dict[str, list[str]] = {}
-    for device in devices:
-        if device.id == device_id:
-            continue
-        if parent_id := getattr(device, "parent_device_id", None):
-            children_by_parent.setdefault(parent_id, []).append(device.id)
-        if device.via_device_id:
-            linked_by_parent.setdefault(device.via_device_id, []).append(device.id)
-
-    devices_by_id = {device.id: device for device in devices}
-    children: set[str] = set()
-    pending = [device_id]
-    while pending:
-        parent_id = pending.pop()
-        parent = devices_by_id.get(parent_id)
-        candidates = children_by_parent.get(parent_id, [])
-        if parent is not None:
-            candidates = candidates + [
-                child_id
-                for child_id in linked_by_parent.get(parent_id, [])
-                if _is_shelly_linked_child(devices_by_id[child_id], parent)
-            ]
-        for child_id in candidates:
-            if child_id in children:
-                continue
-            children.add(child_id)
-            pending.append(child_id)
-    return children
-
-
-def _is_shelly_linked_child(device: DeviceEntry, parent: DeviceEntry) -> bool:
-    """Return whether the device is a Shelly channel of the parent, linked through via_device_id.
-
-    via_device_id also links separate devices behind a hub, so it is only trusted when the child
-    is a Shelly channel of that parent: same config entry and an identifier derived from the
-    parent's.
-    """
-    return bool(get_config_entry_ids(device) & get_config_entry_ids(parent)) and _is_shelly_channel(device, parent)
+    if not _HAS_CHILD_DEVICES:
+        return []  # pragma: no cover
+    device_reg = device_registry.async_get(hass)
+    return list(device_registry.async_entries_for_parent_device(device_reg, device_id))
 
 
 def _is_shelly_channel(device: AnyDeviceEntry, parent: AnyDeviceEntry) -> bool:
