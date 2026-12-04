@@ -602,13 +602,14 @@
         "title": "Energiehistorie",
         "data": {
           "archived_statistic": "Statistiek van de oude meter",
+          "archived_power_statistic": "Vermogensstatistiek van de oude meter (optioneel)",
           "switch_time": "Tijdstip meterwissel (heel uur)",
           "import_history": "Energiehistorie importeren"
         }
       },
       "group_history_preview": {
         "title": "Energiehistorie controleren",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nBronnen met gaten: {gaps}\n\nKies in het Energiedashboard de uurstatistiek waarvan de naam eindigt op (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nBronnen met gaten: {gaps}",
         "data": {
           "import_history": "Energiehistorie importeren"
         }

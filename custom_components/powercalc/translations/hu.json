@@ -602,13 +602,14 @@
         "title": "Energiaelőzmények",
         "data": {
           "archived_statistic": "Az előző mérő statisztikája",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "A mérőcsere időpontja (egész óra)",
           "import_history": "Energiaelőzmények importálása"
         }
       },
       "group_history_preview": {
         "title": "Az energiaelőzmények ellenőrzése",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nHiányos források: {gaps}\n\nAz Energia irányítópulton válassza azt az óránkénti statisztikát, amelynek neve (PowerCalc) végződésű.",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nHiányos források: {gaps}",
         "data": {
           "import_history": "Energiaelőzmények importálása"
         }

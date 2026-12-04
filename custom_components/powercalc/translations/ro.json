@@ -602,13 +602,14 @@
         "title": "Istoricul energiei",
         "data": {
           "archived_statistic": "Statistica vechiului contor",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Ora înlocuirii contorului (oră fixă)",
           "import_history": "Importă istoricul energiei"
         }
       },
       "group_history_preview": {
         "title": "Verifică istoricul energiei",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nSurse cu date lipsă: {gaps}\n\nÎn panoul Energie, selectează statistica orară al cărei nume se termină cu (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nSurse cu date lipsă: {gaps}",
         "data": {
           "import_history": "Importă istoricul energiei"
         }

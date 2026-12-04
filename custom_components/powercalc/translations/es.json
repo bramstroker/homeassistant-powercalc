@@ -602,13 +602,14 @@
         "title": "Historial de energía",
         "data": {
           "archived_statistic": "Estadística del contador anterior",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Hora del cambio de contador (en punto)",
           "import_history": "Importar el historial de energía"
         }
       },
       "group_history_preview": {
         "title": "Revisar el historial de energía",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nFuentes con lagunas: {gaps}\n\nEn el panel de Energía, selecciona la estadística por hora cuyo nombre termina en (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nFuentes con lagunas: {gaps}",
         "data": {
           "import_history": "Importar el historial de energía"
         }

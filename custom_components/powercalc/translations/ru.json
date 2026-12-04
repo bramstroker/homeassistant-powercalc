@@ -602,13 +602,14 @@
         "title": "История энергопотребления",
         "data": {
           "archived_statistic": "Статистика предыдущего счётчика",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Время замены счётчика (начало часа)",
           "import_history": "Импортировать историю энергопотребления"
         }
       },
       "group_history_preview": {
         "title": "Проверить историю энергопотребления",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nИсточники с пропусками: {gaps}\n\nНа панели «Энергия» выберите почасовую статистику, название которой заканчивается на (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nИсточники с пропусками: {gaps}",
         "data": {
           "import_history": "Импортировать историю энергопотребления"
         }

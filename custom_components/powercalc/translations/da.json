@@ -602,13 +602,14 @@
         "title": "Energihistorik",
         "data": {
           "archived_statistic": "Statistik for den tidligere måler",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Tidspunkt for målerskift (hel time)",
           "import_history": "Importér energihistorik"
         }
       },
       "group_history_preview": {
         "title": "Gennemse energihistorik",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nKilder med huller: {gaps}\n\nV energipanelet skal du vælge den timestatistik, hvis navn slutter med (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nKilder med huller: {gaps}",
         "data": {
           "import_history": "Importér energihistorik"
         }

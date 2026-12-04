@@ -602,13 +602,14 @@
         "title": "História energie",
         "data": {
           "archived_statistic": "Štatistika predchádzajúceho merača",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Čas výmeny merača (celá hodina)",
           "import_history": "Importovať históriu energie"
         }
       },
       "group_history_preview": {
         "title": "Skontrolovať históriu energie",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nZdroje s medzerami: {gaps}\n\nNa paneli Energia vyberte hodinovú štatistiku, ktorej názov sa končí na (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nZdroje s medzerami: {gaps}",
         "data": {
           "import_history": "Importovať históriu energie"
         }

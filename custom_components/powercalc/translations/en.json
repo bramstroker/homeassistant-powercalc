@@ -602,13 +602,14 @@
         "title": "Energy history",
         "data": {
           "archived_statistic": "Previous meter statistic",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Meter switch time (whole hour)",
           "import_history": "Import energy history"
         }
       },
       "group_history_preview": {
         "title": "Review energy history",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nSources with gaps: {gaps}\n\nIn the Energy dashboard, select the hourly statistic whose name ends in (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nSources with gaps: {gaps}",
         "data": {
           "import_history": "Import energy history"
         }

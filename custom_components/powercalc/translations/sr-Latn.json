@@ -602,13 +602,14 @@
         "title": "Istorija energije",
         "data": {
           "archived_statistic": "Statistika prethodnog brojila",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Vreme zamene brojila (pun sat)",
           "import_history": "Uvezi istoriju energije"
         }
       },
       "group_history_preview": {
         "title": "Pregledaj istoriju energije",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nIzvori sa prazninama: {gaps}\n\nNa kontrolnoj tabli za energiju izaberite statistiku po satima čiji se naziv završava sa (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nIzvori sa prazninama: {gaps}",
         "data": {
           "import_history": "Uvezi istoriju energije"
         }

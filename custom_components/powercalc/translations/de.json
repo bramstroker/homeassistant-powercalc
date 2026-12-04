@@ -602,13 +602,14 @@
         "title": "Energieverlauf",
         "data": {
           "archived_statistic": "Statistik des bisherigen Zählers",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Zeitpunkt des Zählerwechsels (volle Stunde)",
           "import_history": "Energieverlauf importieren"
         }
       },
       "group_history_preview": {
         "title": "Energieverlauf prüfen",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nQuellen mit Lücken: {gaps}\n\nWähle im Energie-Dashboard die Stundenstatistik aus, deren Name auf (PowerCalc) endet.",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nQuellen mit Lücken: {gaps}",
         "data": {
           "import_history": "Energieverlauf importieren"
         }

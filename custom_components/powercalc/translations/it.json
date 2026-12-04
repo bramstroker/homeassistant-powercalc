@@ -602,13 +602,14 @@
         "title": "Cronologia dell’energia",
         "data": {
           "archived_statistic": "Statistica del contatore precedente",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Orario di sostituzione del contatore (ora intera)",
           "import_history": "Importa la cronologia dell’energia"
         }
       },
       "group_history_preview": {
         "title": "Controlla la cronologia dell’energia",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nFonti con dati mancanti: {gaps}\n\nNel pannello Energia, seleziona la statistica oraria il cui nome termina con (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nFonti con dati mancanti: {gaps}",
         "data": {
           "import_history": "Importa la cronologia dell’energia"
         }

@@ -30,27 +30,32 @@ Select `Group` -> `Custom` and follow the instructions.
 With Recorder enabled, **Energy history** is available for new Custom groups
 that sum energy sensors.
 
-- **Combine member history** combines the hourly energy statistics of the selected
+- **Combine member history** combines the hourly statistics of the selected
   members.
 - **Replace a meter** combines the history of one archived meter
   with that of one current meter. Select the old statistic even if its entity
   has been removed. Choose the hour when the new meter took over. The archived
   meter contributes up to that hour and the current meter contributes from that
-  hour onward.
+  hour onward. Optionally select the old meter's power statistic as well.
 
 The preview shows the sources, the import period, the resulting total and any
-gaps PowerCalc detected. The new group energy sensor starts at the previewed
-total and adds new consumption as its members update. Use this sensor for
-automations.
+gaps PowerCalc detected.
 
-In the Energy dashboard, select the statistic whose name ends in **(PowerCalc)**.
-It has its own `powercalc:` statistic ID. It contains the imported history and
-the group's subsequent consumption, both at hourly resolution. New consumption
-appears after the hour closes. If Recorder cannot save a batch, PowerCalc retries
-it automatically.
+PowerCalc imports the history into the long-term statistics of the group's own
+sensors: hourly energy into the energy sensor and, when the group has power
+members, the summed hourly mean power into the power sensor. The Energy
+dashboard and any integration that reads these sensors' statistics see the full
+history. The energy sensor starts at the previewed total and adds new
+consumption as its members update.
 
-PowerCalc can replay readings while they are still in Recorder. If the readings
-were purged, the hourly series can have gaps.
+The imported energy statistics count up to zero at the moment the group was
+created, so Developer tools shows negative sums for the imported hours. The
+Energy dashboard only uses the differences between hours, so it is not
+affected.
+
+If the group's sensor already has statistics from before the import period,
+for example because the entity ID was used before, PowerCalc keeps those and
+skips the import.
 
 ## Create group with YAML
 

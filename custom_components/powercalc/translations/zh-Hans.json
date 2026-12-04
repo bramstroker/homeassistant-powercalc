@@ -602,13 +602,14 @@
         "title": "能源历史",
         "data": {
           "archived_statistic": "旧电表统计",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "电表更换时间（整点）",
           "import_history": "导入能源历史"
         }
       },
       "group_history_preview": {
         "title": "检查能源历史",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\n有数据缺口的来源: {gaps}\n\n在能源仪表板中选择名称以 (PowerCalc) 结尾的小时统计。",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\n有数据缺口的来源: {gaps}",
         "data": {
           "import_history": "导入能源历史"
         }

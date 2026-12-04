@@ -602,13 +602,14 @@
         "title": "Historique énergétique",
         "data": {
           "archived_statistic": "Statistique de l’ancien compteur",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Heure de remplacement du compteur (heure pleine)",
           "import_history": "Importer l’historique énergétique"
         }
       },
       "group_history_preview": {
         "title": "Vérifier l’historique énergétique",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nSources avec des données manquantes: {gaps}\n\nDans le tableau de bord Énergie, sélectionnez la statistique horaire dont le nom se termine par (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nSources avec des données manquantes: {gaps}",
         "data": {
           "import_history": "Importer l’historique énergétique"
         }

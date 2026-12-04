@@ -122,7 +122,7 @@ from .sensors.group.config_entry_utils import (
     get_entries_having_subgroup,
     remove_power_sensor_from_associated_groups,
 )
-from .sensors.group.history import history_store
+from .sensors.group.history import async_remove_history
 from .service.gui_configuration import SERVICE_SCHEMA, change_gui_configuration
 
 PLATFORMS = [Platform.SENSOR, Platform.SELECT]
@@ -533,7 +533,7 @@ async def async_remove_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
     ir.async_delete_issue(hass, DOMAIN, f"sub_profile_{config_entry.entry_id}")
 
     if import_id := config_entry.data.get(CONF_GROUP_HISTORY_IMPORT_ID):
-        await history_store(hass, import_id).async_remove()
+        await async_remove_history(hass, import_id)
 
     discovery_manager = get_discovery_manager(hass)
     discovery_manager.remove_initialized_flow(config_entry)

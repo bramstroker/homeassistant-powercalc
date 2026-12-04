@@ -602,13 +602,14 @@
         "title": "Energiahistoria",
         "data": {
           "archived_statistic": "Edellisen mittarin tilasto",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Mittarin vaihtoajankohta (tasatunti)",
           "import_history": "Tuo energiahistoria"
         }
       },
       "group_history_preview": {
         "title": "Tarkista energiahistoria",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nLähteet, joissa on aukkoja: {gaps}\n\nValitse energianäkymässä tuntitilasto, jonka nimi päättyy tekstiin (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nLähteet, joissa on aukkoja: {gaps}",
         "data": {
           "import_history": "Tuo energiahistoria"
         }

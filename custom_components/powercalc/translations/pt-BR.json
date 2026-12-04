@@ -602,13 +602,14 @@
         "title": "Histórico de energia",
         "data": {
           "archived_statistic": "Estatística do medidor anterior",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Horário da troca do medidor (hora cheia)",
           "import_history": "Importar o histórico de energia"
         }
       },
       "group_history_preview": {
         "title": "Revisar o histórico de energia",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nFontes com lacunas: {gaps}\n\nNo painel de Energia, selecione a estatística horária cujo nome termina em (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nFontes com lacunas: {gaps}",
         "data": {
           "import_history": "Importar o histórico de energia"
         }

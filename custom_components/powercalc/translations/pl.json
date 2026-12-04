@@ -602,13 +602,14 @@
         "title": "Historia energii",
         "data": {
           "archived_statistic": "Statystyka poprzedniego licznika",
+          "archived_power_statistic": "Previous power statistic (optional)",
           "switch_time": "Czas wymiany licznika (pełna godzina)",
           "import_history": "Importuj historię energii"
         }
       },
       "group_history_preview": {
         "title": "Sprawdź historię energii",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nŹródła z lukami: {gaps}\n\nW panelu Energia wybierz statystykę godzinową, której nazwa kończy się na (PowerCalc).",
+        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nŹródła z lukami: {gaps}",
         "data": {
           "import_history": "Importuj historię energii"
         }

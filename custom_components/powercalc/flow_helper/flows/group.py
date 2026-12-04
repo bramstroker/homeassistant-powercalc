@@ -1,6 +1,7 @@
 """Group-related logic for the config flow."""
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
@@ -13,7 +14,6 @@ from homeassistant.const import (
     CONF_ENTITY_ID,
     CONF_NAME,
     Platform,
-    UnitOfEnergy,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import section
@@ -27,7 +27,6 @@ from custom_components.powercalc.const import (
     CONF_AREA,
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
-    CONF_ENERGY_SENSOR_UNIT_PREFIX,
     CONF_EXCLUDE_ENTITIES,
     CONF_FLOOR,
     CONF_FORCE_CALCULATE_GROUP_ENERGY,
@@ -49,7 +48,6 @@ from custom_components.powercalc.const import (
     CONF_SUB_GROUPS,
     CONF_SUBTRACT_ENTITIES,
     DOMAIN,
-    DOMAIN_CONFIG,
     GroupType,
     SensorType,
 )
@@ -64,16 +62,18 @@ from custom_components.powercalc.group_include.include import find_entities
 from custom_components.powercalc.sensors.group.config_entry_utils import get_group_entries
 from custom_components.powercalc.sensors.group.custom import resolve_group_members
 from custom_components.powercalc.sensors.group.history import (
+    PLAN_ENERGY_UNIT,
+    HistoryKind,
     HistoryMode,
     HistoryPlan,
-    async_list_energy_statistics,
+    HistorySources,
+    async_list_statistics,
     async_plan_history,
     async_save_plan,
     recorder_is_loaded,
 )
 from custom_components.powercalc.sensors.group.tracked_untracked import find_auto_tracked_power_entities
 from custom_components.powercalc.sensors.power import PowerSensor
-from custom_components.powercalc.unit import ENERGY_UNIT_PREFIX_MAPPING
 from custom_components.powercalc.validation import vol
 
 if TYPE_CHECKING:
@@ -86,8 +86,19 @@ SECTION_GROUP_MEMBERS = "members"
 SECTION_GROUP_OPTIONS = "options"
 HISTORY_MODE = "history_mode"
 ARCHIVED_STATISTIC = "archived_statistic"
+ARCHIVED_POWER_STATISTIC = "archived_power_statistic"
 SWITCH_TIME = "switch_time"
 IMPORT_HISTORY = "import_history"
+
+
+@dataclass(frozen=True)
+class HistoryPeriod:
+    """The meters a replacement history uses before the switch; empty when combining members."""
+
+    archived_energy: str | None = None
+    archived_power: str | None = None
+    switch: datetime | None = None
+
 
 # Schemas
 SCHEMA_GROUP = vol.Schema(
@@ -428,7 +439,6 @@ class GroupConfigFlow(GroupFlow):
         super().__init__(flow)
         self.flow: PowercalcConfigFlow = flow
         self._history_plan: HistoryPlan | None = None
-        self._archived_statistic: str | None = None
 
     async def async_step_menu_group(self, _: dict[str, Any] | None = None) -> ConfigFlowResult:
         menu = [Step.GROUP_CUSTOM, Step.GROUP_DOMAIN, Step.GROUP_SUBTRACT, Step.GROUP_TRACKED_UNTRACKED]
@@ -502,15 +512,14 @@ class GroupConfigFlow(GroupFlow):
         )
 
     async def async_step_group_history(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Choose the archived source for a meter replacement, then read the proposal."""
-        hass = self.flow.hass
+        """Choose the archived sources for a meter replacement, then read the proposal."""
         replacement = self.flow.sensor_config[HISTORY_MODE] == HistoryMode.REPLACEMENT
         if not replacement and user_input is not None and not user_input[IMPORT_HISTORY]:
             return self._finish_history()
+        errors = None
         if not replacement or user_input is not None:
             try:
-                archived, switch = self._get_history_period(user_input)
-                self._history_plan = await self._async_plan_history(archived, switch)
+                self._history_plan = await self._async_plan_history(self._get_history_period(user_input))
             except HomeAssistantError, TimeoutError:
                 if not replacement:
                     return self.flow.async_show_form(
@@ -522,52 +531,61 @@ class GroupConfigFlow(GroupFlow):
                     )
                 errors = {"base": "history_no_data"}
             else:
-                self._archived_statistic = archived
                 return await self.async_step_group_history_preview()
-        else:
-            errors = None
 
-        energy_stats = await async_list_energy_statistics(hass)
-        options = [
-            selector.SelectOptionDict(value=stat_id, label=f"{name} ({stat_id})")
-            for stat_id, name in sorted(energy_stats.items())
-        ]
         return self.flow.async_show_form(
             step_id=Step.GROUP_HISTORY,
             data_schema=vol.Schema(
                 {
-                    vol.Required(ARCHIVED_STATISTIC): selector.SelectSelector(
-                        selector.SelectSelectorConfig(options=options, mode=selector.SelectSelectorMode.DROPDOWN)
-                    ),
+                    vol.Required(ARCHIVED_STATISTIC): await self._async_statistic_selector(HistoryKind.ENERGY),
+                    vol.Optional(ARCHIVED_POWER_STATISTIC): await self._async_statistic_selector(HistoryKind.POWER),
                     vol.Required(SWITCH_TIME): selector.DateTimeSelector(),
                 }
             ),
             errors=errors,
         )
 
+    async def _async_statistic_selector(self, kind: HistoryKind) -> selector.Selector[selector.SelectSelectorConfig]:
+        """List statistics by id, so meters whose entity was removed can still be chosen."""
+        found = await async_list_statistics(self.flow.hass, kind)
+        options = [
+            selector.SelectOptionDict(value=statistic_id, label=f"{name} ({statistic_id})")
+            for statistic_id, name in sorted(found.items())
+        ]
+        return selector.SelectSelector(
+            selector.SelectSelectorConfig(options=options, mode=selector.SelectSelectorMode.DROPDOWN)
+        )
+
     @staticmethod
-    def _get_history_period(user_input: dict[str, Any] | None) -> tuple[str | None, datetime | None]:
+    def _get_history_period(user_input: dict[str, Any] | None) -> HistoryPeriod:
         if not user_input or SWITCH_TIME not in user_input:
-            return None, None
+            return HistoryPeriod()
         parsed = dt_util.parse_datetime(user_input[SWITCH_TIME])
         if parsed is None:
             raise HomeAssistantError("Invalid switch time")
         switch = dt_util.as_utc(parsed)
         if switch.minute or switch.second or switch.microsecond:
             raise HomeAssistantError("Switch time must be on the UTC hour")
-        return user_input[ARCHIVED_STATISTIC], switch
+        return HistoryPeriod(
+            archived_energy=user_input[ARCHIVED_STATISTIC],
+            archived_power=user_input.get(ARCHIVED_POWER_STATISTIC),
+            switch=switch,
+        )
 
-    async def _async_plan_history(self, archived: str | None, switch: datetime | None) -> HistoryPlan:
+    async def _async_plan_history(self, period: HistoryPeriod) -> HistoryPlan:
         hass = self.flow.hass
         config = self.flow.sensor_config
-        members = await resolve_group_members(hass, config, SensorDeviceClass.ENERGY)
-        global_config = hass.data.get(DOMAIN, {}).get(DOMAIN_CONFIG, {})
-        prefix = config.get(CONF_ENERGY_SENSOR_UNIT_PREFIX, global_config.get(CONF_ENERGY_SENSOR_UNIT_PREFIX))
-        unit = ENERGY_UNIT_PREFIX_MAPPING.get(prefix, UnitOfEnergy.KILO_WATT_HOUR)
-        return await async_plan_history(hass, members, unit, archived, switch)
+        energy_members = await resolve_group_members(hass, config, SensorDeviceClass.ENERGY)
+        power_members = await resolve_group_members(hass, config, SensorDeviceClass.POWER)
+        return await async_plan_history(
+            hass,
+            HistorySources(energy_members, period.archived_energy),
+            HistorySources(power_members, period.archived_power),
+            period.switch,
+        )
 
     async def async_step_group_history_preview(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Confirm the exact history that PowerCalc will initialize."""
+        """Confirm the exact history that PowerCalc will import."""
         plan = self._history_plan
         assert plan is not None
         errors = None
@@ -583,16 +601,15 @@ class GroupConfigFlow(GroupFlow):
                 self.flow.sensor_config[CONF_GROUP_HISTORY_IMPORT_ID] = import_id
                 return self._finish_history()
 
-        first = datetime.fromisoformat(next(iter(plan.points)))
-        sources = plan.members | ({self._archived_statistic} if self._archived_statistic else set())
+        total = plan.energy_total
         return self.flow.async_show_form(
             step_id=Step.GROUP_HISTORY_PREVIEW,
             data_schema=vol.Schema({vol.Required(IMPORT_HISTORY, default=True): selector.BooleanSelector()}),
             description_placeholders={
-                "start": dt_util.as_local(first).isoformat(sep=" ", timespec="minutes"),
+                "start": dt_util.as_local(plan.first_hour).isoformat(sep=" ", timespec="minutes"),
                 "end": dt_util.as_local(plan.cutoff).isoformat(sep=" ", timespec="minutes"),
-                "total": f"{plan.total:.6g} {plan.unit}",
-                "sources": ", ".join(sorted(sources)),
+                "total": f"{total:.6g} {PLAN_ENERGY_UNIT}" if total is not None else "—",
+                "sources": ", ".join(sorted(plan.sources)),
                 "gaps": ", ".join(sorted(plan.gaps)) or "—",
             },
             errors=errors,
