@@ -52,6 +52,7 @@ POWER_TARGET = "sensor.history_test_power"
 SOURCE = "sensor.current_meter"
 POWER_SOURCE = "sensor.current_power"
 KWH = UnitOfEnergy.KILO_WATT_HOUR
+COMPILE_GRACE = history.STATISTICS_COMPILE_GRACE
 
 type Rows = list[tuple[float | None, float | None]]
 
@@ -63,6 +64,12 @@ def mock_recorder_before_hass(request: pytest.FixtureRequest, monkeypatch: pytes
         # The plugin autospecs these annotations, which Python 3.14 evaluates at runtime.
         monkeypatch.setattr(migration, "Recorder", Recorder, raising=False)
         monkeypatch.setattr(recorder_helper, "Session", Session, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def statistics_compiled_on_the_hour(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests import complete hourly statistics themselves, so the cutoff needs no compile grace."""
+    monkeypatch.setattr(history, "STATISTICS_COMPILE_GRACE", timedelta(0))
 
 
 async def test_history_is_imported_into_the_group_energy_statistics(
@@ -401,6 +408,37 @@ async def test_history_requires_cumulative_energy_members(hass: HomeAssistant, r
     assert result["errors"] == {"base": "history_not_cumulative"}
 
 
+async def test_history_reports_energy_members_that_are_not_loaded(hass: HomeAssistant, recorder_mock: Recorder) -> None:
+    await _start_powercalc(hass)
+    result = await _start_group_flow(hass, [SOURCE], [])
+    assert result["step_id"] == Step.GROUP_HISTORY
+    assert result["errors"] == {"base": "history_member_unavailable"}
+
+
+@pytest.mark.parametrize(
+    "minutes_past_the_hour, hours_back",
+    [(5, 1), (15, 0)],
+    ids=["before-recorder-compiled", "after-recorder-compiled"],
+)
+def test_history_cutoff_excludes_the_hour_recorder_has_not_compiled(
+    monkeypatch: pytest.MonkeyPatch, minutes_past_the_hour: int, hours_back: int
+) -> None:
+    monkeypatch.setattr(history, "STATISTICS_COMPILE_GRACE", COMPILE_GRACE)
+    hour = datetime(2026, 12, 4, 10, tzinfo=dt_util.UTC)
+    with freeze_time(hour + timedelta(minutes=minutes_past_the_hour)):
+        assert history.get_history_cutoff() == hour - timedelta(hours=hours_back)
+
+
+async def test_large_history_total_is_shown_in_full(hass: HomeAssistant, recorder_mock: Recorder) -> None:
+    await _start_powercalc(hass)
+    cutover = _next_hour()
+    with freeze_time(cutover):
+        _import_energy(hass, SOURCE, cutover, [0, 1234567.8], KWH)
+        _set_meter(hass, SOURCE, 1234567.8)
+        result = await _start_group_flow(hass, [SOURCE], [])
+        assert result["description_placeholders"]["total"] == "1234567.800 kWh"
+
+
 async def test_history_preview_reports_gaps(hass: HomeAssistant, recorder_mock: Recorder) -> None:
     await _start_powercalc(hass)
     cutover = _next_hour()
@@ -442,7 +480,7 @@ async def test_history_preview_refreshes_completed_hours_before_import(
         clock.tick(timedelta(seconds=1))
 
         preview = await _start_group_flow(hass, [SOURCE], [POWER_SOURCE])
-        assert preview["description_placeholders"]["total"] == "2 kWh"
+        assert preview["description_placeholders"]["total"] == "2.000 kWh"
 
         clock.tick(timedelta(hours=3))
         new_cutover = cutover + timedelta(hours=3)
@@ -464,7 +502,7 @@ async def test_history_preview_refreshes_completed_hours_before_import(
 
         preview = await submit_form_step(hass, preview, {IMPORT_HISTORY: True})
         assert preview["step_id"] == Step.GROUP_HISTORY_PREVIEW
-        assert preview["description_placeholders"]["total"] == "5 kWh"
+        assert preview["description_placeholders"]["total"] == "5.000 kWh"
         assert hass.states.get(ENERGY_TARGET) is None
 
         result = await submit_form_step(hass, preview, {IMPORT_HISTORY: True})
@@ -557,6 +595,46 @@ async def test_energy_starts_after_history_lookup_recovers(
 
         assert _value(hass, ENERGY_TARGET) == 2.5
         assert (await _read_hours(hass, recorder_mock, ENERGY_TARGET, "sum", cutover))[-1] == (2, 2)
+
+
+@pytest.mark.parametrize(
+    "lookup_error, message",
+    [
+        pytest.param(TimeoutError, "Gave up importing the energy history", id="keeps-timing-out"),
+        pytest.param(RuntimeError("Unexpected"), "Unexpected error while importing", id="unexpected-error"),
+    ],
+)
+async def test_energy_starts_without_history_when_the_import_cannot_complete(
+    hass: HomeAssistant,
+    recorder_mock: Recorder,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    lookup_error: Exception,
+    message: str,
+) -> None:
+    await _start_powercalc(hass)
+    cutover = _next_hour()
+    with freeze_time(cutover) as clock:
+        _import_energy(hass, SOURCE, cutover, [0, 1, 2], KWH)
+        _set_meter(hass, SOURCE, 2)
+        await async_wait_recording_done(hass)
+        clock.move_to(cutover + timedelta(seconds=1))
+        monkeypatch.setattr(history, "_async_get_statistic_unit", AsyncMock(side_effect=lookup_error))
+
+        entry = await _create_group(hass, energy=[SOURCE])
+        await hass.async_block_till_done(wait_background_tasks=True)
+        if lookup_error is TimeoutError:
+            assert hass.states.get(ENERGY_TARGET).state == STATE_UNAVAILABLE
+            for delay in history.IMPORT_RETRY_DELAYS:
+                clock.tick(timedelta(seconds=delay + 1))
+                async_fire_time_changed(hass, dt_util.utcnow())
+                await hass.async_block_till_done(wait_background_tasks=True)
+
+        assert message in caplog.text
+        assert await _stored_plan(hass, entry, HistoryKind.ENERGY) is None
+        _set_meter(hass, SOURCE, 2.5)
+        await hass.async_block_till_done()
+        assert _value(hass, ENERGY_TARGET) == 0.5
 
 
 async def test_pending_history_does_not_block_live_energy_without_recorder(

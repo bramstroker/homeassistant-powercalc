@@ -36,7 +36,10 @@ PLAN_ENERGY_UNIT = UnitOfEnergy.KILO_WATT_HOUR
 PLAN_POWER_UNIT = UnitOfPower.WATT
 RECORDER_TIMEOUT = 60
 type StatisticType = Literal["change", "last_reset", "max", "mean", "min", "state", "sum"]
-IMPORT_RETRY_DELAYS = [30, 60, 120, 300, 600]
+# After the last delay the importer gives up, so the group sensor starts without the imported history.
+IMPORT_RETRY_DELAYS = [30, 60, 120, 300, 600, 600, 600, 600]
+# Recorder compiles the statistics of the previous hour shortly after the hour starts.
+STATISTICS_COMPILE_GRACE = timedelta(minutes=10)
 # Recorder compiles live statistics every 5 minutes; stop waiting for them after a day.
 MAX_LIVE_STATISTICS_WAITS = 288
 
@@ -113,7 +116,8 @@ def is_recorder_loaded(hass: HomeAssistant) -> bool:
 
 
 def get_history_cutoff() -> datetime:
-    return dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
+    """Return the end of the last hour that Recorder has compiled statistics for."""
+    return (dt_util.utcnow() - STATISTICS_COMPILE_GRACE).replace(minute=0, second=0, microsecond=0)
 
 
 async def async_plan_history(
@@ -123,9 +127,11 @@ async def async_plan_history(
 ) -> HistoryPlan:
     """Combine the hourly history of each source, reading one source at a time to bound memory."""
     cutoff = get_history_cutoff()
-    for entity_id in energy_members:
+    for entity_id in sorted(energy_members):
         state = hass.states.get(entity_id)
-        if state is None or state.attributes.get("state_class") not in (
+        if state is None:
+            raise HistoryPlanError(f"{entity_id} is not available", "history_member_unavailable")
+        if state.attributes.get("state_class") not in (
             SensorStateClass.TOTAL,
             SensorStateClass.TOTAL_INCREASING,
         ):
@@ -501,7 +507,25 @@ class HistoryImporter:
         try:
             await self._async_apply_history(statistic_id, unit)
         except (HomeAssistantError, TimeoutError, SQLAlchemyError) as err:
-            self._schedule_retry(statistic_id, unit, err)
+            if self._attempts < len(IMPORT_RETRY_DELAYS):
+                self._schedule_retry(statistic_id, unit, err)
+                return
+            _LOGGER.warning(
+                "Gave up importing the %s history for %s after %s attempts: %s",
+                self._kind,
+                statistic_id,
+                self._attempts + 1,
+                str(err) or type(err).__name__,
+            )
+            await self._async_give_up()
+        except Exception:
+            _LOGGER.exception("Unexpected error while importing the %s history for %s", self._kind, statistic_id)
+            await self._async_give_up()
+
+    async def _async_give_up(self) -> None:
+        """Start the group sensor without the imported history and forget the plan."""
+        await self._store.async_remove()
+        await self._async_finish_check(None)
 
     async def _async_apply_history(self, statistic_id: str, unit: str) -> None:
         data = await self._store.async_load()
@@ -554,7 +578,7 @@ class HistoryImporter:
 
     @callback
     def _schedule_retry(self, statistic_id: str, unit: str, err: Exception) -> None:
-        delay = IMPORT_RETRY_DELAYS[min(self._attempts, len(IMPORT_RETRY_DELAYS) - 1)]
+        delay = IMPORT_RETRY_DELAYS[self._attempts]
         self._attempts += 1
         _LOGGER.warning(
             "Could not import the %s history for %s, retrying in %s seconds: %s",

@@ -25,7 +25,8 @@
       "unknown": "A apărut o eroare necunoscută, vă rugăm să consultați jurnalele pentru informații suplimentare",
       "history_unavailable": "Istoricul energiei necesită Recorder și un grup care însumează senzorii de energie.",
       "history_no_data": "Nu există statistici utilizabile pentru această selecție.",
-      "history_not_cumulative": "Fiecare membru de energie trebuie să fie un senzor de energie cumulativ (clasa de stare total sau total_increasing)."
+      "history_not_cumulative": "Fiecare membru de energie trebuie să fie un senzor de energie cumulativ (clasa de stare total sau total_increasing).",
+      "history_member_unavailable": "Fiecare membru de energie trebuie să fie disponibil pentru a-i citi istoricul. Așteptați până când toți membrii sunt încărcați și încercați din nou."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

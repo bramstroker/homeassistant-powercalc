@@ -25,7 +25,8 @@
       "unknown": "Onbekende fout opgetreden, bekijk de logs voor extra informatie",
       "history_unavailable": "Energiehistorie vereist Recorder en een groep die energiesensoren optelt.",
       "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar.",
-      "history_not_cumulative": "Elk energielid moet een cumulatieve energiesensor zijn (statusklasse total of total_increasing)."
+      "history_not_cumulative": "Elk energielid moet een cumulatieve energiesensor zijn (statusklasse total of total_increasing).",
+      "history_member_unavailable": "Elk energielid moet beschikbaar zijn om de geschiedenis te kunnen lezen. Wacht tot alle leden geladen zijn en probeer het opnieuw."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

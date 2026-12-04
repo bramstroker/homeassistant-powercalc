@@ -25,7 +25,8 @@
       "unknown": "Ismeretlen hiba történt. További információért tekintse meg a naplókat",
       "history_unavailable": "Az energiaelőzményekhez a Recorder és egy energiaérzékelőket összegző csoport szükséges.",
       "history_no_data": "Ehhez a kiválasztáshoz nincs használható statisztika.",
-      "history_not_cumulative": "Minden energiatagnak kumulatív energiaérzékelőnek kell lennie (állapotosztály: total vagy total_increasing)."
+      "history_not_cumulative": "Minden energiatagnak kumulatív energiaérzékelőnek kell lennie (állapotosztály: total vagy total_increasing).",
+      "history_member_unavailable": "Minden energiatagnak elérhetőnek kell lennie az előzményei beolvasásához. Várja meg, amíg minden tag betöltődik, majd próbálja újra."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

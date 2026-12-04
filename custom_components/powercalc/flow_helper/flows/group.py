@@ -549,7 +549,7 @@ class GroupConfigFlow(GroupFlow):
             description_placeholders={
                 "start": dt_util.as_local(plan.first_hour).isoformat(sep=" ", timespec="minutes"),
                 "end": dt_util.as_local(plan.cutoff).isoformat(sep=" ", timespec="minutes"),
-                "total": f"{total:.6g} {PLAN_ENERGY_UNIT}" if total is not None else "—",
+                "total": f"{total:.3f} {PLAN_ENERGY_UNIT}" if total is not None else "—",
                 "sources": ", ".join(sorted(plan.sources)),
                 "gaps": ", ".join(sorted(plan.gaps)) or "—",
             },

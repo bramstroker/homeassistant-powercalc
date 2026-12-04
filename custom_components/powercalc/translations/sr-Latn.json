@@ -25,7 +25,8 @@
       "unknown": "Došlo je do nepoznate greške, pogledajte evidenciju (logs) za dodatne informacije",
       "history_unavailable": "Istorija energije zahteva Recorder i grupu koja sabira senzore energije.",
       "history_no_data": "Nema upotrebljivih statistika za ovaj izbor.",
-      "history_not_cumulative": "Svaki energetski član mora biti kumulativni senzor energije (klasa stanja total ili total_increasing)."
+      "history_not_cumulative": "Svaki energetski član mora biti kumulativni senzor energije (klasa stanja total ili total_increasing).",
+      "history_member_unavailable": "Svaki energetski član mora biti dostupan da bi se pročitala njegova istorija. Sačekajte da se svi članovi učitaju i pokušajte ponovo."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

@@ -25,7 +25,8 @@
       "unknown": "Unknown error occured, please see the logs for additional information",
       "history_unavailable": "Energy history requires Recorder and a group that sums energy sensors.",
       "history_no_data": "No usable statistics for this selection.",
-      "history_not_cumulative": "Every energy member must be a cumulative energy sensor (state class total or total_increasing)."
+      "history_not_cumulative": "Every energy member must be a cumulative energy sensor (state class total or total_increasing).",
+      "history_member_unavailable": "Every energy member must be available to read its history. Wait until all members are loaded and try again."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

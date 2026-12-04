@@ -25,7 +25,8 @@
       "unknown": "Došlo k neznámé chybě, další informace najdete v protokolech",
       "history_unavailable": "Historie energie vyžaduje Recorder a skupinu, která sčítá energetické senzory.",
       "history_no_data": "Pro tento výběr nejsou k dispozici použitelné statistiky.",
-      "history_not_cumulative": "Každý energetický člen musí být kumulativní energetický senzor (třída stavu total nebo total_increasing)."
+      "history_not_cumulative": "Každý energetický člen musí být kumulativní energetický senzor (třída stavu total nebo total_increasing).",
+      "history_member_unavailable": "Každý energetický člen musí být dostupný, aby bylo možné načíst jeho historii. Počkejte, až se načtou všichni členové, a zkuste to znovu."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

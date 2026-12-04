@@ -37,9 +37,10 @@ PowerCalc imports the history into the long-term statistics of the group's own
 sensors: hourly energy into the energy sensor and, when the group has power
 members, the summed hourly mean power into the power sensor. Power history
 covers only the hours for which every recorded power member has statistics, so
-a member that started recording later shortens it. The Energy
-dashboard and any integration that reads these sensors' statistics see the full
-history. The energy sensor starts at the previewed total and adds new
+a member that started recording later shortens it. When no energy member has
+statistics, the preview shows no total and only the power history is imported.
+The Energy dashboard and any integration that reads these sensors' statistics
+see the full history. The energy sensor starts at the previewed total and adds new
 consumption as its members update.
 
 The imported statistics retain the cumulative energy use. Once Recorder

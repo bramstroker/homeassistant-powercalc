@@ -25,7 +25,8 @@
       "unknown": "Ukjent feil oppstod. Se loggen for mer informasjon",
       "history_unavailable": "Energihistorikk krever Recorder og en gruppe som summerer energisensorer.",
       "history_no_data": "Det finnes ingen brukbar statistikk for dette valget.",
-      "history_not_cumulative": "Alle energimedlemmer må være kumulative energisensorer (tilstandsklasse total eller total_increasing)."
+      "history_not_cumulative": "Alle energimedlemmer må være kumulative energisensorer (tilstandsklasse total eller total_increasing).",
+      "history_member_unavailable": "Alle energimedlemmer må være tilgjengelige for at historikken kan leses. Vent til alle medlemmer er lastet inn, og prøv igjen."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
