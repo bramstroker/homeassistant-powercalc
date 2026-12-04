@@ -85,9 +85,7 @@ def test_get_related_device_ids_for_unknown_device(hass: HomeAssistant) -> None:
 
 
 @requires_child_devices
-def test_get_child_devices_returns_structural_children(
-    hass: HomeAssistant, device_registry: DeviceRegistry
-) -> None:
+def test_get_child_devices_returns_structural_children(hass: HomeAssistant, device_registry: DeviceRegistry) -> None:
     """Structural children are linked with parent_device_id, not by convention or via_device_id."""
     entry = MockConfigEntry(domain="shelly")
     entry.add_to_hass(hass)
