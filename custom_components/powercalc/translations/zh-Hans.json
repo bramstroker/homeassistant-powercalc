@@ -25,7 +25,6 @@
       "unknown": "发生未知错误，详情请查看日志",
       "history_unavailable": "能源历史需要 Recorder，以及一个对能源传感器求和的组。",
       "history_no_data": "此选择没有可用的统计数据。",
-      "history_switch_time": "切换时间必须是 UTC 的整点，因为统计数据按 UTC 小时存储。",
       "history_not_cumulative": "每个能耗成员都必须是累计能耗传感器（状态类别为 total 或 total_increasing）。"
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "从零开始",
               "create_energy_sensor": "创建能源传感器",
               "create_utility_meters": "创建公用事业计量表",
-              "history_mode": "能源历史"
+              "import_history": "导入能源历史"
             },
             "data_description": {
               "device": "将 Powercalc 创建的组实体添加到现有设备",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "能源历史",
         "data": {
-          "archived_statistic": "旧电表统计",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "电表更换时间（整点）",
           "import_history": "导入能源历史"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "固定值",
         "power_template": "模板",
         "states_power": "状态映射"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "合并成员历史",
-        "replacement": "更换电表"
       }
     }
   },

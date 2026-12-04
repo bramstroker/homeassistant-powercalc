@@ -25,7 +25,6 @@
       "unknown": "Tuntematon virhe. Katso lisätietoja lokista",
       "history_unavailable": "Energiahistoria edellyttää Recorderia ja ryhmää, joka laskee energiasensorit yhteen.",
       "history_no_data": "Valinnalle ei ole käyttökelpoisia tilastoja.",
-      "history_switch_time": "Vaihtoajan on oltava tasatunti UTC-ajassa, koska tilastot tallennetaan UTC-tunneittain.",
       "history_not_cumulative": "Jokaisen energiajäsenen on oltava kumulatiivinen energiasensori (tilaluokka total tai total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Aloita nollasta",
               "create_energy_sensor": "Luo energia-anturi",
               "create_utility_meters": "Luo kulutusmittarit",
-              "history_mode": "Energiahistoria"
+              "import_history": "Tuo energiahistoria"
             },
             "data_description": {
               "device": "Lisää Powercalcin luomat ryhmäentiteetit olemassa olevaan laitteeseen",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "Energiahistoria",
         "data": {
-          "archived_statistic": "Edellisen mittarin tilasto",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Mittarin vaihtoajankohta (tasatunti)",
           "import_history": "Tuo energiahistoria"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Kiinteä arvo",
         "power_template": "Malli",
         "states_power": "Tilojen tehomääritys"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Yhdistä jäsenten historiatiedot",
-        "replacement": "Vaihda mittari"
       }
     }
   },

@@ -25,7 +25,6 @@
       "unknown": "Si è verificato un errore sconosciuto, consultare i registri per ulteriori informazioni",
       "history_unavailable": "La cronologia dell’energia richiede Recorder e un gruppo che sommi i sensori di energia.",
       "history_no_data": "Non ci sono statistiche utilizzabili per questa selezione.",
-      "history_switch_time": "L'ora della sostituzione deve cadere su un'ora intera in UTC, perché le statistiche sono salvate per ora UTC.",
       "history_not_cumulative": "Ogni membro energia deve essere un sensore di energia cumulativo (classe di stato total o total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Inizia a zero",
               "create_energy_sensor": "Crea sensore di energia",
               "create_utility_meters": "Crea contatori di consumo",
-              "history_mode": "Cronologia dell’energia"
+              "import_history": "Importa la cronologia dell’energia"
             },
             "data_description": {
               "device": "Aggiungi le entità del gruppo powercalc create a un dispositivo esistente",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "Cronologia dell’energia",
         "data": {
-          "archived_statistic": "Statistica del contatore precedente",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Orario di sostituzione del contatore (ora intera)",
           "import_history": "Importa la cronologia dell’energia"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Power",
         "power_template": "Modello",
         "states_power": "Mappatura stati"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Unisci la cronologia dei membri",
-        "replacement": "Sostituisci un contatore"
       }
     }
   },

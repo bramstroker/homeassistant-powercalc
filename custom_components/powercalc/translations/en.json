@@ -25,7 +25,6 @@
       "unknown": "Unknown error occured, please see the logs for additional information",
       "history_unavailable": "Energy history requires Recorder and a group that sums energy sensors.",
       "history_no_data": "No usable statistics for this selection.",
-      "history_switch_time": "The switch time must be on a whole hour in UTC, because statistics are stored per UTC hour.",
       "history_not_cumulative": "Every energy member must be a cumulative energy sensor (state class total or total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Start at zero",
               "create_energy_sensor": "Create energy sensor",
               "create_utility_meters": "Create utility meters",
-              "history_mode": "Energy history"
+              "import_history": "Import energy history"
             },
             "data_description": {
               "device": "Add the group entities powercalc creates to an existing device",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "Energy history",
         "data": {
-          "archived_statistic": "Previous meter statistic",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Meter switch time (whole hour)",
           "import_history": "Import energy history"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Fixed value",
         "power_template": "Template",
         "states_power": "State mapping"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Combine member history",
-        "replacement": "Replace a meter"
       }
     }
   },

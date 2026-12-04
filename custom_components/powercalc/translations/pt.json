@@ -25,7 +25,6 @@
       "unknown": "Ocorreu um erro desconhecido. Consulte os logs para obter informações adicionais",
       "history_unavailable": "O histórico de energia requer o Recorder e um grupo que some sensores de energia.",
       "history_no_data": "Não há estatísticas utilizáveis para esta seleção.",
-      "history_switch_time": "A hora da troca tem de ser numa hora certa em UTC, porque as estatísticas são guardadas por hora UTC.",
       "history_not_cumulative": "Cada membro de energia tem de ser um sensor de energia cumulativo (classe de estado total ou total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Começar em zero",
               "create_energy_sensor": "Criar sensor de energia",
               "create_utility_meters": "Criar medidores de utilidade",
-              "history_mode": "Histórico de energia"
+              "import_history": "Importar o histórico de energia"
             },
             "data_description": {
               "device": "Adicionar as entidades de grupo criadas pelo Powercalc a um dispositivo existente",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "Histórico de energia",
         "data": {
-          "archived_statistic": "Estatística do contador anterior",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Hora da troca do contador (hora certa)",
           "import_history": "Importar o histórico de energia"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Power",
         "power_template": "Modelo de potência",
         "states_power": "Potência por estado"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Combinar o histórico dos membros",
-        "replacement": "Substituir um contador"
       }
     }
   },

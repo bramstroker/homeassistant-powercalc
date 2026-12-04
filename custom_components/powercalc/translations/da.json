@@ -25,7 +25,6 @@
       "unknown": "Der opstod en ukendt fejl. Se logfilerne for at få flere oplysninger",
       "history_unavailable": "Energihistorik kræver Recorder og en gruppe, der summerer energisensorer.",
       "history_no_data": "Der er ingen brugbare statistikker for dette valg.",
-      "history_switch_time": "Skiftetidspunktet skal ligge på en hel time i UTC, fordi statistik gemmes pr. UTC-time.",
       "history_not_cumulative": "Alle energimedlemmer skal være kumulative energisensorer (tilstandsklasse total eller total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Start ved nul",
               "create_energy_sensor": "Opret energisensor",
               "create_utility_meters": "Opret forbrugsmålere",
-              "history_mode": "Energihistorik"
+              "import_history": "Importér energihistorik"
             },
             "data_description": {
               "device": "Føj de gruppeentiteter, som Powercalc opretter, til en eksisterende enhed",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "Energihistorik",
         "data": {
-          "archived_statistic": "Statistik for den tidligere måler",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Tidspunkt for målerskift (hel time)",
           "import_history": "Importér energihistorik"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Fast værdi",
         "power_template": "Skabelon",
         "states_power": "Tilknytning af tilstande"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Sammenlæg medlemmernes historik",
-        "replacement": "Udskift en måler"
       }
     }
   },

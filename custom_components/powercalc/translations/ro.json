@@ -25,7 +25,6 @@
       "unknown": "A apărut o eroare necunoscută, vă rugăm să consultați jurnalele pentru informații suplimentare",
       "history_unavailable": "Istoricul energiei necesită Recorder și un grup care însumează senzorii de energie.",
       "history_no_data": "Nu există statistici utilizabile pentru această selecție.",
-      "history_switch_time": "Ora schimbării trebuie să fie la o oră fixă în UTC, deoarece statisticile sunt stocate pe ore UTC.",
       "history_not_cumulative": "Fiecare membru de energie trebuie să fie un senzor de energie cumulativ (clasa de stare total sau total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Începe de la zero",
               "create_energy_sensor": "Creați un senzor de energie",
               "create_utility_meters": "Creați contoare",
-              "history_mode": "Istoricul energiei"
+              "import_history": "Importă istoricul energiei"
             },
             "data_description": {
               "device": "Adăugați entitățile de grup pe care powercalc le creează pe un dispozitiv existent",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "Istoricul energiei",
         "data": {
-          "archived_statistic": "Statistica vechiului contor",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Ora înlocuirii contorului (oră fixă)",
           "import_history": "Importă istoricul energiei"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Valoare fixă",
         "power_template": "Șablon",
         "states_power": "Mapare stări"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Combină istoricul membrilor",
-        "replacement": "Înlocuiește un contor"
       }
     }
   },

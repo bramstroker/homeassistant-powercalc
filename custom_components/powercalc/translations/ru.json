@@ -25,7 +25,6 @@
       "unknown": "Произошла неизвестная ошибка, подробности см. в логах",
       "history_unavailable": "Для истории энергопотребления нужны Recorder и группа, суммирующая показания датчиков энергии.",
       "history_no_data": "Для этого выбора нет пригодной статистики.",
-      "history_switch_time": "Время замены должно приходиться на целый час по UTC, так как статистика хранится по часам UTC.",
       "history_not_cumulative": "Каждый энергетический участник должен быть накопительным датчиком энергии (класс состояния total или total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Начать с нуля",
               "create_energy_sensor": "Создать сенсор энергии",
               "create_utility_meters": "Создать счётчики",
-              "history_mode": "История энергопотребления"
+              "import_history": "Импортировать историю энергопотребления"
             },
             "data_description": {
               "device": "Добавить создаваемые объекты группы к существующему устройству",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "История энергопотребления",
         "data": {
-          "archived_statistic": "Статистика предыдущего счётчика",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Время замены счётчика (начало часа)",
           "import_history": "Импортировать историю энергопотребления"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Фиксированное значение",
         "power_template": "Шаблон",
         "states_power": "Сопоставление состояний"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Объединить историю участников",
-        "replacement": "Заменить счётчик"
       }
     }
   },

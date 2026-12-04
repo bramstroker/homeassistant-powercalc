@@ -27,17 +27,8 @@ Select `Group` -> `Custom` and follow the instructions.
 
 ### Energy history
 
-With Recorder enabled, **Energy history** is available for new Custom groups
-that sum energy sensors.
-
-- **Combine member history** combines the hourly statistics of the selected
-  members.
-- **Replace a meter** combines the history of one archived meter
-  with that of one current meter. Select the old statistic even if its entity
-  has been removed. Choose the hour when the new meter took over; it must be a
-  whole hour in UTC, because statistics are stored per UTC hour. The archived
-  meter contributes up to that hour and the current meter contributes from that
-  hour onward. Optionally select the old meter's power statistic as well.
+With Recorder enabled, **Import energy history** combines the hourly statistics
+of the selected members when you create a Custom group that sums energy sensors.
 
 The preview shows the sources, the import period, the resulting total and any
 gaps PowerCalc detected.

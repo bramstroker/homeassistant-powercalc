@@ -25,7 +25,6 @@
       "unknown": "Onbekende fout opgetreden, bekijk de logs voor extra informatie",
       "history_unavailable": "Energiehistorie vereist Recorder en een groep die energiesensoren optelt.",
       "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar.",
-      "history_switch_time": "Het wisselmoment moet op een heel uur in UTC vallen, omdat statistieken per UTC-uur worden opgeslagen.",
       "history_not_cumulative": "Elk energielid moet een cumulatieve energiesensor zijn (statusklasse total of total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Start op nul",
               "create_energy_sensor": "Energiesensoren aanmaken",
               "create_utility_meters": "Utiliteit meters aanmaken",
-              "history_mode": "Energiehistorie"
+              "import_history": "Energiehistorie importeren"
             },
             "data_description": {
               "device": "Powercalc-groepsentiteiten toevoegen aan bestaand apparaat",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "Energiehistorie",
         "data": {
-          "archived_statistic": "Statistiek van de oude meter",
-          "archived_power_statistic": "Vermogensstatistiek van de oude meter (optioneel)",
-          "switch_time": "Tijdstip meterwissel (heel uur)",
           "import_history": "Energiehistorie importeren"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Power",
         "power_template": "Sjabloon",
         "states_power": "Statuskoppeling"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Historie van groepsleden combineren",
-        "replacement": "Een meter vervangen"
       }
     }
   },

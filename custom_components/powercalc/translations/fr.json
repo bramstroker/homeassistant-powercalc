@@ -25,7 +25,6 @@
       "unknown": "Une erreur inconnue s'est produite, veuillez consulter les journaux pour plus d'informations",
       "history_unavailable": "L’historique énergétique requiert Recorder et un groupe qui additionne des capteurs d’énergie.",
       "history_no_data": "Aucune statistique exploitable pour cette sélection.",
-      "history_switch_time": "L'heure du remplacement doit tomber sur une heure pleine en UTC, car les statistiques sont stockées par heure UTC.",
       "history_not_cumulative": "Chaque membre énergie doit être un capteur d'énergie cumulatif (classe d'état total ou total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Commencer à zéro",
               "create_energy_sensor": "Créer un capteur d'énergie",
               "create_utility_meters": "Créer des compteurs d'électricité",
-              "history_mode": "Historique énergétique"
+              "import_history": "Importer l’historique énergétique"
             },
             "data_description": {
               "device": "Ajouter les entités de groupe créées par Powercalc à un appareil existant",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "Historique énergétique",
         "data": {
-          "archived_statistic": "Statistique de l’ancien compteur",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Heure de remplacement du compteur (heure pleine)",
           "import_history": "Importer l’historique énergétique"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Puissance",
         "power_template": "Modèle",
         "states_power": "Correspondance des états"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Combiner les historiques des membres",
-        "replacement": "Remplacer un compteur"
       }
     }
   },

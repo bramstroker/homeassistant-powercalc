@@ -25,7 +25,6 @@
       "unknown": "Vyskytla sa neznáma chyba. Ďalšie informácie nájdete v protokoloch",
       "history_unavailable": "História energie vyžaduje Recorder a skupinu, ktorá sčítava snímače energie.",
       "history_no_data": "Pre tento výber nie sú dostupné použiteľné štatistiky.",
-      "history_switch_time": "Čas výmeny musí pripadať na celú hodinu v UTC, pretože štatistiky sa ukladajú po hodinách UTC.",
       "history_not_cumulative": "Každý energetický člen musí byť kumulatívny energetický senzor (trieda stavu total alebo total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Začať v nule",
               "create_energy_sensor": "Vytvoriť snímač energie",
               "create_utility_meters": "Vytvorte merače spotreby",
-              "history_mode": "História energie"
+              "import_history": "Importovať históriu energie"
             },
             "data_description": {
               "device": "Pridajte entity skupiny, ktoré powercalc vytvorí, do existujúceho zariadenia",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "História energie",
         "data": {
-          "archived_statistic": "Štatistika predchádzajúceho merača",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Čas výmeny merača (celá hodina)",
           "import_history": "Importovať históriu energie"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Fixná hodnota",
         "power_template": "Šablóna",
         "states_power": "Mapovanie stavov"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Zlúčiť históriu členov",
-        "replacement": "Vymeniť merač"
       }
     }
   },

@@ -25,7 +25,6 @@
       "unknown": "Дошло је до непознате грешке, погледајте евиденцију (logs) за додатне информације",
       "history_unavailable": "Историја енергије захтева Recorder и групу која сабира сензоре енергије.",
       "history_no_data": "Нема употребљивих статистика за овај избор.",
-      "history_switch_time": "Време замене мора бити на пун сат по UTC-у, јер се статистика чува по UTC сатима.",
       "history_not_cumulative": "Сваки енергетски члан мора бити кумулативни сензор енергије (класа стања total или total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Почни од нуле",
               "create_energy_sensor": "Креирај сензор енергије",
               "create_utility_meters": "Креирај бројила потрошње (utility meters)",
-              "history_mode": "Историја енергије"
+              "import_history": "Увези историју енергије"
             },
             "data_description": {
               "device": "Додајте групне ентитете које powercalc креира постојећем уређају",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "Историја енергије",
         "data": {
-          "archived_statistic": "Статистика претходног бројила",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Време замене бројила (пун сат)",
           "import_history": "Увези историју енергије"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Фиксна вредност",
         "power_template": "Шаблон",
         "states_power": "Мапирање стања"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Обједини историју чланова",
-        "replacement": "Замени бројило"
       }
     }
   },

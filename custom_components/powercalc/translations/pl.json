@@ -25,7 +25,6 @@
       "unknown": "Wystąpił nieznany błąd, sprawdź logi, aby uzyskać dodatkowe informacje",
       "history_unavailable": "Historia energii wymaga modułu Recorder i grupy sumującej czujniki energii.",
       "history_no_data": "Brak użytecznych statystyk dla tego wyboru.",
-      "history_switch_time": "Czas wymiany musi przypadać na pełną godzinę w UTC, ponieważ statystyki są zapisywane co godzinę UTC.",
       "history_not_cumulative": "Każdy element energii musi być skumulowanym czujnikiem energii (klasa stanu total lub total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Zacznij od zera",
               "create_energy_sensor": "Utwórz sensor energii",
               "create_utility_meters": "Utwórz liczniki mediów",
-              "history_mode": "Historia energii"
+              "import_history": "Importuj historię energii"
             },
             "data_description": {
               "device": "Dodaj encje grupy utworzone przez Powercalc dla istniejącego urządzenia",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "Historia energii",
         "data": {
-          "archived_statistic": "Statystyka poprzedniego licznika",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Czas wymiany licznika (pełna godzina)",
           "import_history": "Importuj historię energii"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Power",
         "power_template": "Szablon",
         "states_power": "Mapowanie stanów"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Połącz historię członków",
-        "replacement": "Wymień licznik"
       }
     }
   },

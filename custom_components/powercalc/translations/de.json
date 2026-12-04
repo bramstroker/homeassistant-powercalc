@@ -25,7 +25,6 @@
       "unknown": "Unbekannter Fehler aufgetreten, bitte sehen in die Logs für weitere Informationen",
       "history_unavailable": "Der Energieverlauf erfordert Recorder und eine Gruppe, die Energiesensoren summiert.",
       "history_no_data": "Für diese Auswahl gibt es keine verwendbaren Statistiken.",
-      "history_switch_time": "Der Wechselzeitpunkt muss auf einer vollen Stunde in UTC liegen, da Statistiken pro UTC-Stunde gespeichert werden.",
       "history_not_cumulative": "Jedes Energiemitglied muss ein kumulativer Energiesensor sein (Zustandsklasse total oder total_increasing)."
     },
     "flow_title": "{name} ({manufacturer} {model})",
@@ -279,7 +278,7 @@
               "group_energy_start_at_zero": "Starte bei Null",
               "create_energy_sensor": "Energiesensor erstellen",
               "create_utility_meters": "Utilitymeter erstellen",
-              "history_mode": "Energieverlauf"
+              "import_history": "Energieverlauf importieren"
             },
             "data_description": {
               "device": "Füge die von Powercalc erstellten Gruppenentitäten einem bestehenden Gerät hinzu",
@@ -603,9 +602,6 @@
       "group_history": {
         "title": "Energieverlauf",
         "data": {
-          "archived_statistic": "Statistik des bisherigen Zählers",
-          "archived_power_statistic": "Previous power statistic (optional)",
-          "switch_time": "Zeitpunkt des Zählerwechsels (volle Stunde)",
           "import_history": "Energieverlauf importieren"
         }
       },
@@ -1202,12 +1198,6 @@
         "power": "Fester Wert",
         "power_template": "Vorlage",
         "states_power": "Zustandszuordnung"
-      }
-    },
-    "history_mode": {
-      "options": {
-        "group": "Verläufe der Mitglieder zusammenführen",
-        "replacement": "Zähler ersetzen"
       }
     }
   },
