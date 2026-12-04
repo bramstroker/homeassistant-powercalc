@@ -25,7 +25,7 @@ from custom_components.powercalc.const import (
     CONF_ENERGY_SENSOR_NAMING,
     CONF_POWER_SENSOR_CATEGORY,
     CONF_POWER_SENSOR_PRECISION,
-    DATA_SELF_USAGE_POWER_SENSORS,
+    DATA_ACTIVE_POWER_SENSORS,
     DATA_STANDBY_POWER_SENSORS,
     DEFAULT_POWER_SENSOR_PRECISION,
     DOMAIN,
@@ -50,7 +50,7 @@ def create_general_standby_sensors(
         )
     if config.get(CONF_CREATE_ACTIVE_GROUP, False):
         sensors.extend(
-            _create_sensors(hass, config, SelfUsagePowerSensor, "sensor.all_self_usage_power", "All self usage"),
+            _create_sensors(hass, config, ActiveGroupPowerSensor, "sensor.all_active_power", "All active"),
         )
     return sensors
 
@@ -162,9 +162,9 @@ class StandbyPowerSensor(SumPowerSensor):
     data_key = DATA_STANDBY_POWER_SENSORS
 
 
-class SelfUsagePowerSensor(SumPowerSensor):
+class ActiveGroupPowerSensor(SumPowerSensor):
     """Sum of the power of all devices that are currently switched on."""
 
-    _attr_unique_id = "powercalc_self_usage_group"
-    _attr_name = "All self usage power"
-    data_key = DATA_SELF_USAGE_POWER_SENSORS
+    _attr_unique_id = "powercalc_active_group"
+    _attr_name = "All active power"
+    data_key = DATA_ACTIVE_POWER_SENSORS

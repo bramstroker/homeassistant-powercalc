@@ -157,7 +157,7 @@ def _build_filter(
             LambdaFilter(
                 lambda entity: (
                     not str(entity.unique_id).startswith(
-                        ("powercalc_standby_group", "powercalc_self_usage_group"),
+                        ("powercalc_standby_group", "powercalc_active_group"),
                     )
                 ),
             ),

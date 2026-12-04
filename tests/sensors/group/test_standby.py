@@ -347,11 +347,11 @@ async def test_active_group_created_when_enabled(hass: HomeAssistant) -> None:
     await set_states(hass, [("switch.test1", STATE_ON), ("switch.test2", STATE_ON)])
     # The 0.7 W controller draw of test2 is its whole consumption here, so the same value shows up in
     # both totals. They are not complementary: adding them would count that draw twice.
-    assert_entity_state(hass, "sensor.all_self_usage_power", "20.70")
+    assert_entity_state(hass, "sensor.all_active_power", "20.70")
     assert_entity_state(hass, "sensor.all_standby_power", "0.70")
 
     await set_states(hass, [("switch.test1", STATE_OFF), ("switch.test2", STATE_OFF)])
-    assert_entity_state(hass, "sensor.all_self_usage_power", STATE_UNKNOWN)
+    assert_entity_state(hass, "sensor.all_active_power", STATE_UNKNOWN)
     assert_entity_state(hass, "sensor.all_standby_power", "0.50")
 
 
@@ -367,7 +367,7 @@ async def test_active_group_not_created_by_default(hass: HomeAssistant) -> None:
         },
     )
 
-    assert hass.states.get("sensor.all_self_usage_power") is None
+    assert hass.states.get("sensor.all_active_power") is None
 
     await set_states(hass, [("switch.test1", STATE_ON)])
     assert_entity_state(hass, "sensor.all_standby_power", STATE_UNKNOWN)
@@ -394,13 +394,13 @@ async def test_active_group_created_without_standby_group(hass: HomeAssistant) -
 
     assert hass.states.get("sensor.all_standby_power") is None
     assert hass.states.get("sensor.all_standby_energy") is None
-    assert hass.states.get("sensor.all_self_usage_power") is not None
+    assert hass.states.get("sensor.all_active_power") is not None
 
     await set_states(hass, [("switch.test1", STATE_ON)])
-    assert_entity_state(hass, "sensor.all_self_usage_power", "20.00")
+    assert_entity_state(hass, "sensor.all_active_power", "20.00")
 
     await set_states(hass, [("switch.test1", STATE_OFF)])
-    assert_entity_state(hass, "sensor.all_self_usage_power", STATE_UNKNOWN)
+    assert_entity_state(hass, "sensor.all_active_power", STATE_UNKNOWN)
 
 
 async def test_active_group_drops_sensor_when_its_config_entry_is_unloaded(hass: HomeAssistant) -> None:
@@ -422,12 +422,12 @@ async def test_active_group_drops_sensor_when_its_config_entry_is_unloaded(hass:
     )
 
     await set_states(hass, [("switch.test1", STATE_ON)])
-    assert_entity_state(hass, "sensor.all_self_usage_power", "20.00")
+    assert_entity_state(hass, "sensor.all_active_power", "20.00")
 
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
 
-    assert_entity_state(hass, "sensor.all_self_usage_power", STATE_UNKNOWN)
+    assert_entity_state(hass, "sensor.all_active_power", STATE_UNKNOWN)
 
 
 async def test_active_group_drops_sensor_when_its_source_entity_becomes_unavailable(
@@ -451,10 +451,10 @@ async def test_active_group_drops_sensor_when_its_source_entity_becomes_unavaila
     )
 
     await set_states(hass, [("switch.test1", STATE_ON)])
-    assert_entity_state(hass, "sensor.all_self_usage_power", "20.00")
+    assert_entity_state(hass, "sensor.all_active_power", "20.00")
 
     await set_states(hass, [("switch.test1", STATE_UNAVAILABLE)])
-    assert_entity_state(hass, "sensor.all_self_usage_power", STATE_UNKNOWN)
+    assert_entity_state(hass, "sensor.all_active_power", STATE_UNKNOWN)
 
 
 async def test_no_group_created_when_both_switches_disabled(hass: HomeAssistant) -> None:
@@ -474,7 +474,7 @@ async def test_no_group_created_when_both_switches_disabled(hass: HomeAssistant)
     )
 
     assert hass.states.get("sensor.all_standby_power") is None
-    assert hass.states.get("sensor.all_self_usage_power") is None
+    assert hass.states.get("sensor.all_active_power") is None
 
 
 async def test_standby_power_on_option(hass: HomeAssistant) -> None:

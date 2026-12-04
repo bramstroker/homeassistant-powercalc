@@ -31,8 +31,8 @@ The same option is available in the global configuration flow, step "Create sens
 
 When enabled you get two additional sensors:
 
-- `sensor.all_self_usage_power` - Shows the power of all devices that are currently switched on
-- `sensor.all_self_usage_energy` - Tracks the accumulated energy consumption in kWh
+- `sensor.all_active_power` - Shows the power of all devices that are currently switched on
+- `sensor.all_active_energy` - Tracks the accumulated energy consumption in kWh
 
 A device only takes part while it is switched on. When it is turned off it leaves the group again.
 The standby group is not affected by this option.
@@ -54,7 +54,7 @@ Example: a smart switch with `standby_power: 0.3` and `standby_power_on: 0.7` is
 load draws nothing. Then:
 
 - `sensor.all_standby_power` = `0.70 W` (the controller draw of the running switch)
-- `sensor.all_self_usage_power` = `0.70 W` (the same value, it is the whole consumption)
+- `sensor.all_active_power` = `0.70 W` (the same value, it is the whole consumption)
 
 Adding both would report `1.40 W`, counting the controller draw twice. Once the switch is turned
 off, the device leaves the active group and only contributes its `0.3 W` standby power.
