@@ -77,6 +77,7 @@ from custom_components.powercalc.const import (
     CONF_STANDBY_POWER,
     CONF_STANDBY_POWER_ON,
     CONF_UNAVAILABLE_POWER,
+    DATA_ACTIVE_POWER_SENSORS,
     DATA_POWER_PROFILE_SOURCES,
     DATA_POWER_PROFILES,
     DATA_STANDBY_POWER_SENSORS,
@@ -456,6 +457,7 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         if not self._ignore_unavailable_state and self._sensor_config.get(CONF_UNAVAILABLE_POWER) is not None:
             self._ignore_unavailable_state = True
         self._standby_sensors: ConfigType = hass.data[DOMAIN][DATA_STANDBY_POWER_SENSORS]
+        self._active_sensors: ConfigType = hass.data[DOMAIN][DATA_ACTIVE_POWER_SENSORS]
         self.calculation_strategy_factory = calculation_strategy_factory
         self._strategy_instance: PowerCalculationStrategyInterface | None = None
         self._availability_entity: str | None = sensor_config.get(CONF_AVAILABILITY_ENTITY)
@@ -663,8 +665,12 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         ):
             state = self._get_source_state()
             refresh = True
+        # Capture before the silent clears below: an invalid state drops the last
+        # contribution and the group totals still have to recalculate without it.
+        contributed = self._has_group_contribution()
         if not refresh:
             self._clear_standby_power()
+            self._clear_active_power()
             if self._sleep_power_timer:
                 self._sleep_power_timer()
                 self._sleep_power_timer = None
@@ -677,6 +683,7 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
                 "%s: Source entity has an invalid state, setting power sensor to unavailable",
                 trigger_entity_id,
             )
+            self._forget_group_contributions(contributed=contributed)
             self._update_power_and_write_state(None)
             return
 
@@ -799,6 +806,9 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
             self._track_standby_power(standby_power_on)
             power += standby_power_on
 
+        # The device is switched on, expose its current power in the active group.
+        self._track_active_power(power)
+
         return power
 
     def _apply_multiply_factor(self, power: Decimal) -> Decimal:
@@ -876,6 +886,31 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         """Forget the standby portion, the device is no longer known to be in standby."""
         self._standby_sensors.pop(self.entity_id, None)
 
+    def _track_active_power(self, power: Decimal) -> None:
+        """Record the current power while the device is ON, read by the active group."""
+        self._active_sensors[self.entity_id] = power
+
+    def _clear_active_power(self) -> None:
+        """Forget the current power, the device is no longer known to be running."""
+        self._active_sensors.pop(self.entity_id, None)
+
+    def _forget_group_contributions(self, *, contributed: bool | None = None) -> None:
+        """Drop this sensor from the group totals and let them recalculate without it.
+
+        Pass `contributed` when the values were already dropped earlier in the same
+        call, so the group totals still learn that they have to recalculate.
+        """
+        if contributed is None:
+            contributed = self._has_group_contribution()
+        self._clear_standby_power()
+        self._clear_active_power()
+        if contributed:
+            async_dispatcher_send(self.hass, SIGNAL_POWER_SENSOR_STATE_CHANGE)
+
+    def _has_group_contribution(self) -> bool:
+        """Return whether this sensor currently contributes to a group total."""
+        return self.entity_id in self._standby_sensors or self.entity_id in self._active_sensors
+
     async def is_calculation_enabled(self, entity_state: State) -> bool:
         """Check if calculation is enabled based on the condition template."""
         template = self._calculation_enabled_condition
@@ -933,6 +968,8 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
 
     async def async_will_remove_from_hass(self) -> None:
         """Cancel outstanding timers when the entity is removed."""
+        # Unloading a config entry does not run a state update, so the group totals would keep the last value.
+        self._forget_group_contributions()
         if self._strategy_expiry_timer is not None:
             self._strategy_expiry_timer()
             self._strategy_expiry_timer = None
