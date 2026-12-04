@@ -474,16 +474,21 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         if energy_state is None or new_energy is None:
             return False
 
-        price = self._current_price
         skipping_cost = self._conflicting_currency is not None
-        conflict_cleared = skipping_cost and price is not None
-        if conflict_cleared:
+        if not self._apply_energy_reading(energy_state, new_energy, skipping_cost):
+            return False
+        if skipping_cost and self._current_price is not None:
             self._conflicting_currency = None
             self._update_currency_issue()
+        return True
 
+    def _apply_energy_reading(self, energy_state: State, new_energy: Decimal, skipping_cost: bool) -> bool:
+        """Apply the meter reading and report whether it changes the cost state or ends a conflict."""
         if self._last_energy is None:
             self._last_energy = new_energy
             return True
+
+        price = self._current_price
         if self._total_cost is None or (price is None and not skipping_cost):
             return False
 
@@ -491,9 +496,12 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         if self._should_reset_cost(energy_state, delta, skipping_cost):
             self._total_cost = Decimal(0)
             self._attr_last_reset = dt_util.utcnow()
-        elif delta == 0 or self._last_energy > new_energy >= self._last_energy * Decimal("0.9"):
+        elif delta == 0:
+            # An unchanged reading can still establish the baseline for recovery.
+            return skipping_cost and price is not None
+        elif self._last_energy > new_energy >= self._last_energy * Decimal("0.9"):
             # Ignore small downward corrections on lifetime meters.
-            return conflict_cleared
+            return False
         elif not skipping_cost and price is not None:
             self._total_cost += (new_energy if delta < 0 else delta) * price
 

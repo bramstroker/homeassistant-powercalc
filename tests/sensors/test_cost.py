@@ -570,11 +570,12 @@ async def test_restored_symbolic_cost_sensor_preserves_original_currency(
 
 @pytest.mark.parametrize("price_ready", [True, False], ids=["price-first", "cost-first"])
 async def test_restored_cost_sensor_pauses_on_mismatched_price_currency(
-    hass: HomeAssistant, caplog: pytest.LogCaptureFixture, price_ready: bool
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture, issue_registry: ir.IssueRegistry, price_ready: bool
 ) -> None:
     """Keep the currency of a restored total and resume once the tariff matches it."""
     cost_id = "sensor.test_cost"
     price_id = "sensor.energy_price"
+    issue_id = f"cost_currency_conflict_{cost_id}"
     hass.config.currency = "USD"
     mock_restore_cache(hass, [State(cost_id, "125", {ATTR_UNIT_OF_MEASUREMENT: "EUR", "last_energy": "100"})])
     usd_unit = {ATTR_UNIT_OF_MEASUREMENT: "USD/kWh"}
@@ -595,10 +596,17 @@ async def test_restored_cost_sensor_pauses_on_mismatched_price_currency(
     assert_entity_state(hass, cost_id, "125.0000")
     await set_states(hass, [("sensor.existing_energy", "115", _KWH)])  # Ignore a stale reading during the conflict.
     await set_states(hass, [(price_id, "0.20", {ATTR_UNIT_OF_MEASUREMENT: "€/kWh"})])
+    assert_entity_state(hass, cost_id, attributes={ATTR_PRICE_CURRENCY_CONFLICT: "USD", "last_energy": "120"})
+    assert issue_registry.async_get_issue(DOMAIN, issue_id) is not None
+
     await set_states(hass, [("sensor.existing_energy", "130", _KWH)])
-    _assert_cost(hass, 127)
+    _assert_cost(hass, 125)
+    assert issue_registry.async_get_issue(DOMAIN, issue_id) is None
     assert ATTR_PRICE_CURRENCY_CONFLICT not in hass.states.get(cost_id).attributes
     assert_entity_state(hass, cost_id, attributes={ATTR_UNIT_OF_MEASUREMENT: "EUR"})
+
+    await set_states(hass, [("sensor.existing_energy", "140", _KWH)])
+    _assert_cost(hass, 127)
 
 
 async def test_restored_cost_sensor_keeps_home_assistant_currency_when_euro_tariff_arrives(
