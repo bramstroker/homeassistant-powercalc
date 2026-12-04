@@ -92,7 +92,8 @@ class SourceHistory:
 
 
 def history_store(hass: HomeAssistant, import_id: str) -> Store[HistoryData]:
-    return Store(hass, 1, f"{DOMAIN}.group_history.{import_id}", atomic_writes=True, serialize_in_event_loop=False)
+    # Delayed saves build the checkpoint from live sensor state, so serialize it in the event loop.
+    return Store(hass, 1, f"{DOMAIN}.group_history.{import_id}", atomic_writes=True)
 
 
 def history_statistic_id(import_id: str) -> str:

@@ -2,14 +2,15 @@
 
 from asyncio import CancelledError, Event
 from datetime import datetime, timedelta
-from typing import cast
+from decimal import Decimal
+from typing import Any, cast
 from unittest.mock import AsyncMock
 
 from freezegun import freeze_time
 from homeassistant.components.recorder import Recorder, migration, statistics
 from homeassistant.components.recorder.models import StatisticData, StatisticMeanType, StatisticMetaData
 from homeassistant.components.sensor import DATA_COMPONENT, SensorDeviceClass, SensorStateClass
-from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
 from homeassistant.const import ATTR_ENTITY_ID, CONF_NAME, STATE_UNAVAILABLE, UnitOfEnergy
 from homeassistant.core import HomeAssistant, State
 from homeassistant.data_entry_flow import FlowResult, FlowResultType
@@ -39,6 +40,7 @@ from custom_components.powercalc.flow_helper.flows.group import (
     GroupConfigFlow,
 )
 from custom_components.powercalc.sensors.group import custom as custom_group
+from custom_components.powercalc.sensors.group.custom import CHECKPOINT_SAVE_DELAY
 from custom_components.powercalc.sensors.group.history import (
     HistoryData,
     HistoryMode,
@@ -299,7 +301,7 @@ async def test_history_checkpoint_failure_can_be_retried(
 ) -> None:
     await _start_powercalc(hass)
     cutover = _next_hour()
-    with freeze_time(cutover) as clock:
+    with freeze_time(cutover):
         _import_source(hass, SOURCE, cutover, [0, 2], KWH)
         _set_meter(hass, SOURCE, 2)
         preview = await _start_group_flow(hass, [SOURCE], HistoryMode.GROUP)
@@ -313,16 +315,6 @@ async def test_history_checkpoint_failure_can_be_retried(
         await hass.async_block_till_done(wait_background_tasks=True)
         assert _group_value(hass) == 2
 
-        clock.move_to(cutover + timedelta(minutes=1))
-        with monkeypatch.context() as failed_storage:
-            failed_storage.setattr(Store, "async_save", AsyncMock())
-            _set_meter(hass, SOURCE, 3)
-            await hass.async_block_till_done(wait_background_tasks=True)
-        assert _group_value(hass) == 2
-        clock.move_to(cutover + timedelta(minutes=2))
-        _set_meter(hass, SOURCE, 4)
-        await hass.async_block_till_done(wait_background_tasks=True)
-        assert _group_value(hass) == 4
         store = history_store(hass, entry.data[CONF_GROUP_HISTORY_IMPORT_ID])
         assert await store.async_load() is not None
         await hass.config_entries.async_remove(entry.entry_id)
@@ -452,7 +444,95 @@ async def test_history_reload_handles_new_readings_and_unload_during_catch_up(
         assert _group_value(hass) == 4
 
 
-async def test_history_unload_waits_for_checkpoint(
+async def test_history_checkpoint_is_saved_once_per_delay(
+    hass: HomeAssistant, recorder_mock: Recorder, hass_storage: dict[str, Any]
+) -> None:
+    """Frequent member updates show at once, but only reach disk once per delay and on unload."""
+    await _start_powercalc(hass)
+    cutover = _next_hour()
+    with freeze_time(cutover) as clock:
+        _import_source(hass, SOURCE, cutover, [0, 2], KWH)
+        _set_meter(hass, SOURCE, 2)
+        entry = await _create_group(hass, [SOURCE])
+        await hass.async_block_till_done(wait_background_tasks=True)
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=CHECKPOINT_SAVE_DELAY + 1))
+        await hass.async_block_till_done(wait_background_tasks=True)
+        storage_key = f"{DOMAIN}.group_history.{entry.data[CONF_GROUP_HISTORY_IMPORT_ID]}"
+
+        for seconds, value in [(10, 3), (20, 4)]:
+            clock.move_to(cutover + timedelta(seconds=seconds))
+            _set_meter(hass, SOURCE, value)
+            await hass.async_block_till_done()
+            assert _group_value(hass) == value
+        assert _saved_total(hass_storage, storage_key) == 2
+
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=CHECKPOINT_SAVE_DELAY + 1))
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert _saved_total(hass_storage, storage_key) == 4
+
+        clock.move_to(cutover + timedelta(seconds=30))
+        _set_meter(hass, SOURCE, 5)
+        await hass.async_block_till_done()
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        assert _saved_total(hass_storage, storage_key) == 5
+
+
+async def test_history_unload_reports_failed_checkpoint(
+    hass: HomeAssistant, recorder_mock: Recorder, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    await _start_powercalc(hass)
+    cutover = _next_hour()
+    with freeze_time(cutover):
+        _import_source(hass, SOURCE, cutover, [0, 2], KWH)
+        _set_meter(hass, SOURCE, 2)
+        entry = await _create_group(hass, [SOURCE])
+        await hass.async_block_till_done(wait_background_tasks=True)
+        monkeypatch.setattr(custom_group, "async_save_history", AsyncMock(side_effect=HomeAssistantError("disk full")))
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        assert "Could not save the energy checkpoint" in caplog.text
+
+
+async def test_history_retries_replay_after_recorder_timeout(
+    hass: HomeAssistant, recorder_mock: Recorder, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A busy Recorder at startup delays the sensor instead of leaving it unavailable."""
+    await _start_powercalc(hass)
+    cutover = _next_hour()
+    with freeze_time(cutover) as clock:
+        _import_source(hass, SOURCE, cutover, [0, 2], KWH)
+        _set_meter(hass, SOURCE, 2)
+        entry = await _create_group(hass, [SOURCE])
+        await hass.async_block_till_done(wait_background_tasks=True)
+        read_missed_states = custom_group.async_read_missed_states
+        failures = 2
+
+        async def time_out(hass: HomeAssistant, members: set[str], start: datetime, end: datetime) -> list[State]:
+            nonlocal failures
+            if failures:
+                failures -= 1
+                raise TimeoutError
+            return await read_missed_states(hass, members, start, end)
+
+        monkeypatch.setattr(custom_group, "async_read_missed_states", time_out)
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert _group_state(hass) == STATE_UNAVAILABLE
+        assert "retrying in 30 seconds: TimeoutError" in caplog.text
+
+        clock.tick(timedelta(seconds=31))
+        async_fire_time_changed(hass, dt_util.utcnow())
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert "retrying in 60 seconds" in caplog.text
+        assert _group_state(hass) == STATE_UNAVAILABLE
+
+        clock.tick(timedelta(seconds=61))
+        _set_meter(hass, SOURCE, 3)
+        async_fire_time_changed(hass, dt_util.utcnow())
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert _group_value(hass) == 3
+
+
+async def test_history_unload_cancels_pending_replay_retry(
     hass: HomeAssistant, recorder_mock: Recorder, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     await _start_powercalc(hass)
@@ -462,31 +542,16 @@ async def test_history_unload_waits_for_checkpoint(
         _set_meter(hass, SOURCE, 2)
         entry = await _create_group(hass, [SOURCE])
         await hass.async_block_till_done(wait_background_tasks=True)
-        save = Store.async_save
-        writing, resume = Event(), Event()
-
-        async def hold_save(store: Store, data: HistoryData) -> None:
-            if not writing.is_set():
-                writing.set()
-                await resume.wait()
-            await save(store, data)
-
-        with monkeypatch.context() as storage:
-            storage.setattr(Store, "async_save", hold_save)
-            clock.move_to(cutover + timedelta(minutes=1))
-            _set_meter(hass, SOURCE, 3)
-            await writing.wait()
-            unloading = Event()
-            entry.async_on_state_change(unloading.set)
-            unload = hass.async_create_task(hass.config_entries.async_unload(entry.entry_id))
-            await unloading.wait()
-            assert entry.state == ConfigEntryState.UNLOAD_IN_PROGRESS
-            assert not unload.done()
-            resume.set()
-            assert await unload
-        assert await hass.config_entries.async_setup(entry.entry_id)
+        replay = AsyncMock(side_effect=HomeAssistantError("Recorder is busy"))
+        monkeypatch.setattr(custom_group, "async_read_missed_states", replay)
+        assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done(wait_background_tasks=True)
-        assert _group_value(hass) == 3
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+        clock.tick(timedelta(minutes=1))
+        async_fire_time_changed(hass, dt_util.utcnow())
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert replay.await_count == 1
 
 
 async def test_cancelled_checkpoint_waits_for_storage_write(
@@ -600,10 +665,20 @@ def _set_meter(
     )
 
 
+def _group_state(hass: HomeAssistant) -> str:
+    state = hass.states.get(TARGET)
+    assert state is not None
+    return state.state
+
+
 def _group_value(hass: HomeAssistant) -> float:
     state = hass.states.get(TARGET)
     assert state is not None
     return float(state.state)
+
+
+def _saved_total(hass_storage: dict[str, Any], storage_key: str) -> Decimal:
+    return Decimal(hass_storage[storage_key]["data"]["total"])
 
 
 def _statistic_id(hass: HomeAssistant) -> str:

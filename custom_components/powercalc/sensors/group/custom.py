@@ -985,6 +985,11 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
         )
 
 
+# Live checkpoints only need to be a consistent restart point: Recorder replays newer readings.
+CHECKPOINT_SAVE_DELAY = 60
+ACTIVATION_RETRY_DELAYS = [30, 60, 120, 300, 600]
+
+
 class HistoricalGroupedEnergySensor(GroupedEnergySensor):
     """Continue the live group total and export closed hours to an external statistic."""
 
@@ -997,11 +1002,10 @@ class HistoricalGroupedEnergySensor(GroupedEnergySensor):
         self._history_data: HistoryData | None = None
         self._live_history: LiveHistory | None = None
         self._activation_task: Task[None] | None = None
-        self._publish_task: Task[None] | None = None
+        self._activation_attempts = 0
+        self._cancel_activation_retry: CALLBACK_TYPE | None = None
         self._export_task: Task[None] | None = None
-        self._publish_pending = False
-        self._state_write_pending = False
-        self._export_requested = False
+        self._checkpoint_scheduled = False
         self._removing = False
         self._history_loaded = False
         self._catching_up: list[State] | None = None
@@ -1014,19 +1018,27 @@ class HistoricalGroupedEnergySensor(GroupedEnergySensor):
 
     async def async_will_remove_from_hass(self) -> None:
         self._removing = True
+        if self._cancel_activation_retry:
+            self._cancel_activation_retry()
+            self._cancel_activation_retry = None
         for task in (self._activation_task, self._export_task):
             if task and not task.done():
                 task.cancel()
                 with suppress(CancelledError):
                     await task
-        if self._publish_task and not self._publish_task.done():
-            await self._publish_task
+        # While stopping, Home Assistant flushes the delayed checkpoint in its final write.
         if self._history_loaded and not self.hass.is_stopping:
-            self._publish_pending = True
-            await self._async_publish_checkpoint()
+            try:
+                await async_save_history(self._history_store, self._build_checkpoint())
+            except HomeAssistantError as err:
+                _LOGGER.error("Could not save the energy checkpoint for %s: %s", self.entity_id, err)
         await super().async_will_remove_from_hass()
 
     async def on_start(self, _: HomeAssistant) -> None:
+        self._start_activation()
+
+    @callback
+    def _start_activation(self) -> None:
         self._activation_task = self.hass.async_create_background_task(
             self._async_activate_history(),
             f"Initialize energy history for {self.entity_id}",
@@ -1035,14 +1047,38 @@ class HistoricalGroupedEnergySensor(GroupedEnergySensor):
     async def _async_activate_history(self) -> None:
         try:
             await self._async_load_history()
-            await self._async_catch_up()
-        except (HomeAssistantError, TimeoutError) as err:
+        except HomeAssistantError as err:
             _LOGGER.warning("Could not resume energy history for %s: %s", self.entity_id, err)
             return
+        try:
+            await self._async_catch_up()
+        except (HomeAssistantError, TimeoutError) as err:
+            self._schedule_activation_retry(err)
+            return
+        self._activation_attempts = 0
         self._history_loaded = True
         self.async_on_remove(
             async_track_utc_time_change(self.hass, self._request_export, minute=range(0, 60, 5), second=10)
         )
+
+    @callback
+    def _schedule_activation_retry(self, err: Exception) -> None:
+        """Retry the Recorder replay, which can time out while Recorder is busy after startup."""
+        delay = ACTIVATION_RETRY_DELAYS[min(self._activation_attempts, len(ACTIVATION_RETRY_DELAYS) - 1)]
+        self._activation_attempts += 1
+        _LOGGER.warning(
+            "Could not replay energy history for %s, retrying in %s seconds: %s",
+            self.entity_id,
+            delay,
+            str(err) or type(err).__name__,
+        )
+
+        @callback
+        def _retry(_: datetime) -> None:
+            self._cancel_activation_retry = None
+            self._start_activation()
+
+        self._cancel_activation_retry = async_call_later(self.hass, delay, _retry)
 
     async def _async_load_history(self) -> None:
         data = await self._history_store.async_load()
@@ -1104,16 +1140,19 @@ class HistoricalGroupedEnergySensor(GroupedEnergySensor):
     @callback
     def _request_export(self, now: datetime) -> None:
         assert self._live_history is not None
-        self._live_history.close_hours(now)
-        if self._live_history.pending:
-            _LOGGER.debug(
-                "%s: Queued %s hourly statistics through %s",
-                self.entity_id,
-                len(self._live_history.pending),
-                self._live_history.hour,
-            )
-            self._export_requested = True
-            self._queue_checkpoint()
+        live = self._live_history
+        open_hour = live.hour
+        live.close_hours(now)
+        if live.hour != open_hour:
+            self._schedule_checkpoint()
+        export_running = self._export_task is not None and not self._export_task.done()
+        if not live.pending or self._removing or export_running:
+            return
+        _LOGGER.debug("%s: Exporting %s hourly statistics through %s", self.entity_id, len(live.pending), live.hour)
+        pending = {start: str(total) for start, total in live.pending.items()}
+        self._export_task = self.hass.async_create_background_task(
+            self._async_export_hours(pending), f"Export energy statistics for {self.entity_id}"
+        )
 
     @callback
     def on_state_change(self, event: Event[EventStateChangedData]) -> None:
@@ -1127,73 +1166,51 @@ class HistoricalGroupedEnergySensor(GroupedEnergySensor):
         assert self._live_history is not None
         before = self._live_history.total
         self._live_history.apply_state(state)
+        self._schedule_checkpoint()
         return self._live_history.total - before
 
     def _set_native_value(self, value: Decimal, write_state: bool = True) -> None:
-        self._native_value_exact = value
+        if write_state and self._live_history is not None:
+            # Calibration affects the live display, not the consumption statistics.
+            self._live_history.display_offset = value - self._live_history.total
+            self._schedule_checkpoint()
+        super()._set_native_value(value, write_state=False)
         if write_state:
-            if self._live_history:
-                # Calibration affects the live display, not the consumption statistics.
-                self._live_history.display_offset = value - self._live_history.total
             self._publish_group_state()
 
     @callback
     def _publish_group_state(self) -> None:
-        self._state_write_pending = True
-        self._queue_checkpoint()
+        if self._live_history is not None:
+            status = "pending" if self._live_history.pending else "ready"
+            self._attr_extra_state_attributes = {**(self._attr_extra_state_attributes or {}), "history_status": status}
+        self.async_write_ha_state()
 
     @callback
-    def _queue_checkpoint(self) -> None:
-        if self._history_data is None or self._live_history is None or self._removing or self.hass.is_stopping:
+    def _schedule_checkpoint(self) -> None:
+        """Save the checkpoint at most once per delay, however often the members update."""
+        if self._live_history is None or self._removing or self._checkpoint_scheduled:
             return
-        self._publish_pending = True
-        if self._publish_task is None or self._publish_task.done():
-            self._publish_task = self.hass.async_create_task(
-                self._async_publish_checkpoint(), f"Save energy checkpoint for {self.entity_id}"
-            )
+        self._checkpoint_scheduled = True
+        self._history_store.async_delay_save(self._build_scheduled_checkpoint, CHECKPOINT_SAVE_DELAY)
 
-    async def _async_publish_checkpoint(self) -> None:
+    @callback
+    def _build_scheduled_checkpoint(self) -> HistoryData:
+        self._checkpoint_scheduled = False
+        return self._build_checkpoint()
+
+    @callback
+    def _build_checkpoint(self) -> HistoryData:
         assert self._history_data is not None
         assert self._live_history is not None
         live = self._live_history
-        while self._publish_pending:
-            self._publish_pending = False
-            write_state = self._state_write_pending
-            self._state_write_pending = False
-            value = live.total + live.display_offset
-            available = self._attr_available
-            data: HistoryData = {
-                **self._history_data,
-                "hour": live.hour.isoformat(),
-                "total": str(live.total),
-                "display_offset": str(live.display_offset),
-                "readings": {entity_id: reading.as_dict() for entity_id, reading in live.readings.items()},
-                "pending": {start: str(total) for start, total in live.pending.items()},
-            }
-            try:
-                await async_save_history(self._history_store, data)
-            except HomeAssistantError as err:
-                self._state_write_pending |= write_state
-                _LOGGER.error("Could not save the energy checkpoint for %s: %s", self.entity_id, err)
-                return
-            self._history_data = data
-            attributes = self._attr_extra_state_attributes or {}
-            status = "pending" if data["pending"] else "ready"
-            if not self._removing and (write_state or attributes.get("history_status") != status):
-                self._attr_extra_state_attributes = {**attributes, "history_status": status}
-                if write_state:
-                    self._attr_native_value = round(value, self._rounding_digits)
-                latest_availability = self._attr_available
-                self._attr_available = available
-                self.async_write_ha_state()
-                self._attr_available = latest_availability
-        can_export = self._export_task is None or self._export_task.done()
-        if self._export_requested and not self._removing and can_export:
-            self._export_requested = False
-            if pending := self._history_data["pending"]:
-                self._export_task = self.hass.async_create_background_task(
-                    self._async_export_hours(pending), f"Export energy statistics for {self.entity_id}"
-                )
+        return {
+            **self._history_data,
+            "hour": live.hour.isoformat(),
+            "total": str(live.total),
+            "display_offset": str(live.display_offset),
+            "readings": {entity_id: reading.as_dict() for entity_id, reading in live.readings.items()},
+            "pending": {start: str(total) for start, total in live.pending.items()},
+        }
 
     async def _async_export_hours(self, pending: dict[str, str]) -> None:
         assert self._live_history is not None
@@ -1206,7 +1223,9 @@ class HistoricalGroupedEnergySensor(GroupedEnergySensor):
             return
         for hour in pending:
             self._live_history.pending.pop(hour, None)
-        self._queue_checkpoint()
+        self._schedule_checkpoint()
+        if not self._removing:
+            self._publish_group_state()
 
 
 class PreviousStateStore:
