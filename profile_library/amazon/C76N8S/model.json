@@ -1,0 +1,53 @@
+{
+  "name": "Echo Show 5 (Gen2)",
+  "aliases": [
+    "A1XWJRHALS1REP"
+  ],
+  "device_type": "smart_speaker",
+  "device_specs": {
+    "form_factor": "smart_display",
+    "connectivity": [
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "calculation_strategy": "linear",
+  "calculation_enabled_condition": "{{ is_state('[[entity]]', 'playing') }}",
+  "linear_config": {
+    "calibrate": [
+      "10 -> 4.9",
+      "20 -> 4.87",
+      "30 -> 5.0",
+      "40 -> 4.99",
+      "50 -> 5.11",
+      "60 -> 5.21",
+      "70 -> 5.4",
+      "80 -> 5.61",
+      "90 -> 5.81",
+      "100 -> 5.85",
+      "0 -> 4.9"
+    ]
+  },
+  "standby_power": 2.6,
+  "measure_method": "script",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_description": "Volume curve measured with Powercalc Measure while a pink noise track played from Spotify (\"Pink Noise - 1 Hour\" by Sound Dreamer) (automatic streaming disabled, as Alexa devices cannot be streamed to). The screen shows the now-playing view during playback and its brightness follows room light, so the curve includes the display; the room was at 10-21 lux. The muted (0) point is set equal to the 10% reading: eight back-to-back pairs under the same screen and lighting gave 4.61 W muted and 4.61 W at 10%. Standby is the mean of 14.1 hours idle: 2.07 W in a dark room and 3.05 W in a lit one.",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "master"
+  },
+  "voltage_range": {
+    "max": 122.7,
+    "min": 122.2
+  },
+  "mains_voltage": 120,
+  "created_at": "2026-12-02T17:11:55Z",
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}
