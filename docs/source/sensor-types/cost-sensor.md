@@ -244,9 +244,11 @@ converted to a per-kWh price before it is applied. The first usable price sets t
 currency for new sensors, saved totals without a unit, and old placeholder zeros
 saved in the Home Assistant currency before a meter reading. An established total
 keeps its currency. Both `€/kWh` and `EUR/kWh` use `EUR` for the cost sensor and
-share the same Recorder statistics. Symbols such as `£`, `$`, and `kr` match their
-corresponding code when it is the configured Home Assistant currency. Fixed prices
-and price readings without a unit use the Home Assistant currency.
+share the same Recorder statistics. For symbols such as `£`, `$`, and `kr`,
+Powercalc uses the Home Assistant currency to interpret the tariff when it matches
+one of the symbol's currencies. The accumulated total retains the currency that
+was established when it started, including across Home Assistant restarts. Fixed
+prices and price readings without a unit use the Home Assistant currency.
 
 If the tariff sensor reports cents, use a price sensor that converts the amount to
 the major currency unit, for example from `20 ct/kWh` to `0.20 EUR/kWh`.
@@ -259,8 +261,9 @@ This also applies if the price is unavailable but its unit still specifies a dif
 currency.
 
 After an upgrade, this can also happen if an older version saved a total in Home
-Assistant's currency because the price sensor started later. If the tariff already
-reports the correct currency, [create a standalone cost sensor](#cost-sensor-for-an-existing-energy-sensor)
+Assistant's currency because the price sensor started later, or if the saved total
+contains only an ambiguous symbol such as `$`. If the tariff already reports the
+correct currency, [create a standalone cost sensor](#cost-sensor-for-an-existing-energy-sensor)
 for the same energy sensor with a new entity ID to start a fresh total and statistics
 series in the tariff currency. Give the new sensor a different name and, in YAML,
 a different `unique_id` as well. A new entity ID also starts a fresh statistics series

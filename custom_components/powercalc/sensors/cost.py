@@ -48,6 +48,7 @@ from .energy import EnergySensor, resolve_existing_energy_sensor
 from .utility_meter import VirtualUtilityMeter
 
 COST_ICON = "mdi:cash"
+ATTR_CURRENCY_CODE = "currency_code"
 ATTR_LAST_ENERGY = "last_energy"
 ATTR_PRICE_CURRENCY_CONFLICT = "price_currency_conflict"
 EURO_CURRENCY_CODE = "EUR"
@@ -258,7 +259,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
     _attr_state_class: SensorStateClass | None = SensorStateClass.TOTAL
     _attr_should_poll = False
     _attr_icon = COST_ICON
-    _unrecorded_attributes = frozenset({ATTR_LAST_ENERGY, ATTR_PRICE_CURRENCY_CONFLICT})
+    _unrecorded_attributes = frozenset({ATTR_CURRENCY_CODE, ATTR_LAST_ENERGY, ATTR_PRICE_CURRENCY_CONFLICT})
 
     def __init__(
         self,
@@ -282,6 +283,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         self._attr_suggested_display_precision = self._rounding_digits
         # A provisional zero could start a series in the wrong currency in Recorder.
         self._total_cost: Decimal | None = None
+        self._total_currency: str | None = None
         self._last_energy: Decimal | None = None
         self._current_price: Decimal | None = None
         self._conflicting_currency: str | None = None
@@ -327,20 +329,23 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         total = parse_decimal(state)
         if total is None:
             return
-        currency = _currency_from_price_unit(attributes.get(ATTR_UNIT_OF_MEASUREMENT))
+        unit = _currency_from_price_unit(attributes.get(ATTR_UNIT_OF_MEASUREMENT))
+        saved_currency = attributes.get(ATTR_CURRENCY_CODE)
         conflict = attributes.get(ATTR_PRICE_CURRENCY_CONFLICT)
-        uses_fallback_currency = currency == self.hass.config.currency
+        uses_fallback_currency = unit == self.hass.config.currency
         has_no_meter_reading = ATTR_LAST_ENERGY not in attributes
         # Older versions could publish a zero in the HA currency before any meter reading.
-        is_placeholder = uses_fallback_currency and has_no_meter_reading and conflict is None
-        if total == 0 and (currency is None or is_placeholder):
+        is_placeholder = saved_currency is None and uses_fallback_currency and has_no_meter_reading and conflict is None
+        if total == 0 and (unit is None or is_placeholder):
             return
         self._total_cost = total
-        self._attr_native_unit_of_measurement = currency
-        if currency is None:
+        self._attr_native_unit_of_measurement = unit
+        if unit is None:
             # Keep the amount restorable without starting a unitless statistics series.
             self._attr_state_class = None
         else:
+            # An ambiguous legacy symbol alone does not establish an ISO currency code.
+            self._total_currency = saved_currency or unit
             self._conflicting_currency = conflict
 
     @callback
@@ -379,23 +384,24 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
             price = _parse_scaled(price_state, _price_per_kwh_factor)
 
         unit = price_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT) if price_state is not None else None
-        currency = _currency_from_price_unit(unit)
-        if price is None and currency is None:
+        price_unit = _currency_from_price_unit(unit)
+        if price is None and price_unit is None:
             return False
-        currency = currency or self.hass.config.currency
-        total_currency = self.native_unit_of_measurement
-        if (
-            total_currency is not None
-            and currency != total_currency
-            and currency not in self.equivalent_currency_units()
-        ):
+        configured_currency = self.hass.config.currency
+        price_unit = price_unit or configured_currency
+        currency = price_unit
+        if configured_currency in _LOCAL_CURRENCY_SYMBOLS.get(price_unit, ()):
+            currency = configured_currency
+        total_currency = self._total_currency
+        if total_currency is not None and currency != total_currency:
             return self._flag_currency_conflict(currency, total_currency)
         if price is None:
             return False
 
         self._current_price = self._price_config.effective_price(price)
         if total_currency is None:
-            self._attr_native_unit_of_measurement = currency
+            self._total_currency = currency
+            self._attr_native_unit_of_measurement = price_unit
             self._attr_state_class = SensorStateClass.TOTAL
             self._total_cost = self._total_cost or Decimal(0)
             return True
@@ -428,7 +434,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
             ir.async_delete_issue(self.hass, DOMAIN, self._currency_issue_id)
             return
 
-        total_currency = self.native_unit_of_measurement
+        total_currency = self._total_currency
         assert total_currency is not None
         ir.async_create_issue(
             self.hass,
@@ -446,22 +452,20 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         )
 
     def equivalent_currency_units(self) -> dict[str | None, str]:
-        """Return the tariff and Recorder units that represent the same amounts as this sensor."""
+        """Return the Recorder units equivalent to the total's established currency."""
         unit = self.native_unit_of_measurement
-        if unit is None:
+        currency = self._total_currency
+        if unit is None or currency is None:
             return {}
+        if unit != currency:
+            return {currency: unit}
         equivalents: dict[str | None, str] = {}
-        if unit == EURO_CURRENCY_CODE:
+        if currency == EURO_CURRENCY_CODE:
             equivalents[CURRENCY_EURO] = unit
 
-        configured_currency = self.hass.config.currency
         for symbol, currencies in _LOCAL_CURRENCY_SYMBOLS.items():
-            if configured_currency not in currencies:
-                continue
-            if unit == configured_currency:
+            if currency in currencies:
                 equivalents[symbol] = unit
-            elif unit == symbol:
-                equivalents[configured_currency] = unit
         return equivalents
 
     def _track_energy(self, energy_state: State | None) -> bool:
@@ -547,6 +551,8 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, str] | None:  # ty: ignore[incompatible-property-override]
         """Return the state attributes of the cost sensor."""
         attributes = {}
+        if self._total_currency is not None:
+            attributes[ATTR_CURRENCY_CODE] = self._total_currency
         if self._last_energy is not None:
             attributes[ATTR_LAST_ENERGY] = str(self._last_energy)
         if self._conflicting_currency is not None:
