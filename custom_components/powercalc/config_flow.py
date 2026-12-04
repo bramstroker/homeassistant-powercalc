@@ -51,7 +51,12 @@ from .const import (
     CalculationStrategy,
     SensorType,
 )
-from .device_binding import resolve_source_device
+from .device_binding import (
+    get_child_devices,
+    resolve_device_discovery_source,
+    resolve_source_device,
+    resolve_structural_parent,
+)
 from .errors import ModelNotSupportedError, StrategyConfigurationError
 from .flow_helper.common import FlowType, PowercalcFormStep, Step, fill_schema_defaults, flatten_sections
 from .flow_helper.flows.cost import CostConfigFlow, CostOptionsFlow
@@ -249,14 +254,22 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
         self, domains: list[str], multiple: bool = False
     ) -> selector.Selector[selector.EntitySelectorConfig]:
         entity_registry = er.async_get(self.hass)
+        entities: list[str] = []
         if self.source_entity and self.source_entity.device_entry:
-            entities = [
-                entity.entity_id
-                for entity in entity_registry.entities.get_entries_for_device_id(self.source_entity.device_entry.id)
-                if entity.domain in domains
-            ]
-        else:
-            entities = []
+            # A multi-channel device is one physical device plus one structural child per channel.
+            # Resolve the selected device to the physical device first, so starting from any channel
+            # offers all sibling relays of that device. Only structural parentage counts here:
+            # following `via_device_id` like discovery does would replace a relay behind a hub by the
+            # parent's structural children and drop the relay the user selected.
+            source_device = self.source_entity.device_entry
+            physical_device = resolve_structural_parent(self.hass, source_device)
+            device_ids = [physical_device.id, *(child.id for child in get_child_devices(self.hass, physical_device.id))]
+            for device_id in device_ids:
+                entities.extend(
+                    entity.entity_id
+                    for entity in entity_registry.entities.get_entries_for_device_id(device_id)
+                    if entity.domain in domains
+                )
 
         return selector.EntitySelector(
             selector.EntitySelectorConfig(
@@ -488,8 +501,15 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
 
         profile = self.selected_profile
         source_entity = self.source_entity
-        if profile and source_entity and profile.discovery_by == DiscoveryBy.DEVICE and source_entity.device_entry:
-            entry_data[CONF_DEVICE] = source_entity.device_entry.id
+        if profile and source_entity and source_entity.device_entry:
+            # A multi switch entry belongs to the physical device, so its sensors and the relay picker
+            # stay together even when the flow was started from one channel entity.
+            device_scoped = (
+                profile.discovery_by == DiscoveryBy.DEVICE
+                or profile.calculation_strategy == CalculationStrategy.MULTI_SWITCH
+            )
+            if device_scoped:
+                entry_data[CONF_DEVICE] = resolve_device_discovery_source(self.hass, source_entity.device_entry).id
 
         return self.async_create_entry(title=str(self.name), data=entry_data)
 
