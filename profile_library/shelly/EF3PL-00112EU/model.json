@@ -6,8 +6,8 @@
   "linked_profile": "shelly/S3PL-00112EU",
   "only_self_usage": true,
   "measure_method": "manual",
-  "measure_device": "Innovateking-EU AT35",
-  "measure_description": "EcoFlow Smart Plug SG3 is an OEM rebrand of the Shelly Plug S Gen3 and reports itself to Home Assistant as a Shelly device. Uses linked_profile to shelly/S3PL-00112EU.",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_description": "Not measured separately. This profile uses the calibration from shelly/S3PL-00112EU, which was measured manually with a Shelly Plug S Gen3 as reference meter. The EcoFlow Smart Plug SG3 is an OEM rebrand of that plug and reports itself to Home Assistant as a Shelly device.",
   "device_specs": {
     "form_factor": "plug",
     "power_monitoring": true,
@@ -21,6 +21,10 @@
     {
       "name": "simon42",
       "github": "TheRealSimon42"
+    },
+    {
+      "name": "Maxik933",
+      "github": "Maxik933"
     }
   ]
 }
