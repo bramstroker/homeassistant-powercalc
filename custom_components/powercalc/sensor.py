@@ -1,6 +1,6 @@
 """Platform for sensor integration."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import logging
 from typing import Any, cast
 import uuid
@@ -579,12 +579,7 @@ async def handle_nested_entity(
         child_entities = await create_sensors(
             hass,
             entity_config,
-            context=CreationContext(
-                group=context.group,
-                entity_config=entity_config,
-                is_yaml=context.is_yaml,
-                discovery_type=context.discovery_type,
-            ),
+            context=replace(context, entity_config=entity_config),
         )
         entities_to_add.extend_items(child_entities)
     except SensorConfigurationError:
@@ -633,12 +628,7 @@ async def create_entities_sensors(
                     merged_sensor_config,
                     config_entry=config_entry,
                     sensor_type=merged_sensor_config.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER),
-                    context=CreationContext(
-                        group=context.group,
-                        entity_config=sensor_config,
-                        is_yaml=context.is_yaml,
-                        discovery_type=context.discovery_type,
-                    ),
+                    context=replace(context, entity_config=sensor_config),
                 ),
             )
         except SensorConfigurationError as error:
@@ -754,6 +744,7 @@ async def create_individual_sensors(
                 source_entity,
                 config_entry,
                 follow_device_name=follow_device_name,
+                pending_utility_meter_ids=context.pending_utility_meter_ids,
             ),
         )
 
@@ -851,3 +842,5 @@ class CreationContext:
     entity_config: ConfigType = field(default_factory=dict)
     is_yaml: bool = field(default=False)
     discovery_type: PowercalcDiscoveryType | None = field(default=None)
+    # Nested sensors share these IDs until Home Assistant adds the batch of entities.
+    pending_utility_meter_ids: set[str] = field(default_factory=set)

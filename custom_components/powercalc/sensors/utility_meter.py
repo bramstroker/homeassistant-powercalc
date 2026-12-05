@@ -12,6 +12,7 @@ from homeassistant.components.utility_meter.const import (
 from homeassistant.components.utility_meter.select import TariffSelect
 from homeassistant.components.utility_meter.sensor import UtilityMeterSensor
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_RESTORED
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity import async_generate_entity_id
@@ -49,6 +50,8 @@ def create_utility_meters(
     config_entry: ConfigEntry | None = None,
     follow_device_name: bool = False,
     device_entry: AnyDeviceEntry | None = None,
+    *,
+    pending_utility_meter_ids: set[str] | None = None,
 ) -> list[VirtualUtilityMeter]:
     """Create the utility meters."""
     if not sensor_config.get(CONF_CREATE_UTILITY_METERS):
@@ -59,24 +62,29 @@ def create_utility_meters(
 
     tariffs = list(sensor_config.get(CONF_UTILITY_METER_TARIFFS, []))
     meter_types = list(sensor_config.get(CONF_UTILITY_METER_TYPES, []))
+    # Tariff-only configurations use suffixed IDs, so they do not claim the general meter's ID.
+    pending_general_meter_ids = pending_utility_meter_ids if not tariffs or GENERAL_TARIFF in tariffs else None
 
     utility_meters = []
     for meter_type in meter_types:
         unique_id = f"{energy_sensor.unique_id}_{meter_type}" if energy_sensor.unique_id else None
-        if should_create_utility_meter(hass, unique_id, energy_sensor):
-            utility_meters.extend(
-                create_meters_for_type(
-                    hass,
-                    energy_sensor,
-                    sensor_config,
-                    config_entry,
-                    unique_id,
-                    meter_type,
-                    tariffs,
-                    device_entry=device_entry,
-                    follow_device_name=follow_device_name,
-                ),
-            )
+        if not should_create_utility_meter(hass, unique_id, energy_sensor, pending_general_meter_ids):
+            continue
+        utility_meters.extend(
+            create_meters_for_type(
+                hass,
+                energy_sensor,
+                sensor_config,
+                config_entry,
+                unique_id,
+                meter_type,
+                tariffs,
+                device_entry=device_entry,
+                follow_device_name=follow_device_name,
+            ),
+        )
+        if isinstance(energy_sensor, RealEnergySensor) and unique_id and pending_general_meter_ids is not None:
+            pending_general_meter_ids.add(unique_id)
 
     return utility_meters
 
@@ -85,6 +93,7 @@ def should_create_utility_meter(
     hass: HomeAssistant,
     unique_id: str | None,
     energy_sensor: EnergySensor,
+    pending_utility_meter_ids: set[str] | None,
 ) -> bool:
     """
     Check if a utility meter should be created.
@@ -94,13 +103,18 @@ def should_create_utility_meter(
     if not isinstance(energy_sensor, RealEnergySensor) or not unique_id:
         return True
 
+    if pending_utility_meter_ids is not None and unique_id in pending_utility_meter_ids:
+        return False
+
     entity_registry = er.async_get(hass)
     existing_entity_id = entity_registry.async_get_entity_id(
         domain=SENSOR_DOMAIN,
         platform=DOMAIN,
         unique_id=unique_id,
     )
-    return not (existing_entity_id and hass.states.get(existing_entity_id))  # pragma: no cover
+    existing_state = hass.states.get(existing_entity_id) if existing_entity_id else None
+    # Home Assistant leaves a placeholder when unloading a registered entity.
+    return existing_state is None or ATTR_RESTORED in existing_state.attributes
 
 
 def create_meters_for_type(
