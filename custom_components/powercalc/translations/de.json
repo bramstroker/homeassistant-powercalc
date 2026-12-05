@@ -26,7 +26,9 @@
       "history_unavailable": "Der Energieverlauf erfordert Recorder und eine Gruppe, die Energiesensoren summiert.",
       "history_no_data": "Für diese Auswahl gibt es keine verwendbaren Statistiken.",
       "history_not_cumulative": "Jedes Energiemitglied muss ein kumulativer Energiesensor sein (Zustandsklasse total oder total_increasing).",
-      "history_member_unavailable": "Jedes Energiemitglied muss verfügbar sein, damit sein Verlauf gelesen werden kann. Warte, bis alle Mitglieder geladen sind, und versuche es erneut."
+      "history_read_timeout": "Beim Lesen des Gruppenverlaufs wurde das Zeitlimit überschritten. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
+      "history_save_failed": "Der Importplan konnte nicht gespeichert werden. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
+      "history_preview_updated": "Die Vorschau enthält jetzt neuere Statistiken. Prüfe sie und bestätige erneut."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

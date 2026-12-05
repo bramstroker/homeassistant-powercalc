@@ -26,7 +26,9 @@
       "history_unavailable": "Energiahistoria edellyttää Recorderia ja ryhmää, joka laskee energiasensorit yhteen.",
       "history_no_data": "Valinnalle ei ole käyttökelpoisia tilastoja.",
       "history_not_cumulative": "Jokaisen energiajäsenen on oltava kumulatiivinen energiasensori (tilaluokka total tai total_increasing).",
-      "history_member_unavailable": "Jokaisen energiajäsenen on oltava käytettävissä, jotta sen historia voidaan lukea. Odota, kunnes kaikki jäsenet on ladattu, ja yritä uudelleen."
+      "history_read_timeout": "Ryhmän historian lukeminen aikakatkaistiin. Yritä uudelleen tai jatka tuomatta historiaa.",
+      "history_save_failed": "Tuontisuunnitelmaa ei voitu tallentaa. Yritä uudelleen tai jatka tuomatta historiaa.",
+      "history_preview_updated": "Esikatselu sisältää nyt uudempia tilastoja. Tarkista se ja vahvista uudelleen."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

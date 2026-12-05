@@ -507,7 +507,9 @@ class GroupConfigFlow(GroupFlow):
         config = self.flow.sensor_config
         energy_members = await resolve_group_members(hass, config, SensorDeviceClass.ENERGY)
         power_members = await resolve_group_members(hass, config, SensorDeviceClass.POWER)
-        return await async_plan_history(hass, energy_members, power_members)
+        return await async_plan_history(
+            hass, energy_members, power_members, start_at_zero=bool(config.get(CONF_GROUP_ENERGY_START_AT_ZERO, True))
+        )
 
     @staticmethod
     def _get_history_error_key(err: HomeAssistantError | TimeoutError) -> str:
@@ -515,6 +517,8 @@ class GroupConfigFlow(GroupFlow):
             _LOGGER.debug("Group history selection is not usable: %s", err)
             return err.error_key
         _LOGGER.warning("Could not read the group history: %s", str(err) or type(err).__name__)
+        if isinstance(err, TimeoutError):
+            return "history_read_timeout"
         return "history_no_data"
 
     async def async_step_group_history_preview(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -532,12 +536,14 @@ class GroupConfigFlow(GroupFlow):
                     errors = {"base": self._get_history_error_key(err)}
                 else:
                     self._history_plan = plan
+                    errors = {"base": "history_preview_updated"}
             else:
                 import_id = str(uuid4())
                 try:
                     await async_save_plan(self.flow.hass, import_id, plan)
-                except HomeAssistantError:
-                    errors = {"base": "history_unavailable"}
+                except HomeAssistantError as err:
+                    _LOGGER.warning("Could not save the group history plan: %s", err)
+                    errors = {"base": "history_save_failed"}
                 else:
                     self.flow.sensor_config[CONF_GROUP_HISTORY_IMPORT_ID] = import_id
                     return self._finish_history()

@@ -26,7 +26,9 @@
       "history_unavailable": "Energiehistorie vereist Recorder en een groep die energiesensoren optelt.",
       "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar.",
       "history_not_cumulative": "Elk energielid moet een cumulatieve energiesensor zijn (statusklasse total of total_increasing).",
-      "history_member_unavailable": "Elk energielid moet beschikbaar zijn om de geschiedenis te kunnen lezen. Wacht tot alle leden geladen zijn en probeer het opnieuw."
+      "history_read_timeout": "Het lezen van de groepsgeschiedenis duurde te lang. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_save_failed": "Het importplan kon niet worden opgeslagen. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_preview_updated": "Het voorbeeld bevat nu recentere statistieken. Bekijk het en bevestig opnieuw."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

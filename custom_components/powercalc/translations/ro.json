@@ -26,7 +26,9 @@
       "history_unavailable": "Istoricul energiei necesită Recorder și un grup care însumează senzorii de energie.",
       "history_no_data": "Nu există statistici utilizabile pentru această selecție.",
       "history_not_cumulative": "Fiecare membru de energie trebuie să fie un senzor de energie cumulativ (clasa de stare total sau total_increasing).",
-      "history_member_unavailable": "Fiecare membru de energie trebuie să fie disponibil pentru a-i citi istoricul. Așteptați până când toți membrii sunt încărcați și încercați din nou."
+      "history_read_timeout": "Timpul de așteptare pentru citirea istoricului grupului a expirat. Încercați din nou sau continuați fără a importa istoricul.",
+      "history_save_failed": "Planul de import nu a putut fi salvat. Încercați din nou sau continuați fără a importa istoricul.",
+      "history_preview_updated": "Previzualizarea include acum statistici mai recente. Verificați-o și confirmați din nou."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

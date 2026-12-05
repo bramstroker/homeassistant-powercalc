@@ -1,16 +1,18 @@
 from abc import abstractmethod
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
 import logging
 import time
-from typing import Any
+from typing import Any, TypedDict, cast, override
 
 from homeassistant.components.sensor import (
     DOMAIN as SENSOR_DOMAIN,
     RestoreSensor,
     SensorDeviceClass,
     SensorEntity,
+    SensorExtraStoredData,
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
@@ -118,6 +120,7 @@ from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEner
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
 from custom_components.powercalc.sensors.group.history import (
     PLAN_ENERGY_UNIT,
+    HistoryConflictError,
     HistoryData,
     HistoryImporter,
     HistoryKind,
@@ -605,9 +608,13 @@ class GroupedSensor(BaseEntity, SensorEntity):
 
     async def on_start(self, _: HomeAssistant, /) -> None:
         """Initialize group sensor when HA is starting."""
+        await self._async_start_tracking_members()
+        self._start_history_import()
+
+    @callback
+    def _start_history_import(self) -> None:
         if self._history_importer and self.native_unit_of_measurement:
             self._history_importer.start(self.entity_id, self.native_unit_of_measurement)
-        await self._async_start_tracking_members()
 
     async def _async_start_tracking_members(self) -> None:
         await self.init_domain_group()
@@ -805,6 +812,23 @@ class GroupedPowerSensor(GroupedSensor, PowerSensor):
         return Decimal(sum(self._member_states.values()))
 
 
+class GroupEnergyStart(TypedDict):
+    """Initial live energy readings saved with the restored group state."""
+
+    import_id: str
+    value: str
+    readings: dict[str, str]
+
+
+@dataclass
+class GroupEnergyExtraStoredData(SensorExtraStoredData):
+    history_start: GroupEnergyStart
+
+    @override
+    def as_dict(self) -> dict[str, Any]:
+        return {**super().as_dict(), "history_start": self.history_start}
+
+
 class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
     """Grouped energy sensor. Sums all values of underlying individual energy sensors."""
 
@@ -837,7 +861,7 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
             UnitOfEnergy.WATT_HOUR,
         )
         self._prev_state_store: PreviousStateStore = PreviousStateStore(hass)
-        self._awaiting_history = False
+        self._history_start: GroupEnergyStart | None = None
 
     async def async_added_to_hass(self) -> None:
         """Register state listeners."""
@@ -846,32 +870,63 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
         # Clean up any entities that are no longer part of the group
         self._prev_state_store.cleanup_entity_states(self.entity_id, self._entities)
 
-        restored = await self.restore_last_state()
-        self._awaiting_history = not restored and self._history_importer is not None
-        if self._awaiting_history:
-            self._attr_available = False
-
+        await self.restore_last_state()
         await super().async_added_to_hass()
 
-    async def on_start(self, hass: HomeAssistant, /) -> None:
-        if self._awaiting_history and self._history_importer and self.native_unit_of_measurement:
-            self._history_importer.start(
-                self.entity_id, self.native_unit_of_measurement, on_checked=self._async_start_with_history
-            )
+    @callback
+    def _start_history_import(self) -> None:
+        if self._history_importer is None or not self.native_unit_of_measurement:
             return
-        await super().on_start(hass)
+        if self._history_start is None:
+            self._history_start = self._get_history_start()
+        self._history_importer.start(
+            self.entity_id, self.native_unit_of_measurement, get_live_sum_offset=self._get_live_sum_offset
+        )
 
-    async def _async_start_with_history(self, data: HistoryData | None) -> None:
-        if data is not None:
-            total = Decimal(data["points"][max(data["points"])])
-            value = convert_to_decimal(total, PLAN_ENERGY_UNIT, self.native_unit_of_measurement)
-            assert value is not None
-            for entity_id, reading in data["readings"].items():
-                if entity_id in self._entities:
-                    baseline = State(entity_id, reading, {ATTR_UNIT_OF_MEASUREMENT: PLAN_ENERGY_UNIT})
-                    self._prev_state_store.set_entity_state(self.entity_id, entity_id, baseline)
-            self._set_native_value(value, write_state=False)
-        await self._async_start_tracking_members()
+    def _get_history_start(self) -> GroupEnergyStart:
+        """Snapshot the start of live tracking so retries and restarts use the same readings."""
+        starting_value = convert_to_decimal(self._native_value_exact, self.native_unit_of_measurement, PLAN_ENERGY_UNIT)
+        assert starting_value is not None
+        starting_readings: dict[str, str] = {}
+        for entity_id in self._entities:
+            state = self._prev_state_store.get_entity_state(self.entity_id, entity_id)
+            if state is not None:
+                reading = convert_to_decimal(
+                    state.state, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), PLAN_ENERGY_UNIT
+                )
+                if reading is not None and reading.is_finite():
+                    starting_readings[entity_id] = str(reading)
+        return {
+            "import_id": str(self._sensor_config[CONF_GROUP_HISTORY_IMPORT_ID]),
+            "value": str(starting_value),
+            "readings": starting_readings,
+        }
+
+    def _get_live_sum_offset(self, data: HistoryData) -> Decimal:
+        assert self._history_start is not None
+        starting_readings = self._history_start["readings"]
+        total = Decimal(data["points"][max(data["points"])])
+        historical_readings = data["readings"].keys() & self._entities
+        historical_sources = self._entities.intersection(data.get("energy_sources", historical_readings))
+        missing = historical_sources - starting_readings.keys()
+        if missing:
+            members = ", ".join(sorted(missing))
+            if not self._sensor_config.get(CONF_GROUP_ENERGY_START_AT_ZERO, True):
+                raise HistoryConflictError(f"{self.entity_id} has no starting reading for {members}")
+            _LOGGER.warning("Some readings were missing when %s started: %s", self.entity_id, members)
+        for entity_id in historical_readings & starting_readings.keys():
+            total += max(Decimal(0), Decimal(starting_readings[entity_id]) - Decimal(data["readings"][entity_id]))
+        return total - Decimal(self._history_start["value"])
+
+    @property
+    @override
+    def extra_restore_state_data(self) -> SensorExtraStoredData:
+        restored = super().extra_restore_state_data
+        if self._history_start is None:
+            return restored
+        return GroupEnergyExtraStoredData(
+            restored.native_value, restored.native_unit_of_measurement, self._history_start
+        )
 
     async def async_reset(self) -> None:
         """Reset the group sensor and underlying member sensor when supported."""
@@ -977,23 +1032,27 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
 
         return delta
 
-    async def restore_last_state(self) -> bool:
+    async def restore_last_state(self) -> None:
         """Restore the last known state of the group sensor."""
         last_state = await self.async_get_last_state()
         last_sensor_state = await self.async_get_last_sensor_data()
+        if self._history_importer and (extra := await self.async_get_last_extra_data()) is not None:
+            history_start = cast(GroupEnergyStart | None, extra.as_dict().get("history_start"))
+            if history_start and history_start["import_id"] == self._sensor_config[CONF_GROUP_HISTORY_IMPORT_ID]:
+                self._history_start = history_start
 
         # Native sensor data retains the total even when the displayed state
         # was unknown or unavailable when the entity was removed.
         restored = parse_decimal(last_sensor_state.native_value) if last_sensor_state else None
         if restored is None and last_state:
             if last_state.state in UNAVAILABLE_STATES:
-                return False
+                return
             restored = parse_decimal(last_state.state)
 
         if restored is None:
             if self._history_importer is None:
                 _LOGGER.warning("%s: Could not restore last state", self.entity_id)
-            return False
+            return
 
         self._set_native_value(restored)
         _LOGGER.debug(
@@ -1001,7 +1060,6 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
             self.entity_id,
             self._attr_native_value,
         )
-        return True
 
 
 class PreviousStateStore:

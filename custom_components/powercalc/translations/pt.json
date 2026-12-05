@@ -26,7 +26,9 @@
       "history_unavailable": "O histórico de energia requer o Recorder e um grupo que some sensores de energia.",
       "history_no_data": "Não há estatísticas utilizáveis para esta seleção.",
       "history_not_cumulative": "Cada membro de energia tem de ser um sensor de energia cumulativo (classe de estado total ou total_increasing).",
-      "history_member_unavailable": "Cada membro de energia tem de estar disponível para ler o seu histórico. Aguarde até que todos os membros sejam carregados e tente novamente."
+      "history_read_timeout": "A leitura do histórico do grupo excedeu o tempo limite. Tente novamente ou continue sem importar o histórico.",
+      "history_save_failed": "Não foi possível guardar o plano de importação. Tente novamente ou continue sem importar o histórico.",
+      "history_preview_updated": "A pré-visualização inclui agora estatísticas mais recentes. Reveja-a e confirme novamente."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

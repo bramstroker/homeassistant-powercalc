@@ -26,7 +26,9 @@
       "history_unavailable": "Energihistorikk krever Recorder og en gruppe som summerer energisensorer.",
       "history_no_data": "Det finnes ingen brukbar statistikk for dette valget.",
       "history_not_cumulative": "Alle energimedlemmer må være kumulative energisensorer (tilstandsklasse total eller total_increasing).",
-      "history_member_unavailable": "Alle energimedlemmer må være tilgjengelige for at historikken kan leses. Vent til alle medlemmer er lastet inn, og prøv igjen."
+      "history_read_timeout": "Det tok for lang tid å lese gruppens historikk. Prøv igjen, eller fortsett uten å importere historikken.",
+      "history_save_failed": "Importplanen kunne ikke lagres. Prøv igjen, eller fortsett uten å importere historikken.",
+      "history_preview_updated": "Forhåndsvisningen inneholder nå nyere statistikk. Se gjennom den og bekreft på nytt."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

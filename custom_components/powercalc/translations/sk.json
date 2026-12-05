@@ -26,7 +26,9 @@
       "history_unavailable": "História energie vyžaduje Recorder a skupinu, ktorá sčítava snímače energie.",
       "history_no_data": "Pre tento výber nie sú dostupné použiteľné štatistiky.",
       "history_not_cumulative": "Každý energetický člen musí byť kumulatívny energetický senzor (trieda stavu total alebo total_increasing).",
-      "history_member_unavailable": "Každý energetický člen musí byť dostupný, aby bolo možné načítať jeho históriu. Počkajte, kým sa načítajú všetci členovia, a skúste to znova."
+      "history_read_timeout": "Časový limit na načítanie histórie skupiny vypršal. Skúste to znova alebo pokračujte bez importu histórie.",
+      "history_save_failed": "Plán importu sa nepodarilo uložiť. Skúste to znova alebo pokračujte bez importu histórie.",
+      "history_preview_updated": "Ukážka teraz obsahuje novšie štatistiky. Skontrolujte ju a znova potvrďte."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

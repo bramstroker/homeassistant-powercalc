@@ -26,7 +26,9 @@
       "history_unavailable": "Istorija energije zahteva Recorder i grupu koja sabira senzore energije.",
       "history_no_data": "Nema upotrebljivih statistika za ovaj izbor.",
       "history_not_cumulative": "Svaki energetski član mora biti kumulativni senzor energije (klasa stanja total ili total_increasing).",
-      "history_member_unavailable": "Svaki energetski član mora biti dostupan da bi se pročitala njegova istorija. Sačekajte da se svi članovi učitaju i pokušajte ponovo."
+      "history_read_timeout": "Isteklo je vreme za čitanje istorije grupe. Pokušajte ponovo ili nastavite bez uvoza istorije.",
+      "history_save_failed": "Nije moguće sačuvati plan uvoza. Pokušajte ponovo ili nastavite bez uvoza istorije.",
+      "history_preview_updated": "Pregled sada sadrži noviju statistiku. Proverite je i ponovo potvrdite."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {

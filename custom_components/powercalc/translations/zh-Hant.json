@@ -26,7 +26,9 @@
       "history_unavailable": "能源歷史需要 Recorder，以及一個加總能源感測器的群組。",
       "history_no_data": "此選擇沒有可用的統計資料。",
       "history_not_cumulative": "每個能耗成員都必須是累計能耗感測器（狀態類別為 total 或 total_increasing）。",
-      "history_member_unavailable": "每個能耗成員都必須可用才能讀取其歷史記錄。請等待所有成員載入完成後重試。"
+      "history_read_timeout": "讀取群組歷史記錄逾時。請重試，或略過歷史記錄匯入並繼續。",
+      "history_save_failed": "無法儲存匯入計畫。請重試，或略過歷史記錄匯入並繼續。",
+      "history_preview_updated": "預覽現已包含較新的統計資料。請檢查後再次確認。"
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
