@@ -1,16 +1,18 @@
 from abc import abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
 import logging
 import time
-from typing import Any
+from typing import Any, TypedDict, cast, override
 
 from homeassistant.components.sensor import (
     DOMAIN as SENSOR_DOMAIN,
     RestoreSensor,
     SensorDeviceClass,
     SensorEntity,
+    SensorExtraStoredData,
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
@@ -68,6 +70,8 @@ from custom_components.powercalc.const import (
     CONF_GROUP_ENERGY_ENTITIES,
     CONF_GROUP_ENERGY_START_AT_ZERO,
     CONF_GROUP_ENERGY_UPDATE_INTERVAL,
+    CONF_GROUP_HISTORY_BACKFILLED,
+    CONF_GROUP_HISTORY_IMPORT_ID,
     CONF_GROUP_MEMBER_DEVICES,
     CONF_GROUP_MEMBER_SENSORS,
     CONF_GROUP_POWER_ENTITIES,
@@ -115,6 +119,13 @@ from custom_components.powercalc.sensors.abstract import (
 )
 from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEnergySensor, VirtualStandbyEnergySensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
+from custom_components.powercalc.sensors.group.history import (
+    PLAN_ENERGY_UNIT,
+    HistoryConflictError,
+    HistoryData,
+    HistoryImporter,
+    HistoryKind,
+)
 from custom_components.powercalc.sensors.power import PowerSensor
 from custom_components.powercalc.unit import (
     ENERGY_UNIT_PREFIX_MAPPING,
@@ -174,7 +185,12 @@ async def create_group_sensors_gui(
 
     energy_sensor_ids = await resolve_entity_ids_recursively(hass, entry, SensorDeviceClass.ENERGY)
 
-    return create_group_sensors_custom(hass, group_name, sensor_config, power_sensor_ids, energy_sensor_ids)
+    sensors = create_group_sensors_custom(hass, group_name, sensor_config, power_sensor_ids, energy_sensor_ids)
+    if import_id := entry.data.get(CONF_GROUP_HISTORY_IMPORT_ID):
+        for sensor in sensors:
+            if isinstance(sensor, GroupedSensor):
+                sensor.set_history_importer(hass, entry, import_id)
+    return sensors
 
 
 def create_group_sensors_custom(
@@ -251,13 +267,17 @@ async def build_entity_include_filter(
     entry: ConfigEntry,
 ) -> EntityFilter:
     """Build and cache the entity filter based on the entry data."""
+    return _build_entity_include_filter(hass, entry.data)
+
+
+def _build_entity_include_filter(hass: HomeAssistant, config: Mapping[str, Any]) -> EntityFilter:
     filters: list[EntityFilter] = []
-    if CONF_AREA in entry.data:
-        filters.append(AreaFilter(hass, entry.data[CONF_AREA]))
-    if CONF_FLOOR in entry.data:
-        filters.append(FloorFilter(hass, entry.data[CONF_FLOOR]))
-    if CONF_GROUP_MEMBER_DEVICES in entry.data:
-        filters.append(DeviceFilter(set(entry.data[CONF_GROUP_MEMBER_DEVICES])))
+    if CONF_AREA in config:
+        filters.append(AreaFilter(hass, config[CONF_AREA]))
+    if CONF_FLOOR in config:
+        filters.append(FloorFilter(hass, config[CONF_FLOOR]))
+    if CONF_GROUP_MEMBER_DEVICES in config:
+        filters.append(DeviceFilter(set(config[CONF_GROUP_MEMBER_DEVICES])))
     return CompositeFilter(filters, FilterOperator.OR)
 
 
@@ -284,22 +304,39 @@ async def resolve_entity_ids_recursively(
         return resolved_ids
     seen_entry_ids.add(entry.entry_id)
 
-    _add_member_entry_ids(hass, entry, device_class, resolved_ids)
-    _add_specified_sensors(entry, device_class, resolved_ids)
-    await _add_include_based_sensors(hass, entry, device_class, resolved_ids)
-    await _add_subgroup_entities(hass, entry, device_class, resolved_ids, seen_entry_ids)
+    await resolve_group_members(hass, entry.data, device_class, resolved_ids, seen_entry_ids, entry)
+    return resolved_ids
 
+
+async def resolve_group_members(
+    hass: HomeAssistant,
+    config: Mapping[str, Any],
+    device_class: SensorDeviceClass,
+    resolved_ids: set[str] | None = None,
+    seen_entry_ids: set[str] | None = None,
+    entry: ConfigEntry | None = None,
+) -> set[str]:
+    """Resolve the same group members for setup and for a pre-creation preview."""
+    if resolved_ids is None:
+        resolved_ids = set()
+    if seen_entry_ids is None:
+        seen_entry_ids = set()
+
+    _add_member_entry_ids(hass, config, device_class, resolved_ids)
+    _add_specified_sensors(config, device_class, resolved_ids)
+    await _add_include_based_sensors(hass, config, device_class, resolved_ids, entry)
+    await _add_subgroup_entities(hass, config, device_class, resolved_ids, seen_entry_ids)
     return resolved_ids
 
 
 def _add_member_entry_ids(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    config: Mapping[str, Any],
     device_class: SensorDeviceClass,
     resolved_ids: set[str],
 ) -> None:
     """Add power/energy sensors from the group member entries."""
-    member_entry_ids = entry.data.get(CONF_GROUP_MEMBER_SENSORS) or []
+    member_entry_ids = config.get(CONF_GROUP_MEMBER_SENSORS) or []
     for member_entry_id in member_entry_ids:
         member_entry = hass.config_entries.async_get_entry(member_entry_id)
         if member_entry is None:
@@ -317,43 +354,39 @@ def _resolve_key_based_on_device_class(member_entry: ConfigEntry, device_class: 
     return ENTRY_DATA_POWER_ENTITY if device_class == SensorDeviceClass.POWER else ENTRY_DATA_ENERGY_ENTITY
 
 
-def _add_specified_sensors(entry: ConfigEntry, device_class: SensorDeviceClass, resolved_ids: set[str]) -> None:
+def _add_specified_sensors(config: Mapping[str, Any], device_class: SensorDeviceClass, resolved_ids: set[str]) -> None:
     """Add additional power/energy sensors specified by the user."""
     conf_key = CONF_GROUP_POWER_ENTITIES if device_class == SensorDeviceClass.POWER else CONF_GROUP_ENERGY_ENTITIES
-    resolved_ids.update(entry.data.get(conf_key) or [])
+    resolved_ids.update(config.get(conf_key) or [])
 
 
 async def _add_include_based_sensors(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    config: Mapping[str, Any],
     device_class: SensorDeviceClass,
     resolved_ids: set[str],
+    entry: ConfigEntry | None,
 ) -> None:
     """Add entities from the defined areas, devices and floors."""
-    if all(k not in entry.data for k in (CONF_AREA, CONF_FLOOR, CONF_GROUP_MEMBER_DEVICES)):
+    if all(key not in config for key in (CONF_AREA, CONF_FLOOR, CONF_GROUP_MEMBER_DEVICES)):
         return
 
-    result = await find_entities(
-        hass,
-        await build_entity_include_filter(hass, entry),
-        bool(entry.data.get(CONF_INCLUDE_NON_POWERCALC_SENSORS)),
+    entity_filter = (
+        await build_entity_include_filter(hass, entry) if entry else _build_entity_include_filter(hass, config)
     )
+    result = await find_entities(hass, entity_filter, bool(config.get(CONF_INCLUDE_NON_POWERCALC_SENSORS)))
     resolved_ids.update(filter_entity_list_by_class(result.resolved, device_class))
 
 
 async def _add_subgroup_entities(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    config: Mapping[str, Any],
     device_class: SensorDeviceClass,
     resolved_ids: set[str],
     seen_entry_ids: set[str],
 ) -> None:
     """Recursively add entities from subgroups."""
-    subgroups = entry.data.get(CONF_SUB_GROUPS)
-    if not subgroups:
-        return
-
-    for subgroup_entry_id in subgroups:
+    for subgroup_entry_id in config.get(CONF_SUB_GROUPS) or []:
         subgroup_entry = hass.config_entries.async_get_entry(subgroup_entry_id)
         if subgroup_entry is None:
             _LOGGER.error("Subgroup config entry not found: %s", subgroup_entry_id)
@@ -500,6 +533,11 @@ class GroupedSensor(BaseEntity, SensorEntity):
         self._start_time: float = time.time()
         self._last_update_time: float = 0
         self._update_interval_exceeded_callback: CALLBACK_TYPE | None = None
+        self._history_importer: HistoryImporter | None = None
+
+    def set_history_importer(self, hass: HomeAssistant, entry: ConfigEntry, import_id: str) -> None:
+        kind = HistoryKind.ENERGY if self._is_energy_sensor else HistoryKind.POWER
+        self._history_importer = HistoryImporter(hass, entry, import_id, kind)
 
     async def async_added_to_hass(self) -> None:
         """Register state listeners."""
@@ -524,6 +562,8 @@ class GroupedSensor(BaseEntity, SensorEntity):
         This will trigger when entity is about to be removed from HA
         Unhide the entities, when they where hidden before.
         """
+        if self._history_importer:
+            await self._history_importer.async_stop()
         if self._sensor_config.get(CONF_HIDE_MEMBERS) is True:
             self._async_hide_members(False)
 
@@ -573,8 +613,17 @@ class GroupedSensor(BaseEntity, SensorEntity):
         excluded_entities = self._sensor_config.get(CONF_EXCLUDE_ENTITIES) or []
         self._entities = {entity for entity in entities if entity not in excluded_entities}
 
-    async def on_start(self, _: HomeAssistant) -> None:
+    async def on_start(self, _: HomeAssistant, /) -> None:
         """Initialize group sensor when HA is starting."""
+        await self._async_start_tracking_members()
+        self._start_history_import()
+
+    @callback
+    def _start_history_import(self) -> None:
+        if self._history_importer and self.native_unit_of_measurement:
+            self._history_importer.start(self.entity_id, self.native_unit_of_measurement)
+
+    async def _async_start_tracking_members(self) -> None:
         await self.init_domain_group()
 
         if not self._entities:
@@ -770,6 +819,23 @@ class GroupedPowerSensor(GroupedSensor, PowerSensor):
         return Decimal(sum(self._member_states.values()))
 
 
+class GroupEnergyStart(TypedDict):
+    """Initial live energy readings saved with the restored group state."""
+
+    import_id: str
+    value: str
+    readings: dict[str, str]
+
+
+@dataclass
+class GroupEnergyExtraStoredData(SensorExtraStoredData):
+    history_start: GroupEnergyStart
+
+    @override
+    def as_dict(self) -> dict[str, Any]:
+        return {**super().as_dict(), "history_start": self.history_start}
+
+
 class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
     """Grouped energy sensor. Sums all values of underlying individual energy sensors."""
 
@@ -802,6 +868,7 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
             UnitOfEnergy.WATT_HOUR,
         )
         self._prev_state_store: PreviousStateStore = PreviousStateStore(hass)
+        self._history_start: GroupEnergyStart | None = None
 
     async def async_added_to_hass(self) -> None:
         """Register state listeners."""
@@ -811,8 +878,65 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
         self._prev_state_store.cleanup_entity_states(self.entity_id, self._entities)
 
         await self.restore_last_state()
-
         await super().async_added_to_hass()
+
+    @callback
+    def _start_history_import(self) -> None:
+        if self._history_importer is None or not self.native_unit_of_measurement:
+            return
+        if self._sensor_config.get(CONF_GROUP_HISTORY_BACKFILLED):
+            super()._start_history_import()
+            return
+        if self._history_start is None:
+            self._history_start = self._get_history_start()
+        self._history_importer.start(
+            self.entity_id, self.native_unit_of_measurement, get_live_sum_offset=self._get_live_sum_offset
+        )
+
+    def _get_history_start(self) -> GroupEnergyStart:
+        """Snapshot the start of live tracking so retries and restarts use the same readings."""
+        starting_value = convert_to_decimal(self._native_value_exact, self.native_unit_of_measurement, PLAN_ENERGY_UNIT)
+        assert starting_value is not None
+        starting_readings: dict[str, str] = {}
+        for entity_id in self._entities:
+            state = self._prev_state_store.get_entity_state(self.entity_id, entity_id)
+            if state is not None:
+                reading = convert_to_decimal(
+                    state.state, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), PLAN_ENERGY_UNIT
+                )
+                if reading is not None and reading.is_finite():
+                    starting_readings[entity_id] = str(reading)
+        return {
+            "import_id": str(self._sensor_config[CONF_GROUP_HISTORY_IMPORT_ID]),
+            "value": str(starting_value),
+            "readings": starting_readings,
+        }
+
+    def _get_live_sum_offset(self, data: HistoryData) -> Decimal:
+        assert self._history_start is not None
+        starting_readings = self._history_start["readings"]
+        total = Decimal(data["points"][max(data["points"])])
+        historical_readings = data["readings"].keys() & self._entities
+        historical_sources = self._entities.intersection(data.get("energy_sources", historical_readings))
+        missing = historical_sources - starting_readings.keys()
+        if missing:
+            members = ", ".join(sorted(missing))
+            if not self._sensor_config.get(CONF_GROUP_ENERGY_START_AT_ZERO, True):
+                raise HistoryConflictError(f"{self.entity_id} has no starting reading for {members}")
+            _LOGGER.warning("Some readings were missing when %s started: %s", self.entity_id, members)
+        for entity_id in historical_readings & starting_readings.keys():
+            total += max(Decimal(0), Decimal(starting_readings[entity_id]) - Decimal(data["readings"][entity_id]))
+        return total - Decimal(self._history_start["value"])
+
+    @property
+    @override
+    def extra_restore_state_data(self) -> SensorExtraStoredData:
+        restored = super().extra_restore_state_data
+        if self._history_start is None:
+            return restored
+        return GroupEnergyExtraStoredData(
+            restored.native_value, restored.native_unit_of_measurement, self._history_start
+        )
 
     async def async_reset(self) -> None:
         """Reset the group sensor and underlying member sensor when supported."""
@@ -922,6 +1046,11 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
         """Restore the last known state of the group sensor."""
         last_state = await self.async_get_last_state()
         last_sensor_state = await self.async_get_last_sensor_data()
+        is_new_group_import = self._history_importer and not self._sensor_config.get(CONF_GROUP_HISTORY_BACKFILLED)
+        if is_new_group_import and (extra := await self.async_get_last_extra_data()) is not None:
+            history_start = cast(GroupEnergyStart | None, extra.as_dict().get("history_start"))
+            if history_start and history_start["import_id"] == self._sensor_config[CONF_GROUP_HISTORY_IMPORT_ID]:
+                self._history_start = history_start
 
         # Native sensor data retains the total even when the displayed state
         # was unknown or unavailable when the entity was removed.
@@ -932,7 +1061,8 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
             restored = parse_decimal(last_state.state)
 
         if restored is None:
-            _LOGGER.warning("%s: Could not restore last state", self.entity_id)
+            if not is_new_group_import:
+                _LOGGER.warning("%s: Could not restore last state", self.entity_id)
             return
 
         self._set_native_value(restored)

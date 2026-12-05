@@ -22,7 +22,14 @@
       "lut_unsupported_color_mode": "Profil LUT nepodporuje jeden z barevných režimů vašeho světla. Další informace najdete v protokolech",
       "lut_wrong_domain": "Režim LUT mohou používat pouze entity světel",
       "playbook_mandatory": "Musíte zadat alespoň jeden playbook",
-      "unknown": "Došlo k neznámé chybě, další informace najdete v protokolech"
+      "unknown": "Došlo k neznámé chybě, další informace najdete v protokolech",
+      "history_unavailable": "Historie energie vyžaduje Recorder a skupinu, která sčítá energetické senzory.",
+      "history_no_data": "Pro tento výběr nejsou k dispozici použitelné statistiky.",
+      "history_not_cumulative": "Každý energetický člen musí být kumulativní energetický senzor (třída stavu total nebo total_increasing).",
+      "history_read_timeout": "Vypršel časový limit pro načtení historie skupiny. Zkuste to znovu nebo pokračujte bez importu historie.",
+      "history_read_failed": "Recorder nemohl načíst historii skupiny. Zkuste to znovu nebo pokračujte bez importu historie.",
+      "history_save_failed": "Plán importu se nepodařilo uložit. Zkuste to znovu nebo pokračujte bez importu historie.",
+      "history_preview_updated": "Náhled nyní obsahuje novější statistiky. Zkontrolujte jej a znovu potvrďte."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -276,14 +283,16 @@
               "force_calculate_group_energy": "Vynutit výpočet energie",
               "group_energy_start_at_zero": "Začít na nule",
               "create_energy_sensor": "Vytvořit senzor energie",
-              "create_utility_meters": "Vytvořit měřiče spotřeby"
+              "create_utility_meters": "Vytvořit měřiče spotřeby",
+              "import_history": "Importovat historii energie"
             },
             "data_description": {
               "device": "Přidat skupinové entity vytvořené Powercalc k existujícímu zařízení",
               "include_non_powercalc_sensors": "Určete, zda při použití možnosti oblasti zahrnout i senzory mimo Powercalc",
               "force_calculate_group_energy": "Ve výchozím nastavení Powercalc sčítá senzory energie z členských senzorů. Zapnutím této možnosti vynutíte vytvoření senzoru Riemannova součtu",
               "group_energy_start_at_zero": "Když je povoleno, senzor energie začne při vytvoření na nule. Jinak se sečtou všechny aktuální stavy členských senzorů energie",
-              "create_energy_sensor": "Zda má Powercalc vytvořit senzor kWh"
+              "create_energy_sensor": "Zda má Powercalc vytvořit senzor kWh",
+              "import_history": "Doplňte historii skupiny pomocí dřívějších statistik jejích členů."
             }
           }
         },
@@ -596,6 +605,19 @@
         "data_description": {
           "current_entity": "Volitelně vyberte senzor poskytující odhadovaný proud v mA. Je potřeba pouze tehdy, když Powercalc nemůže automaticky najít senzor odhadovaného proudu WLED, například když je omezovač jasu nastaven pro jednotlivé výstupy."
         }
+      },
+      "group_history": {
+        "title": "Historie energie",
+        "data": {
+          "import_history": "Importovat historii energie"
+        }
+      },
+      "group_history_preview": {
+        "title": "Zkontrolovat historii energie",
+        "description": "**Energie k importu**\n{total}\n\n**Období**\n{start} – {end}\n\n**Zdrojové senzory**\n\n{sources}\n\n**Zdroje s mezerami**\n\n{gaps}",
+        "data": {
+          "import_history": "Importovat historii energie"
+        }
       }
     }
   },
@@ -723,9 +745,29 @@
       "linear_mandatory": "Musíte zadat alespoň jednu z možností max_power nebo calibrate",
       "linear_min_higher_as_max": "Maximální spotřeba nebůže být nižší, nežli minimální spotřeba",
       "linear_unsupported_domain": "Doména entity není pro lineární režim podporována. Musí být jedna z: fan, light nebo mediaplayer. Můžete však použít možnost calibrate",
-      "unknown": "Došlo k neznámé chybě. Více informací najdete v logu"
+      "unknown": "Došlo k neznámé chybě. Více informací najdete v logu",
+      "history_no_data": "Pro tento výběr nejsou k dispozici použitelné statistiky.",
+      "history_not_cumulative": "Každý energetický člen musí být kumulativní energetický senzor (třída stavu total nebo total_increasing).",
+      "history_read_timeout": "Vypršel časový limit pro načtení historie skupiny. Zkuste to znovu nebo pokračujte bez importu historie.",
+      "history_read_failed": "Recorder nemohl načíst historii skupiny. Zkuste to znovu nebo pokračujte bez importu historie.",
+      "history_save_failed": "Plán importu se nepodařilo uložit. Zkuste to znovu nebo pokračujte bez importu historie.",
+      "history_no_existing_statistics": "Recorder zatím nemá statistiky pro tuto skupinu. Zkuste to znovu po zaznamenání dat.",
+      "history_group_changed": "Skupina nebo stav jejího importu se změnily. Znovu otevřete možnosti skupiny a zkuste to znovu."
     },
     "step": {
+      "group_history": {
+        "title": "Historie energie",
+        "data": {
+          "import_history": "Importovat historii energie"
+        }
+      },
+      "group_history_preview": {
+        "title": "Zkontrolovat historii energie",
+        "description": "Pro toto období PowerCalc použije aktuální členy skupiny.\n\n**Energie k importu**\n{total}\n\n**Období**\n{start} – {end}\n\n**Zdrojové senzory**\n\n{sources}\n\n**Zdroje s mezerami**\n\n{gaps}",
+        "data": {
+          "import_history": "Importovat historii energie"
+        }
+      },
       "advanced_options": {
         "title": "Pokročilé možnosti",
         "data": {
@@ -1030,6 +1072,7 @@
           "energy_options": "Možnosti energie",
           "fixed": "Možnosti pevné hodnoty",
           "group_custom": "Možnosti skupiny",
+          "group_history": "Doplnit historii skupiny",
           "group_domain": "Možnosti skupiny",
           "group_subtract": "Možnosti skupiny",
           "group_tracked_untracked": "Možnosti skupiny",

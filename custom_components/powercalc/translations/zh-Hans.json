@@ -22,7 +22,14 @@
       "lut_unsupported_color_mode": "LUT 配置文件不支持灯具的一种颜色模式。详情请查看日志",
       "lut_wrong_domain": "只有 light 实体可以使用 LUT 模式",
       "playbook_mandatory": "必须指定至少一个运行方案 (playbook)",
-      "unknown": "发生未知错误，详情请查看日志"
+      "unknown": "发生未知错误，详情请查看日志",
+      "history_unavailable": "能源历史需要 Recorder，以及一个对能源传感器求和的组。",
+      "history_no_data": "此选择没有可用的统计数据。",
+      "history_not_cumulative": "每个能耗成员都必须是累计能耗传感器（状态类别为 total 或 total_increasing）。",
+      "history_read_timeout": "读取群组历史记录超时。请重试，或跳过历史记录导入并继续。",
+      "history_read_failed": "Recorder 无法读取分组历史记录。请重试，或继续操作且跳过历史记录导入。",
+      "history_save_failed": "无法保存导入计划。请重试，或跳过历史记录导入并继续。",
+      "history_preview_updated": "预览现已包含更新的统计数据。请查看并再次确认。"
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -276,14 +283,16 @@
               "force_calculate_group_energy": "强制计算能源",
               "group_energy_start_at_zero": "从零开始",
               "create_energy_sensor": "创建能源传感器",
-              "create_utility_meters": "创建公用事业计量表"
+              "create_utility_meters": "创建公用事业计量表",
+              "import_history": "导入能源历史"
             },
             "data_description": {
               "device": "将 Powercalc 创建的组实体添加到现有设备",
               "include_non_powercalc_sensors": "控制使用区域选项时是否包括非 Powercalc 传感器",
               "force_calculate_group_energy": "默认情况下，Powercalc 会汇总成员的能源传感器。启用此选项可强制创建黎曼和积分传感器",
               "group_energy_start_at_zero": "启用后，能源传感器在创建时将从零开始。否则，它会汇总所有成员能源传感器的当前状态值",
-              "create_energy_sensor": "是否让 Powercalc 创建 kWh 传感器"
+              "create_energy_sensor": "是否让 Powercalc 创建 kWh 传感器",
+              "import_history": "使用分组成员以往的统计数据补录分组历史记录。"
             }
           }
         },
@@ -596,6 +605,19 @@
         "data_description": {
           "current_entity": "可选取一个提供估算电流（mA）的传感器。仅当 Powercalc 无法自动找到 WLED 估算电流传感器时才需要，例如亮度限制器按输出进行配置时。"
         }
+      },
+      "group_history": {
+        "title": "能源历史",
+        "data": {
+          "import_history": "导入能源历史"
+        }
+      },
+      "group_history_preview": {
+        "title": "检查能源历史",
+        "description": "**将导入的电量**\n{total}\n\n**时段**\n{start} – {end}\n\n**来源传感器**\n\n{sources}\n\n**有数据缺口的来源**\n\n{gaps}",
+        "data": {
+          "import_history": "导入能源历史"
+        }
       }
     }
   },
@@ -723,9 +745,29 @@
       "linear_mandatory": "必须至少提供 max_power 或 calibrate 中的一项",
       "linear_min_higher_as_max": "最大功率不能低于最小功率",
       "linear_unsupported_domain": "线性模式不支持此实体域。必须是 fan、light 或 mediaplayer 之一，但仍可使用 calibrate 选项",
-      "unknown": "发生未知错误，详情请查看日志"
+      "unknown": "发生未知错误，详情请查看日志",
+      "history_no_data": "此选择没有可用的统计数据。",
+      "history_not_cumulative": "每个能耗成员都必须是累计能耗传感器（状态类别为 total 或 total_increasing）。",
+      "history_read_timeout": "读取群组历史记录超时。请重试，或跳过历史记录导入并继续。",
+      "history_read_failed": "Recorder 无法读取分组历史记录。请重试，或继续操作且跳过历史记录导入。",
+      "history_save_failed": "无法保存导入计划。请重试，或跳过历史记录导入并继续。",
+      "history_no_existing_statistics": "Recorder 尚无此分组的统计数据。请在记录数据后重试。",
+      "history_group_changed": "分组或其导入状态已更改。请重新打开分组选项后重试。"
     },
     "step": {
+      "group_history": {
+        "title": "能源历史",
+        "data": {
+          "import_history": "导入能源历史"
+        }
+      },
+      "group_history_preview": {
+        "title": "检查能源历史",
+        "description": "PowerCalc 会使用分组的当前成员来补录此时段的数据。\n\n**将导入的电量**\n{total}\n\n**时段**\n{start} – {end}\n\n**来源传感器**\n\n{sources}\n\n**有数据缺口的来源**\n\n{gaps}",
+        "data": {
+          "import_history": "导入能源历史"
+        }
+      },
       "advanced_options": {
         "title": "高级选项",
         "data": {
@@ -1030,6 +1072,7 @@
           "energy_options": "能源选项",
           "fixed": "固定功率选项",
           "group_custom": "组选项",
+          "group_history": "补录分组历史记录",
           "group_domain": "组选项",
           "group_subtract": "组选项",
           "group_tracked_untracked": "组选项",

@@ -34,6 +34,8 @@ from .const import (
     CONF_CREATE_COST_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_PRICE_SENSOR,
+    CONF_GROUP_HISTORY_BACKFILLED,
+    CONF_GROUP_HISTORY_IMPORT_ID,
     CONF_LINEAR,
     CONF_MANUFACTURER,
     CONF_MAX_POWER,
@@ -72,6 +74,7 @@ from .flow_helper.flows.global_configuration import (
     get_global_powercalc_config,
 )
 from .flow_helper.flows.group import (
+    IMPORT_HISTORY,
     GroupConfigFlow,
     GroupOptionsFlow,
 )
@@ -381,6 +384,7 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
             PowercalcFormStep(
                 step=Step.UTILITY_METER_OPTIONS,
                 schema=SCHEMA_UTILITY_METER_OPTIONS,
+                next_step=Step.GROUP_HISTORY if self.sensor_config.get(IMPORT_HISTORY) else None,
             ),
             user_input,
         )
@@ -702,6 +706,12 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
         data = (
             self.config_entry.unique_id == ENTRY_GLOBAL_CONFIG_UNIQUE_ID and self.global_config
         ) or self.sensor_config
+        if self.selected_sensor_type == SensorType.GROUP:
+            for key in (CONF_GROUP_HISTORY_IMPORT_ID, CONF_GROUP_HISTORY_BACKFILLED):
+                if key in self.config_entry.data:
+                    data[key] = self.config_entry.data[key]
+                else:
+                    data.pop(key, None)
 
         self.hass.config_entries.async_update_entry(
             self.config_entry,

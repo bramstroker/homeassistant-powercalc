@@ -22,7 +22,14 @@
       "lut_unsupported_color_mode": "Le profil LUT ne prend pas en charge l'un des modes de couleur de votre lumière. Voir les journaux pour plus d'informations",
       "lut_wrong_domain": "Seules les entités lumineuses peuvent utiliser le mode LUT",
       "playbook_mandatory": "Vous devez spécifier au moins un playbook",
-      "unknown": "Une erreur inconnue s'est produite, veuillez consulter les journaux pour plus d'informations"
+      "unknown": "Une erreur inconnue s'est produite, veuillez consulter les journaux pour plus d'informations",
+      "history_unavailable": "L’historique énergétique requiert Recorder et un groupe qui additionne des capteurs d’énergie.",
+      "history_no_data": "Aucune statistique exploitable pour cette sélection.",
+      "history_not_cumulative": "Chaque membre énergie doit être un capteur d'énergie cumulatif (classe d'état total ou total_increasing).",
+      "history_read_timeout": "La lecture de l’historique du groupe a dépassé le délai imparti. Réessayez ou continuez sans importer l’historique.",
+      "history_read_failed": "Recorder n’a pas pu lire l’historique du groupe. Réessayez ou continuez sans importer l’historique.",
+      "history_save_failed": "Impossible d’enregistrer le plan d’importation. Réessayez ou continuez sans importer l’historique.",
+      "history_preview_updated": "L’aperçu inclut désormais des statistiques plus récentes. Vérifiez-le, puis confirmez à nouveau."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -276,14 +283,16 @@
               "force_calculate_group_energy": "Forcer le calcul de l'énergie",
               "group_energy_start_at_zero": "Commencer à zéro",
               "create_energy_sensor": "Créer un capteur d'énergie",
-              "create_utility_meters": "Créer des compteurs d'électricité"
+              "create_utility_meters": "Créer des compteurs d'électricité",
+              "import_history": "Importer l’historique énergétique"
             },
             "data_description": {
               "device": "Ajouter les entités de groupe créées par Powercalc à un appareil existant",
               "include_non_powercalc_sensors": "Contrôler s'il faut inclure les capteurs non Powercalc lors de l'utilisation de l'option de zone",
               "force_calculate_group_energy": "Par défaut, Powercalc additionne les capteurs d'énergie des capteurs membres. Activez cette option pour forcer la création d'un capteur de somme de Riemann",
               "group_energy_start_at_zero": "Lorsque cette option est activée, le capteur d'énergie commencera à zéro lors de sa création. Sinon, il additionnera tous les états actuels des capteurs d'énergie membres",
-              "create_energy_sensor": "Indique si Powercalc doit créer un capteur kWh"
+              "create_energy_sensor": "Indique si Powercalc doit créer un capteur kWh",
+              "import_history": "Complétez l’historique du groupe avec les anciennes statistiques de ses membres."
             }
           }
         },
@@ -596,6 +605,19 @@
         "data_description": {
           "current_entity": "Sélectionnez éventuellement un capteur fournissant le courant estimé en mA. Nécessaire uniquement lorsque Powercalc ne peut pas trouver automatiquement le capteur de courant estimé WLED, par exemple lorsque le limiteur de luminosité est configuré par sortie."
         }
+      },
+      "group_history": {
+        "title": "Historique énergétique",
+        "data": {
+          "import_history": "Importer l’historique énergétique"
+        }
+      },
+      "group_history_preview": {
+        "title": "Vérifier l’historique énergétique",
+        "description": "**Énergie à importer**\n{total}\n\n**Période**\n{start} – {end}\n\n**Capteurs sources**\n\n{sources}\n\n**Sources avec des données manquantes**\n\n{gaps}",
+        "data": {
+          "import_history": "Importer l’historique énergétique"
+        }
       }
     }
   },
@@ -723,9 +745,29 @@
       "linear_mandatory": "Vous devez spécifier au moins la puissance minimale ou la valeur d'étalonnage",
       "linear_min_higher_as_max": "La puissance maximale ne peut pas être inférieure à la puissance minimale",
       "linear_unsupported_domain": "Domaine d'entité non pris en charge pour le mode linéaire. Doit être l'un des suivants : ventilateur, lumière ou lecteur multimédia. Vous pouvez cependant utiliser l'option de calibrage",
-      "unknown": "Une erreur inconnue s'est produite, veuillez consulter les journaux pour plus d'informations"
+      "unknown": "Une erreur inconnue s'est produite, veuillez consulter les journaux pour plus d'informations",
+      "history_no_data": "Aucune statistique exploitable pour cette sélection.",
+      "history_not_cumulative": "Chaque membre énergie doit être un capteur d'énergie cumulatif (classe d'état total ou total_increasing).",
+      "history_read_timeout": "La lecture de l’historique du groupe a dépassé le délai imparti. Réessayez ou continuez sans importer l’historique.",
+      "history_read_failed": "Recorder n’a pas pu lire l’historique du groupe. Réessayez ou continuez sans importer l’historique.",
+      "history_save_failed": "Impossible d’enregistrer le plan d’importation. Réessayez ou continuez sans importer l’historique.",
+      "history_no_existing_statistics": "Recorder ne dispose pas encore de statistiques pour ce groupe. Réessayez après l’enregistrement de données.",
+      "history_group_changed": "Le groupe ou l’état de son importation a changé. Rouvrez les options du groupe, puis réessayez."
     },
     "step": {
+      "group_history": {
+        "title": "Historique énergétique",
+        "data": {
+          "import_history": "Importer l’historique énergétique"
+        }
+      },
+      "group_history_preview": {
+        "title": "Vérifier l’historique énergétique",
+        "description": "PowerCalc utilise les membres actuels du groupe pour cette période.\n\n**Énergie à importer**\n{total}\n\n**Période**\n{start} – {end}\n\n**Capteurs sources**\n\n{sources}\n\n**Sources avec des données manquantes**\n\n{gaps}",
+        "data": {
+          "import_history": "Importer l’historique énergétique"
+        }
+      },
       "advanced_options": {
         "title": "Options avancées",
         "data": {
@@ -1030,6 +1072,7 @@
           "energy_options": "Options d'énergie",
           "fixed": "Options fixes",
           "group_custom": "Options de groupe",
+          "group_history": "Compléter l’historique du groupe",
           "group_domain": "Options de groupe",
           "group_subtract": "Options de groupe",
           "group_tracked_untracked": "Options de groupe",

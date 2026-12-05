@@ -22,7 +22,14 @@
       "lut_unsupported_color_mode": "LUT profil ne podržava jedan od režima boja vašeg svetla. Pogledajte evidenciju (logs) za više informacija",
       "lut_wrong_domain": "Samo entiteti svetla (light) mogu koristiti LUT režim",
       "playbook_mandatory": "Potrebno je da navedete bar jedan playbook",
-      "unknown": "Došlo je do nepoznate greške, pogledajte evidenciju (logs) za dodatne informacije"
+      "unknown": "Došlo je do nepoznate greške, pogledajte evidenciju (logs) za dodatne informacije",
+      "history_unavailable": "Istorija energije zahteva Recorder i grupu koja sabira senzore energije.",
+      "history_no_data": "Nema upotrebljivih statistika za ovaj izbor.",
+      "history_not_cumulative": "Svaki energetski član mora biti kumulativni senzor energije (klasa stanja total ili total_increasing).",
+      "history_read_timeout": "Isteklo je vreme za čitanje istorije grupe. Pokušajte ponovo ili nastavite bez uvoza istorije.",
+      "history_read_failed": "Recorder nije mogao da pročita istoriju grupe. Pokušajte ponovo ili nastavite bez uvoza istorije.",
+      "history_save_failed": "Nije moguće sačuvati plan uvoza. Pokušajte ponovo ili nastavite bez uvoza istorije.",
+      "history_preview_updated": "Pregled sada sadrži noviju statistiku. Proverite je i ponovo potvrdite."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -276,14 +283,16 @@
               "force_calculate_group_energy": "Prinudno izračunaj energiju",
               "group_energy_start_at_zero": "Počni od nule",
               "create_energy_sensor": "Kreiraj senzor energije",
-              "create_utility_meters": "Kreiraj brojila potrošnje (utility meters)"
+              "create_utility_meters": "Kreiraj brojila potrošnje (utility meters)",
+              "import_history": "Uvezi istoriju energije"
             },
             "data_description": {
               "device": "Dodajte grupne entitete koje powercalc kreira postojećem uređaju",
               "include_non_powercalc_sensors": "Kontrolišite da li želite da uključite senzore koji nisu powercalc kada koristite opciju prostorije",
               "force_calculate_group_energy": "Podrazumevano powercalc sabira senzore energije iz senzora članova. Uključite ovu opciju da biste prinudno kreirali senzor Rimanove sume (Riemann Sum)",
               "group_energy_start_at_zero": "Kada je omogućeno, senzor energije će početi od nule prilikom kreiranja. U suprotnom će sabrati sva trenutna stanja senzora energije članova",
-              "create_energy_sensor": "Da li powercalc treba da kreira kWh senzor"
+              "create_energy_sensor": "Da li powercalc treba da kreira kWh senzor",
+              "import_history": "Dopunite istoriju grupe ranijom statistikom njenih članova."
             }
           }
         },
@@ -596,6 +605,19 @@
         "data_description": {
           "current_entity": "Opciono izaberite senzor koji daje procenjenu jačinu struje u mA. Potrebno samo kada Powercalc ne može automatski da pronađe WLED senzor procenjene struje, na primer kada je ograničavač osvetljenosti konfigurisan po izlazu."
         }
+      },
+      "group_history": {
+        "title": "Istorija energije",
+        "data": {
+          "import_history": "Uvezi istoriju energije"
+        }
+      },
+      "group_history_preview": {
+        "title": "Pregledaj istoriju energije",
+        "description": "**Energija za uvoz**\n{total}\n\n**Period**\n{start} – {end}\n\n**Izvorni senzori**\n\n{sources}\n\n**Izvori sa prazninama**\n\n{gaps}",
+        "data": {
+          "import_history": "Uvezi istoriju energije"
+        }
       }
     }
   },
@@ -723,9 +745,29 @@
       "linear_mandatory": "Morate navesti bar jedno od polja: max_power ili calibrate",
       "linear_min_higher_as_max": "Maksimalna snaga ne može biti manja od minimalne snage",
       "linear_unsupported_domain": "Domen entiteta nije podržan za linearni režim. Mora biti jedan od: fan, light ili mediaplayer. Međutim, možete koristiti opciju calibrate",
-      "unknown": "Došlo je do nepoznate greške, pogledajte evidenciju (logs) za dodatne informacije"
+      "unknown": "Došlo je do nepoznate greške, pogledajte evidenciju (logs) za dodatne informacije",
+      "history_no_data": "Nema upotrebljivih statistika za ovaj izbor.",
+      "history_not_cumulative": "Svaki energetski član mora biti kumulativni senzor energije (klasa stanja total ili total_increasing).",
+      "history_read_timeout": "Isteklo je vreme za čitanje istorije grupe. Pokušajte ponovo ili nastavite bez uvoza istorije.",
+      "history_read_failed": "Recorder nije mogao da pročita istoriju grupe. Pokušajte ponovo ili nastavite bez uvoza istorije.",
+      "history_save_failed": "Nije moguće sačuvati plan uvoza. Pokušajte ponovo ili nastavite bez uvoza istorije.",
+      "history_no_existing_statistics": "Recorder još nema statistiku za ovu grupu. Pokušajte ponovo kad se zabeleže podaci.",
+      "history_group_changed": "Grupa ili stanje njenog uvoza su se promenili. Ponovo otvorite opcije grupe i pokušajte ponovo."
     },
     "step": {
+      "group_history": {
+        "title": "Istorija energije",
+        "data": {
+          "import_history": "Uvezi istoriju energije"
+        }
+      },
+      "group_history_preview": {
+        "title": "Pregledaj istoriju energije",
+        "description": "PowerCalc za ovaj period koristi trenutne članove grupe.\n\n**Energija za uvoz**\n{total}\n\n**Period**\n{start} – {end}\n\n**Izvorni senzori**\n\n{sources}\n\n**Izvori sa prazninama**\n\n{gaps}",
+        "data": {
+          "import_history": "Uvezi istoriju energije"
+        }
+      },
       "advanced_options": {
         "title": "Napredne opcije",
         "data": {
@@ -1030,6 +1072,7 @@
           "energy_options": "Opcije energije",
           "fixed": "Fiksne opcije",
           "group_custom": "Opcije grupe",
+          "group_history": "Dopuni istoriju grupe",
           "group_domain": "Opcije grupe",
           "group_subtract": "Opcije grupe",
           "group_tracked_untracked": "Opcije grupe",
