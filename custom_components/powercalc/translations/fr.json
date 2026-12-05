@@ -685,6 +685,10 @@
       },
       "title": "L'appareil de la configuration Powercalc {name} doit être sélectionné à nouveau"
     },
+    "cost_currency_conflict": {
+      "title": "Calcul des coûts suspendu en raison d’une différence de devise",
+      "description": "Le total du capteur de coûts `{entity_id}` est en {total_currency}. Le prix est exprimé en {price_currency}. Rétablissez la devise d’origine du prix pour reprendre le calcul.\n\nPour un changement permanent, créez un capteur de coûts indépendant pour le même capteur d’énergie avec un nouvel identifiant d’entité."
+    },
     "deprecated_platform_yaml": {
       "description": "La configuration des capteurs à l'aide de `sensor->platform` est obsolète. Vous devez changer votre configuration en `powercalc->sensors`. Cliquez sur 'En savoir plus' pour plus d'instructions.",
       "title": "La configuration Powercalc YAML a été déplacée"

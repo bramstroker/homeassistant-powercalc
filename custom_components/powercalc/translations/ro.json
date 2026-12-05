@@ -685,6 +685,10 @@
       },
       "title": "Dispozitivul pentru configurația Powercalc {name} trebuie selectat din nou"
     },
+    "cost_currency_conflict": {
+      "title": "Calculul costurilor a fost suspendat din cauza monedelor diferite",
+      "description": "Totalul senzorului de costuri `{entity_id}` este în {total_currency}. Prețul este exprimat în {price_currency}. Restabilește moneda inițială a prețului pentru a relua calculul.\n\nPentru o schimbare permanentă, creează un senzor de costuri independent pentru același senzor de energie, cu un ID de entitate nou."
+    },
     "deprecated_platform_yaml": {
       "description": "Configurarea senzorilor folosind `senzor->platform` a fost retrasă. Trebuie să vă schimbați configurația la `powercalc->senzori`. Faceți clic pe 'Aflați mai multe' pentru instrucțiuni suplimentare.",
       "title": "Configurația Powercalc YAML a fost mutată"

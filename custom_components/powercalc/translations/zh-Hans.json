@@ -685,6 +685,10 @@
       },
       "title": "需要为 Powercalc 配置 {name} 重新选择设备"
     },
+    "cost_currency_conflict": {
+      "title": "币种不一致，已暂停费用计算",
+      "description": "费用传感器 `{entity_id}` 的累计金额以 {total_currency} 计价。费率使用 {price_currency}。将费率恢复为原币种即可继续计算。\n\n如需永久更换币种，请为同一能源传感器创建一个独立的费用传感器，并使用新的实体 ID。"
+    },
     "deprecated_platform_yaml": {
       "description": "已弃用使用 `sensor->platform` 配置传感器。需要将配置改为 `powercalc->sensors`。点击“了解更多”查看进一步说明。",
       "title": "Powercalc YAML 配置位置已更改"

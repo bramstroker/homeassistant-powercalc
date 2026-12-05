@@ -2,17 +2,14 @@ from datetime import timedelta
 import logging
 from unittest.mock import PropertyMock, patch
 
-from _pytest.fixtures import SubRequest
 from freezegun import freeze_time
-from homeassistant.components.recorder import Recorder, migration
+from homeassistant.components.recorder import Recorder
 from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME, CONF_UNIQUE_ID
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import recorder as recorder_helper
 from homeassistant.helpers.device_registry import DeviceEntry, DeviceRegistry
 import homeassistant.helpers.entity_registry as er
 from homeassistant.util import dt as dt_util
 import pytest
-from sqlalchemy.orm import Session
 
 from custom_components.powercalc.common import create_source_entity
 from custom_components.powercalc.const import (
@@ -57,15 +54,6 @@ from tests.ha_test import (
     get_start_time,
     statistics_during_period,
 )
-
-
-@pytest.fixture
-def mock_recorder_before_hass(request: SubRequest, monkeypatch: pytest.MonkeyPatch) -> None:
-    if "recorder_mock" in request.fixturenames:
-        request.getfixturevalue("recorder_db_url")
-        # Python 3.14 evaluates this TYPE_CHECKING annotation when the plugin autospecs it.
-        monkeypatch.setattr(migration, "Recorder", Recorder, raising=False)
-        monkeypatch.setattr(recorder_helper, "Session", Session, raising=False)
 
 
 @pytest.fixture

@@ -685,6 +685,10 @@
       },
       "title": "Het apparaat voor Powercalc-configuratie {name} moet opnieuw worden geselecteerd"
     },
+    "cost_currency_conflict": {
+      "title": "Kostenberekening gepauzeerd door verschillende valuta",
+      "description": "Het totaal van kostensensor `{entity_id}` staat in {total_currency}. Het tarief gebruikt {price_currency}. Zet het tarief terug naar de oorspronkelijke valuta om de berekening te hervatten.\n\nMaak bij een permanente wissel een losse kostensensor voor dezelfde energiesensor aan met een nieuw entiteit-ID."
+    },
     "deprecated_platform_yaml": {
       "description": "Configuratie middels `sensor->platform` is verouderd. Verander je configratie naar `powercalc->sensors`. Klik op 'Meer informatie' voor verder uitleg.",
       "title": "Powercalc YAML configuratie is verplaatst"

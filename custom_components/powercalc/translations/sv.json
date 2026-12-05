@@ -685,6 +685,10 @@
       },
       "title": "Enheten för Powercalc-konfigurationen {name} måste väljas igen"
     },
+    "cost_currency_conflict": {
+      "title": "Kostnadsberäkningen är pausad på grund av olika valutor",
+      "description": "Kostnadssensorn `{entity_id}` har ett totalbelopp i {total_currency}. Priset anges i {price_currency}. Återställ den ursprungliga prisvalutan för att återuppta beräkningen.\n\nVid ett permanent byte, skapa en fristående kostnadssensor för samma energisensor med ett nytt entitets-ID."
+    },
     "deprecated_platform_yaml": {
       "description": "Att konfigurera sensorer med sensor->plattform har fasats ut. Du behöver ändra din konfiguration till powercalc->sensorer. Klicka på 'Läs mer' för ytterligare instruktioner.",
       "title": "Powercalc YAML konfiguration har flyttats"

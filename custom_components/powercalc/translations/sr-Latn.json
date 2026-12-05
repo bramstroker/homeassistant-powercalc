@@ -685,6 +685,10 @@
       },
       "title": "Uređaj za Powercalc konfiguraciju {name} mora ponovo biti izabran"
     },
+    "cost_currency_conflict": {
+      "title": "Obračun troškova je pauziran zbog različitih valuta",
+      "description": "Ukupan iznos senzora troškova `{entity_id}` izražen je u valuti {total_currency}. Cena je izražena u valuti {price_currency}. Vratite prvobitnu valutu cene da biste nastavili obračun.\n\nZa trajnu promenu napravite samostalni senzor troškova za isti senzor energije sa novim ID-jem entiteta."
+    },
     "deprecated_platform_yaml": {
       "description": "Konfigurisanje senzora pomoću `sensor->platform` je zastarelo. Potrebno je da promenite konfiguraciju u `powercalc->sensors`. Kliknite na 'Saznaj više' za dalja uputstva.",
       "title": "Powercalc YAML konfiguracija je premeštena"

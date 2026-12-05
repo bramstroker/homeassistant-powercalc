@@ -2,8 +2,8 @@
 
 Powercalc can create **cost sensors** which track how much the consumed energy costs.
 A cost sensor multiplies the energy consumed by an energy price and accumulates the
-result over time. The created sensor has device class `monetary` and uses your Home
-Assistant currency as unit of measurement, so it can be used on dashboards and in the
+result over time. The sensor has device class `monetary` and uses the currency of the
+energy price. You can use it on dashboards, including the
 [energy dashboard](https://www.home-assistant.io/docs/energy/).
 
 The energy price is configured **globally**, either as a fixed price or by pointing to a
@@ -136,10 +136,10 @@ in the global configuration and on a per sensor basis.
 
 ## Cost sensor for an existing energy sensor
 
-You can also create a **standalone** cost sensor for an energy sensor that was **not**
-created by Powercalc, for example an energy sensor from a smart plug or utility
-integration. In the GUI, add a new Powercalc sensor and choose **Cost sensor (from
-existing energy sensor)**, then select the energy sensor and give it a name.
+You can also create a **standalone** cost sensor for an existing energy sensor from
+Powercalc, a smart plug, or another integration. In the GUI, add a new Powercalc sensor
+and choose **Cost sensor (from existing energy sensor)**, then select the energy sensor
+and give it a name.
 
 The price comes from the [global
 configuration](../configuration/global-configuration.md), unless you fill in the
@@ -240,9 +240,34 @@ recognizable energy unit, it is assumed to already be in kWh.
 
 The same applies to a price sensor: when its unit is expressed per another energy unit
 (for example `EUR/MWh`, as some dynamic tariff integrations report), the price is
-converted to a per-kWh price before it is applied. The cost sensor also adopts the
-currency from the price sensor's unit (for example `€/kWh` results in a `€` cost
-sensor), falling back to the Home Assistant currency when the price sensor has no unit.
+converted to a per-kWh price before it is applied. The first usable price sets the
+currency for new sensors, saved totals without a unit, and old placeholder zeros
+saved in the Home Assistant currency before a meter reading. An established total
+keeps its currency. Both `€/kWh` and `EUR/kWh` use `EUR` for the cost sensor and
+share the same Recorder statistics. For symbols such as `£`, `$`, and `kr`,
+Powercalc uses the Home Assistant currency to interpret the tariff when it matches
+one of the symbol's currencies. The accumulated total retains the currency that
+was established when it started, including across Home Assistant restarts. Fixed
+prices and price readings without a unit use the Home Assistant currency.
+
+If the tariff sensor reports cents, use a price sensor that converts the amount to
+the major currency unit, for example from `20 ct/kWh` to `0.20 EUR/kWh`.
+
+If a tariff reports a different currency from the existing total, the cost sensor
+keeps displaying its total and shows a warning under **Settings > System > Repairs**.
+It skips consumption during the mismatch and resumes from a fresh meter reading when
+a usable price in the original currency returns. The warning then clears automatically.
+This also applies if the price is unavailable but its unit still specifies a different
+currency.
+
+After an upgrade, this can also happen if an older version saved a total in Home
+Assistant's currency because the price sensor started later, or if the saved total
+contains only an ambiguous symbol such as `$`. If the tariff already reports the
+correct currency, [create a standalone cost sensor](#cost-sensor-for-an-existing-energy-sensor)
+for the same energy sensor with a new entity ID to start a fresh total and statistics
+series in the tariff currency. Give the new sensor a different name and, in YAML,
+a different `unique_id` as well. A new entity ID also starts a fresh statistics series
+if Recorder already saved an earlier placeholder zero in a different currency.
 
 ## Peak and off-peak tariffs
 

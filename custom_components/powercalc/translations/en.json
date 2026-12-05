@@ -685,6 +685,10 @@
       },
       "title": "Device for Powercalc configuration {name} needs to be selected again"
     },
+    "cost_currency_conflict": {
+      "title": "Cost calculation paused due to a currency mismatch",
+      "description": "The cost sensor `{entity_id}` has a total in {total_currency}. Its price uses {price_currency}. Restore the original price currency to resume calculation.\n\nFor a permanent change, create a standalone cost sensor for the same energy sensor with a new entity ID."
+    },
     "deprecated_platform_yaml": {
       "description": "Configuring sensors using `sensor->platform` has been deprecated. You need to change your configuration to `powercalc->sensors`. Click on 'Learn more' for further instructions.",
       "title": "Powercalc YAML configuration has moved"

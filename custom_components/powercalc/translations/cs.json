@@ -685,6 +685,10 @@
       },
       "title": "Zařízení pro konfiguraci Powercalc {name} je třeba vybrat znovu"
     },
+    "cost_currency_conflict": {
+      "title": "Výpočet nákladů byl pozastaven kvůli rozdílným měnám",
+      "description": "Celková částka senzoru nákladů `{entity_id}` je v měně {total_currency}. Cena je v měně {price_currency}. Chcete-li pokračovat ve výpočtu, obnovte původní měnu ceny.\n\nPři trvalé změně vytvořte pro stejný senzor energie samostatný senzor nákladů s novým ID entity."
+    },
     "deprecated_platform_yaml": {
       "description": "Konfigurace senzorů pomocí `sensor->platform` je zastaralá. Musíte změnit konfiguraci na `powercalc->sensors`. Další pokyny zobrazíte kliknutím na 'Další informace'.",
       "title": "Nastavení Powercalc YAML bylo přesunuto"
