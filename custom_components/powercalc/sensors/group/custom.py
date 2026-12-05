@@ -70,6 +70,7 @@ from custom_components.powercalc.const import (
     CONF_GROUP_ENERGY_ENTITIES,
     CONF_GROUP_ENERGY_START_AT_ZERO,
     CONF_GROUP_ENERGY_UPDATE_INTERVAL,
+    CONF_GROUP_HISTORY_BACKFILLED,
     CONF_GROUP_HISTORY_IMPORT_ID,
     CONF_GROUP_MEMBER_DEVICES,
     CONF_GROUP_MEMBER_SENSORS,
@@ -184,7 +185,12 @@ async def create_group_sensors_gui(
 
     energy_sensor_ids = await resolve_entity_ids_recursively(hass, entry, SensorDeviceClass.ENERGY)
 
-    return create_group_sensors_custom(hass, group_name, sensor_config, power_sensor_ids, energy_sensor_ids)
+    sensors = create_group_sensors_custom(hass, group_name, sensor_config, power_sensor_ids, energy_sensor_ids)
+    if import_id := entry.data.get(CONF_GROUP_HISTORY_IMPORT_ID):
+        for sensor in sensors:
+            if isinstance(sensor, GroupedSensor):
+                sensor.set_history_importer(hass, entry, import_id)
+    return sensors
 
 
 def create_group_sensors_custom(
@@ -528,9 +534,10 @@ class GroupedSensor(BaseEntity, SensorEntity):
         self._last_update_time: float = 0
         self._update_interval_exceeded_callback: CALLBACK_TYPE | None = None
         self._history_importer: HistoryImporter | None = None
-        if import_id := sensor_config.get(CONF_GROUP_HISTORY_IMPORT_ID):
-            kind = HistoryKind.ENERGY if self._is_energy_sensor else HistoryKind.POWER
-            self._history_importer = HistoryImporter(hass, str(import_id), kind)
+
+    def set_history_importer(self, hass: HomeAssistant, entry: ConfigEntry, import_id: str) -> None:
+        kind = HistoryKind.ENERGY if self._is_energy_sensor else HistoryKind.POWER
+        self._history_importer = HistoryImporter(hass, entry, import_id, kind)
 
     async def async_added_to_hass(self) -> None:
         """Register state listeners."""
@@ -877,6 +884,9 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
     def _start_history_import(self) -> None:
         if self._history_importer is None or not self.native_unit_of_measurement:
             return
+        if self._sensor_config.get(CONF_GROUP_HISTORY_BACKFILLED):
+            super()._start_history_import()
+            return
         if self._history_start is None:
             self._history_start = self._get_history_start()
         self._history_importer.start(
@@ -1036,7 +1046,8 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
         """Restore the last known state of the group sensor."""
         last_state = await self.async_get_last_state()
         last_sensor_state = await self.async_get_last_sensor_data()
-        if self._history_importer and (extra := await self.async_get_last_extra_data()) is not None:
+        is_new_group_import = self._history_importer and not self._sensor_config.get(CONF_GROUP_HISTORY_BACKFILLED)
+        if is_new_group_import and (extra := await self.async_get_last_extra_data()) is not None:
             history_start = cast(GroupEnergyStart | None, extra.as_dict().get("history_start"))
             if history_start and history_start["import_id"] == self._sensor_config[CONF_GROUP_HISTORY_IMPORT_ID]:
                 self._history_start = history_start
@@ -1050,7 +1061,7 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
             restored = parse_decimal(last_state.state)
 
         if restored is None:
-            if self._history_importer is None:
+            if not is_new_group_import:
                 _LOGGER.warning("%s: Could not restore last state", self.entity_id)
             return
 

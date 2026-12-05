@@ -27,6 +27,7 @@
       "history_no_data": "No hay estadísticas utilizables para esta selección.",
       "history_not_cumulative": "Cada miembro de energía debe ser un sensor de energía acumulativo (clase de estado total o total_increasing).",
       "history_read_timeout": "Se agotó el tiempo de espera al leer el historial del grupo. Inténtalo de nuevo o continúa sin importar el historial.",
+      "history_read_failed": "Recorder no pudo leer el historial del grupo. Inténtalo de nuevo o continúa sin importar el historial.",
       "history_save_failed": "No se pudo guardar el plan de importación. Inténtalo de nuevo o continúa sin importar el historial.",
       "history_preview_updated": "La vista previa ahora incluye estadísticas más recientes. Revísala y vuelve a confirmar."
     },
@@ -288,7 +289,8 @@
               "include_non_powercalc_sensors": "Controlar si incluir sensores no powercalc al usar la opción de área",
               "force_calculate_group_energy": "Por defecto powercalc suma los sensores de energía de los sensores miembros. Cambia esta opción para forzar la creación de un sensor \"Riemann Sum\"",
               "group_energy_start_at_zero": "Cuando está habilitado, el sensor de energía comenzará en cero cuando se cree el sensor. De lo contrario, se sumará todos los estados del sensor de energía actual",
-              "create_energy_sensor": "Si powercalc necesita crear un sensor kWh"
+              "create_energy_sensor": "Si powercalc necesita crear un sensor kWh",
+              "import_history": "Usa las estadísticas anteriores de los miembros del grupo para completar su historial."
             }
           }
         },
@@ -610,7 +612,7 @@
       },
       "group_history_preview": {
         "title": "Revisar el historial de energía",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nFuentes con lagunas: {gaps}",
+        "description": "**Energía que se importará**\n{total}\n\n**Período**\n{start} – {end}\n\n**Sensores de origen**\n\n{sources}\n\n**Fuentes con lagunas**\n\n{gaps}",
         "data": {
           "import_history": "Importar el historial de energía"
         }
@@ -737,9 +739,29 @@
       "linear_mandatory": "Debes proveer al menos potencia máxima (max_power) o calibrar",
       "linear_min_higher_as_max": "La potencia máxima no puede ser menos que la potencia mínima",
       "linear_unsupported_domain": "El dominio de la entidad no está soportado para modo linear. Debe ser una de: ventilador, luz o reproductor de medios (fan, light o mediaplayer)",
-      "unknown": "Ha ocurrido un error desconocido, por favor, observa los registros para información adicional"
+      "unknown": "Ha ocurrido un error desconocido, por favor, observa los registros para información adicional",
+      "history_no_data": "No hay estadísticas utilizables para esta selección.",
+      "history_not_cumulative": "Cada miembro de energía debe ser un sensor de energía acumulativo (clase de estado total o total_increasing).",
+      "history_read_timeout": "Se agotó el tiempo de espera al leer el historial del grupo. Inténtalo de nuevo o continúa sin importar el historial.",
+      "history_read_failed": "Recorder no pudo leer el historial del grupo. Inténtalo de nuevo o continúa sin importar el historial.",
+      "history_save_failed": "No se pudo guardar el plan de importación. Inténtalo de nuevo o continúa sin importar el historial.",
+      "history_no_existing_statistics": "Recorder aún no tiene estadísticas para este grupo. Vuelve a intentarlo cuando haya datos registrados.",
+      "history_group_changed": "El grupo o el estado de su importación ha cambiado. Vuelve a abrir las opciones del grupo e inténtalo de nuevo."
     },
     "step": {
+      "group_history": {
+        "title": "Historial de energía",
+        "data": {
+          "import_history": "Importar el historial de energía"
+        }
+      },
+      "group_history_preview": {
+        "title": "Revisar el historial de energía",
+        "description": "PowerCalc utiliza los miembros actuales del grupo para este período.\n\n**Energía que se importará**\n{total}\n\n**Período**\n{start} – {end}\n\n**Sensores de origen**\n\n{sources}\n\n**Fuentes con lagunas**\n\n{gaps}",
+        "data": {
+          "import_history": "Importar el historial de energía"
+        }
+      },
       "advanced_options": {
         "title": "Opciones avanzadas",
         "data": {
@@ -1042,6 +1064,7 @@
           "energy_options": "Opciones de energía",
           "fixed": "Opciones fijadas",
           "group_custom": "Opciones de grupo",
+          "group_history": "Completar el historial del grupo",
           "group_domain": "Opciones de grupo",
           "group_subtract": "Opciones de grupo",
           "group_tracked_untracked": "Opciones de grupo",

@@ -56,6 +56,20 @@ live reading can form a gap. With **Start at zero** disabled, PowerCalc
 skips the energy import in this case to avoid counting the member's initial
 meter reading as additional consumption.
 
+#### Backfill an existing group
+
+Open the options for an existing Standard group and select **Backfill group
+history**. PowerCalc uses the current members to reconstruct complete hours
+before the group was created or first recorded statistics, whichever came
+first. Review the sources if the group's membership has changed.
+
+The group needs its own Recorder statistics for the type of history you are
+importing. You can confirm a backfill once per group. The same sensors stay
+in the Energy dashboard, and their live readings stay as they are. PowerCalc
+adds the historical energy to the stored cumulative sums while preserving the
+amount already attributed to each recorded hour. It skips a sensor if it
+finds overlapping statistics before writing.
+
 ## Create group with YAML
 
 You can combine the `entities` option and `create_group` to group individual power sensors into a group.

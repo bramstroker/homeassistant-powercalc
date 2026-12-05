@@ -27,6 +27,7 @@
       "history_no_data": "此選擇沒有可用的統計資料。",
       "history_not_cumulative": "每個能耗成員都必須是累計能耗感測器（狀態類別為 total 或 total_increasing）。",
       "history_read_timeout": "讀取群組歷史記錄逾時。請重試，或略過歷史記錄匯入並繼續。",
+      "history_read_failed": "Recorder 無法讀取群組的歷史記錄。請重試，或略過匯入歷史記錄並繼續。",
       "history_save_failed": "無法儲存匯入計畫。請重試，或略過歷史記錄匯入並繼續。",
       "history_preview_updated": "預覽現已包含較新的統計資料。請檢查後再次確認。"
     },
@@ -288,7 +289,8 @@
               "include_non_powercalc_sensors": "控制使用分區選項時是否包含非 powercalc 感測器",
               "force_calculate_group_energy": "powercalc 預設會加總成員感測器的能源感測器。切換此選項可強制建立黎曼和（Riemann Sum）感測器",
               "group_energy_start_at_zero": "啟用後，能源感測器建立時會從零開始；否則會加總所有成員能源感測器目前的狀態",
-              "create_energy_sensor": "powercalc 是否需要建立 kWh 感測器"
+              "create_energy_sensor": "powercalc 是否需要建立 kWh 感測器",
+              "import_history": "使用群組成員先前的統計資料補錄群組歷史記錄。"
             }
           }
         },
@@ -610,7 +612,7 @@
       },
       "group_history_preview": {
         "title": "檢查能源歷史",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\n有資料缺漏的來源: {gaps}",
+        "description": "**將匯入的電量**\n{total}\n\n**期間**\n{start} – {end}\n\n**來源感測器**\n\n{sources}\n\n**有資料缺漏的來源**\n\n{gaps}",
         "data": {
           "import_history": "匯入能源歷史"
         }
@@ -737,9 +739,29 @@
       "linear_mandatory": "您必須至少提供 max_power 或 calibrate 其中之一",
       "linear_min_higher_as_max": "最大功率不能低於最小功率",
       "linear_unsupported_domain": "線性模式不支援此實體網域，必須是 fan、light 或 mediaplayer 其中之一。不過您可以改用 calibrate 選項",
-      "unknown": "發生未知錯誤，詳細資訊請查看日誌"
+      "unknown": "發生未知錯誤，詳細資訊請查看日誌",
+      "history_no_data": "此選擇沒有可用的統計資料。",
+      "history_not_cumulative": "每個能耗成員都必須是累計能耗感測器（狀態類別為 total 或 total_increasing）。",
+      "history_read_timeout": "讀取群組歷史記錄逾時。請重試，或略過歷史記錄匯入並繼續。",
+      "history_read_failed": "Recorder 無法讀取群組的歷史記錄。請重試，或略過匯入歷史記錄並繼續。",
+      "history_save_failed": "無法儲存匯入計畫。請重試，或略過歷史記錄匯入並繼續。",
+      "history_no_existing_statistics": "Recorder 尚無此群組的統計資料。請在記錄資料後重試。",
+      "history_group_changed": "群組或其匯入狀態已變更。請重新開啟群組選項後再試。"
     },
     "step": {
+      "group_history": {
+        "title": "能源歷史",
+        "data": {
+          "import_history": "匯入能源歷史"
+        }
+      },
+      "group_history_preview": {
+        "title": "檢查能源歷史",
+        "description": "PowerCalc 會使用群組目前的成員來補錄這段期間的資料。\n\n**將匯入的電量**\n{total}\n\n**期間**\n{start} – {end}\n\n**來源感測器**\n\n{sources}\n\n**有資料缺漏的來源**\n\n{gaps}",
+        "data": {
+          "import_history": "匯入能源歷史"
+        }
+      },
       "advanced_options": {
         "title": "進階選項",
         "data": {
@@ -1042,6 +1064,7 @@
           "energy_options": "能源選項",
           "fixed": "固定選項",
           "group_custom": "群組選項",
+          "group_history": "補錄群組歷史記錄",
           "group_domain": "群組選項",
           "group_subtract": "群組選項",
           "group_tracked_untracked": "群組選項",

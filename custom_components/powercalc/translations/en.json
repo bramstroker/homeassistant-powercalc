@@ -27,6 +27,7 @@
       "history_no_data": "No usable statistics for this selection.",
       "history_not_cumulative": "Every energy member must be a cumulative energy sensor (state class total or total_increasing).",
       "history_read_timeout": "Reading the group history timed out. Try again or continue without importing history.",
+      "history_read_failed": "Recorder could not read the group history. Try again or continue without importing history.",
       "history_save_failed": "Could not save the import plan. Try again or continue without importing history.",
       "history_preview_updated": "The preview now includes newer statistics. Review it and confirm again."
     },
@@ -288,7 +289,8 @@
               "include_non_powercalc_sensors": "Control whether to include non powercalc sensors when using the area option",
               "force_calculate_group_energy": "By default powercalc sums the energy sensors from the member sensors. Toggle this option to force creating a Riemann Sum sensor",
               "group_energy_start_at_zero": "When enabled, the energy sensor will start at zero when the sensor is created. Otherwise it will sum all the current member energy sensor states",
-              "create_energy_sensor": "Whether powercalc needs to create a kWh sensor"
+              "create_energy_sensor": "Whether powercalc needs to create a kWh sensor",
+              "import_history": "Use earlier statistics from the group members to fill in this group's history."
             }
           }
         },
@@ -610,7 +612,7 @@
       },
       "group_history_preview": {
         "title": "Review energy history",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nSources with gaps: {gaps}",
+        "description": "**Energy to import**\n{total}\n\n**Period**\n{start} – {end}\n\n**Source sensors**\n\n{sources}\n\n**Sources with gaps**\n\n{gaps}",
         "data": {
           "import_history": "Import energy history"
         }
@@ -737,9 +739,29 @@
       "linear_mandatory": "You must supply at least one of max_power or calibrate",
       "linear_min_higher_as_max": "Max power cannot be lower than min power",
       "linear_unsupported_domain": "Entity domain not supported for linear mode. Must be one of: fan, light or mediaplayer. You can use the calibrate option however",
-      "unknown": "Unknown error occured, please see the logs for additional information"
+      "unknown": "Unknown error occured, please see the logs for additional information",
+      "history_no_data": "No usable statistics for this selection.",
+      "history_not_cumulative": "Every energy member must be a cumulative energy sensor (state class total or total_increasing).",
+      "history_read_timeout": "Reading the group history timed out. Try again or continue without importing history.",
+      "history_read_failed": "Recorder could not read the group history. Try again or continue without importing history.",
+      "history_save_failed": "Could not save the import plan. Try again or continue without importing history.",
+      "history_no_existing_statistics": "Recorder has no statistics for this group yet. Try again after it has recorded some data.",
+      "history_group_changed": "The group or its import status has changed. Reopen the group options and try again."
     },
     "step": {
+      "group_history": {
+        "title": "Energy history",
+        "data": {
+          "import_history": "Import energy history"
+        }
+      },
+      "group_history_preview": {
+        "title": "Review energy history",
+        "description": "PowerCalc uses the current group members for this period.\n\n**Energy to import**\n{total}\n\n**Period**\n{start} – {end}\n\n**Source sensors**\n\n{sources}\n\n**Sources with gaps**\n\n{gaps}",
+        "data": {
+          "import_history": "Import energy history"
+        }
+      },
       "advanced_options": {
         "title": "Advanced options",
         "data": {
@@ -1042,6 +1064,7 @@
           "energy_options": "Energy options",
           "fixed": "Fixed options",
           "group_custom": "Group options",
+          "group_history": "Backfill group history",
           "group_domain": "Group options",
           "group_subtract": "Group options",
           "group_tracked_untracked": "Group options",

@@ -27,6 +27,7 @@
       "history_no_data": "Für diese Auswahl gibt es keine verwendbaren Statistiken.",
       "history_not_cumulative": "Jedes Energiemitglied muss ein kumulativer Energiesensor sein (Zustandsklasse total oder total_increasing).",
       "history_read_timeout": "Beim Lesen des Gruppenverlaufs wurde das Zeitlimit überschritten. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
+      "history_read_failed": "Recorder konnte den Verlauf der Gruppe nicht lesen. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
       "history_save_failed": "Der Importplan konnte nicht gespeichert werden. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
       "history_preview_updated": "Die Vorschau enthält jetzt neuere Statistiken. Prüfe sie und bestätige erneut."
     },
@@ -288,7 +289,8 @@
               "include_non_powercalc_sensors": "Lege fest, ob nicht-powercalc-Sensoren bei Verwendung der Bereichs-Option mit einbezogen werden sollen",
               "force_calculate_group_energy": "Standardmäßig summiert Powercalc die Energiesensoren der Mitgliedssensoren. Schalten Sie diese Option um, um die Erstellung eines Riemann Summen Sensors zu erzwingen",
               "group_energy_start_at_zero": "Wenn aktiviert, wird der Energiesensor bei Null gestartet, wenn der Sensor erstellt wird. Andernfalls wird er den Status aller aktuellen Energiesensoren Mitglieder summieren",
-              "create_energy_sensor": "Ob powercalc einen kWh Sensor erstellen muss"
+              "create_energy_sensor": "Ob powercalc einen kWh Sensor erstellen muss",
+              "import_history": "Ergänze den Gruppenverlauf mit früheren Statistiken der Gruppenmitglieder."
             }
           }
         },
@@ -610,7 +612,7 @@
       },
       "group_history_preview": {
         "title": "Energieverlauf prüfen",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nQuellen mit Lücken: {gaps}",
+        "description": "**Zu importierende Energie**\n{total}\n\n**Zeitraum**\n{start} – {end}\n\n**Quellsensoren**\n\n{sources}\n\n**Quellen mit Lücken**\n\n{gaps}",
         "data": {
           "import_history": "Energieverlauf importieren"
         }
@@ -737,9 +739,29 @@
       "linear_mandatory": "Sie müssen mindestens Maximale Leistung oder Kalibrierung angeben",
       "linear_min_higher_as_max": "Maximale Leistung kann nicht niedriger sein als Minimale Leistung",
       "linear_unsupported_domain": "Domäne der Entität wird für den linearen Modus nicht unterstützt. Muss einer der folgenden Werte sein: Ventilator, Licht oder Mediaplayer. Sie können jedoch die Kalibrierungsoption verwenden",
-      "unknown": "Unbekannter Fehler aufgetreten, bitte sehe in die Logs für weitere Informationen"
+      "unknown": "Unbekannter Fehler aufgetreten, bitte sehe in die Logs für weitere Informationen",
+      "history_no_data": "Für diese Auswahl gibt es keine verwendbaren Statistiken.",
+      "history_not_cumulative": "Jedes Energiemitglied muss ein kumulativer Energiesensor sein (Zustandsklasse total oder total_increasing).",
+      "history_read_timeout": "Beim Lesen des Gruppenverlaufs wurde das Zeitlimit überschritten. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
+      "history_read_failed": "Recorder konnte den Verlauf der Gruppe nicht lesen. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
+      "history_save_failed": "Der Importplan konnte nicht gespeichert werden. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
+      "history_no_existing_statistics": "Recorder hat noch keine Statistiken für diese Gruppe. Versuche es erneut, sobald Daten aufgezeichnet wurden.",
+      "history_group_changed": "Die Gruppe oder ihr Importstatus hat sich geändert. Öffne die Gruppenoptionen erneut und versuche es noch einmal."
     },
     "step": {
+      "group_history": {
+        "title": "Energieverlauf",
+        "data": {
+          "import_history": "Energieverlauf importieren"
+        }
+      },
+      "group_history_preview": {
+        "title": "Energieverlauf prüfen",
+        "description": "PowerCalc verwendet für diesen Zeitraum die aktuellen Gruppenmitglieder.\n\n**Zu importierende Energie**\n{total}\n\n**Zeitraum**\n{start} – {end}\n\n**Quellsensoren**\n\n{sources}\n\n**Quellen mit Lücken**\n\n{gaps}",
+        "data": {
+          "import_history": "Energieverlauf importieren"
+        }
+      },
       "advanced_options": {
         "title": "Erweiterte Einstellungen",
         "data": {
@@ -1042,6 +1064,7 @@
           "energy_options": "Energieoptionen",
           "fixed": "Optionen für feste Werte",
           "group_custom": "Gruppeneinstellungen",
+          "group_history": "Gruppenverlauf ergänzen",
           "group_domain": "Gruppeneinstellungen",
           "group_subtract": "Gruppeneinstellungen",
           "group_tracked_untracked": "Gruppeneinstellungen",

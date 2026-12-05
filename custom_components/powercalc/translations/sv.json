@@ -27,6 +27,7 @@
       "history_no_data": "Det finns ingen användbar statistik för det här valet.",
       "history_not_cumulative": "Alla energimedlemmar måste vara kumulativa energisensorer (tillståndsklass total eller total_increasing).",
       "history_read_timeout": "Det tog för lång tid att läsa gruppens historik. Försök igen eller fortsätt utan att importera historiken.",
+      "history_read_failed": "Recorder kunde inte läsa gruppens historik. Försök igen eller fortsätt utan att importera historiken.",
       "history_save_failed": "Importplanen kunde inte sparas. Försök igen eller fortsätt utan att importera historiken.",
       "history_preview_updated": "Förhandsvisningen innehåller nu nyare statistik. Granska den och bekräfta igen."
     },
@@ -288,7 +289,8 @@
               "include_non_powercalc_sensors": "Ange huruvida icke-powercalc-sensorer ska inkluderas när områdesalternativet används",
               "force_calculate_group_energy": "Som standard summerar powercalc energisensorerna från medlemssensorerna. Växla detta alternativ för att tvinga fram en Riemann Sum-sensor",
               "group_energy_start_at_zero": "När den är aktiverad startar energisensorn vid noll när sensorn skapas. Annars kommer den att summera alla aktuella medlemsenergisensortillstånd",
-              "create_energy_sensor": "Om powercalc ska skapa en kWh sensor"
+              "create_energy_sensor": "Om powercalc ska skapa en kWh sensor",
+              "import_history": "Komplettera gruppens historik med tidigare statistik från gruppens medlemmar."
             }
           }
         },
@@ -610,7 +612,7 @@
       },
       "group_history_preview": {
         "title": "Granska energihistoriken",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nKällor med luckor: {gaps}",
+        "description": "**Energi att importera**\n{total}\n\n**Period**\n{start} – {end}\n\n**Källsensorer**\n\n{sources}\n\n**Källor med luckor**\n\n{gaps}",
         "data": {
           "import_history": "Importera energihistorik"
         }
@@ -737,9 +739,29 @@
       "linear_mandatory": "Du måste ange minst en av max_effekt eller kalibrera",
       "linear_min_higher_as_max": "Max effekt kan inte vara lägre än min effekt",
       "linear_unsupported_domain": "Entitetsdomän stöds inte i linjärläge. Måste vara en av följande: fläkt, ljus eller mediaplayer. Du kan dock använda kalibreringsalternativet",
-      "unknown": "Okänt fel inträffade, se loggen för mer information"
+      "unknown": "Okänt fel inträffade, se loggen för mer information",
+      "history_no_data": "Det finns ingen användbar statistik för det här valet.",
+      "history_not_cumulative": "Alla energimedlemmar måste vara kumulativa energisensorer (tillståndsklass total eller total_increasing).",
+      "history_read_timeout": "Det tog för lång tid att läsa gruppens historik. Försök igen eller fortsätt utan att importera historiken.",
+      "history_read_failed": "Recorder kunde inte läsa gruppens historik. Försök igen eller fortsätt utan att importera historiken.",
+      "history_save_failed": "Importplanen kunde inte sparas. Försök igen eller fortsätt utan att importera historiken.",
+      "history_no_existing_statistics": "Recorder har ännu ingen statistik för gruppen. Försök igen när data har registrerats.",
+      "history_group_changed": "Gruppen eller importstatusen har ändrats. Öppna gruppinställningarna igen och försök på nytt."
     },
     "step": {
+      "group_history": {
+        "title": "Energihistorik",
+        "data": {
+          "import_history": "Importera energihistorik"
+        }
+      },
+      "group_history_preview": {
+        "title": "Granska energihistoriken",
+        "description": "PowerCalc använder gruppens nuvarande medlemmar för den här perioden.\n\n**Energi att importera**\n{total}\n\n**Period**\n{start} – {end}\n\n**Källsensorer**\n\n{sources}\n\n**Källor med luckor**\n\n{gaps}",
+        "data": {
+          "import_history": "Importera energihistorik"
+        }
+      },
       "advanced_options": {
         "title": "Avancerade inställningar",
         "data": {
@@ -1042,6 +1064,7 @@
           "energy_options": "Energialternativ",
           "fixed": "Fasta alternativ",
           "group_custom": "Gruppalternativ",
+          "group_history": "Komplettera gruppens historik",
           "group_domain": "Gruppalternativ",
           "group_subtract": "Gruppalternativ",
           "group_tracked_untracked": "Gruppalternativ",

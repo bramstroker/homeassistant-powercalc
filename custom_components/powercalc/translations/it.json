@@ -27,6 +27,7 @@
       "history_no_data": "Non ci sono statistiche utilizzabili per questa selezione.",
       "history_not_cumulative": "Ogni membro energia deve essere un sensore di energia cumulativo (classe di stato total o total_increasing).",
       "history_read_timeout": "La lettura della cronologia del gruppo ha superato il tempo limite. Riprova o continua senza importare la cronologia.",
+      "history_read_failed": "Recorder non è riuscito a leggere la cronologia del gruppo. Riprova o continua senza importare la cronologia.",
       "history_save_failed": "Impossibile salvare il piano di importazione. Riprova o continua senza importare la cronologia.",
       "history_preview_updated": "L’anteprima ora include statistiche più recenti. Controllala e conferma di nuovo."
     },
@@ -288,7 +289,8 @@
               "include_non_powercalc_sensors": "Controllare se includere sensori non Powercalc quando si utilizza l'opzione area",
               "force_calculate_group_energy": "Per impostazione predefinita Powercalc somma i sensori di energia dei membri. Attiva questa opzione per forzare la creazione di un sensore Riemann Sum",
               "group_energy_start_at_zero": "Quando abilitata, il sensore di energia si avvia a zero quando il sensore viene creato. Altrimenti si sommerà a tutti gli altri stati attuali del sensore di energia raggruppati",
-              "create_energy_sensor": "Indica se powercalc deve creare un sensore kWh"
+              "create_energy_sensor": "Indica se powercalc deve creare un sensore kWh",
+              "import_history": "Completa la cronologia del gruppo con le statistiche precedenti dei suoi membri."
             }
           }
         },
@@ -610,7 +612,7 @@
       },
       "group_history_preview": {
         "title": "Controlla la cronologia dell’energia",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nFonti con dati mancanti: {gaps}",
+        "description": "**Energia da importare**\n{total}\n\n**Periodo**\n{start} – {end}\n\n**Sensori di origine**\n\n{sources}\n\n**Fonti con dati mancanti**\n\n{gaps}",
         "data": {
           "import_history": "Importa la cronologia dell’energia"
         }
@@ -737,9 +739,29 @@
       "linear_mandatory": "È necessario fornire almeno picco di massima potenza o calibrare",
       "linear_min_higher_as_max": "La potenza massima non può essere inferiore a quella minima",
       "linear_unsupported_domain": "Dominio entità non supportato per la modalità lineare. Deve essere uno appartenente a: ventilatore, luce o mediaplayer. Puoi comunque utilizzare l'opzione di calibrazione",
-      "unknown": "Si è verificato un errore sconosciuto, consultare i registri per ulteriori informazioni"
+      "unknown": "Si è verificato un errore sconosciuto, consultare i registri per ulteriori informazioni",
+      "history_no_data": "Non ci sono statistiche utilizzabili per questa selezione.",
+      "history_not_cumulative": "Ogni membro energia deve essere un sensore di energia cumulativo (classe di stato total o total_increasing).",
+      "history_read_timeout": "La lettura della cronologia del gruppo ha superato il tempo limite. Riprova o continua senza importare la cronologia.",
+      "history_read_failed": "Recorder non è riuscito a leggere la cronologia del gruppo. Riprova o continua senza importare la cronologia.",
+      "history_save_failed": "Impossibile salvare il piano di importazione. Riprova o continua senza importare la cronologia.",
+      "history_no_existing_statistics": "Recorder non ha ancora statistiche per questo gruppo. Riprova dopo che avrà registrato dei dati.",
+      "history_group_changed": "Il gruppo o lo stato della sua importazione è cambiato. Riapri le opzioni del gruppo e riprova."
     },
     "step": {
+      "group_history": {
+        "title": "Cronologia dell’energia",
+        "data": {
+          "import_history": "Importa la cronologia dell’energia"
+        }
+      },
+      "group_history_preview": {
+        "title": "Controlla la cronologia dell’energia",
+        "description": "PowerCalc usa i membri attuali del gruppo per questo periodo.\n\n**Energia da importare**\n{total}\n\n**Periodo**\n{start} – {end}\n\n**Sensori di origine**\n\n{sources}\n\n**Fonti con dati mancanti**\n\n{gaps}",
+        "data": {
+          "import_history": "Importa la cronologia dell’energia"
+        }
+      },
       "advanced_options": {
         "title": "Opzioni avanzate",
         "data": {
@@ -1042,6 +1064,7 @@
           "energy_options": "Opzioni energetiche",
           "fixed": "Opzioni fisse",
           "group_custom": "Opzioni del gruppo",
+          "group_history": "Completa la cronologia del gruppo",
           "group_domain": "Opzioni del gruppo",
           "group_subtract": "Opzioni del gruppo",
           "group_tracked_untracked": "Opzioni del gruppo",

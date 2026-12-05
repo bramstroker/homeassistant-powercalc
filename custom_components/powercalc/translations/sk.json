@@ -27,6 +27,7 @@
       "history_no_data": "Pre tento výber nie sú dostupné použiteľné štatistiky.",
       "history_not_cumulative": "Každý energetický člen musí byť kumulatívny energetický senzor (trieda stavu total alebo total_increasing).",
       "history_read_timeout": "Časový limit na načítanie histórie skupiny vypršal. Skúste to znova alebo pokračujte bez importu histórie.",
+      "history_read_failed": "Recorder nedokázal načítať históriu skupiny. Skúste to znova alebo pokračujte bez importu histórie.",
       "history_save_failed": "Plán importu sa nepodarilo uložiť. Skúste to znova alebo pokračujte bez importu histórie.",
       "history_preview_updated": "Ukážka teraz obsahuje novšie štatistiky. Skontrolujte ju a znova potvrďte."
     },
@@ -288,7 +289,8 @@
               "include_non_powercalc_sensors": "Ovládajte, či sa majú pri použití možnosti oblasti zahrnúť snímače bez powercalc",
               "force_calculate_group_energy": "V predvolenom nastavení powercalc sčítava energetické senzory z členských senzorov. Prepnutím tejto možnosti vynútite vytvorenie snímača Riemann Sum",
               "group_energy_start_at_zero": "Keď je aktivovaný, senzor energie sa po vytvorení senzora spustí na nule. V opačnom prípade spočíta všetky aktuálne stavy snímača energie člena",
-              "create_energy_sensor": "Či potrebuje powercalc vytvoriť kWh snímač"
+              "create_energy_sensor": "Či potrebuje powercalc vytvoriť kWh snímač",
+              "import_history": "Doplňte históriu skupiny pomocou starších štatistík jej členov."
             }
           }
         },
@@ -610,7 +612,7 @@
       },
       "group_history_preview": {
         "title": "Skontrolovať históriu energie",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nZdroje s medzerami: {gaps}",
+        "description": "**Energia na import**\n{total}\n\n**Obdobie**\n{start} – {end}\n\n**Zdrojové senzory**\n\n{sources}\n\n**Zdroje s medzerami**\n\n{gaps}",
         "data": {
           "import_history": "Importovať históriu energie"
         }
@@ -737,9 +739,29 @@
       "linear_mandatory": "Musíte dodať aspoň jeden z max_power alebo calibrate",
       "linear_min_higher_as_max": "Maximálny výkon nemôže byť nižší ako minimálny výkon",
       "linear_unsupported_domain": "Doména entity nie je podporovaná pre lineárny režim. Musí to byť jeden z: ventilátor, svetlo alebo prehrávač médií. Môžete však použiť možnosť kalibrácie",
-      "unknown": "Vyskytla sa neznáma chyba. Ďalšie informácie nájdete v protokoloch"
+      "unknown": "Vyskytla sa neznáma chyba. Ďalšie informácie nájdete v protokoloch",
+      "history_no_data": "Pre tento výber nie sú dostupné použiteľné štatistiky.",
+      "history_not_cumulative": "Každý energetický člen musí byť kumulatívny energetický senzor (trieda stavu total alebo total_increasing).",
+      "history_read_timeout": "Časový limit na načítanie histórie skupiny vypršal. Skúste to znova alebo pokračujte bez importu histórie.",
+      "history_read_failed": "Recorder nedokázal načítať históriu skupiny. Skúste to znova alebo pokračujte bez importu histórie.",
+      "history_save_failed": "Plán importu sa nepodarilo uložiť. Skúste to znova alebo pokračujte bez importu histórie.",
+      "history_no_existing_statistics": "Recorder zatiaľ nemá štatistiky pre túto skupinu. Skúste to znova po zaznamenaní údajov.",
+      "history_group_changed": "Skupina alebo stav jej importu sa zmenili. Znova otvorte možnosti skupiny a skúste to znova."
     },
     "step": {
+      "group_history": {
+        "title": "História energie",
+        "data": {
+          "import_history": "Importovať históriu energie"
+        }
+      },
+      "group_history_preview": {
+        "title": "Skontrolovať históriu energie",
+        "description": "Pre toto obdobie PowerCalc použije aktuálnych členov skupiny.\n\n**Energia na import**\n{total}\n\n**Obdobie**\n{start} – {end}\n\n**Zdrojové senzory**\n\n{sources}\n\n**Zdroje s medzerami**\n\n{gaps}",
+        "data": {
+          "import_history": "Importovať históriu energie"
+        }
+      },
       "advanced_options": {
         "title": "Pokročilé možnosti",
         "data": {
@@ -1042,6 +1064,7 @@
           "energy_options": "Vlastnosti energie",
           "fixed": "Pevné možnosti",
           "group_custom": "Možnosti skupiny",
+          "group_history": "Doplniť históriu skupiny",
           "group_domain": "Možnosti skupiny",
           "group_subtract": "Možnosti skupiny",
           "group_tracked_untracked": "Možnosti skupiny",

@@ -27,6 +27,7 @@
       "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar.",
       "history_not_cumulative": "Elk energielid moet een cumulatieve energiesensor zijn (statusklasse total of total_increasing).",
       "history_read_timeout": "Het lezen van de groepsgeschiedenis duurde te lang. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_read_failed": "Recorder kon de geschiedenis van de groep niet lezen. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
       "history_save_failed": "Het importplan kon niet worden opgeslagen. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
       "history_preview_updated": "Het voorbeeld bevat nu recentere statistieken. Bekijk het en bevestig opnieuw."
     },
@@ -288,7 +289,8 @@
               "include_non_powercalc_sensors": "Bepaal of je niet-powercalc sensoren wilt opnemen bij gebruik van de ruimte optie",
               "force_calculate_group_energy": "Standaard worden de energiesensoren van de individuele sensoren opgeteld. Schakel deze optie in om een Riemann Sum sensor te forceren",
               "group_energy_start_at_zero": "Wanneer ingeschakeld, start de energiesensor bij nul wanneer deze is aangemaakt. Anders worden alle huidige onderliggende energiesensorwaarden opgeteld",
-              "create_energy_sensor": "Laat Powercalc een kWh meter aanmaken"
+              "create_energy_sensor": "Laat Powercalc een kWh meter aanmaken",
+              "import_history": "Vul de historie van de groep aan met eerdere statistieken van de groepsleden."
             }
           }
         },
@@ -610,7 +612,7 @@
       },
       "group_history_preview": {
         "title": "Energiehistorie controleren",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nBronnen met gaten: {gaps}",
+        "description": "**Te importeren energie**\n{total}\n\n**Periode**\n{start} – {end}\n\n**Bronsensoren**\n\n{sources}\n\n**Sensoren met ontbrekende gegevens**\n\n{gaps}",
         "data": {
           "import_history": "Energiehistorie importeren"
         }
@@ -737,9 +739,29 @@
       "linear_mandatory": "Je moet mimimaal max vermogen of kalibratie waardes instellen",
       "linear_min_higher_as_max": "Maximale vermogen kan niet lager zijn dan mimimale vermogen",
       "linear_unsupported_domain": "Entity domein is niet ondersteund. Moet een van de volgende zijn: fan, light of mediaplayer. Je kan de calibratie optie gebruiken",
-      "unknown": "Onbekende fout opgetreden, bekijk de logs voor uitgebreide informatie"
+      "unknown": "Onbekende fout opgetreden, bekijk de logs voor uitgebreide informatie",
+      "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar.",
+      "history_not_cumulative": "Elk energielid moet een cumulatieve energiesensor zijn (statusklasse total of total_increasing).",
+      "history_read_timeout": "Het lezen van de groepsgeschiedenis duurde te lang. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_read_failed": "Recorder kon de geschiedenis van de groep niet lezen. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_save_failed": "Het importplan kon niet worden opgeslagen. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_no_existing_statistics": "Recorder heeft nog geen statistieken voor deze groep. Probeer het opnieuw zodra er gegevens zijn vastgelegd.",
+      "history_group_changed": "De groep of de importstatus is gewijzigd. Open de groepsopties opnieuw en probeer het nog eens."
     },
     "step": {
+      "group_history": {
+        "title": "Energiehistorie",
+        "data": {
+          "import_history": "Energiehistorie importeren"
+        }
+      },
+      "group_history_preview": {
+        "title": "Energiehistorie controleren",
+        "description": "PowerCalc gebruikt de huidige groepsleden voor deze periode.\n\n**Te importeren energie**\n{total}\n\n**Periode**\n{start} – {end}\n\n**Bronsensoren**\n\n{sources}\n\n**Sensoren met ontbrekende gegevens**\n\n{gaps}",
+        "data": {
+          "import_history": "Energiehistorie importeren"
+        }
+      },
       "advanced_options": {
         "title": "Geavanceerde opties",
         "data": {
@@ -1042,6 +1064,7 @@
           "energy_options": "Energie opties",
           "fixed": "Vaste instellingen",
           "group_custom": "Groep opties",
+          "group_history": "Groepshistorie aanvullen",
           "group_domain": "Groep opties",
           "group_subtract": "Groep opties",
           "group_tracked_untracked": "Groep opties",

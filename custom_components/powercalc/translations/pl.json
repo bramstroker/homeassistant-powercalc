@@ -27,6 +27,7 @@
       "history_no_data": "Brak użytecznych statystyk dla tego wyboru.",
       "history_not_cumulative": "Każdy element energii musi być skumulowanym czujnikiem energii (klasa stanu total lub total_increasing).",
       "history_read_timeout": "Upłynął limit czasu odczytu historii grupy. Spróbuj ponownie lub kontynuuj bez importowania historii.",
+      "history_read_failed": "Recorder nie mógł odczytać historii grupy. Spróbuj ponownie lub kontynuuj bez importowania historii.",
       "history_save_failed": "Nie udało się zapisać planu importu. Spróbuj ponownie lub kontynuuj bez importowania historii.",
       "history_preview_updated": "Podgląd zawiera teraz nowsze statystyki. Sprawdź go i potwierdź ponownie."
     },
@@ -288,7 +289,8 @@
               "include_non_powercalc_sensors": "Zdecyduj, czy dołączyć czujniki nie-Powercalc podczas korzystania z opcji obszaru",
               "force_calculate_group_energy": "Domyślnie sensory energi Powercalc sumuje z sensorów członków. Przełącz tę opcję, aby wymusić stworzenie sensora Suma Riemanna",
               "group_energy_start_at_zero": "Gdy włączone, sensor energii zacznie się od zera przy utworzeniu tego sensora. W przeciwnym razie zsumowane będą wszystkie aktualne stany sensorów energii",
-              "create_energy_sensor": "Czy Powercalc musi utworzyć czujnik kWh"
+              "create_energy_sensor": "Czy Powercalc musi utworzyć czujnik kWh",
+              "import_history": "Uzupełnij historię grupy wcześniejszymi statystykami jej członków."
             }
           }
         },
@@ -610,7 +612,7 @@
       },
       "group_history_preview": {
         "title": "Sprawdź historię energii",
-        "description": "{sources}\n\n{start} – {end}\n\n{total}\n\nŹródła z lukami: {gaps}",
+        "description": "**Energia do zaimportowania**\n{total}\n\n**Okres**\n{start} – {end}\n\n**Czujniki źródłowe**\n\n{sources}\n\n**Źródła z lukami**\n\n{gaps}",
         "data": {
           "import_history": "Importuj historię energii"
         }
@@ -737,9 +739,29 @@
       "linear_mandatory": "Musisz dostarczyć co najmniej jedno z: Maksymalna moc lub Kalibracja",
       "linear_min_higher_as_max": "Maksymalna moc nie może być mniejsza niż Minimalna moc",
       "linear_unsupported_domain": "Domena encji nie jest obsługiwana w trybie liniowym. Musi być jedną z: 'fan', 'light' lub 'mediaplayer'. Możesz jednak użyć opcji kalibracji",
-      "unknown": "Wystąpił nieznany błąd, sprawdź logi, aby uzyskać dodatkowe informacje"
+      "unknown": "Wystąpił nieznany błąd, sprawdź logi, aby uzyskać dodatkowe informacje",
+      "history_no_data": "Brak użytecznych statystyk dla tego wyboru.",
+      "history_not_cumulative": "Każdy element energii musi być skumulowanym czujnikiem energii (klasa stanu total lub total_increasing).",
+      "history_read_timeout": "Upłynął limit czasu odczytu historii grupy. Spróbuj ponownie lub kontynuuj bez importowania historii.",
+      "history_read_failed": "Recorder nie mógł odczytać historii grupy. Spróbuj ponownie lub kontynuuj bez importowania historii.",
+      "history_save_failed": "Nie udało się zapisać planu importu. Spróbuj ponownie lub kontynuuj bez importowania historii.",
+      "history_no_existing_statistics": "Recorder nie ma jeszcze statystyk dla tej grupy. Spróbuj ponownie po zarejestrowaniu danych.",
+      "history_group_changed": "Grupa lub stan jej importu uległy zmianie. Otwórz ponownie opcje grupy i spróbuj jeszcze raz."
     },
     "step": {
+      "group_history": {
+        "title": "Historia energii",
+        "data": {
+          "import_history": "Importuj historię energii"
+        }
+      },
+      "group_history_preview": {
+        "title": "Sprawdź historię energii",
+        "description": "PowerCalc używa obecnych członków grupy dla tego okresu.\n\n**Energia do zaimportowania**\n{total}\n\n**Okres**\n{start} – {end}\n\n**Czujniki źródłowe**\n\n{sources}\n\n**Źródła z lukami**\n\n{gaps}",
+        "data": {
+          "import_history": "Importuj historię energii"
+        }
+      },
       "advanced_options": {
         "title": "Opcje zaawansowane",
         "data": {
@@ -1042,6 +1064,7 @@
           "energy_options": "Opcje energetyczne",
           "fixed": "Opcje stałe",
           "group_custom": "Opcje grupy",
+          "group_history": "Uzupełnij historię grupy",
           "group_domain": "Opcje grupy",
           "group_subtract": "Opcje grupy",
           "group_tracked_untracked": "Opcje grupy",

@@ -459,10 +459,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await async_fix_legacy_profile_config_entry(hass, entry)
     _async_handle_composite_device_issue(hass, entry)
-    if (import_id := entry.data.get(CONF_GROUP_HISTORY_IMPORT_ID)) and not history.is_recorder_loaded(hass):
-        entry.async_create_background_task(
-            hass, history.async_remove_history(hass, import_id), "Remove group history plan without Recorder"
-        )
     await hass.config_entries.async_forward_entry_setups(entry, [Platform.SENSOR, Platform.SELECT])
 
     entry.async_on_unload(entry.add_update_listener(async_update_entry))
