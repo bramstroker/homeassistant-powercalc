@@ -21,6 +21,8 @@ def create_energy_related_sensors(
     utility_meter_config: ConfigType | None = None,
     cost_name: str | None = None,
     follow_device_name: bool = False,
+    *,
+    pending_utility_meter_ids: set[str] | None = None,
 ) -> list[Entity]:
     """Create optional utility meters and cost sensor for an energy sensor.
 
@@ -37,6 +39,7 @@ def create_energy_related_sensors(
         config_entry,
         device_entry=device_entry,
         follow_device_name=follow_device_name,
+        pending_utility_meter_ids=pending_utility_meter_ids,
     )
     entities.extend(utility_meters)
 
