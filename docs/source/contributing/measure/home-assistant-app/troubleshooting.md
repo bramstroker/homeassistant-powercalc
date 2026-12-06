@@ -8,6 +8,17 @@ Confirm that the entity is available in Home Assistant and belongs to the requir
 
 Watch the sensor in Home Assistant Developer Tools while changing the load. The source should expose at least one decimal place and publish a new reading every two seconds or faster where possible. Increase the source integration's update rate or use a faster meter before starting the full measurement.
 
+If you selected "Home Assistant sensor" as the power meter, the check
+"Checking low-load light settings…" can show a warning about the update
+frequency. The measurement itself may then abort with the message
+"Power measurement is outdated and nudging is disabled (max_nudges=0)".
+
+This means the sensor in Home Assistant is not updated often enough for
+the measurement. Select the manufacturer's device API of your power meter
+instead of "Home Assistant sensor". This option is available for several
+devices and was tested with the TP-Link Kasa HS110 and the Shelly PM Mini
+Gen3.
+
 ## Dummy-load calibration is unavailable or unstable
 
 Confirm that the configured meter provides voltage readings. Home Assistant voltage sensors must report `V`; a Shelly, Kasa, or Tapo plug must expose voltage through its device API. The synthetic test meter does not support calibration.
