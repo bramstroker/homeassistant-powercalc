@@ -1,0 +1,36 @@
+{
+  "authors": [
+    {
+      "github": "Dr-Seltsam",
+      "name": "Dr-Seltsam"
+    }
+  ],
+  "calculation_strategy": "lut",
+  "created_at": "2026-12-06T19:09:01Z",
+  "device_specs": {
+    "connectivity": [
+      "zigbee"
+    ],
+    "form_factor": "spot",
+    "lumens": 550,
+    "rated_power": 6
+  },
+  "device_type": "light",
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure",
+  "measure_device": "TP-Link Kasa HS110",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "NUM_LIGHTS": 1,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "6W RGB+CCT LED Garden Spot (IP66)",
+  "standby_power": 0.3,
+  "voltage_range": {
+    "max": 237.79,
+    "min": 236.64
+  }
+}
