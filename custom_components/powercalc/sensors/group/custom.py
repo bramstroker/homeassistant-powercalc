@@ -564,6 +564,8 @@ class GroupedSensor(BaseEntity, SensorEntity):
         """
         if self._history_importer:
             await self._history_importer.async_stop()
+            # on_start may still be running; without an importer it cannot start one after removal.
+            self._history_importer = None
         if self._sensor_config.get(CONF_HIDE_MEMBERS) is True:
             self._async_hide_members(False)
 

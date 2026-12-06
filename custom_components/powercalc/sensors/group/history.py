@@ -6,13 +6,13 @@ from collections.abc import Callable, Iterable, Mapping
 from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 import logging
 from math import isclose
 from typing import Any, Literal, NotRequired, TypedDict, override
 
-from homeassistant.components.recorder import Recorder, get_instance, statistics
+from homeassistant.components.recorder import Recorder, get_instance, is_entity_recorded, statistics
 from homeassistant.components.recorder.db_schema import Statistics, StatisticsShortTerm
 from homeassistant.components.recorder.models import StatisticData, StatisticMeanType, StatisticMetaData
 from homeassistant.components.recorder.tasks import RecorderTask, SynchronizeTask
@@ -29,13 +29,19 @@ from homeassistant.util.unit_conversion import EnergyConverter, PowerConverter
 from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
 
-from custom_components.powercalc.const import CONF_GROUP_HISTORY_IMPORT_ID, DOMAIN, UNAVAILABLE_STATES
+from custom_components.powercalc.const import (
+    CONF_GROUP_HISTORY_BACKFILLED,
+    CONF_GROUP_HISTORY_IMPORT_ID,
+    DOMAIN,
+    UNAVAILABLE_STATES,
+)
 from custom_components.powercalc.unit import convert_to_decimal, parse_decimal
 
 _LOGGER = logging.getLogger(__name__)
 
 HOUR = timedelta(hours=1)
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+STATISTICS_TABLES: list[type[Statistics | StatisticsShortTerm]] = [Statistics, StatisticsShortTerm]
 PLAN_ENERGY_UNIT = UnitOfEnergy.KILO_WATT_HOUR
 PLAN_POWER_UNIT = UnitOfPower.WATT
 RECORDER_TIMEOUT = 60
@@ -45,6 +51,8 @@ IMPORT_RETRY_DELAYS = [30, 60, 120, 300, 600]
 STATISTICS_COMPILE_GRACE = timedelta(minutes=10)
 # Recorder compiles live statistics every 5 minutes; poll less often after a day.
 MAX_LIVE_STATISTICS_WAITS = 288
+# Stop waiting for the first live sample after a week, so an unrecorded group does not keep the plan forever.
+LIVE_STATISTICS_TIMEOUT = timedelta(days=7)
 
 
 class HistoryKind(StrEnum):
@@ -222,7 +230,7 @@ def _read_target_starts(instance: Recorder, targets: dict[HistoryKind, str]) -> 
             metadata_id, info = metadata[statistic_id]
             if not _is_backfill_target(kind, info):
                 continue
-            for table in (Statistics, StatisticsShortTerm):
+            for table in STATISTICS_TABLES:
                 first = session.scalar(
                     select(table.start_ts).where(table.metadata_id == metadata_id).order_by(table.start_ts).limit(1)
                 )
@@ -346,43 +354,38 @@ def _add_energy_changes(
 async def _async_read_power_history(
     instance: Recorder, plan: HistoryPlan, members: set[str], units: dict[str, str]
 ) -> None:
-    """Sum hourly means where every member with statistics contributed a value."""
+    """Sum the hourly means of the members that recorded each hour, and report members missing any hour as gaps."""
     totals: defaultdict[datetime, Decimal] = defaultdict(Decimal)
-    counts: defaultdict[datetime, int] = defaultdict(int)
-    recorded_members = 0
+    recorded_hours: dict[str, int] = {}
     for source in sorted(members):
         unit = units.get(source)
         rows = await _async_read_source(instance, source, plan.cutoff, unit, HistoryKind.POWER)
-        first_hour, hours = await instance.hass.async_add_executor_job(_add_power_means, totals, counts, rows, unit)
-        if first_hour is None:
+        hours = await instance.hass.async_add_executor_job(_add_power_means, totals, rows, unit)
+        if hours == 0:
             plan.gaps.add(source)
-            continue
-        recorded_members += 1
-        expected = (plan.cutoff - first_hour) // HOUR
-        if hours != expected:
+        else:
+            recorded_hours[source] = hours
+    if not totals:
+        return
+
+    plan.power_points.update(totals)
+    # A member that started later, stopped early or skipped hours is left out of those hours.
+    expected_hours = (plan.cutoff - min(totals)) // HOUR
+    for source, hours in recorded_hours.items():
+        if hours != expected_hours:
             plan.gaps.add(source)
-    plan.power_points.update({hour: total for hour, total in totals.items() if counts[hour] == recorded_members})
 
 
-def _add_power_means(
-    totals: defaultdict[datetime, Decimal],
-    counts: defaultdict[datetime, int],
-    rows: SourceRows,
-    unit: str | None,
-) -> tuple[datetime | None, int]:
-    first_hour = None
+def _add_power_means(totals: defaultdict[datetime, Decimal], rows: SourceRows, unit: str | None) -> int:
+    """Add each hour's mean to the totals and return how many hours had one."""
     hours = 0
     for row in rows:
         mean = _convert(row.get("mean"), unit, PLAN_POWER_UNIT)
         if mean is None:
             continue
-        hour = dt_util.utc_from_timestamp(row["start"])
-        if first_hour is None:
-            first_hour = hour
-        totals[hour] += mean
-        counts[hour] += 1
+        totals[dt_util.utc_from_timestamp(row["start"])] += mean
         hours += 1
-    return first_hour, hours
+    return hours
 
 
 def _convert(value: object, source_unit: str | None, unit: str) -> Decimal | None:
@@ -482,8 +485,18 @@ def _get_earliest_live_sample(data: HistoryData) -> datetime:
 
 def _has_previous_short_term_statistics(hass: HomeAssistant, statistic_id: str, data: HistoryData) -> bool:
     """Detect an earlier sensor that has recorded samples but no hourly statistics yet."""
-    confirmed_at = _get_earliest_live_sample(data)
-    return bool(statistics.statistics_during_period(hass, EPOCH, confirmed_at, {statistic_id}, "5minute", {}, set()))
+    earliest_live_sample = _get_earliest_live_sample(data).timestamp()
+    with session_scope(hass=hass, read_only=True) as session:
+        metadata = statistics.get_metadata_with_session(get_instance(hass), session, statistic_ids={statistic_id})
+        if statistic_id not in metadata:
+            return False
+        metadata_id, _ = metadata[statistic_id]
+        earlier_sample = session.scalar(
+            select(StatisticsShortTerm.id)
+            .where(StatisticsShortTerm.metadata_id == metadata_id, StatisticsShortTerm.start_ts < earliest_live_sample)
+            .limit(1)
+        )
+    return earlier_sample is not None
 
 
 async def _async_wait_for_recorder(instance: Recorder) -> None:
@@ -530,30 +543,30 @@ def _read_live_energy_offset(
     hass: HomeAssistant, statistic_id: str, earliest_live_sample: datetime, sum_offset: Decimal
 ) -> float | None:
     """Anchor the correction to the first live sample before later calibrations or resets."""
-    stored = statistics.get_metadata(hass, statistic_ids={statistic_id}).get(statistic_id)
-    if stored is None:
+    with session_scope(hass=hass, read_only=True) as session:
+        metadata = statistics.get_metadata_with_session(get_instance(hass), session, statistic_ids={statistic_id})
+        if statistic_id not in metadata:
+            return None
+        metadata_id, info = metadata[statistic_id]
+        sample = session.execute(
+            select(StatisticsShortTerm.state, StatisticsShortTerm.sum)
+            .where(
+                StatisticsShortTerm.metadata_id == metadata_id,
+                StatisticsShortTerm.start_ts >= earliest_live_sample.timestamp(),
+                StatisticsShortTerm.state.is_not(None),
+                StatisticsShortTerm.sum.is_not(None),
+            )
+            .order_by(StatisticsShortTerm.start_ts)
+            .limit(1)
+        ).first()
+    if sample is None:
         return None
-    _, metadata = stored
-    unit = metadata["unit_of_measurement"]
+    # Short-term rows are stored in the statistic's own unit.
+    unit = info["unit_of_measurement"]
     assert unit is not None
-    snapshot = statistics.statistics_during_period(
-        hass,
-        earliest_live_sample,
-        None,
-        {statistic_id},
-        "5minute",
-        {EnergyConverter.UNIT_CLASS: unit},
-        {"state", "sum"},
-    )
-    rows = snapshot.get(statistic_id, [])
-    if not rows:
-        return None
-    state, total = rows[0].get("state"), rows[0].get("sum")
-    if state is None or total is None:
-        return None
     offset = convert_to_decimal(sum_offset, PLAN_ENERGY_UNIT, unit)
     assert offset is not None
-    return state + float(offset) - total
+    return float(sample.state) + float(offset) - float(sample.sum)
 
 
 @dataclass(slots=True)
@@ -579,10 +592,10 @@ def _is_imported(stored: list[statistics.StatisticsRow], planned: StatisticsImpo
     """Whether the stored hours are exactly the planned ones."""
     field: Literal["mean", "sum"] = "sum" if kind == HistoryKind.ENERGY else "mean"
     stored_values = {row["start"]: row.get(field) for row in stored}
-    return _matches_imported_values(stored_values, planned, field)
+    return _has_imported_values(stored_values, planned, field)
 
 
-def _matches_imported_values(
+def _has_imported_values(
     stored_values: Mapping[float, float | None], planned: StatisticsImport, field: Literal["mean", "sum"]
 ) -> bool:
     if len(stored_values) != len(planned.rows):
@@ -595,6 +608,22 @@ def _matches_imported_values(
     return True
 
 
+def _is_valid_plan(data: HistoryData) -> bool:
+    """Check that a stored plan can be parsed, so a damaged file is discarded instead of failing every retry."""
+    try:
+        datetime.fromisoformat(data["cutoff"])
+        if "confirmed_at" in data:
+            datetime.fromisoformat(data["confirmed_at"])
+        for hour in data["points"]:
+            datetime.fromisoformat(hour)
+        numbers = [*data["points"].values(), *data["readings"].values()]
+        if "live_sum_offset" in data:
+            numbers.append(data["live_sum_offset"])
+        return bool(data["points"]) and all(Decimal(number).is_finite() for number in numbers)
+    except AttributeError, InvalidOperation, KeyError, TypeError, ValueError:
+        return False
+
+
 def _build_import(statistic_id: str, kind: HistoryKind, unit: str, data: HistoryData) -> StatisticsImport:
     points = {datetime.fromisoformat(hour): Decimal(value) for hour, value in data["points"].items()}
     if kind == HistoryKind.ENERGY:
@@ -605,7 +634,11 @@ def _build_import(statistic_id: str, kind: HistoryKind, unit: str, data: History
 def _build_energy_import(
     statistic_id: str, unit: str, points: dict[datetime, Decimal], sum_offset: Decimal
 ) -> StatisticsImport:
-    """Keep the cumulative sum and express historical readings in the live sensor's scale."""
+    """Keep the cumulative sum and express historical readings in the live sensor's scale.
+
+    Readings before a group that starts at zero are negative, but they stay continuous with its live readings,
+    which a parent group importing this group's history relies on.
+    """
     metadata: StatisticMetaData = {
         "statistic_id": statistic_id,
         "source": "recorder",
@@ -668,7 +701,7 @@ class BackfillStatisticsTask(RecorderTask):
         error = None
         try:
             self._write(instance)
-        except (HomeAssistantError, OSError, RuntimeError, SQLAlchemyError) as err:
+        except Exception as err:  # noqa: BLE001 - the importer waits on the result, so it must hear about every failure
             error = err
         instance.hass.loop.call_soon_threadsafe(self._finish, error)
 
@@ -706,9 +739,7 @@ class BackfillStatisticsTask(RecorderTask):
             if stored:
                 # The insert and shift commit together. Matching hours mean a previous attempt committed.
                 field: Literal["sum", "mean"] = "sum" if is_energy else "mean"
-                if _matches_imported_values(
-                    {start: value for start, value in stored if start is not None}, planned, field
-                ):
+                if _has_imported_values({start: value for start, value in stored if start is not None}, planned, field):
                     return
                 raise HistoryConflictError(f"{self.statistic_id} already has hourly statistics in the backfill period")
             earlier_sample = session.scalar(
@@ -722,7 +753,7 @@ class BackfillStatisticsTask(RecorderTask):
             if is_energy:
                 adjustment = convert_to_decimal(total, PLAN_ENERGY_UNIT, unit)
                 assert adjustment is not None
-                for table in (Statistics, StatisticsShortTerm):
+                for table in STATISTICS_TABLES:
                     session.execute(
                         update(table)
                         .where(table.metadata_id == metadata_id, table.start_ts >= cutoff)
@@ -778,10 +809,20 @@ class HistoryImporter:
             await self._async_apply_history(statistic_id, unit)
         except (HomeAssistantError, OSError, RuntimeError, SQLAlchemyError) as err:
             self._schedule_retry(statistic_id, unit, err)
+        except Exception:
+            # Retrying cannot fix an unexpected error. The plan stays, so the next start tries again.
+            _LOGGER.exception(
+                "Stopped the %s history import for %s after an unexpected error", self._kind, statistic_id
+            )
 
     async def _async_apply_history(self, statistic_id: str, unit: str) -> None:
         data = await self._store.async_load()
         if data is None:
+            await self._async_clear_finished_import()
+            return
+        if not _is_valid_plan(data):
+            _LOGGER.error("Discarded the %s history plan for %s because it could not be read", self._kind, statistic_id)
+            await self._store.async_remove()
             await self._async_clear_finished_import()
             return
         if not is_recorder_loaded(self._hass):
@@ -830,11 +871,25 @@ class HistoryImporter:
         if self._entry.data.get(CONF_GROUP_HISTORY_IMPORT_ID) == self._import_id:
             data = dict(self._entry.data)
             del data[CONF_GROUP_HISTORY_IMPORT_ID]
+            # The group now has history before its first live hour, so a backfill would find nothing to add.
+            data[CONF_GROUP_HISTORY_BACKFILLED] = True
             self._hass.config_entries.async_update_entry(self._entry, data=data)
 
     async def _async_finish_energy_import(self, statistic_id: str, unit: str, data: HistoryData) -> bool:
         """Complete the import once Recorder can join the live sums to the historical ones."""
         if await _async_align_live_energy(self._hass, statistic_id, data, Decimal(data["live_sum_offset"])):
+            return True
+        if not is_entity_recorded(self._hass, statistic_id):
+            _LOGGER.warning(
+                "Recorder excludes %s, so its live energy statistics cannot continue the history", statistic_id
+            )
+            return True
+        if dt_util.utcnow() - _get_earliest_live_sample(data) > LIVE_STATISTICS_TIMEOUT:
+            _LOGGER.warning(
+                "Recorder compiled no live statistics for %s within %s, so they cannot continue the history",
+                statistic_id,
+                LIVE_STATISTICS_TIMEOUT,
+            )
             return True
         if self._live_statistics_waits < MAX_LIVE_STATISTICS_WAITS:
             self._live_statistics_waits += 1
