@@ -1673,8 +1673,8 @@ async def test_damaged_plan_is_discarded_instead_of_retried(
         plan = await store.async_load()
         assert plan is not None
         await store.async_save({**plan, **damage})
-        clock.tick(timedelta(seconds=31))
-        async_fire_time_changed(hass, dt_util.utcnow())
+        # A new setup reads the stored file, as it would after a restart.
+        assert await hass.config_entries.async_reload(entry.entry_id)
         await _wait_for_import(hass)
 
         assert "Discarded the energy history plan" in caplog.text
