@@ -34,7 +34,7 @@
   "measure_method": "manual",
   "measure_device": "Shelly Plus Plug US",
   "measure_device_firmware": "1.7.6",
-  "measure_description": "Measured at the mains (120 V) with the amplifier driving passive in-ceiling speakers of unknown make and impedance; the power drawn at a given volume depends on the speakers connected. Volume curve: Powercalc's pink noise file played through the Home Assistant media player, each step read every 2 seconds for 20 seconds, done by hand one step at a time instead of with the measure script. Standby is the mean of 42 hours idle. The 0 point is the amplifier awake and silent. For a minute or two after playback stops it stays awake at about 9.5 W before dropping back towards standby.",
+  "measure_description": "Measured at the mains (120 V) with the amplifier driving passive in-ceiling speakers of unknown make, assumed to be 4 ohm (not verified); the power drawn at a given volume depends on the speakers connected. Volume curve: Powercalc's pink noise file played through the Home Assistant media player, each step read every 2 seconds for 20 seconds, done by hand one step at a time instead of with the measure script. Standby is the mean of 42 hours idle. The 0 point is the amplifier awake and silent. For a minute or two after playback stops it stays awake at about 9.5 W before dropping back towards standby.",
   "mains_voltage": 120,
   "created_at": "2026-12-06T00:00:00Z",
   "product_url": "https://www.wiimhome.com/wiimamp/overview",
