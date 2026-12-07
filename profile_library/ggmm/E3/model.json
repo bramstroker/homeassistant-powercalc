@@ -9,7 +9,10 @@
   "calculation_strategy": "linear",
   "created_at": "2026-12-07T15:51:44Z",
   "device_specs": {
-    "connectivity": ["wifi", "bluetooth"],
+    "connectivity": [
+      "wifi",
+      "bluetooth"
+    ],
     "form_factor": "speaker"
   },
   "device_type": "smart_speaker",
