@@ -1,0 +1,30 @@
+{
+  "name": "Matter Smart Plug Mini",
+  "device_type": "smart_switch",
+  "calculation_strategy": "fixed",
+  "measure_method": "manual",
+  "measure_device": "IKEA INSPELNING smart plug",
+  "measure_description": "UK (BS 1363) variant, Matter over Wi-Fi, firmware 9.3.26, measured on 230 V UK mains. Each figure is the difference between two readings on the same INSPELNING: with the Meross plugged into it, and with nothing plugged in. Taking the difference cancels the INSPELNING's own fixed offset, which matters at this level because one of the INSPELNINGs used reads ~0.2 W high on absolute readings. The same method gave identical results (1.75 W) for one lamp measured through two different INSPELNINGs. The plug has an energy monitor in the Meross app, but its Matter firmware exposes no power or energy sensors to Home Assistant, so only_self_usage is not set: the user still needs to enter the connected load.",
+  "mains_voltage": 230,
+  "standby_power": 0.6,
+  "standby_power_on": 1.05,
+  "aliases": [
+    "40963"
+  ],
+  "device_specs": {
+    "form_factor": "plug",
+    "power_monitoring": true,
+    "connectivity": [
+      "wifi",
+      "matter"
+    ]
+  },
+  "product_url": "https://www.meross.com/en-gc/smart-plug/matter-smart-plug/164",
+  "created_at": "2026-12-07T21:04:30Z",
+  "authors": [
+    {
+      "name": "Tom Moses",
+      "github": "tomhmoses"
+    }
+  ]
+}
