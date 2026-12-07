@@ -1,0 +1,7 @@
+{
+  "name": "WLAN + Bluetooth, display 0 %",
+  "standby_power": 1.022,
+  "multi_switch_config": {
+    "power": 0.503
+  }
+}
