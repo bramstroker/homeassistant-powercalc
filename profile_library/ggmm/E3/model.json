@@ -1,0 +1,44 @@
+{
+  "authors": [
+    {
+      "github": "Dr-Seltsam",
+      "name": "Dr-Seltsam"
+    }
+  ],
+  "calculation_enabled_condition": "{{ is_state('[[entity]]', 'playing') }}",
+  "calculation_strategy": "linear",
+  "created_at": "2026-12-07T15:51:44Z",
+  "device_type": "smart_speaker",
+  "linear_config": {
+    "calibrate": [
+      "10 -> 2.46",
+      "20 -> 2.53",
+      "30 -> 2.51",
+      "40 -> 2.51",
+      "50 -> 2.55",
+      "60 -> 2.56",
+      "70 -> 2.76",
+      "80 -> 3.45",
+      "90 -> 5.14",
+      "100 -> 5.78",
+      "0 -> 1.95"
+    ]
+  },
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure",
+  "measure_device": "TP-Link Kasa HS110",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "E3 Smart Speaker with Alexa Voice Control",
+  "product_url": "https://www.ggmm.com/de/products/ggmm-e3-bluetooth-wifi-speaker-built-in-alexa-speaker-hifi-20w-rich-bass-stereo-sound-multi-room-play-airplay-speaker-with-led-clock-alarm-setting-usb-charging-port-speaker-with-alexa-voice-control",
+  "standby_power": 1.766,
+  "voltage_range": {
+    "max": 236.87,
+    "min": 235.81
+  }
+}
