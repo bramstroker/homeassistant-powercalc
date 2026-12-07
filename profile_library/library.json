@@ -14718,6 +14718,58 @@
           "hash": "25eaa9b7504331c57885ddc55d355bdf"
         },
         {
+          "authors": [
+            {
+              "github": "Dr-Seltsam",
+              "name": "Dr-Seltsam"
+            }
+          ],
+          "calculation_strategy": "lut",
+          "created_at": "2026-12-06T14:32:27Z",
+          "device_specs": {
+            "connectivity": [
+              "zigbee"
+            ]
+          },
+          "device_type": "light",
+          "mains_voltage": 230,
+          "measure_description": "Measured with Powercalc Measure",
+          "measure_device": "TP-Link Kasa HS110",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "NUM_LIGHTS": 1,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.3:app"
+          },
+          "name": "Smart Bulb White 800lm E27",
+          "standby_power": 0.34,
+          "standby_power_estimated": true,
+          "voltage_range": {
+            "max": 237.17,
+            "min": 234.84
+          },
+          "id": "RB 262",
+          "manufacturer": "innr",
+          "updated_at": "2026-12-06T15:24:31",
+          "max_power": 8.37,
+          "sub_profile_count": 0,
+          "measurement_updated_at": "2026-12-06T15:24:31",
+          "power_range": {
+            "min": 0.27,
+            "max": 8.37
+          },
+          "color_modes": [
+            "brightness"
+          ],
+          "lut_quality": {
+            "score": 98.5,
+            "brightness": 98.5
+          },
+          "hash": "e81af7263fe912c67aae8381153d399c"
+        },
+        {
           "calculation_strategy": "lut",
           "created_at": "2023-02-21T20:39:54Z",
           "device_type": "light",
