@@ -1,0 +1,22 @@
+{
+  "aliases": [
+    "Shelly Pro 4PM V1"
+  ],
+  "authors": [
+    {
+      "github": "Maxik933",
+      "name": "Maxik933"
+    }
+  ],
+  "calculation_strategy": "multi_switch",
+  "created_at": "2026-12-07T23:10:00Z",
+  "description": "DIN rail mountable four-channel smart switch with power measurement",
+  "device_type": "smart_switch",
+  "discovery_by": "device",
+  "linked_profile": "shelly/SPSW-204PE16EU",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_method": "script",
+  "name": "Pro 4PM V1",
+  "only_self_usage": true,
+  "product_url": "https://www.shelly.com/products/shelly-pro-4pm"
+}
