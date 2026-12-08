@@ -1,6 +1,6 @@
 {
   "name": "WLAN + LAN + ECO, display 50 %",
-  "standby_power": 0.783,
+  "standby_power": 0.809,
   "multi_switch_config": {
     "power": 0.525
   }
