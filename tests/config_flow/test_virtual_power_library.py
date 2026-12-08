@@ -151,6 +151,30 @@ async def test_manual_composite_profile_reports_missing_related_entity(
     assert "Could not find related entity for translation key mop_drying" in caplog.text
 
 
+async def test_manual_library_without_source_lists_entity_profiles(hass: HomeAssistant) -> None:
+    """Manual selection without a source is not limited to device discovery profiles."""
+    result = await select_menu_item(hass, Step.MENU_LIBRARY)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_NAME: "Manual device"},
+    )
+
+    assert result["type"] == data_entry_flow.FlowResultType.FORM
+    assert result["step_id"] == Step.MANUFACTURER
+    manufacturer_select: SelectSelector = result["data_schema"].schema[CONF_MANUFACTURER]
+    assert {"value": "signify", "label": "Signify"} in manufacturer_select.config["options"]
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {CONF_MANUFACTURER: "signify"},
+    )
+
+    assert result["type"] == data_entry_flow.FlowResultType.FORM
+    assert result["step_id"] == Step.MODEL
+    model_select: SelectSelector = result["data_schema"].schema[CONF_MODEL]
+    assert any(option["value"] == "LCT010" for option in model_select.config["options"])
+
+
 async def test_manufacturer_listing_is_filtered_for_light_entity(
     hass: HomeAssistant,
 ) -> None:
@@ -720,6 +744,10 @@ async def test_source_entity_not_visible_in_options_when_discovery_by_device(has
     [
         (None, None),
         (
+            SourceEntity(object_id="dummy", entity_id=DUMMY_ENTITY_ID, domain="sensor"),
+            None,
+        ),
+        (
             SourceEntity(
                 object_id="source-entry",
                 entity_id=DUMMY_ENTITY_ID,
@@ -729,7 +757,7 @@ async def test_source_entity_not_visible_in_options_when_discovery_by_device(has
             DiscoveryBy.CONFIG_ENTRY,
         ),
     ],
-    ids=["no_source", "config_entry"],
+    ids=["no_source", "unbound_dummy", "config_entry"],
 )
 def test_library_discovery_filter(
     source_entity: SourceEntity | None,
