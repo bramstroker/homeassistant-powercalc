@@ -748,6 +748,10 @@ async def test_source_entity_not_visible_in_options_when_discovery_by_device(has
             None,
         ),
         (
+            SourceEntity(object_id="dummy", entity_id=DUMMY_ENTITY_ID, domain="sensor", device_entry=MagicMock()),
+            DiscoveryBy.DEVICE,
+        ),
+        (
             SourceEntity(
                 object_id="source-entry",
                 entity_id=DUMMY_ENTITY_ID,
@@ -757,7 +761,7 @@ async def test_source_entity_not_visible_in_options_when_discovery_by_device(has
             DiscoveryBy.CONFIG_ENTRY,
         ),
     ],
-    ids=["no_source", "unbound_dummy", "config_entry"],
+    ids=["no_source", "unbound_dummy", "bound_dummy", "config_entry"],
 )
 def test_library_discovery_filter(
     source_entity: SourceEntity | None,
@@ -767,7 +771,18 @@ def test_library_discovery_filter(
     flow = PowercalcConfigFlow()
     flow.source_entity = source_entity
 
-    assert LibraryConfigFlow(flow)._get_library_discovery_by() == expected_discovery_by  # noqa: SLF001
+    library_flow = LibraryConfigFlow(flow)
+    assert library_flow._get_library_discovery_by() == expected_discovery_by  # noqa: SLF001
+    assert library_flow._get_library_device_types() is None  # noqa: SLF001
+
+
+@pytest.mark.parametrize("discovery_by", [DiscoveryBy.DEVICE, DiscoveryBy.CONFIG_ENTRY])
+def test_library_discovery_filter_preserves_selected_profile(discovery_by: DiscoveryBy) -> None:
+    """Options for a discovered profile retain its discovery context."""
+    flow = PowercalcConfigFlow()
+    flow.source_entity = SourceEntity(object_id="dummy", entity_id=DUMMY_ENTITY_ID, domain="sensor")
+    flow.selected_profile = MagicMock(discovery_by=discovery_by)
+    assert LibraryConfigFlow(flow)._get_library_discovery_by() == discovery_by  # noqa: SLF001
 
 
 @pytest.mark.parametrize(
