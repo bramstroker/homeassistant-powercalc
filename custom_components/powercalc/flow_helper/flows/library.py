@@ -520,10 +520,10 @@ class LibraryFlow:
         if self._get_library_discovery_by() in (DiscoveryBy.CONFIG_ENTRY, DiscoveryBy.DEVICE):
             return None
 
-        if self.flow.source_entity:
+        if self.flow.source_entity and not self.flow.source_entity.is_dummy:
             return DOMAIN_DEVICE_TYPE_MAPPING.get(self.flow.source_entity.domain, set())
 
-        return None  # pragma: no cover
+        return None
 
     def _get_library_discovery_by(self) -> DiscoveryBy | None:
         """Determine whether listing should be filtered by discovery mode."""
@@ -539,7 +539,11 @@ class LibraryFlow:
         profile = self.flow.selected_profile
         if profile and profile.discovery_by == DiscoveryBy.CONFIG_ENTRY:
             return DiscoveryBy.CONFIG_ENTRY
-        return DiscoveryBy.DEVICE
+        if source_entity.device_entry or (profile and profile.discovery_by == DiscoveryBy.DEVICE):
+            return DiscoveryBy.DEVICE
+
+        # A manually created dummy source has no discovery context.
+        return None
 
     def _build_profile_details(self, profile: PowerProfile) -> str:
         """Build a link to the profile in the public library when available."""
