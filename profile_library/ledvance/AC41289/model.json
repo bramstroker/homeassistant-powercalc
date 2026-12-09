@@ -37,7 +37,7 @@
     "SLEEP_TIME": 2.0,
     "VERSION": "v0.14.3:app"
   },
-  "name": "SMART+ ZIGBEE Dimmable Spot PAR16 50 45\u00b0 4.7W GU10",
+  "name": "SMART+ ZIGBEE Dimmable Spot PAR16 50 45° 4.7W GU10",
   "product_url": "https://data.ledvance.com/ledvance.global/en-int/home-lighting/products/smart-home/smart-lamps/smart-zigbee/smart-spot-lamps-with-zigbee-technology/par16-spot-with-zigbee-technology-c6401?productId=344044",
   "standby_power": 0.38,
   "standby_power_estimated": true,
