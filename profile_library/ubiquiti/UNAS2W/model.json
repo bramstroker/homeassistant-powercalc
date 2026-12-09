@@ -1,0 +1,37 @@
+{
+  "aliases": [
+    "UNAS 2"
+  ],
+  "authors": [
+    {
+      "github": "Jordo-o",
+      "name": "Jordo-o"
+    }
+  ],
+  "calculation_strategy": "fixed",
+  "created_at": "2026-12-09T10:26:59Z",
+  "device_specs": {
+    "connectivity": [
+      "ethernet"
+    ],
+    "form_factor": "other",
+    "rated_power": 60
+  },
+  "device_type": "network",
+  "discovery_by": "device",
+  "fixed_config": {
+    "power": 18.3
+  },
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure",
+  "measure_device": "Unifi USW-Lite-8-POE port power",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "UNAS2W",
+  "product_url": "https://eu.store.ui.com/eu/en/products/unas-2"
+}
