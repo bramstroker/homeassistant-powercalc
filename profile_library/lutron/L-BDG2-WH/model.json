@@ -1,0 +1,32 @@
+{
+  "name": "Caséta Smart Bridge",
+  "aliases": [
+    "SmartBridge"
+  ],
+  "description": "Hub that links Caséta dimmers, switches and remotes to the home network",
+  "discovery_by": "device",
+  "device_type": "generic_iot",
+  "device_specs": {
+    "connectivity": [
+      "ethernet",
+      "proprietary"
+    ]
+  },
+  "calculation_strategy": "fixed",
+  "fixed_config": {
+    "power": 1.1
+  },
+  "measure_method": "manual",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_device_firmware": "1.7.6",
+  "measure_description": "Measured at the mains (120 V), including the bridge's power adapter, in normal use on Ethernet with the Lutron Caseta integration connected. Two periods either side of a power cut, 15.7 and 5.8 hours: 1.11 W in both from the plug's energy counter, power readings 1.0-1.2 W.",
+  "mains_voltage": 120,
+  "created_at": "2026-12-08T00:00:00Z",
+  "product_url": "https://www.casetawireless.com/us/en/products/expansion-kits-and-smart-bridge",
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}
