@@ -6,8 +6,7 @@
   "device_type": "fan",
   "calculation_strategy": "composite",
   "compatible_integrations": [
-    "xiaomi_miot",
-    "xiaomi_miio"
+    "xiaomi_miot"
   ],
   "device_specs": {
     "form_factor": "air_purifier",
@@ -18,7 +17,7 @@
   },
   "measure_method": "manual",
   "measure_device": "LocalBytes Plug PM (ESPHome, HLW8012)",
-  "measure_description": "Measured on UK mains (242.8 V, voltage-calibrated against a LocalBytes Plug32 / Tesla Powerwall reference) using a LocalBytes Plug PM running ESPHome 2026.11.2 with 2 s sampling. Each state settled for 18-20 s before taking the median of six 2.2 s samples: Off (standby) = 1.38 W, Sleep = 4.13 W, Manual 33% (Level 1, ~900 RPM) = 6.88 W, Manual 66% (Level 2) = 11.01 W, Manual 100% (Level 3) = 16.51 W. Display brightness was set to Bright and anion (ionizer) enabled. Note: Favorite and Auto modes vary fan RPM dynamically (up to ~2000+ RPM / 30 W rated) without updating the 3-step percentage attribute in xiaomi_miot.",
+  "measure_description": "Measured on UK mains (242.8 V, voltage-calibrated against a LocalBytes Plug32 / Tesla Powerwall reference) using a LocalBytes Plug PM running ESPHome 2026.11.2 with 2 s sampling. Each state settled for 18-20 s before taking the median of six 2.2 s samples: Off (standby) = 1.38 W, Sleep = 4.13 W, Manual 33% (Level 1, ~900 RPM) = 6.88 W, Manual 66% (Level 2) = 11.01 W, Manual 100% (Level 3) = 16.51 W. Display brightness was set to Bright and anion (ionizer) enabled. LIMITATION: Auto and Favorite preset modes are deliberately not modelled. In xiaomi_miot, Auto and Favorite vary fan speed dynamically without updating the 3-step percentage attribute, so the linear branch is restricted to preset_mode Manual and Sleep uses its measured fixed value; Powercalc reports no value in Auto or Favorite rather than an inaccurate manual-speed estimate.",
   "standby_power": 1.38,
   "mains_voltage": 230,
   "product_url": "https://www.mi.com/global/product/xiaomi-smart-air-purifier-4/",
@@ -46,13 +45,8 @@
             "[[entity]]"
           ],
           "attribute": "preset_mode",
-          "state": "sleep"
+          "state": "Manual"
         },
-        "fixed": {
-          "power": 4.13
-        }
-      },
-      {
         "linear": {
           "calibrate": [
             "0 -> 1.38",
