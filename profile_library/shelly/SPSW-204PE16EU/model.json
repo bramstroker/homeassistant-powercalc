@@ -41,7 +41,7 @@
   },
   "name": "Pro 4PM",
   "only_self_usage": true,
-  "product_url": "https://www.shelly.com/products/shelly-pro-4pm",
+  "product_url": "https://kb.shelly.cloud/knowledge-base/shelly-pro-4pm-v3",
   "measure_device_firmware": "20261109-150344/2.2.0-g7968dca",
   "voltage_range": {
     "min": 231.35,
