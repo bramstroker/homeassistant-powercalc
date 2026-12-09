@@ -10054,6 +10054,7 @@
           "calculation_strategy": "fixed",
           "created_at": "2024-01-13T09:03:27Z",
           "device_type": "network",
+          "discovery_by": "device",
           "device_specs": {
             "form_factor": "repeater",
             "connectivity": [
@@ -10075,14 +10076,14 @@
           ],
           "id": "E1746",
           "manufacturer": "ikea",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2026-12-09T18:15:00",
           "max_power": 0.26,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.26,
             "max": 0.26
           },
-          "hash": "95f66daec4dff1146fbbf26c76e0f732"
+          "hash": "99fd1ade3cf1572608e45e24891f1384"
         },
         {
           "aliases": [
