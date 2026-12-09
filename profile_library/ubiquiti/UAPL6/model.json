@@ -1,0 +1,37 @@
+{
+  "aliases": [
+    "U6+"
+  ],
+  "authors": [
+    {
+      "github": "Jordo-o",
+      "name": "Jordo-o"
+    }
+  ],
+  "calculation_strategy": "fixed",
+  "created_at": "2026-12-09T10:04:37Z",
+  "device_specs": {
+    "connectivity": [
+      "wifi"
+    ],
+    "form_factor": "access_point",
+    "rated_power": 9
+  },
+  "device_type": "network",
+  "discovery_by": "device",
+  "fixed_config": {
+    "power": 3.95
+  },
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure",
+  "measure_device": "Unifi USW-Lite-8-POE port power",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "UAPL6",
+  "product_url": "https://eu.store.ui.com/eu/en/products/u6-plus"
+}
