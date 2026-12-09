@@ -22100,6 +22100,46 @@
             "max": 0.43
           },
           "hash": "51a1f3bc111c92cd2c106563d7ad156a"
+        },
+        {
+          "name": "VELUX ACTIVE Gateway",
+          "aliases": [
+            "VELUX Gateway"
+          ],
+          "description": "Internet gateway of the VELUX ACTIVE with NETATMO indoor climate control kit",
+          "discovery_by": "device",
+          "device_type": "generic_iot",
+          "device_specs": {
+            "rated_power": 2.5,
+            "connectivity": [
+              "wifi",
+              "proprietary"
+            ]
+          },
+          "calculation_strategy": "fixed",
+          "measure_method": "manual",
+          "measure_device": "Shelly Plus Plug US",
+          "measure_device_firmware": "1.7.6",
+          "measure_description": "Measured on the US variant (label: 3LG E01 US, Model: NXG01S) at the mains (120 V) with the gateway idle on Wi-Fi, paired with two roof windows through HomeKit Controller (gateway firmware 203.0.0); the windows were not operated during the measurement. 21.4 hours starting 10 minutes after power-up: 0.88 W from the plug's energy counter, power readings 0.8-0.9 W.",
+          "mains_voltage": 120,
+          "created_at": "2026-12-07T00:00:00Z",
+          "product_url": "https://www.veluxusa.com/products/smart-home-accessories/velux-active",
+          "authors": [
+            {
+              "name": "Brian Egge",
+              "github": "brianegge"
+            }
+          ],
+          "id": "NXG01S",
+          "manufacturer": "netatmo",
+          "updated_at": "2026-12-09T18:06:12",
+          "max_power": 0.88,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 0.88,
+            "max": 0.88
+          },
+          "hash": "2a3a7acbeebbb5abe1a3fa45ca7a07bc"
         }
       ],
       "device_types": [
@@ -43420,14 +43460,14 @@
           ],
           "id": "AMP001",
           "manufacturer": "wiim",
-          "updated_at": "2026-12-09T10:06:07",
+          "updated_at": "2026-12-09T18:03:27",
           "max_power": 21.5,
           "sub_profile_count": 0,
           "power_range": {
             "min": 9.8,
             "max": 21.5
           },
-          "hash": "a7b8122076cb134bf0b6b738e3691638"
+          "hash": "262625a1a97db3ecbfeb622098cb5610"
         }
       ],
       "device_types": [
