@@ -1,0 +1,48 @@
+{
+  "aliases": [
+    "PAR16 DIM T"
+  ],
+  "authors": [
+    {
+      "github": "BatteryBoxx",
+      "name": "Tijmen"
+    }
+  ],
+  "calculation_strategy": "lut",
+  "created_at": "2026-12-07T18:07:08Z",
+  "device_specs": {
+    "connectivity": [
+      "zigbee"
+    ],
+    "form_factor": "spot",
+    "lumens": 350,
+    "rated_power": 4.7,
+    "socket": "GU10"
+  },
+  "device_type": "light",
+  "gtin": [
+    "4099854461804"
+  ],
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure",
+  "measure_device": "Homewizard Energy socket",
+  "measure_device_firmware": "4.08",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": true,
+    "DUMMY_LOAD_POWER": 36.8,
+    "DUMMY_LOAD_RESISTANCE": 1412.18,
+    "NUM_LIGHTS": 1,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "SMART+ ZIGBEE Dimmable Spot PAR16 50 45\u00b0 4.7W GU10",
+  "product_url": "https://data.ledvance.com/ledvance.global/en-int/home-lighting/products/smart-home/smart-lamps/smart-zigbee/smart-spot-lamps-with-zigbee-technology/par16-spot-with-zigbee-technology-c6401?productId=344044",
+  "standby_power": 0.38,
+  "standby_power_estimated": true,
+  "voltage_range": {
+    "max": 228.68,
+    "min": 226.65
+  }
+}
