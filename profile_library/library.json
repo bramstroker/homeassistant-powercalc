@@ -7738,14 +7738,14 @@
           },
           "id": "E3",
           "manufacturer": "ggmm",
-          "updated_at": "2026-12-07T21:47:04",
+          "updated_at": "2026-12-08T14:39:17",
           "max_power": 5.78,
           "sub_profile_count": 0,
           "power_range": {
             "min": 1.95,
             "max": 5.78
           },
-          "hash": "69d4f21d1267bb1d577a0d70a6840363"
+          "hash": "7fe130380e32332b1fe745229e0f6e1c"
         }
       ],
       "device_types": [
@@ -10054,6 +10054,7 @@
           "calculation_strategy": "fixed",
           "created_at": "2024-01-13T09:03:27Z",
           "device_type": "network",
+          "discovery_by": "device",
           "device_specs": {
             "form_factor": "repeater",
             "connectivity": [
@@ -10075,14 +10076,14 @@
           ],
           "id": "E1746",
           "manufacturer": "ikea",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2026-12-09T18:15:00",
           "max_power": 0.26,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.26,
             "max": 0.26
           },
-          "hash": "95f66daec4dff1146fbbf26c76e0f732"
+          "hash": "99fd1ade3cf1572608e45e24891f1384"
         },
         {
           "aliases": [
@@ -20581,6 +20582,46 @@
       "description": "American maker of dimmers and shading, and of the Cas\u00e9ta system.",
       "models": [
         {
+          "name": "Cas\u00e9ta Smart Bridge",
+          "aliases": [
+            "L-BDG2-WH (SmartBridge)"
+          ],
+          "description": "Hub that links Cas\u00e9ta dimmers, switches and remotes to the home network",
+          "discovery_by": "device",
+          "device_type": "generic_iot",
+          "device_specs": {
+            "rated_power": 1.5,
+            "connectivity": [
+              "ethernet",
+              "proprietary"
+            ]
+          },
+          "calculation_strategy": "fixed",
+          "measure_method": "manual",
+          "measure_device": "Shelly Plus Plug US",
+          "measure_device_firmware": "1.7.6",
+          "measure_description": "Measured at the mains (120 V), including the supplied power adapter (Lutron T-5DC-USB-WH, 5 V 550 mA), in normal use on Ethernet with the Lutron Caseta integration connected. Two periods either side of a power cut, 15.7 and 5.8 hours: 1.11 W in both from the plug's energy counter, power readings 1.0-1.2 W.",
+          "mains_voltage": 120,
+          "created_at": "2026-12-08T00:00:00Z",
+          "product_url": "https://www.casetawireless.com/us/en/products/expansion-kits-and-smart-bridge/smart-hub-formerly-smart-bridge",
+          "authors": [
+            {
+              "name": "Brian Egge",
+              "github": "brianegge"
+            }
+          ],
+          "id": "L-BDG2-WH",
+          "manufacturer": "lutron",
+          "updated_at": "2026-12-09T18:02:59",
+          "max_power": 1.1,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 1.1,
+            "max": 1.1
+          },
+          "hash": "fcf913fadbf180b688b5d0e2c36e2598"
+        },
+        {
           "aliases": [
             "PlugInDimmer"
           ],
@@ -20622,6 +20663,7 @@
         }
       ],
       "device_types": [
+        "generic_iot",
         "smart_dimmer"
       ]
     },
@@ -22059,6 +22101,46 @@
             "max": 0.43
           },
           "hash": "51a1f3bc111c92cd2c106563d7ad156a"
+        },
+        {
+          "name": "VELUX ACTIVE Gateway",
+          "aliases": [
+            "VELUX Gateway"
+          ],
+          "description": "Internet gateway of the VELUX ACTIVE with NETATMO indoor climate control kit",
+          "discovery_by": "device",
+          "device_type": "generic_iot",
+          "device_specs": {
+            "rated_power": 2.5,
+            "connectivity": [
+              "wifi",
+              "proprietary"
+            ]
+          },
+          "calculation_strategy": "fixed",
+          "measure_method": "manual",
+          "measure_device": "Shelly Plus Plug US",
+          "measure_device_firmware": "1.7.6",
+          "measure_description": "Measured on the US variant (label: 3LG E01 US, Model: NXG01S) at the mains (120 V) with the gateway idle on Wi-Fi, paired with two roof windows through HomeKit Controller (gateway firmware 203.0.0); the windows were not operated during the measurement. 21.4 hours starting 10 minutes after power-up: 0.88 W from the plug's energy counter, power readings 0.8-0.9 W.",
+          "mains_voltage": 120,
+          "created_at": "2026-12-07T00:00:00Z",
+          "product_url": "https://www.veluxusa.com/products/smart-home-accessories/velux-active",
+          "authors": [
+            {
+              "name": "Brian Egge",
+              "github": "brianegge"
+            }
+          ],
+          "id": "NXG01S",
+          "manufacturer": "netatmo",
+          "updated_at": "2026-12-09T18:06:12",
+          "max_power": 0.88,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 0.88,
+            "max": 0.88
+          },
+          "hash": "2a3a7acbeebbb5abe1a3fa45ca7a07bc"
         }
       ],
       "device_types": [
@@ -43336,6 +43418,61 @@
       "device_types": [
         "fan",
         "air_purifier"
+      ]
+    },
+    {
+      "aliases": [
+        "Linkplay"
+      ],
+      "name": "wiim",
+      "full_name": "WiiM",
+      "dir_name": "wiim",
+      "website": "https://www.wiimhome.com",
+      "description": "Audio streaming brand of Linkplay Technology, maker of network streamers and streaming amplifiers.",
+      "models": [
+        {
+          "name": "Streaming Amplifier",
+          "aliases": [
+            "WiiM Amp"
+          ],
+          "device_type": "smart_speaker",
+          "device_specs": {
+            "form_factor": "amplifier",
+            "connectivity": [
+              "wifi",
+              "ethernet",
+              "bluetooth"
+            ]
+          },
+          "calculation_strategy": "linear",
+          "standby_power": 3.1,
+          "measure_method": "manual",
+          "measure_device": "Shelly Plus Plug US",
+          "measure_device_firmware": "1.7.6",
+          "measure_description": "Measured at the mains (120 V) with the amplifier driving passive in-ceiling speakers of unknown make and impedance; the power drawn at a given volume depends on the speakers connected. Volume curve: Powercalc's pink noise file played through the Home Assistant media player, each step read every 2 seconds for 20 seconds, done by hand one step at a time instead of with the measure script. Standby is the mean of 42 hours idle. The 0 point was measured with the pink noise still playing and the player reporting playing: three 20 second runs muted (9.6, 9.7 and 9.9 W) and one at volume 0 (10.0 W). For a minute or two after playback stops it stays awake at about 9.5 W before dropping back towards standby.",
+          "mains_voltage": 120,
+          "created_at": "2026-12-06T00:00:00Z",
+          "product_url": "https://www.wiimhome.com/wiimamp/overview",
+          "authors": [
+            {
+              "name": "Brian Egge",
+              "github": "brianegge"
+            }
+          ],
+          "id": "AMP001",
+          "manufacturer": "wiim",
+          "updated_at": "2026-12-09T18:03:27",
+          "max_power": 21.5,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 9.8,
+            "max": 21.5
+          },
+          "hash": "262625a1a97db3ecbfeb622098cb5610"
+        }
+      ],
+      "device_types": [
+        "smart_speaker"
       ]
     },
     {
