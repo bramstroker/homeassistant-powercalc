@@ -7698,6 +7698,62 @@
     },
     {
       "aliases": [],
+      "name": "ggmm",
+      "full_name": "GGMM",
+      "dir_name": "ggmm",
+      "models": [
+        {
+          "authors": [
+            {
+              "github": "Dr-Seltsam",
+              "name": "Dr-Seltsam"
+            }
+          ],
+          "calculation_strategy": "linear",
+          "created_at": "2026-12-07T15:51:44Z",
+          "device_specs": {
+            "connectivity": [
+              "wifi",
+              "bluetooth"
+            ],
+            "form_factor": "speaker"
+          },
+          "device_type": "smart_speaker",
+          "mains_voltage": 230,
+          "measure_description": "Measured with Powercalc Measure",
+          "measure_device": "TP-Link Kasa HS110",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.3:app"
+          },
+          "name": "E3 Smart Speaker with Alexa Voice Control",
+          "product_url": "https://www.ggmm.com/de/products/ggmm-e3-bluetooth-wifi-speaker-built-in-alexa-speaker-hifi-20w-rich-bass-stereo-sound-multi-room-play-airplay-speaker-with-led-clock-alarm-setting-usb-charging-port-speaker-with-alexa-voice-control",
+          "standby_power": 1.766,
+          "voltage_range": {
+            "max": 236.87,
+            "min": 235.81
+          },
+          "id": "E3",
+          "manufacturer": "ggmm",
+          "updated_at": "2026-12-07T21:47:04",
+          "max_power": 5.78,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 1.95,
+            "max": 5.78
+          },
+          "hash": "69d4f21d1267bb1d577a0d70a6840363"
+        }
+      ],
+      "device_types": [
+        "smart_speaker"
+      ]
+    },
+    {
+      "aliases": [],
       "name": "gledopto",
       "full_name": "Gledopto",
       "dir_name": "gledopto",
@@ -14752,7 +14808,7 @@
           },
           "id": "RB 262",
           "manufacturer": "innr",
-          "updated_at": "2026-12-06T15:24:31",
+          "updated_at": "2026-12-07T12:00:19",
           "max_power": 8.37,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-12-06T15:24:31",
@@ -14767,7 +14823,7 @@
             "score": 98.5,
             "brightness": 98.5
           },
-          "hash": "e81af7263fe912c67aae8381153d399c"
+          "hash": "4bf4248830305830c686a6319f0a5aaa"
         },
         {
           "calculation_strategy": "lut",
