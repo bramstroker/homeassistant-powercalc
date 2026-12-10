@@ -19,7 +19,7 @@
   "measure_method": "manual",
   "measure_device": "Shelly Plus Plug US",
   "measure_device_firmware": "1.7.6",
-  "measure_description": "The 2.1 W estimate is based on the LPG variant (WS2CG, firmware 1.14.0) in normal operation at 120 V, with no gas detected, not in alarm. The CNG variant was not measured; Shelly support states that both variants share the same hardware platform and power supply and differ only in the gas the sensor is calibrated for, so the value is applied to both. Mean of 25 hours starting 30 minutes after power-up: 2.12 W, range 1.9-2.4 W. The first minutes after power-up read slightly higher (2.3-2.7 W) while the sensor warms up.",
+  "measure_description": "The 2.1 W estimate is based on the LPG variant (WS2CG, firmware 1.14.0) in normal operation at 120 V, with no gas detected, not in alarm. The CNG variant was not measured and its consumption is unverified. Mean of 25 hours starting 30 minutes after power-up: 2.12 W, range 1.9-2.4 W. The first minutes after power-up read slightly higher (2.3-2.7 W) while the sensor warms up.",
   "mains_voltage": 120,
   "created_at": "2026-12-03T00:00:00Z",
   "product_url": "https://us.shelly.com/products/shelly-gas-lpg-2",
