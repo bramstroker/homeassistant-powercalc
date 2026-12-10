@@ -1,0 +1,9 @@
+effect,bri,watt
+colorloop,5,0.32
+colorloop,45,0.4
+colorloop,85,0.54
+colorloop,125,0.67
+colorloop,165,0.88
+colorloop,205,1.29
+colorloop,245,1.88
+colorloop,255,2.16
