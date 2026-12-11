@@ -9,14 +9,41 @@
     }
   ],
   "calculation_strategy": "multi_switch",
+  "config_flow_sub_profile_remarks": "Only the LAN-connected states are offered for this revision. The values are carried over from the V3 measurement (`shelly/SPSW-204PE16EU`): the Ethernet PHY, the relays and ECO mode are unchanged across revisions, but V3 ships a different Wi-Fi module, so the Wi-Fi share of these values was not measured on a V1/V2 unit and Wi-Fi-only states are not offered.\nSub profile names list every option that is enabled in addition to WLAN and the Ethernet link: Bluetooth and ECO mode. Any option not named is turned off. The display suffix is the idle display brightness in percent (0 %, 50 % or 100 %).\nThe profile only covers the device's own consumption. Loads connected to the four relays are measured by the device itself and are not part of this profile.",
   "created_at": "2026-12-07T23:10:00Z",
   "description": "DIN rail mountable four-channel smart switch with power measurement",
+  "device_specs": {
+    "connectivity": [
+      "bluetooth",
+      "ethernet",
+      "wifi"
+    ],
+    "form_factor": "din_rail",
+    "max_load_watts": 9200,
+    "power_monitoring": true,
+    "rated_power": 4
+  },
   "device_type": "smart_switch",
   "discovery_by": "device",
-  "linked_profile": "shelly/SPSW-204PE16EU",
+  "mains_voltage": 230,
+  "measure_description": "Values carried over from the V3 measurement of `shelly/SPSW-204PE16EU`: Shelly Plug S Gen3 reference meter, calibrated resistive dummy load (33.8 W, 1578.78 Ohm) in parallel on the mains input, 12 samples at 1 s per state, mains 231.4-232.3 V; the LAN states were recorded with an active 100 Mbit/s link.\n\nScope: only the LAN sub profiles are included. Ethernet PHY, relays and ECO mode are identical across the revisions, but the Wi-Fi module differs from V3, so the Wi-Fi share of these values belongs to the V3 hardware and Wi-Fi-only states are omitted for this revision. The per-relay increment is the mean of the four single-relay deltas of the V3 run. Loads connected to the four relays are not part of the profile.",
   "measure_device": "Shelly Plug S Gen3",
+  "measure_device_firmware": "20261109-150344/2.2.0-g7968dca",
   "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": true,
+    "DUMMY_LOAD_POWER": 33.8,
+    "DUMMY_LOAD_RESISTANCE": 1578.78,
+    "SAMPLE_COUNT": 12,
+    "SLEEP_TIME": 1.0,
+    "VERSION": "HTTP RPC",
+    "LAN_LINK_SPEED": "100 Mbit/s"
+  },
   "name": "Pro 4PM V2",
   "only_self_usage": true,
-  "product_url": "https://www.shelly.com/products/shelly-pro-4pm"
+  "product_url": "https://kb.shelly.cloud/knowledge-base/shelly-pro-4pm-v3",
+  "voltage_range": {
+    "min": 231.35,
+    "max": 232.33
+  }
 }
