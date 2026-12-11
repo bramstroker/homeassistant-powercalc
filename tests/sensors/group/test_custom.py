@@ -21,6 +21,8 @@ from homeassistant.const import (
     CONF_ENTITY_ID,
     CONF_NAME,
     CONF_UNIQUE_ID,
+    EVENT_HOMEASSISTANT_FINAL_WRITE,
+    EVENT_HOMEASSISTANT_STOP,
     STATE_OFF,
     STATE_ON,
     STATE_UNAVAILABLE,
@@ -29,7 +31,7 @@ from homeassistant.const import (
     UnitOfEnergy,
     UnitOfPower,
 )
-from homeassistant.core import HomeAssistant, State
+from homeassistant.core import CoreState, HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.area_registry import AreaRegistry
 from homeassistant.helpers.device_registry import DeviceRegistry
@@ -1480,6 +1482,31 @@ async def test_storage(hass: HomeAssistant) -> None:
     assert state.entity_id == store_state.entity_id
     assert state.state == store_state.state
     assert state.last_updated == store_state.last_updated
+
+
+async def test_storage_snapshot_at_stop_ignores_later_updates(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """A member update after the stop dump must not end up in the stored states.
+
+    While stopping, Store only serializes at the final write, so the dump has to be a snapshot.
+    """
+    store = PreviousStateStore(hass)
+    store.async_setup_dump()
+    store.set_entity_state("sensor.group1_energy", "sensor.member_energy", State("sensor.member_energy", "22.8824"))
+
+    hass.set_state(CoreState.stopping)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+    await hass.async_block_till_done()
+
+    # Member energy sensor still updates during the stop stage
+    store.set_entity_state("sensor.group1_energy", "sensor.member_energy", State("sensor.member_energy", "22.8825"))
+
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_FINAL_WRITE)
+    await hass.async_block_till_done()
+
+    stored_state = hass_storage["powercalc_group"]["data"]["sensor.group1_energy"]["sensor.member_energy"]
+    assert stored_state["state"] == "22.8824"
 
 
 async def test_storage_version_1(hass: HomeAssistant) -> None:

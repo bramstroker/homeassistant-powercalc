@@ -1000,9 +1000,16 @@ class PreviousStateStore:
             group_states.pop(entity_id, None)
 
     async def persist_states(self) -> None:
-        """Save the current states to storage."""
+        """Save a snapshot of the current states to storage.
+
+        While Home Assistant is stopping, Store only serializes the data at the final write,
+        so the live dict would pick up member updates that arrive after the stop event.
+        """
+        snapshot: dict[str, dict[str, State | None]] = {}
+        for group, entity_states in self.states.items():
+            snapshot[group] = dict(entity_states)
         try:
-            await self.store.async_save(self.states)
+            await self.store.async_save(snapshot)
         except HomeAssistantError:  # pragma: no cover
             _LOGGER.exception("Error saving current states")
 
