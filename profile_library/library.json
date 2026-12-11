@@ -26171,6 +26171,61 @@
           "sub_profile_count": 6,
           "standby_power": 1.379,
           "hash": "f2594d0bd59b093b8ddbbfc974496b1f"
+        },
+        {
+          "aliases": [
+            "Shelly Pro 4PM V3"
+          ],
+          "authors": [
+            {
+              "github": "Maxik933",
+              "name": "Maxik933"
+            }
+          ],
+          "calculation_strategy": "multi_switch",
+          "created_at": "2026-12-07T23:10:00Z",
+          "description": "DIN rail mountable four-channel smart switch with power measurement",
+          "device_specs": {
+            "connectivity": [
+              "bluetooth",
+              "ethernet",
+              "wifi"
+            ],
+            "form_factor": "din_rail",
+            "max_load_watts": 9200,
+            "power_monitoring": true,
+            "rated_power": 4
+          },
+          "device_type": "smart_switch",
+          "discovery_by": "device",
+          "mains_voltage": 230,
+          "measure_description": "Setup: a Shelly Plug S Gen3 reference meter sits between the wall socket and the device. A calibrated resistive dummy load (33.8 W, about 1578.8 Ohm) is connected in parallel to the same mains input and never to one of the switched outputs, so the reference meter always reads the device plus roughly 33 W and can resolve its sub-watt self consumption. The dummy load contribution is subtracted per sample as V^2/R instead of a fixed offset, because it follows the mains voltage.\n\nRecordings: HTTP RPC against a Shelly Pro 4PM V3 (SPSW-204PE16EU, firmware 2.2.0, build 20261109-150459), 12 samples at 1 s per state. The reference meter itself reported firmware 20261109-150344/2.2.0-g7968dca; that build id is what measure_device_firmware records. For every combination of LAN, Bluetooth, ECO mode and display brightness (0 %, 50 %, 100 %) the four relays were measured all off, each relay on its own, and all four relays on. The Wi-Fi only sub profiles were recorded with the Ethernet port disabled. The LAN sub profiles were re-measured afterwards with the cable connected to a switch (link up with DHCP lease, 100 Mbit/s), using the same meter and dummy load; each LAN value is the paired difference against the equivalent Wi-Fi only sub profile measured in the same session, so the reference meter offset cancels. Bluetooth stands for the BLE RPC setting exposed by the firmware. The per-relay increment is the mean of the four single-relay deltas.\n\nBluetooth RPC had no reproducible effect on the power draw; the differences between the Bluetooth and non-Bluetooth sub profiles are within run-to-run drift. The per-relay increment varied between 0.45 W and 0.53 W across the runs, so each sub profile uses the mean of its four single-relay deltas.\n\nLimitations: two- and three-relay combinations were not measured separately; the multi_switch strategy models them linearly. The LAN link contributes 0.17 W to 0.27 W (mean 0.20 W) over the equivalent Wi-Fi only sub profile, measured as paired differences in one session; per option family a constant offset is applied because the variation across display brightness and options is within run-to-run drift. All values were recorded at a single mains voltage range (see voltage_range).",
+          "measure_device": "Shelly Plug S Gen3",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": true,
+            "DUMMY_LOAD_POWER": 33.8,
+            "DUMMY_LOAD_RESISTANCE": 1578.78,
+            "SAMPLE_COUNT": 12,
+            "SLEEP_TIME": 1.0,
+            "VERSION": "HTTP RPC",
+            "LAN_LINK_SPEED": "100 Mbit/s"
+          },
+          "name": "Pro 4PM",
+          "only_self_usage": true,
+          "product_url": "https://kb.shelly.cloud/knowledge-base/shelly-pro-4pm-v3",
+          "measure_device_firmware": "20261109-150344/2.2.0-g7968dca",
+          "voltage_range": {
+            "min": 231.35,
+            "max": 232.33
+          },
+          "id": "SPSW-204PE16EU",
+          "manufacturer": "shelly",
+          "updated_at": "2026-12-10T22:12:54",
+          "max_power": null,
+          "sub_profile_count": 24,
+          "standby_power": 1.37,
+          "hash": "29ef1abe205d5248a1434323c4acd9b8"
         }
       ],
       "device_types": [
@@ -40066,7 +40121,8 @@
         },
         {
           "aliases": [
-            "Play:5"
+            "Play:5",
+            "S6"
           ],
           "calculation_strategy": "linear",
           "created_at": "2024-03-30T13:51:13Z",
@@ -40102,14 +40158,14 @@
           ],
           "id": "play 5",
           "manufacturer": "sonos",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-11T10:59:43",
           "max_power": 51.73,
           "sub_profile_count": 0,
           "power_range": {
             "min": 7.5,
             "max": 51.73
           },
-          "hash": "c3e11dc45cf20be01b9aab1a79b3c7ce"
+          "hash": "5249815d402fa8f980b48581e4751cd4"
         },
         {
           "aliases": [
