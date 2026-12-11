@@ -41,7 +41,7 @@
   },
   "name": "Pro 4PM V2",
   "only_self_usage": true,
-  "product_url": "https://kb.shelly.cloud/knowledge-base/shelly-pro-4pm-v3",
+  "product_url": "https://kb.shelly.cloud/knowledge-base/shelly-pro-4pm-v2",
   "voltage_range": {
     "min": 231.35,
     "max": 232.33
