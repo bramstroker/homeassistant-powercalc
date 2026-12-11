@@ -1,6 +1,6 @@
 {
   "aliases": [
-    "RREOVPC"
+    "RRE0VPC"
   ],
   "authors": [
     {
@@ -191,7 +191,7 @@
     "VERSION": "v0.14.3:app"
   },
   "name": "QX Revo Ultra 2",
-  "product_url": "https://www.costco.ca/.product.4201023167.html",
+  "product_url": "",
   "voltage_range": {
     "max": 120.16,
     "min": 112.86
