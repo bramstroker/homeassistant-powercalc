@@ -9,7 +9,7 @@
   "created_at": "2026-12-11T16:08:23Z",
   "measure_method": "script",
   "measure_device": "Shelly Plug S Gen3",
-  "measure_description": "Measured with the Powercalc Measure app in color temperature mode with eco mode and Bluetooth disabled, using a 33.78 W dummy load (1584.13 ohm) at 230 V",
+  "measure_description": "Four color temperature runs with the Powercalc Measure app, one per ECO/Bluetooth combination. Each run used a calibrated resistive dummy load (1584.13 ohm, about 33.8 W at 230 V) whose contribution is subtracted per sample by the measurement tool. Every sub-profile directory carries the LUT measured in its own configuration. The Wi-Fi repeater function was disabled during all measurements. Firmware 2.2.0.",
   "standby_power": 0.52,
   "device_specs": {
     "form_factor": "bulb",
