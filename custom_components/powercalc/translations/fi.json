@@ -22,7 +22,14 @@
       "lut_unsupported_color_mode": "LUT-profiili ei tue yhtä valosi väritiloista. Katso lisätietoja lokista",
       "lut_wrong_domain": "Vain light-entiteetit voivat käyttää LUT-tilaa",
       "playbook_mandatory": "Määritä vähintään yksi playbook",
-      "unknown": "Tuntematon virhe. Katso lisätietoja lokista"
+      "unknown": "Tuntematon virhe. Katso lisätietoja lokista",
+      "history_unavailable": "Energiahistoria edellyttää Recorderia ja ryhmää, joka laskee energiasensorit yhteen.",
+      "history_no_data": "Valinnalle ei ole käyttökelpoisia tilastoja.",
+      "history_not_cumulative": "Jokaisen energiajäsenen on oltava kumulatiivinen energiasensori (tilaluokka total tai total_increasing).",
+      "history_read_timeout": "Ryhmän historian lukeminen aikakatkaistiin. Yritä uudelleen tai jatka tuomatta historiaa.",
+      "history_read_failed": "Recorder ei voinut lukea ryhmän historiaa. Yritä uudelleen tai jatka tuomatta historiaa.",
+      "history_save_failed": "Tuontisuunnitelmaa ei voitu tallentaa. Yritä uudelleen tai jatka tuomatta historiaa.",
+      "history_preview_updated": "Esikatselu sisältää nyt uudempia tilastoja. Tarkista se ja vahvista uudelleen."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -276,14 +283,16 @@
               "force_calculate_group_energy": "Pakota energian laskenta",
               "group_energy_start_at_zero": "Aloita nollasta",
               "create_energy_sensor": "Luo energia-anturi",
-              "create_utility_meters": "Luo kulutusmittarit"
+              "create_utility_meters": "Luo kulutusmittarit",
+              "import_history": "Tuo energiahistoria"
             },
             "data_description": {
               "device": "Lisää Powercalcin luomat ryhmäentiteetit olemassa olevaan laitteeseen",
               "include_non_powercalc_sensors": "Määritä, sisällytetäänkö muut kuin Powercalc-anturit aluevaihtoehtoa käytettäessä",
               "force_calculate_group_energy": "Oletuksena Powercalc summaa jäsenantureiden energia-anturit. Ota tämä asetus käyttöön, jos haluat pakottaa luomaan Riemannin summa-anturin",
               "group_energy_start_at_zero": "Kun tämä on käytössä, energia-anturi käynnistyy nollasta, kun anturi luodaan. Muussa tapauksessa se summaa kaikki nykyiset jäsenten energia-anturin tilat",
-              "create_energy_sensor": "Määrittää, luoko Powercalc kWh-anturin"
+              "create_energy_sensor": "Määrittää, luoko Powercalc kWh-anturin",
+              "import_history": "Täydennä ryhmän historiaa sen jäsenten aiemmilla tilastoilla."
             }
           }
         },
@@ -596,6 +605,19 @@
         "data_description": {
           "current_entity": "Valitse halutessasi anturi, joka ilmoittaa arvioidun virran mA:ina. Tarvitaan vain, jos Powercalc ei löydä WLED:n arvioidun virran anturia automaattisesti, esimerkiksi kun kirkkauden rajoitin on määritetty lähdöittäin."
         }
+      },
+      "group_history": {
+        "title": "Energiahistoria",
+        "data": {
+          "import_history": "Tuo energiahistoria"
+        }
+      },
+      "group_history_preview": {
+        "title": "Tarkista energiahistoria",
+        "description": "**Tuotava energia**\n{total}\n\n**Ajanjakso**\n{start} – {end}\n\n**Lähdeanturit**\n\n{sources}\n\n**Lähteet, joissa on aukkoja**\n\n{gaps}",
+        "data": {
+          "import_history": "Tuo energiahistoria"
+        }
       }
     }
   },
@@ -723,9 +745,29 @@
       "linear_mandatory": "Anna vähintään max_power tai calibrate",
       "linear_min_higher_as_max": "Enimmäisteho ei voi olla pienempi kuin vähimmäisteho",
       "linear_unsupported_domain": "Entiteetin toimialuetta ei tueta lineaarisessa tilassa. Sen on oltava fan, light tai media_player. Voit kuitenkin käyttää calibrate-asetusta",
-      "unknown": "Tapahtui tuntematon virhe, katso lisätietoja lokeista"
+      "unknown": "Tapahtui tuntematon virhe, katso lisätietoja lokeista",
+      "history_no_data": "Valinnalle ei ole käyttökelpoisia tilastoja.",
+      "history_not_cumulative": "Jokaisen energiajäsenen on oltava kumulatiivinen energiasensori (tilaluokka total tai total_increasing).",
+      "history_read_timeout": "Ryhmän historian lukeminen aikakatkaistiin. Yritä uudelleen tai jatka tuomatta historiaa.",
+      "history_read_failed": "Recorder ei voinut lukea ryhmän historiaa. Yritä uudelleen tai jatka tuomatta historiaa.",
+      "history_save_failed": "Tuontisuunnitelmaa ei voitu tallentaa. Yritä uudelleen tai jatka tuomatta historiaa.",
+      "history_no_existing_statistics": "Recorderissa ei vielä ole tämän ryhmän tilastoja. Yritä uudelleen, kun tietoja on tallennettu.",
+      "history_group_changed": "Ryhmä tai sen tuonnin tila on muuttunut. Avaa ryhmän asetukset uudelleen ja yritä uudelleen."
     },
     "step": {
+      "group_history": {
+        "title": "Energiahistoria",
+        "data": {
+          "import_history": "Tuo energiahistoria"
+        }
+      },
+      "group_history_preview": {
+        "title": "Tarkista energiahistoria",
+        "description": "PowerCalc käyttää tälle ajanjaksolle ryhmän nykyisiä jäseniä.\n\n**Tuotava energia**\n{total}\n\n**Ajanjakso**\n{start} – {end}\n\n**Lähdeanturit**\n\n{sources}\n\n**Lähteet, joissa on aukkoja**\n\n{gaps}",
+        "data": {
+          "import_history": "Tuo energiahistoria"
+        }
+      },
       "advanced_options": {
         "title": "Lisäasetukset",
         "data": {
@@ -1030,6 +1072,7 @@
           "energy_options": "Energiavaihtoehdot",
           "fixed": "Kiinteät vaihtoehdot",
           "group_custom": "Ryhmävaihtoehdot",
+          "group_history": "Täydennä ryhmän historiaa",
           "group_domain": "Ryhmävaihtoehdot",
           "group_subtract": "Ryhmävaihtoehdot",
           "group_tracked_untracked": "Ryhmävaihtoehdot",

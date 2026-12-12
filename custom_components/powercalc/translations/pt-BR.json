@@ -22,7 +22,14 @@
       "lut_unsupported_color_mode": "O perfil LUT não suporta um dos modos de cor da sua luz. Veja os logs para mais informações",
       "lut_wrong_domain": "Apenas entidades de luz podem usar o modo LUT",
       "playbook_mandatory": "Você precisa especificar pelo menos um roteiro",
-      "unknown": "Ocorreu um erro desconhecido. Consulte os logs para obter informações adicionais"
+      "unknown": "Ocorreu um erro desconhecido. Consulte os logs para obter informações adicionais",
+      "history_unavailable": "O histórico de energia requer o Recorder e um grupo que some sensores de energia.",
+      "history_no_data": "Não há estatísticas utilizáveis para esta seleção.",
+      "history_not_cumulative": "Cada membro de energia deve ser um sensor de energia cumulativo (classe de estado total ou total_increasing).",
+      "history_read_timeout": "O tempo limite para ler o histórico do grupo foi atingido. Tente novamente ou continue sem importar o histórico.",
+      "history_read_failed": "O Recorder não conseguiu ler o histórico do grupo. Tente novamente ou continue sem importar o histórico.",
+      "history_save_failed": "Não foi possível salvar o plano de importação. Tente novamente ou continue sem importar o histórico.",
+      "history_preview_updated": "A prévia agora inclui estatísticas mais recentes. Revise-a e confirme novamente."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -276,14 +283,16 @@
               "force_calculate_group_energy": "Forçar cálculo da energia",
               "group_energy_start_at_zero": "Iniciar com zero",
               "create_energy_sensor": "Criar sensor de consumo",
-              "create_utility_meters": "Criar medidores de utilidade"
+              "create_utility_meters": "Criar medidores de utilidade",
+              "import_history": "Importar o histórico de energia"
             },
             "data_description": {
               "device": "Adicionar o grupo de entidades powercalc a um dispositivo existente",
               "include_non_powercalc_sensors": "Controle se deve incluir sensores não powercalc ao usar a opção de área",
               "force_calculate_group_energy": "Por padrão powercalc soma os sensores de energia dos sensores membros. Ative esta opção para forçar a criação de um sensor de soma Riemann",
               "group_energy_start_at_zero": "Quando ativado, o sensor de energia iniciará em zero quando o sensor é criado. Caso contrário, ele soma todos os estados do sensor de energia dos membros atual",
-              "create_energy_sensor": "Se o powercalc precisa criar um sensor kWh"
+              "create_energy_sensor": "Se o powercalc precisa criar um sensor kWh",
+              "import_history": "Use as estatísticas anteriores dos membros do grupo para completar o histórico."
             }
           }
         },
@@ -596,6 +605,19 @@
         "data_description": {
           "current_entity": "Opcionalmente, selecione um sensor que forneça a corrente estimada em mA. Necessário apenas quando o Powercalc não consegue encontrar automaticamente o sensor de corrente estimada do WLED, por exemplo, quando o limitador de brilho está configurado por saída."
         }
+      },
+      "group_history": {
+        "title": "Histórico de energia",
+        "data": {
+          "import_history": "Importar o histórico de energia"
+        }
+      },
+      "group_history_preview": {
+        "title": "Revisar o histórico de energia",
+        "description": "**Energia a importar**\n{total}\n\n**Período**\n{start} – {end}\n\n**Sensores de origem**\n\n{sources}\n\n**Fontes com lacunas**\n\n{gaps}",
+        "data": {
+          "import_history": "Importar o histórico de energia"
+        }
       }
     }
   },
@@ -723,9 +745,29 @@
       "linear_mandatory": "Você deve fornecer pelo menos um de max_power ou calibrar",
       "linear_min_higher_as_max": "A potência máxima não pode ser inferior à potência mínima",
       "linear_unsupported_domain": "Domínio da entidade não suportado para o modo linear. Deve ser um entre: fan, light ou mediaplayer. No entanto, você pode usar a opção de calibração",
-      "unknown": "Ocorreu um erro desconhecido. Consulte os logs para obter informações adicionais"
+      "unknown": "Ocorreu um erro desconhecido. Consulte os logs para obter informações adicionais",
+      "history_no_data": "Não há estatísticas utilizáveis para esta seleção.",
+      "history_not_cumulative": "Cada membro de energia deve ser um sensor de energia cumulativo (classe de estado total ou total_increasing).",
+      "history_read_timeout": "O tempo limite para ler o histórico do grupo foi atingido. Tente novamente ou continue sem importar o histórico.",
+      "history_read_failed": "O Recorder não conseguiu ler o histórico do grupo. Tente novamente ou continue sem importar o histórico.",
+      "history_save_failed": "Não foi possível salvar o plano de importação. Tente novamente ou continue sem importar o histórico.",
+      "history_no_existing_statistics": "O Recorder ainda não tem estatísticas para este grupo. Tente novamente depois que houver dados registrados.",
+      "history_group_changed": "O grupo ou o status da importação mudou. Abra novamente as opções do grupo e tente outra vez."
     },
     "step": {
+      "group_history": {
+        "title": "Histórico de energia",
+        "data": {
+          "import_history": "Importar o histórico de energia"
+        }
+      },
+      "group_history_preview": {
+        "title": "Revisar o histórico de energia",
+        "description": "O PowerCalc usa os membros atuais do grupo para esse período.\n\n**Energia a importar**\n{total}\n\n**Período**\n{start} – {end}\n\n**Sensores de origem**\n\n{sources}\n\n**Fontes com lacunas**\n\n{gaps}",
+        "data": {
+          "import_history": "Importar o histórico de energia"
+        }
+      },
       "advanced_options": {
         "title": "Opções avançadas",
         "data": {
@@ -1030,6 +1072,7 @@
           "energy_options": "Opções de energia",
           "fixed": "Opções de Fixo",
           "group_custom": "Opções de grupo",
+          "group_history": "Completar o histórico do grupo",
           "group_domain": "Opções de grupo",
           "group_subtract": "Opções de grupo",
           "group_tracked_untracked": "Opções do grupo",
