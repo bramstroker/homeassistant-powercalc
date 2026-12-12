@@ -1,0 +1,34 @@
+{
+  "name": "Duo Bulb E27 Gen3",
+  "aliases": [
+    "Shelly Duo Bulb E27 Gen3"
+  ],
+  "device_type": "light",
+  "calculation_strategy": "lut",
+  "config_flow_sub_profile_remarks": "You need to select a profile depending on your settings.\nThe ECO setting only changes the power consumption in the listed configurations. Activating any other settings not listed in the profile name will change the power draw.\n\nNote: The Wi-Fi repeater function was disabled during all measurements.\n\nSub-profile configurations:\n\"WLAN\": Only WLAN turned on, ECO and Bluetooth turned off.\n\"WLAN + BT\": WLAN and Bluetooth turned on, ECO turned off.\n\"WLAN + ECO\": WLAN and ECO turned on, Bluetooth turned off.\n\"WLAN + BT + ECO\": All three turned on.",
+  "created_at": "2026-12-11T16:08:23Z",
+  "measure_method": "script",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_description": "Measured with the Powercalc Measure app in color temperature mode with eco mode and Bluetooth disabled, using a 33.78 W dummy load (1584.13 ohm) at 230 V",
+  "standby_power": 0.52,
+  "device_specs": {
+    "form_factor": "bulb",
+    "socket": "E27",
+    "lumens": 800,
+    "rated_power": 8.5,
+    "connectivity": [
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "product_url": "https://www.shelly.com/products/shelly-duo-bulb-e27-gen3",
+  "gtin": [
+    "3800238073190"
+  ],
+  "authors": [
+    {
+      "name": "Maximilian Kraus",
+      "github": "Maxik933"
+    }
+  ]
+}
