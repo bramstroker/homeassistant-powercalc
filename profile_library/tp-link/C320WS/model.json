@@ -1,0 +1,627 @@
+{
+  "name": "Tapo C320WS",
+  "device_type": "camera",
+  "compatible_integrations": [
+    "tapo_control"
+  ],
+  "discovery_by": "device",
+  "min_version": "v1.26.0",
+  "authors": [
+    {
+      "github": "sacredland",
+      "name": "JFB"
+    }
+  ],
+  "calculation_strategy": "composite",
+  "fields": {
+    "privacy": {
+      "label": "Privacy switch",
+      "selector": {
+        "entity": {
+          "domain": "switch"
+        }
+      },
+      "auto_select": {
+        "integration": "tapo_control",
+        "unique_id_pattern": "-privacy$"
+      }
+    },
+    "vision": {
+      "label": "Night vision mode",
+      "selector": {
+        "entity": {
+          "domain": "select"
+        }
+      },
+      "auto_select": {
+        "integration": "tapo_control",
+        "unique_id_pattern": "-nightvision$"
+      }
+    },
+    "switching": {
+      "label": "Night vision switching",
+      "selector": {
+        "entity": {
+          "domain": "select"
+        }
+      },
+      "auto_select": {
+        "integration": "tapo_control",
+        "unique_id_pattern": "-nightvisionswitching$"
+      }
+    },
+    "floodlight": {
+      "label": "Timed floodlight",
+      "selector": {
+        "entity": {
+          "domain": "light"
+        }
+      },
+      "auto_select": {
+        "integration": "tapo_control",
+        "unique_id_pattern": "-floodlight\\(timed\\)$"
+      }
+    },
+    "intensity": {
+      "label": "Spotlight intensity",
+      "selector": {
+        "entity": {
+          "domain": "number"
+        }
+      },
+      "auto_select": {
+        "integration": "tapo_control",
+        "unique_id_pattern": "-spotlightintensity$"
+      }
+    }
+  },
+  "composite_config": {
+    "mode": "stop_at_first",
+    "strategies": [
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "off"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 2.08
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 2.75
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Full Color Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 1 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 2.64
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Full Color Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 2 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 2.74
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Full Color Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 3 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.07
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Infrared Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 1 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.02
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Infrared Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 3 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.04
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Smart Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 3 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.18
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[switching]]",
+              "state": "off"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 2.37
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[switching]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Infrared Mode"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.22
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[switching]]",
+              "state": "auto"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Infrared Mode"
+            },
+            {
+              "condition": "state",
+              "entity_id": "sun.sun",
+              "state": "above_horizon"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 2.37
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[switching]]",
+              "state": "auto"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Infrared Mode"
+            },
+            {
+              "condition": "state",
+              "entity_id": "sun.sun",
+              "state": "below_horizon"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.22
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[switching]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Full Color Mode"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.13
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[switching]]",
+              "state": "auto"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Full Color Mode"
+            },
+            {
+              "condition": "state",
+              "entity_id": "sun.sun",
+              "state": "above_horizon"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 2.37
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[switching]]",
+              "state": "auto"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Full Color Mode"
+            },
+            {
+              "condition": "state",
+              "entity_id": "sun.sun",
+              "state": "below_horizon"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.13
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[switching]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Smart Mode"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.22
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[switching]]",
+              "state": "auto"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Smart Mode"
+            },
+            {
+              "condition": "state",
+              "entity_id": "sun.sun",
+              "state": "above_horizon"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 2.37
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[switching]]",
+              "state": "auto"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Smart Mode"
+            },
+            {
+              "condition": "state",
+              "entity_id": "sun.sun",
+              "state": "below_horizon"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.22
+        }
+      }
+    ]
+  },
+  "created_at": "2026-12-11T00:00:00Z",
+  "mains_voltage": 120,
+  "measure_device": "TP-Link Tapo P115",
+  "measure_method": "script",
+  "measure_description": "Powercalc Measure, 2917 samples across three recordings, no dummy load, C320WS hardware 2.0, firmware 1.6.6. Manual grouping because held-out validation reported insufficient state coverage. Frigate disabled. Auto mode uses sun.sun as a proxy; forced Smart night uses IR as an estimate. Floodlight states may lag physical lighting; privacy with reported floodlight on is a separate observed group. Unmeasured floodlight mode/intensity combinations (including levels 4 and 5 with privacy off) have no matching branch. Not runtime validated."
+}
