@@ -1,13 +1,12 @@
 {
+  "name": "Plus Plug US",
   "aliases": [
     "Shelly Plus Plug US"
   ],
   "legacy_ids": [
     "Shelly Plus Plug US"
   ],
-  "calculation_strategy": "lut",
   "description": "Smart Wi-Fi Plug with Power Monitoring",
-  "created_at": "2025-07-15T04:34:00Z",
   "device_type": "smart_switch",
   "device_specs": {
     "form_factor": "plug",
@@ -22,18 +21,26 @@
     "3800235265086"
   ],
   "discovery_by": "entity",
-  "linked_profile": "shelly/SNPL-00112EU",
-  "measure_description": "Measured with an Aeotec ZWA023 and seems to align with (more precise) measurements from Shelly Plus Plug S.",
-  "measure_device": "Aeotec ZWA023",
-  "measure_method": "script",
-  "mains_voltage": 120,
-  "name": "Plus Plug US",
+  "calculation_strategy": "fixed",
   "only_self_usage": true,
+  "standby_power": 0.721,
+  "standby_power_on": 0.985,
+  "config_flow_sub_profile_remarks": "Select the profile that matches the plug's ECO setting (`Sys` `device.eco_mode`, \"ECO mode\" in the device's settings). ECO mode is off by factory default.\n\nBluetooth made no measurable difference (about 0.02 W, within the measurement uncertainty), so both profiles apply with Bluetooth on or off. The US plug has no LED indicator setting, unlike the Plus Plug S.",
+  "measure_method": "manual",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_device_firmware": "1.7.6",
+  "measure_description": "Own consumption with nothing connected to the output, measured on one plug (firmware 1.7.6) at about 121 V, WLAN on.\n\nThe meter was a second Shelly Plus Plug US. Because the plug's own draw is small, a steady base load was connected to the meter in parallel with the plug under test, through a passive cube tap: a Lutron Caseta Smart Bridge, which measured 1.107 W on the same meter over 21 hours. The base load is never on the relay output of the plug under test. Each value is the meter's energy counter over 15 minutes, after a 3-minute settle, minus the base load.\n\n| WLAN | BT | ECO | relay off | relay on |\n|---|---|---|---|---|\n| on | on | off | 0.732 W | 0.990 W |\n| on | off | off | 0.710 W | 0.979 W |\n| on | off | on | 0.230 W | 0.494 W |\n| on | on | on | 0.246 W | 0.525 W |\n\nEach sub-profile is the mean of the Bluetooth on and off readings for its ECO setting. The root values are the ECO off values, the factory default. Differences between readings are more reliable than the absolute values, which carry the uncertainty of the base load (about +/-0.03 W).",
+  "mains_voltage": 120,
+  "created_at": "2025-07-15T04:34:00Z",
   "product_url": "https://us.shelly.com/blogs/documentation/shelly-plus-plug-us",
   "authors": [
     {
       "name": "Josh Barnard",
       "github": "barndawgie"
+    },
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
     }
   ]
 }
