@@ -26,7 +26,7 @@
   "device_type": "smart_switch",
   "discovery_by": "device",
   "mains_voltage": 230,
-  "measure_description": "Values carried over from the V3 measurement of `shelly/SPSW-204PE16EU`: Shelly Plug S Gen3 reference meter, calibrated resistive dummy load (33.8 W, 1578.78 Ohm) in parallel on the mains input, 12 samples at 1 s per state, mains 231.4-232.3 V; the LAN states were recorded with an active 100 Mbit/s link.\n\nScope: only the LAN sub profiles are included. Ethernet PHY, relays and ECO mode are identical across the revisions, but the Wi-Fi module differs from V3, so the Wi-Fi share of these values belongs to the V3 hardware and Wi-Fi-only states are omitted for this revision. The per-relay increment is the mean of the four single-relay deltas of the V3 run. Loads connected to the four relays are not part of the profile.",
+  "measure_description": "These values are estimates for this revision, not measurements taken on it. Values carried over from the V3 measurement of `shelly/SPSW-204PE16EU`: Shelly Plug S Gen3 reference meter, calibrated resistive dummy load (33.8 W, 1578.78 Ohm) in parallel on the mains input, 12 samples at 1 s per state, mains 231.4-232.3 V; the LAN states were recorded with an active 100 Mbit/s link.\n\nScope: only the LAN sub profiles are included. Ethernet PHY, relays and ECO mode are identical across the revisions, but the Wi-Fi module differs from V3, so the Wi-Fi share of these values belongs to the V3 hardware and Wi-Fi-only states are omitted for this revision. The per-relay increment is the mean of the four single-relay deltas of the V3 run. Loads connected to the four relays are not part of the profile.",
   "measure_device": "Shelly Plug S Gen3",
   "measure_device_firmware": "20261109-150344/2.2.0-g7968dca",
   "measure_method": "script",
@@ -45,5 +45,6 @@
   "voltage_range": {
     "min": 231.35,
     "max": 232.33
-  }
+  },
+  "standby_power_estimated": true
 }
