@@ -304,6 +304,267 @@
             {
               "condition": "state",
               "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Full Color Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 4 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.34
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Full Color Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 5 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.75
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Infrared Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 4 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.31
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Infrared Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 5 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.8
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Smart Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 4 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.34
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Smart Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 5 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.75
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Infrared Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 2 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 2.85
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Smart Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 1 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 2.67
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
+              "state": "on"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[vision]]",
+              "state": "Smart Mode"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ states('[[intensity]]') | float(-1) == 2 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 2.75
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[privacy]]",
+              "state": "off"
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[floodlight]]",
               "state": "off"
             },
             {
@@ -623,5 +884,5 @@
   "mains_voltage": 120,
   "measure_device": "TP-Link Tapo P115",
   "measure_method": "script",
-  "measure_description": "Powercalc Measure, 2917 samples across three recordings, no dummy load, C320WS hardware 2.0, firmware 1.6.6. Manual grouping because held-out validation reported insufficient state coverage. Frigate disabled. Auto mode uses sun.sun as a proxy; forced Smart night uses IR as an estimate. Floodlight states may lag physical lighting; privacy with reported floodlight on is a separate observed group. Unmeasured floodlight mode/intensity combinations (including levels 4 and 5 with privacy off) have no matching branch. Not runtime validated."
+  "measure_description": "PowerCalc Measure: 3966 samples across seven recordings, no dummy load for final measurement series, C320WS hardware 2.0, firmware 1.6.6, Frigate disabled. Manual grouping; automated held-out validation did not pass. Runtime tested in PowerCalc v1.27.1: forced day, forced infrared night, forced full color night, full color floodlight levels 1-3, privacy with floodlight off, automatic infrared at night, and floodlight levels 4-5 in all three vision modes. Also observed infrared floodlight 3 in auto. Recording 3 includes all eight original functional settings when grouped by relevant conditions (automatic infrared without recorded sun state; some groups small). Recordings 4-5 both cover color floodlight 4-5 and infrared floodlight 4; infrared floodlight 5 with floodlight on only in recording 5. Smart floodlight 4-5 use color estimates checked against spot P115 readings. Recordings 6-7 both cover forced night infrared floodlight 2 and Smart floodlight 1-2; pooled means, with differing infrared 2 readings between runs. These three additional branches were also runtime tested successfully in Home Assistant (17 planned functional checks across profile revisions). Auto uses sun.sun as a proxy; forced Smart night uses IR estimate. Floodlight state may lag physical lighting; privacy with floodlight on separately grouped. Functional checks are not independent electrical validation."
 }
