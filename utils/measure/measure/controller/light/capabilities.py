@@ -32,7 +32,11 @@ def light_info_from_attributes(attributes: Mapping[str, Any]) -> LightInfo:
 
     min_mired = MIN_MIRED
     if kelvin := attributes.get("max_color_temp_kelvin"):
-        min_mired = kelvin_to_mired(float(kelvin))
+        # Round up: this mired value is converted back to kelvin before every
+        # light command. Rounding down turns 6500 K into 153 mired, which is
+        # 6535 K again - above the maximum the light advertises - and the light
+        # rejects the resulting command.
+        min_mired = kelvin_to_mired(float(kelvin), round_up=True)
     max_mired = MAX_MIRED
     if kelvin := attributes.get("min_color_temp_kelvin"):
         max_mired = kelvin_to_mired(float(kelvin))
@@ -53,9 +57,17 @@ def supported_light_modes(attributes: Mapping[str, Any]) -> list[LutMode]:
     return modes
 
 
-def kelvin_to_mired(kelvin_temperature: float) -> int:
-    return math.floor(1_000_000 / kelvin_temperature)
+def kelvin_to_mired(kelvin_temperature: float, *, round_up: bool = False) -> int:
+    """Convert a kelvin temperature to mired.
+
+    The conversion is lossy: 1_000_000 / 6500 is 153.85 mired. Rounding that down
+    yields 153, and 1_000_000 / 153 is 6535 K again. Callers deriving the lower
+    mired bound from the *maximum* kelvin therefore have to round up, otherwise
+    the value converts back to a kelvin temperature above what the light supports.
+    """
+    mired = 1_000_000 / kelvin_temperature
+    return math.ceil(mired) if round_up else math.floor(mired)
 
 
 def mired_to_kelvin(mired_temperature: float) -> int:
-    return math.floor(1_000_000 / mired_temperature)
+    return round(1_000_000 / mired_temperature)
