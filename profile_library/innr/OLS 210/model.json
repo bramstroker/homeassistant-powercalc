@@ -1,0 +1,39 @@
+{
+  "authors": [
+    {
+      "github": "deceju",
+      "name": "Layers"
+    }
+  ],
+  "calculation_strategy": "lut",
+  "created_at": "2026-12-14T08:48:19Z",
+  "device_specs": {
+    "rated_power": 14.4,
+    "connectivity": [
+      "zigbee"
+    ]
+  },
+  "device_type": "light",
+  "gtin": [
+    "8718781554484"
+  ],
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure (HA app v0.14.3) using an IKEA INSPELNING smart plug (0.1 W resolution, activePower reporting set to 1 s during the run). 8 m base set with 16 bulbs, no OLS 210 E4 extension. Light controlled through a Philips Hue bridge.",
+  "measure_device": "IKEA INSPELNING smart plug",
+  "measure_device_firmware": "2.4.45",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "NUM_LIGHTS": 1,
+    "SAMPLE_COUNT": 2,
+    "SLEEP_TIME": 3.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "Smart Outdoor Light String",
+  "product_url": "https://innr.com/products/innr-smart-outdoor-light-string",
+  "standby_power": 0.1,
+  "voltage_range": {
+    "max": 236.1,
+    "min": 236.1
+  }
+}
