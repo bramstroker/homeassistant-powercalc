@@ -1,0 +1,51 @@
+{
+  "aliases": [
+    "Canvas"
+  ],
+  "authors": [
+    {
+      "github": "elmystico",
+      "name": "elmystico"
+    }
+  ],
+  "calculation_strategy": "lut",
+  "config_flow_discovery_remarks": "Enter the number of Canvas panels, counting the control square as one panel. Values between 1 and 17 are estimates based on two measured setups (1 panel and 17 panels) on one controller and one power supply.",
+  "created_at": "2026-11-09T12:28:24Z",
+  "description": "Nanoleaf Canvas light panels. The power is calculated per panel and multiplied by the number of panels you enter, counting the control square as one panel.",
+  "device_specs": {
+    "connectivity": [
+      "wifi"
+    ]
+  },
+  "device_type": "light",
+  "fields": {
+    "panel_count": {
+      "label": "Number of Canvas panels (including the control square)",
+      "description": "Count every panel, including the control square.",
+      "selector": {
+        "number": {
+          "min": 1,
+          "max": 17,
+          "step": 1,
+          "mode": "box"
+        }
+      }
+    }
+  },
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure on two setups using the same controller and one power supply (DSL-24WF-42): the control square alone (1 panel) and 17 panels including the control square. The lookup tables hold the power of one additional panel, (P17 - P1) / 16 at each point; the 1-panel colour temperature grid was interpolated by 1 mired to match the 17-panel grid. Four HS readings at brightness 225 in the 17-panel run were interpolated. The fixed controller draw while on (standby_power_on 1.1 W) is the median of P1 - per-panel power (1.12 W). Standby: 1.6 W with 1 panel and 4.7 W for the whole 17-panel setup, about 0.19 W per additional panel.",
+  "measure_device": "IKEA INSPELNING (Zigbee) for the 1-panel runs and the 17-panel color_temp run, IKEA GRILLPLATS (Matter) for the 17-panel hs run",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "NUM_LIGHTS": 1,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 7.0,
+    "VERSION": "v0.14.2:app"
+  },
+  "min_version": "v1.26.0",
+  "multiply_factor": "[[panel_count]]",
+  "name": "Canvas",
+  "standby_power": "{{ 1.6 + ([[panel_count]] - 1) * 0.19375 }}",
+  "standby_power_on": 1.1
+}
