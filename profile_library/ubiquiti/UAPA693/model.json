@@ -23,7 +23,6 @@
   "fixed_config": {
     "power": 5.76
   },
-  "mains_voltage": 230,
   "measure_description": "Measured with Powercalc Measure",
   "measure_device": "NETGEAR GS728TPv2 PoE port power",
   "measure_method": "script",
