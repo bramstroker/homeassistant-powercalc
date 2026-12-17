@@ -697,6 +697,10 @@
       "title": "YAML-määritys muutettu",
       "description": "Tyypin {type} YAML-määritys on päivitettävä uuteen rakenteeseen. Napsauta Lisätietoja nähdäksesi ohjeet."
     },
+    "missing_entity": {
+      "title": "Entiteetti {entity_id} puuttuu kohteesta {name}",
+      "description": "Tarkista `{locations}` Powercalcin asetuksista. Palauta `{entity_id}` tai päivitä viittaus."
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

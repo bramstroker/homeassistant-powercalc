@@ -697,6 +697,10 @@
       "title": "Discovery YAML Konfiguration geändert",
       "description": "Ihre YAML-Konfiguration für {type} muss auf die neue Struktur aktualisiert werden. Klicken Sie auf 'Mehr erfahren' für weitere Informationen."
     },
+    "missing_entity": {
+      "title": "Entität {entity_id} fehlt in {name}",
+      "description": "Prüfe `{locations}` in der Powercalc-Konfiguration. Stelle `{entity_id}` wieder her oder aktualisiere den Verweis."
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {
