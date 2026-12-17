@@ -697,6 +697,10 @@
       "title": "YAML-konfiguration ændret",
       "description": "Din YAML-konfiguration for {type} skal opdateres til den nye struktur. Klik på 'Læs mere' for at få flere oplysninger."
     },
+    "missing_entity": {
+      "title": "Entiteten {entity_id} mangler i {name}",
+      "description": "Kontrollér `{locations}` i Powercalc-konfigurationen. Gendan `{entity_id}`, eller opdater henvisningen."
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

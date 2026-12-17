@@ -697,6 +697,10 @@
       "title": "Konfigurácia YAML objavovania sa zmenila",
       "description": "Vaša konfigurácia YAML pre {type} musí byť aktualizovaná na novú štruktúru."
     },
+    "missing_entity": {
+      "title": "Chýbajúca entita {entity_id} v {name}",
+      "description": "Skontrolujte `{locations}` v konfigurácii Powercalc. Obnovte entitu `{entity_id}` alebo upravte odkaz."
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

@@ -697,6 +697,10 @@
       "title": "Configurația YAML de descoperire s-a schimbat",
       "description": "Configurația dvs. YAML pentru {type} trebuie actualizată la noua structură."
     },
+    "missing_entity": {
+      "title": "Entitatea {entity_id} lipsește din {name}",
+      "description": "Verifică `{locations}` în configurația Powercalc. Restabilește entitatea `{entity_id}` sau actualizează referința."
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

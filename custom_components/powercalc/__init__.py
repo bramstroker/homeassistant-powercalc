@@ -95,6 +95,7 @@ from .const import (
     DATA_ENTITIES,
     DATA_GROUP_ENTITIES,
     DATA_MEASURE_APP_COORDINATOR,
+    DATA_MISSING_ENTITY_REPAIRS,
     DATA_STANDBY_POWER_SENSORS,
     DATA_USED_UNIQUE_IDS,
     DISCOVERY_TYPE,
@@ -117,6 +118,7 @@ from .discovery import DiscoveryManager, DiscoveryStatus, get_discovery_manager
 from .issues import async_create_config_entry_issue
 from .measure import MeasureAppCoordinator
 from .migrate import async_fix_legacy_profile_config_entry, async_migrate_config_entry
+from .missing_entities import MissingEntityRepairs
 from .power_profile.power_profile import DeviceType
 from .sensors.group.config_entry_utils import (
     get_entries_excluding_global_config,
@@ -225,6 +227,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.data[DOMAIN] = {
         DATA_DISCOVERY_MANAGER: discovery_manager,
         DATA_MEASURE_APP_COORDINATOR: measure_app_coordinator,
+        DATA_MISSING_ENTITY_REPAIRS: MissingEntityRepairs(hass),
         DOMAIN_CONFIG: global_config,
         DATA_CONFIGURED_ENTITIES: {},
         DATA_DOMAIN_ENTITIES: {},
@@ -242,6 +245,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     register_services(hass)
 
     await async_load_platform(hass, Platform.SELECT, DOMAIN, {}, config)
+    hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].track_yaml(config.get(DOMAIN, {}))
     await setup_yaml_sensors(hass, config, global_config)
 
     setup_domain_groups(hass, global_config)
@@ -339,6 +343,7 @@ def register_services(hass: HomeAssistant) -> None:
         reset_platforms = async_get_platforms(hass, DOMAIN)
         for reset_platform in reset_platforms:
             await reset_platform.async_reset()
+        hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].track_yaml((reload_config or {}).get(DOMAIN, {}))
         if not reload_config:
             return  # pragma: nocover
 
@@ -469,6 +474,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _async_handle_composite_device_issue(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, [Platform.SENSOR, Platform.SELECT])
 
+    hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].track_entry(entry)
     entry.async_on_unload(entry.add_update_listener(async_update_entry))
 
     # Check if this is the initial creation of the global configuration entry
@@ -536,6 +542,7 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
 
 async def async_remove_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
     """Called after a config entry is removed."""
+    hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].clear_stale_issues(config_entry.entry_id, set())
     # Older HA releases and issues created before ownership was set need explicit cleanup.
     ir.async_delete_issue(hass, DOMAIN, _composite_device_issue_id(config_entry.entry_id))
     ir.async_delete_issue(hass, DOMAIN, f"sub_profile_{config_entry.entry_id}")

@@ -297,10 +297,12 @@ def _register_entity_id_change_listener(
             and event_data["old_entity_id"] == source_entity_id
         )
 
-    hass.bus.async_listen(
-        EVENT_ENTITY_REGISTRY_UPDATED,
-        _entity_rename_listener,
-        event_filter=_filter_entity_id,
+    entry.async_on_unload(
+        hass.bus.async_listen(
+            EVENT_ENTITY_REGISTRY_UPDATED,
+            _entity_rename_listener,
+            event_filter=_filter_entity_id,
+        ),
     )
 
 
