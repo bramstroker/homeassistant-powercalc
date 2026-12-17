@@ -1,7 +1,8 @@
 {
   "name": "Duo Bulb E27 Gen3",
   "aliases": [
-    "Shelly Duo Bulb E27 Gen3"
+    "Shelly Duo Bulb E27 Gen3",
+    "S3BL-D010009AEU"
   ],
   "device_type": "light",
   "calculation_strategy": "lut",
