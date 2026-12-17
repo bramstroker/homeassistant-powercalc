@@ -216,6 +216,12 @@ For example, with `create_cost_sensors`, `create_utility_meters` and a `daily` a
 - `sensor.floorlamp_livingroom_energy_daily_cost`
 - `sensor.floorlamp_livingroom_energy_monthly_cost`
 
+Powercalc applies `cost_sensor_naming` to the meter's entity ID without the
+`sensor.` prefix. The friendly name uses the meter's display name. For example,
+if `sensor.floorlamp_livingroom_energy_daily` is called “Reading lamp energy daily”,
+its cost sensor is called “Reading lamp energy daily cost” and keeps the ID shown
+above. Existing cost sensors in Home Assistant's entity registry keep their IDs.
+
 The per-meter cost sensors reset together with their utility meter, so they always
 reflect the cost accumulated during the current cycle. They are only created when both
 cost sensors and utility meters are enabled.

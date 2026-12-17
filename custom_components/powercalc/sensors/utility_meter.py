@@ -35,7 +35,7 @@ from custom_components.powercalc.const import (
 from custom_components.powercalc.device_naming import DeviceName
 from custom_components.powercalc.select import DATA_PENDING_SELECT_ENTITIES, SIGNAL_CREATE_SELECT_ENTITIES
 
-from .abstract import BaseEntity
+from .abstract import BaseEntity, get_entity_id_by_unique_id
 from .energy import EnergySensor, RealEnergySensor
 
 _LOGGER = logging.getLogger(__name__)
@@ -281,6 +281,8 @@ def create_utility_meter(
         if unique_id:
             unique_id = f"{unique_id}_{tariff}"
 
+    # Cost sensors need the registered meter ID before Home Assistant adds the meter.
+    entity_id = get_entity_id_by_unique_id(hass, unique_id) or entity_id
     _LOGGER.debug("Creating utility_meter sensor: %s (entity_id=%s)", name, entity_id)
 
     params = {
