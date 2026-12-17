@@ -28,6 +28,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import EnergyConverter, PowerConverter
 from sqlalchemy import select, update
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from custom_components.powercalc.const import (
     CONF_GROUP_HISTORY_BACKFILLED,
@@ -120,8 +121,7 @@ class StatisticsImport:
 @dataclass(frozen=True)
 class SourceHistory:
     reading: Decimal | None
-    has_statistics: bool
-    has_gaps: bool
+    hours: int
 
 
 def create_history_store(hass: HomeAssistant, import_id: str, kind: HistoryKind) -> Store[HistoryData]:
@@ -228,7 +228,7 @@ def _read_target_starts(instance: Recorder, targets: dict[HistoryKind, str]) -> 
             if statistic_id not in metadata:
                 continue
             metadata_id, info = metadata[statistic_id]
-            if not _is_backfill_target(kind, info):
+            if not _is_compatible_target(kind, info):
                 continue
             for table in STATISTICS_TABLES:
                 first = session.scalar(
@@ -240,7 +240,7 @@ def _read_target_starts(instance: Recorder, targets: dict[HistoryKind, str]) -> 
     return starts
 
 
-def _is_backfill_target(kind: HistoryKind, info: StatisticMetaData) -> bool:
+def _is_compatible_target(kind: HistoryKind, info: StatisticMetaData) -> bool:
     unit = info["unit_of_measurement"]
     if info["source"] != "recorder":
         return False
@@ -307,18 +307,21 @@ async def _async_read_energy_history(
     instance: Recorder, plan: HistoryPlan, members: set[str], units: dict[str, str]
 ) -> None:
     changes: defaultdict[datetime, Decimal] = defaultdict(Decimal)
+    recorded_hours: dict[str, int] = {}
     for source in sorted(members):
         unit = units.get(source)
         rows = await _async_read_source(instance, source, plan.cutoff, unit, HistoryKind.ENERGY)
-        history = await instance.hass.async_add_executor_job(_add_energy_changes, changes, rows, plan.cutoff, unit)
-        if history.has_statistics:
+        history = await instance.hass.async_add_executor_job(_add_energy_changes, changes, rows, unit)
+        recorded_hours[source] = history.hours
+        if history.hours:
             plan.energy_sources.add(source)
         if history.reading is not None:
             plan.energy_readings[source] = history.reading
-        if history.has_gaps or history.reading is None:
+        else:
             plan.gaps.add(source)
     if not changes:
         return
+    _report_gaps(plan, recorded_hours, min(changes))
     changes[plan.cutoff - HOUR] += Decimal(0)
     total = Decimal(0)
     for hour, change in sorted(changes.items()):
@@ -329,26 +332,22 @@ async def _async_read_energy_history(
 def _add_energy_changes(
     changes: defaultdict[datetime, Decimal],
     rows: Iterable[statistics.StatisticsRow],
-    cutoff: datetime,
     source_unit: str | None,
 ) -> SourceHistory:
     """Add each hour's change in sum and keep the last meter reading for the live group."""
     previous_sum = Decimal(0)
-    previous_end = None
+    hours = 0
     reading = None
-    has_gaps = False
     for row in rows:
         hour = dt_util.utc_from_timestamp(row["start"])
         total = _convert(row.get("sum"), source_unit, PLAN_ENERGY_UNIT)
         if total is None:
             continue
-        if previous_end is not None and hour > previous_end:
-            has_gaps = True
+        hours += 1
         changes[hour] += total - previous_sum
         reading = _convert(row.get("state"), source_unit, PLAN_ENERGY_UNIT)
         previous_sum = total
-        previous_end = hour + HOUR
-    return SourceHistory(reading, previous_end is not None, has_gaps or previous_end != cutoff)
+    return SourceHistory(reading, hours)
 
 
 async def _async_read_power_history(
@@ -369,8 +368,12 @@ async def _async_read_power_history(
         return
 
     plan.power_points.update(totals)
-    # A member that started later, stopped early or skipped hours is left out of those hours.
-    expected_hours = (plan.cutoff - min(totals)) // HOUR
+    _report_gaps(plan, recorded_hours, min(totals))
+
+
+def _report_gaps(plan: HistoryPlan, recorded_hours: dict[str, int], first_hour: datetime) -> None:
+    """Compare each member with the full time span for its kind of statistic."""
+    expected_hours = (plan.cutoff - first_hour) // HOUR
     for source, hours in recorded_hours.items():
         if hours != expected_hours:
             plan.gaps.add(source)
@@ -433,70 +436,26 @@ async def _async_store_plan(store: Store[HistoryData], data: HistoryData) -> Non
         raise HomeAssistantError("PowerCalc could not save the group history plan")
 
 
-@dataclass(frozen=True)
-class ExistingStatistics:
-    planned: StatisticsImport
-    unit: str
-    is_imported: bool
-
-
 async def async_import_history(
-    hass: HomeAssistant, statistic_id: str, kind: HistoryKind, data: HistoryData, existing: ExistingStatistics
+    hass: HomeAssistant, statistic_id: str, kind: HistoryKind, data: HistoryData, unit: str, allow_existing: bool
 ) -> None:
-    """Write and verify the planned hours after checking the target for conflicts."""
-    if existing.is_imported:
-        return
-
+    """Insert a new group's history on the Recorder thread and verify the committed rows."""
     cutoff = datetime.fromisoformat(data["cutoff"])
     instance = get_instance(hass)
-    planned, unit = existing.planned, existing.unit
-    statistics.async_import_statistics(hass, planned.metadata, planned.rows)
     async with timeout(RECORDER_TIMEOUT):
-        await _async_wait_for_recorder(instance)
+        unit = await _async_get_statistic_unit(hass, statistic_id, unit)
+        planned = _build_import(statistic_id, kind, unit, data)
+        result = hass.loop.create_future()
+        instance.queue_task(ImportHistoryTask(statistic_id, kind, data, result, planned, allow_existing))
+        await result
         imported = await instance.async_add_executor_job(_read_statistic, hass, statistic_id, cutoff, unit, kind)
     if not _is_imported(imported, planned, kind):
         raise HomeAssistantError(f"Recorder could not confirm the history import for {statistic_id}")
 
 
-async def _async_read_existing(
-    hass: HomeAssistant, statistic_id: str, kind: HistoryKind, unit: str, data: HistoryData
-) -> ExistingStatistics:
-    """Compare the sensor's statistics before the cutoff with the plan."""
-    cutoff = datetime.fromisoformat(data["cutoff"])
-    instance = get_instance(hass)
-    async with timeout(RECORDER_TIMEOUT):
-        await _async_wait_for_recorder(instance)
-        unit = await _async_get_statistic_unit(hass, statistic_id, unit)
-        if await instance.async_add_executor_job(_has_previous_short_term_statistics, hass, statistic_id, data):
-            raise HistoryConflictError(f"{statistic_id} already had short-term statistics when the plan was confirmed")
-        existing = await instance.async_add_executor_job(_read_statistic, hass, statistic_id, cutoff, unit, kind)
-    planned = _build_import(statistic_id, kind, unit, data)
-    if not existing:
-        return ExistingStatistics(planned, unit, is_imported=False)
-    if (data.get("write_started") or "confirmed_at" not in data) and _is_imported(existing, planned, kind):
-        return ExistingStatistics(planned, unit, is_imported=True)
-    raise HistoryConflictError(f"{statistic_id} already has statistics before {cutoff.isoformat()}")
-
-
 def _get_earliest_live_sample(data: HistoryData) -> datetime:
     confirmed_at = datetime.fromisoformat(data.get("confirmed_at", data["cutoff"]))
     return confirmed_at.replace(minute=confirmed_at.minute // 5 * 5, second=0, microsecond=0)
-
-
-def _has_previous_short_term_statistics(hass: HomeAssistant, statistic_id: str, data: HistoryData) -> bool:
-    """Detect an earlier sensor that has recorded samples but no hourly statistics yet."""
-    earliest_live_sample = _get_earliest_live_sample(data).timestamp()
-    with session_scope(hass=hass, read_only=True) as session:
-        metadata = statistics.get_metadata_with_session(get_instance(hass), session, statistic_ids={statistic_id})
-        if statistic_id not in metadata:
-            return False
-        metadata_id, _ = metadata[statistic_id]
-        earlier_sample = session.scalar(
-            select(StatisticsShortTerm.id)
-            .where(StatisticsShortTerm.metadata_id == metadata_id, StatisticsShortTerm.start_ts < earliest_live_sample)
-            .limit(1)
-        )
-    return earlier_sample is not None
 
 
 async def _async_wait_for_recorder(instance: Recorder) -> None:
@@ -687,14 +646,41 @@ def _read_statistic(
     return rows.get(statistic_id, [])
 
 
+def _read_initial_energy(session: Session, metadata_id: int, cutoff: float, unit: str) -> Decimal:
+    """Recover the group's initial reading before shifting its existing cumulative sums."""
+    first_start = None
+    initial = Decimal(0)
+    # Prefer the five-minute reading when both series start at the same time.
+    for table in reversed(STATISTICS_TABLES):
+        sample = session.execute(
+            select(table.start_ts, table.state, table.sum)
+            .where(
+                table.metadata_id == metadata_id,
+                table.start_ts >= cutoff,
+                table.state.is_not(None),
+                table.sum.is_not(None),
+            )
+            .order_by(table.start_ts)
+            .limit(1)
+        ).first()
+        if sample is not None and (first_start is None or sample.start_ts < first_start):
+            first_start = sample.start_ts
+            reading = convert_to_decimal(sample.state - sample.sum, unit, PLAN_ENERGY_UNIT)
+            assert reading is not None
+            initial = reading
+    return initial
+
+
 @dataclass(slots=True)
-class BackfillStatisticsTask(RecorderTask):
-    """Insert the missing hours and join their totals to Recorder's live series in one transaction."""
+class ImportHistoryTask(RecorderTask):
+    """Check for conflicts and insert history in a single Recorder transaction."""
 
     statistic_id: str
     kind: HistoryKind
     data: HistoryData
     result: Future[None]
+    planned: StatisticsImport | None = None
+    allow_existing: bool = True
 
     @override
     def run(self, instance: Recorder) -> None:
@@ -714,52 +700,81 @@ class BackfillStatisticsTask(RecorderTask):
             self.result.set_exception(error)
 
     def _write(self, instance: Recorder) -> None:
-        cutoff = datetime.fromisoformat(self.data["cutoff"]).timestamp()
-        points = {datetime.fromisoformat(hour): Decimal(value) for hour, value in self.data["points"].items()}
-        is_energy = self.kind == HistoryKind.ENERGY
         with session_scope(session=instance.get_session()) as session:
             metadata = statistics.get_metadata_with_session(instance, session, statistic_ids={self.statistic_id})
-            if self.statistic_id not in metadata or not _is_backfill_target(self.kind, metadata[self.statistic_id][1]):
-                raise HistoryConflictError(f"{self.statistic_id} no longer has matching Recorder statistics")
-            metadata_id, info = metadata[self.statistic_id]
-            unit = info["unit_of_measurement"]
-            assert unit is not None
-            total = points[max(points)]
-            planned = (
-                _build_energy_import(self.statistic_id, unit, points, total)
-                if is_energy
-                else _build_power_import(self.statistic_id, unit, points)
-            )
-            value_column = Statistics.sum if is_energy else Statistics.mean
-            stored = session.execute(
-                select(Statistics.start_ts, value_column).where(
-                    Statistics.metadata_id == metadata_id, Statistics.start_ts < cutoff
-                )
-            ).all()
-            if stored:
-                # The insert and shift commit together. Matching hours mean a previous attempt committed.
-                field: Literal["sum", "mean"] = "sum" if is_energy else "mean"
-                if _has_imported_values({start: value for start, value in stored if start is not None}, planned, field):
+            planned = self.planned
+            if self.statistic_id not in metadata:
+                if planned is None:
+                    raise HistoryConflictError(f"{self.statistic_id} no longer has matching Recorder statistics")
+                _, metadata_id = instance.statistics_meta_manager.update_or_add(session, planned.metadata, metadata)
+            else:
+                metadata_id, info = metadata[self.statistic_id]
+                if not _is_compatible_target(self.kind, info):
+                    raise HistoryConflictError(f"{self.statistic_id} no longer has matching Recorder statistics")
+                unit = info["unit_of_measurement"]
+                assert unit is not None
+                if planned is None:
+                    planned = self._plan_backfill(session, metadata_id, unit)
+                elif unit != planned.metadata["unit_of_measurement"]:
+                    raise HomeAssistantError(f"Recorder changed the unit of {self.statistic_id} during import")
+                if self._is_already_imported(session, metadata_id, planned):
                     return
-                raise HistoryConflictError(f"{self.statistic_id} already has hourly statistics in the backfill period")
-            earlier_sample = session.scalar(
-                select(StatisticsShortTerm.id)
-                .where(StatisticsShortTerm.metadata_id == metadata_id, StatisticsShortTerm.start_ts < cutoff)
-                .limit(1)
-            )
-            if earlier_sample is not None:
-                raise HistoryConflictError(f"{self.statistic_id} already has live statistics in the backfill period")
+                if self.kind == HistoryKind.ENERGY and self.data.get("backfill_target"):
+                    self._shift_live_sums(session, metadata_id, planned)
 
-            if is_energy:
-                adjustment = convert_to_decimal(total, PLAN_ENERGY_UNIT, unit)
-                assert adjustment is not None
-                for table in STATISTICS_TABLES:
-                    session.execute(
-                        update(table)
-                        .where(table.metadata_id == metadata_id, table.start_ts >= cutoff)
-                        .values(sum=table.sum + float(adjustment))
-                    )
+            # Recorder's regular import updates overlapping rows. Only allow inserts here.
             session.add_all(Statistics.from_stats(metadata_id, row) for row in planned.rows)
+
+    def _plan_backfill(self, session: Session, metadata_id: int, unit: str) -> StatisticsImport:
+        points = {datetime.fromisoformat(hour): Decimal(value) for hour, value in self.data["points"].items()}
+        if self.kind == HistoryKind.POWER:
+            return _build_power_import(self.statistic_id, unit, points)
+        cutoff = datetime.fromisoformat(self.data["cutoff"]).timestamp()
+        initial = _read_initial_energy(session, metadata_id, cutoff, unit)
+        return _build_energy_import(self.statistic_id, unit, points, points[max(points)] - initial)
+
+    def _is_already_imported(self, session: Session, metadata_id: int, planned: StatisticsImport) -> bool:
+        if self.data.get("backfill_target"):
+            live_start = datetime.fromisoformat(self.data["cutoff"])
+        else:
+            # Even during the compile grace period the previous hour belongs to an earlier sensor.
+            live_start = _get_earliest_live_sample(self.data)
+        earlier_sample = session.scalar(
+            select(StatisticsShortTerm.id)
+            .where(
+                StatisticsShortTerm.metadata_id == metadata_id, StatisticsShortTerm.start_ts < live_start.timestamp()
+            )
+            .limit(1)
+        )
+        if earlier_sample is not None:
+            raise HistoryConflictError(f"{self.statistic_id} already had short-term statistics before the import")
+
+        hourly_start = live_start.replace(minute=0).timestamp()
+        value_column = Statistics.sum if self.kind == HistoryKind.ENERGY else Statistics.mean
+        stored = session.execute(
+            select(Statistics.start_ts, value_column).where(
+                Statistics.metadata_id == metadata_id, Statistics.start_ts < hourly_start
+            )
+        ).all()
+        if not stored:
+            return False
+        field: Literal["sum", "mean"] = "sum" if self.kind == HistoryKind.ENERGY else "mean"
+        if self.allow_existing and _has_imported_values(
+            {start: value for start, value in stored if start is not None}, planned, field
+        ):
+            return True
+        raise HistoryConflictError(f"{self.statistic_id} already has hourly statistics in the import period")
+
+    def _shift_live_sums(self, session: Session, metadata_id: int, planned: StatisticsImport) -> None:
+        cutoff = datetime.fromisoformat(self.data["cutoff"]).timestamp()
+        adjustment = planned.rows[-1]["sum"]
+        assert adjustment is not None
+        for table in STATISTICS_TABLES:
+            session.execute(
+                update(table)
+                .where(table.metadata_id == metadata_id, table.start_ts >= cutoff)
+                .values(sum=table.sum + adjustment)
+            )
 
 
 class HistoryImporter:
@@ -843,7 +858,7 @@ class HistoryImporter:
             raise HistoryConflictError(f"The backfill target {target} changed to {statistic_id}")
         instance = get_instance(self._hass)
         result = self._hass.loop.create_future()
-        instance.queue_task(BackfillStatisticsTask(statistic_id, self._kind, data, result))
+        instance.queue_task(ImportHistoryTask(statistic_id, self._kind, data, result))
         async with timeout(RECORDER_TIMEOUT):
             await result
 
@@ -854,12 +869,12 @@ class HistoryImporter:
             data["live_sum_offset"] = str(self._get_live_sum_offset(data))
             await _async_store_plan(self._store, data)
         if not self._history_imported:
-            existing = await _async_read_existing(self._hass, statistic_id, self._kind, unit, data)
+            allow_existing = bool(data.get("write_started") or "confirmed_at" not in data)
             if not data.get("write_started"):
                 data = data.copy()
                 data["write_started"] = True
                 await _async_store_plan(self._store, data)
-            await async_import_history(self._hass, statistic_id, self._kind, data, existing)
+            await async_import_history(self._hass, statistic_id, self._kind, data, unit, allow_existing)
             self._history_imported = True
         return self._kind != HistoryKind.ENERGY or await self._async_finish_energy_import(statistic_id, unit, data)
 

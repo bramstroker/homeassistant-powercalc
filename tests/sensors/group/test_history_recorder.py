@@ -165,8 +165,8 @@ async def test_backfill_existing_group_keeps_live_readings_and_shifts_energy_onc
 @pytest.mark.parametrize(
     "change, warning",
     [
-        ("hourly", "already has hourly statistics in the backfill period"),
-        ("short-term", "already has live statistics in the backfill period"),
+        ("hourly", "already has hourly statistics in the import period"),
+        ("short-term", "already had short-term statistics before the import"),
         ("cleared", "no longer has matching Recorder statistics"),
         ("renamed", "changed to sensor.renamed_energy"),
     ],
@@ -234,11 +234,11 @@ async def test_backfill_waits_for_a_new_setup_if_the_group_unloads_during_the_wr
     preview = await initialize_options_flow(hass, entry, Step.GROUP_HISTORY)
     assert preview["step_id"] == Step.GROUP_HISTORY_PREVIEW
 
-    pending: Future[history.BackfillStatisticsTask] = hass.loop.create_future()
+    pending: Future[history.ImportHistoryTask] = hass.loop.create_future()
     queue_task = recorder_mock.queue_task
 
     def delay_backfill(task: RecorderTask) -> None:
-        if isinstance(task, history.BackfillStatisticsTask):
+        if isinstance(task, history.ImportHistoryTask):
             pending.set_result(task)
         else:
             queue_task(task)
@@ -778,10 +778,8 @@ async def test_history_import_is_retried_until_recorder_accepts_it(
 ) -> None:
     await _start_powercalc(hass)
     cutover = _next_hour()
-    import_statistics = statistics.async_import_statistics
 
-    def fail_once(hass: HomeAssistant, metadata: StatisticMetaData, rows: list[StatisticData]) -> None:
-        monkeypatch.setattr(statistics, "async_import_statistics", import_statistics)
+    def fail_once(task: history.ImportHistoryTask, instance: Recorder) -> None:
         if failure == "raises":
             raise HomeAssistantError("Recorder is busy")
 
@@ -789,11 +787,11 @@ async def test_history_import_is_retried_until_recorder_accepts_it(
         _import_energy(hass, SOURCE, cutover, [0, 1, 2], KWH)
         _set_meter(hass, SOURCE, 2)
         await async_wait_recording_done(hass)
-        monkeypatch.setattr(statistics, "async_import_statistics", fail_once)
         clock.move_to(cutover + timedelta(seconds=1))
-
-        entry = await _create_group(hass, energy=[SOURCE])
-        await hass.async_block_till_done(wait_background_tasks=True)
+        with monkeypatch.context() as unavailable:
+            unavailable.setattr(history.ImportHistoryTask, "_write", fail_once)
+            entry = await _create_group(hass, energy=[SOURCE])
+            await hass.async_block_till_done(wait_background_tasks=True)
         assert f"retrying in 30 seconds: {message}" in caplog.text
         assert await _stored_plan(hass, entry, HistoryKind.ENERGY) is not None
 
@@ -1704,7 +1702,7 @@ async def test_backfill_reports_unexpected_recorder_errors_without_waiting_for_t
     preview = await initialize_options_flow(hass, entry, Step.GROUP_HISTORY)
 
     monkeypatch.setattr(history, "RECORDER_TIMEOUT", 3600)
-    monkeypatch.setattr(history.BackfillStatisticsTask, "_write", Mock(side_effect=ZeroDivisionError("unexpected")))
+    monkeypatch.setattr(history.ImportHistoryTask, "_write", Mock(side_effect=ZeroDivisionError("unexpected")))
     assert (await _submit_backfill(hass, preview))["type"] == FlowResultType.CREATE_ENTRY
     await _wait_for_import(hass)
 
@@ -1744,3 +1742,135 @@ async def test_removed_group_does_not_start_the_import_after_setup_finishes(
 
     import_history.assert_not_awaited()
     assert await _stored_plan(hass, entry, HistoryKind.ENERGY) is not None
+
+
+async def test_history_reports_an_energy_member_that_started_later(
+    hass: HomeAssistant, recorder_mock: Recorder, freezer: FrozenDateTimeFactory
+) -> None:
+    await _start_powercalc(hass)
+    cutover = _next_hour()
+    freezer.move_to(cutover + timedelta(minutes=11))
+    late = "sensor.late_energy"
+    _set_meter(hass, SOURCE, 4)
+    _set_meter(hass, late, 2)
+    _import_energy(hass, SOURCE, cutover, [0, 1, 2, 3, 4], KWH)
+    _import_energy(hass, late, cutover, [0, 1, 2], KWH)
+    result = await _start_group_flow(hass, [SOURCE, late], [])
+    assert result["description_placeholders"]["gaps"] == f"- `{late}`"
+
+
+async def test_history_preserves_hourly_statistics_during_compile_grace(
+    hass: HomeAssistant, recorder_mock: Recorder, freezer: FrozenDateTimeFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await _start_powercalc(hass)
+    monkeypatch.setattr(history, "STATISTICS_COMPILE_GRACE", COMPILE_GRACE)
+    cutover = _next_hour()
+    freezer.move_to(cutover + timedelta(minutes=4))
+    _set_meter(hass, SOURCE, 4)
+    _import_energy(hass, SOURCE, cutover, [0, 1, 2, 3, 4], KWH)
+    _import_energy(hass, ENERGY_TARGET, cutover, [100], KWH)
+    await async_wait_recording_done(hass)
+    await _create_group(hass, energy=[SOURCE])
+    await _wait_for_import(hass)
+    assert await _read_hours(hass, recorder_mock, ENERGY_TARGET, "sum", cutover) == [(100, 100)]
+
+
+@pytest.mark.parametrize("concurrent_power", [False, True], ids=["energy", "incompatible-power"])
+async def test_history_preserves_a_concurrent_recorder_import(
+    hass: HomeAssistant,
+    recorder_mock: Recorder,
+    freezer: FrozenDateTimeFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    concurrent_power: bool,
+) -> None:
+    await _start_powercalc(hass)
+    cutover = _next_hour()
+    freezer.move_to(cutover + timedelta(minutes=11))
+    _set_meter(hass, SOURCE, 4)
+    _import_energy(hass, SOURCE, cutover, [0, 1, 2, 3, 4], KWH)
+    save = Store.async_save
+
+    async def import_during_save(store: Store, data: object) -> None:
+        if isinstance(data, dict) and data.get("write_started"):
+            if concurrent_power:
+                _import_power(hass, ENERGY_TARGET, cutover, [100])
+            else:
+                _import_energy(hass, ENERGY_TARGET, cutover, [100], KWH)
+            await async_wait_recording_done(hass)
+        await save(store, data)
+
+    monkeypatch.setattr(Store, "async_save", import_during_save)
+    await _create_group(hass, energy=[SOURCE])
+    await _wait_for_import(hass)
+    if concurrent_power:
+        assert await _read_hours(hass, recorder_mock, ENERGY_TARGET, "mean", cutover) == [(100, None)]
+    else:
+        assert await _read_hours(hass, recorder_mock, ENERGY_TARGET, "sum", cutover) == [(100, 100)]
+
+
+async def test_history_retries_when_recorder_unit_changes_before_insert(
+    hass: HomeAssistant,
+    recorder_mock: Recorder,
+    freezer: FrozenDateTimeFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    await _start_powercalc(hass)
+    cutover = _next_hour()
+    freezer.move_to(cutover + timedelta(minutes=59, seconds=50))
+    _set_meter(hass, SOURCE, 4)
+    _import_energy(hass, SOURCE, cutover, [0, 4], KWH)
+
+    async def lookup_before_live_hour(*_: object) -> str:
+        # The first live hour is committed in Wh after the lookup but before the insert.
+        freezer.move_to(cutover + timedelta(hours=1, seconds=10))
+        _import_energy(hass, ENERGY_TARGET, cutover + timedelta(hours=1), [1000], UnitOfEnergy.WATT_HOUR)
+        await async_wait_recording_done(hass)
+        return KWH
+
+    with monkeypatch.context() as stale:
+        stale.setattr(history, "_async_get_statistic_unit", lookup_before_live_hour)
+        await _create_group(hass, energy=[SOURCE])
+        await _wait_for_import(hass)
+    assert "Recorder changed the unit" in caplog.text
+    assert await _read_hours(hass, recorder_mock, ENERGY_TARGET, "sum", cutover) == []
+    freezer.tick(timedelta(seconds=31))
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await _wait_for_import(hass)
+    assert await _read_hours(hass, recorder_mock, ENERGY_TARGET, "sum", cutover + timedelta(hours=1)) == [
+        (-4, 0),
+        (0, 4),
+        (1, 1),
+    ]
+
+
+async def test_parent_continues_history_after_backfill_with_nonzero_initial_reading(
+    hass: HomeAssistant, recorder_mock: Recorder, freezer: FrozenDateTimeFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await _start_powercalc(hass)
+    monkeypatch.setattr(history, "STATISTICS_COMPILE_GRACE", COMPILE_GRACE)
+    cutover = _next_hour()
+    freezer.move_to(cutover + timedelta(minutes=11))
+    _set_meter(hass, SOURCE, 120)
+    _import_energy(hass, SOURCE, cutover, [0, 80, 120], KWH)
+    result = await _start_group_flow(
+        hass, [SOURCE], [], {IMPORT_HISTORY: False, CONF_GROUP_ENERGY_START_AT_ZERO: False}
+    )
+    entry = cast(ConfigFlowResult, result)["result"]
+    assert _value(hass, ENERGY_TARGET) == 120
+    await _wait_for_import(hass)
+    await _compile_first_live_statistics(hass, freezer, cutover + timedelta(minutes=10))
+    preview = await initialize_options_flow(hass, entry, Step.GROUP_HISTORY)
+    assert preview["step_id"] == Step.GROUP_HISTORY_PREVIEW
+    await _submit_backfill(hass, preview)
+    await _wait_for_import(hass)
+    assert _value(hass, ENERGY_TARGET) == 120
+    freezer.move_to(cutover + timedelta(minutes=16))
+    await _create_group(hass, energy=[ENERGY_TARGET], options={CONF_NAME: "Parent group"})
+    await _wait_for_import(hass)
+    await _compile_first_live_statistics(hass, freezer, cutover + timedelta(minutes=15))
+    target = "sensor.parent_group_energy"
+    samples = await recorder_mock.async_add_executor_job(
+        statistics.get_last_short_term_statistics, hass, 1, target, True, {"state", "sum"}
+    )
+    assert samples[target][0]["sum"] == pytest.approx(120)
