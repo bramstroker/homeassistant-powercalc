@@ -1,0 +1,26 @@
+{
+  "name": "Smart home hub",
+  "device_type": "generic_iot",
+  "discovery_by": "manual",
+  "calculation_strategy": "fixed",
+  "fixed_config": {
+    "power": 2.2
+  },
+  "measure_method": "manual",
+  "measure_device": "IKEA INSPELNING smart plug",
+  "measure_description": "Measured at the wall on 230 V UK mains, including the supplied 12 V power supply AND a Sonoff ZBDongle-P Zigbee coordinator powered from one of the Green's USB ports (running Zigbee2MQTT). A Green without a USB stick will draw somewhat less. Average over 8 complete days (14-21 Sep 2026) of normal use: 0.0525 kWh/day from the plug's energy counter = 2.19 W, 2.27 W from the daily means of the power sensor, day-to-day standard deviation 0.18 W. This is an absolute reading, not a differenced one, and one of the INSPELNINGs in use reads ~0.2 W high on absolute readings, so treat the figure as +/- 0.2 W. For comparison, Nabu Casa specifies ~1.7 W idle and ~3 W under load, measured at 12 V on the DC side.",
+  "mains_voltage": 230,
+  "device_specs": {
+    "connectivity": [
+      "ethernet"
+    ]
+  },
+  "product_url": "https://www.home-assistant.io/green/",
+  "created_at": "2026-12-07T21:05:03Z",
+  "authors": [
+    {
+      "name": "Tom Moses",
+      "github": "tomhmoses"
+    }
+  ]
+}
