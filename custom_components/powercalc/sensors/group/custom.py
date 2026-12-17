@@ -109,7 +109,6 @@ from custom_components.powercalc.group_include.filter import (
     FloorFilter,
 )
 from custom_components.powercalc.group_include.include import find_entities
-from custom_components.powercalc.helpers import async_cache
 from custom_components.powercalc.sensors.abstract import (
     BaseEntity,
     generate_energy_sensor_entity_id,
@@ -119,13 +118,9 @@ from custom_components.powercalc.sensors.abstract import (
 )
 from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEnergySensor, VirtualStandbyEnergySensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
-from custom_components.powercalc.sensors.group.history import (
-    PLAN_ENERGY_UNIT,
-    HistoryConflictError,
-    HistoryData,
-    HistoryImporter,
-    HistoryKind,
-)
+from custom_components.powercalc.sensors.group.history import HistoryImporter
+from custom_components.powercalc.sensors.group.history_plan import PLAN_ENERGY_UNIT, HistoryData, HistoryKind
+from custom_components.powercalc.sensors.group.history_recorder import HistoryConflictError
 from custom_components.powercalc.sensors.power import PowerSensor
 from custom_components.powercalc.unit import (
     ENERGY_UNIT_PREFIX_MAPPING,
@@ -261,15 +256,6 @@ def filter_entity_list_by_class(
     }
 
 
-@async_cache
-async def build_entity_include_filter(
-    hass: HomeAssistant,
-    entry: ConfigEntry,
-) -> EntityFilter:
-    """Build and cache the entity filter based on the entry data."""
-    return _build_entity_include_filter(hass, entry.data)
-
-
 def _build_entity_include_filter(hass: HomeAssistant, config: Mapping[str, Any]) -> EntityFilter:
     filters: list[EntityFilter] = []
     if CONF_AREA in config:
@@ -283,48 +269,29 @@ def _build_entity_include_filter(hass: HomeAssistant, config: Mapping[str, Any])
 
 async def resolve_entity_ids_recursively(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    group: ConfigEntry | Mapping[str, Any],
     device_class: SensorDeviceClass,
     resolved_ids: set[str] | None = None,
     seen_entry_ids: set[str] | None = None,
 ) -> set[str]:
-    """Get all the entity IDs for the current group and all the subgroups.
-
-    Groups can reference each other as a subgroup, either in a cycle or as two groups sharing
-    the same subgroup. `seen_entry_ids` makes sure every group is only visited once, so a cycle
-    does not recurse until the stack runs out.
-    """
+    """Resolve members for a saved group or its preview, visiting each subgroup once."""
     if resolved_ids is None:
         resolved_ids = set()
     if seen_entry_ids is None:
         seen_entry_ids = set()
 
-    if entry.entry_id in seen_entry_ids:
-        _LOGGER.debug("Group config entry %s already resolved, skipping", entry.entry_id)
-        return resolved_ids
-    seen_entry_ids.add(entry.entry_id)
-
-    await resolve_group_members(hass, entry.data, device_class, resolved_ids, seen_entry_ids, entry)
-    return resolved_ids
-
-
-async def resolve_group_members(
-    hass: HomeAssistant,
-    config: Mapping[str, Any],
-    device_class: SensorDeviceClass,
-    resolved_ids: set[str] | None = None,
-    seen_entry_ids: set[str] | None = None,
-    entry: ConfigEntry | None = None,
-) -> set[str]:
-    """Resolve the same group members for setup and for a pre-creation preview."""
-    if resolved_ids is None:
-        resolved_ids = set()
-    if seen_entry_ids is None:
-        seen_entry_ids = set()
+    config: Mapping[str, Any]
+    if isinstance(group, ConfigEntry):
+        if group.entry_id in seen_entry_ids:
+            return resolved_ids
+        seen_entry_ids.add(group.entry_id)
+        config = group.data
+    else:
+        config = group
 
     _add_member_entry_ids(hass, config, device_class, resolved_ids)
     _add_specified_sensors(config, device_class, resolved_ids)
-    await _add_include_based_sensors(hass, config, device_class, resolved_ids, entry)
+    await _add_include_based_sensors(hass, config, device_class, resolved_ids)
     await _add_subgroup_entities(hass, config, device_class, resolved_ids, seen_entry_ids)
     return resolved_ids
 
@@ -365,15 +332,12 @@ async def _add_include_based_sensors(
     config: Mapping[str, Any],
     device_class: SensorDeviceClass,
     resolved_ids: set[str],
-    entry: ConfigEntry | None,
 ) -> None:
     """Add entities from the defined areas, devices and floors."""
     if all(key not in config for key in (CONF_AREA, CONF_FLOOR, CONF_GROUP_MEMBER_DEVICES)):
         return
 
-    entity_filter = (
-        await build_entity_include_filter(hass, entry) if entry else _build_entity_include_filter(hass, config)
-    )
+    entity_filter = _build_entity_include_filter(hass, config)
     result = await find_entities(hass, entity_filter, bool(config.get(CONF_INCLUDE_NON_POWERCALC_SENSORS)))
     resolved_ids.update(filter_entity_list_by_class(result.resolved, device_class))
 
