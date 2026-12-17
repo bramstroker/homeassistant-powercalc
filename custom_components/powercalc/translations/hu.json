@@ -22,7 +22,14 @@
       "lut_unsupported_color_mode": "A LUT-profil nem támogatja a lámpa egyik színmódját. További információért tekintse meg a naplókat",
       "lut_wrong_domain": "LUT-módot csak light entitások használhatnak",
       "playbook_mandatory": "Adjon meg legalább egy playbookot",
-      "unknown": "Ismeretlen hiba történt. További információért tekintse meg a naplókat"
+      "unknown": "Ismeretlen hiba történt. További információért tekintse meg a naplókat",
+      "history_unavailable": "Az energiaelőzményekhez a Recorder és egy energiaérzékelőket összegző csoport szükséges.",
+      "history_no_data": "Ehhez a kiválasztáshoz nincs használható statisztika.",
+      "history_not_cumulative": "Minden energiatagnak kumulatív energiaérzékelőnek kell lennie (állapotosztály: total vagy total_increasing).",
+      "history_read_timeout": "A csoport előzményeinek beolvasása túllépte az időkorlátot. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_read_failed": "A Recorder nem tudta beolvasni a csoport előzményeit. Próbálkozzon újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_save_failed": "Az importálási tervet nem sikerült menteni. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_preview_updated": "Az előnézet már frissebb statisztikákat tartalmaz. Ellenőrizze, majd erősítse meg újra."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -276,14 +283,16 @@
               "force_calculate_group_energy": "Energia kiszámításának kényszerítése",
               "group_energy_start_at_zero": "Indítás nulláról",
               "create_energy_sensor": "Energiaérzékelő létrehozása",
-              "create_utility_meters": "Közüzemi mérők létrehozása"
+              "create_utility_meters": "Közüzemi mérők létrehozása",
+              "import_history": "Energiaelőzmények importálása"
             },
             "data_description": {
               "device": "Adja hozzá a Powercalc által létrehozott csoportentitásokat egy meglévő eszközhöz",
               "include_non_powercalc_sensors": "Szabályozza, hogy a terület opció használatakor szerepeljenek-e nem Powercalc-érzékelők",
               "force_calculate_group_energy": "A Powercalc alapértelmezés szerint a tagérzékelők energiaérzékelőit összegzi. Kapcsolja be ezt a beállítást egy Riemann-összeg érzékelő létrehozásának kikényszerítéséhez",
               "group_energy_start_at_zero": "Ha engedélyezve van, az energiaérzékelő nulláról indul az érzékelő létrehozásakor. Ellenkező esetben az összes jelenlegi tag energiaérzékelő állapotát összegzi",
-              "create_energy_sensor": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőt"
+              "create_energy_sensor": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőt",
+              "import_history": "A csoport előzményeit a tagok korábbi statisztikáival egészítheti ki."
             }
           }
         },
@@ -596,6 +605,19 @@
         "data_description": {
           "current_entity": "Opcionálisan válasszon egy, az áram becsült értékét mA-ben biztosító érzékelőt. Csak akkor szükséges, ha a Powercalc nem találja meg automatikusan a WLED becsültáram-érzékelőjét, például ha a fényerőkorlátozó kimenetenként van beállítva."
         }
+      },
+      "group_history": {
+        "title": "Energiaelőzmények",
+        "data": {
+          "import_history": "Energiaelőzmények importálása"
+        }
+      },
+      "group_history_preview": {
+        "title": "Az energiaelőzmények ellenőrzése",
+        "description": "**Importálandó energia**\n{total}\n\n**Időszak**\n{start} – {end}\n\n**Forrásérzékelők**\n\n{sources}\n\n**Hiányos források**\n\n{gaps}",
+        "data": {
+          "import_history": "Energiaelőzmények importálása"
+        }
       }
     }
   },
@@ -723,9 +745,29 @@
       "linear_mandatory": "A max_power vagy a calibrate közül legalább egyet meg kell adnia",
       "linear_min_higher_as_max": "A maximális teljesítmény nem lehet kisebb a minimális teljesítménynél",
       "linear_unsupported_domain": "Az entitás tartománya lineáris módban nem támogatott. A tartománynak fan, light vagy media_player értékűnek kell lennie. A calibrate beállítás azonban használható",
-      "unknown": "Ismeretlen hiba történt, további információkért tekintse meg a naplókat"
+      "unknown": "Ismeretlen hiba történt, további információkért tekintse meg a naplókat",
+      "history_no_data": "Ehhez a kiválasztáshoz nincs használható statisztika.",
+      "history_not_cumulative": "Minden energiatagnak kumulatív energiaérzékelőnek kell lennie (állapotosztály: total vagy total_increasing).",
+      "history_read_timeout": "A csoport előzményeinek beolvasása túllépte az időkorlátot. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_read_failed": "A Recorder nem tudta beolvasni a csoport előzményeit. Próbálkozzon újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_save_failed": "Az importálási tervet nem sikerült menteni. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_no_existing_statistics": "A Recorder még nem tárol statisztikákat ehhez a csoporthoz. Próbálkozzon újra, ha már rögzített adatokat.",
+      "history_group_changed": "A csoport vagy az importálás állapota megváltozott. Nyissa meg újra a csoport beállításait, majd próbálkozzon újra."
     },
     "step": {
+      "group_history": {
+        "title": "Energiaelőzmények",
+        "data": {
+          "import_history": "Energiaelőzmények importálása"
+        }
+      },
+      "group_history_preview": {
+        "title": "Az energiaelőzmények ellenőrzése",
+        "description": "A PowerCalc erre az időszakra a csoport jelenlegi tagjait használja.\n\n**Importálandó energia**\n{total}\n\n**Időszak**\n{start} – {end}\n\n**Forrásérzékelők**\n\n{sources}\n\n**Hiányos források**\n\n{gaps}",
+        "data": {
+          "import_history": "Energiaelőzmények importálása"
+        }
+      },
       "advanced_options": {
         "title": "Speciális beállítások",
         "data": {
@@ -1030,6 +1072,7 @@
           "energy_options": "Energiabeállítások",
           "fixed": "Rögzített beállítások",
           "group_custom": "Csoportbeállítások",
+          "group_history": "Csoportelőzmények pótlása",
           "group_domain": "Csoportbeállítások",
           "group_subtract": "Csoportbeállítások",
           "group_tracked_untracked": "Csoportbeállítások",
