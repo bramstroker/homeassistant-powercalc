@@ -1,7 +1,8 @@
 {
   "name": "Multicolor Bulb E27 Gen3",
   "aliases": [
-    "Shelly Multicolor Bulb E27 Gen3"
+    "Shelly Multicolor Bulb E27 Gen3",
+    "S3BL-C010007AEU"
   ],
   "device_type": "light",
   "calculation_strategy": "lut",
