@@ -44,7 +44,9 @@ You get realistic energy data — without physically measuring every device.
 
 ## Get started
 
+<!-- ha-marketplace:exclude-start -->
 [![Open PowerCalc in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&repository=homeassistant-powercalc&category=integration)
+<!-- ha-marketplace:exclude-end -->
 
 - 👉 **[Quick Start Guide](https://docs.powercalc.nl/quick-start/)**
 - 📚 [Full Documentation](https://docs.powercalc.nl)
