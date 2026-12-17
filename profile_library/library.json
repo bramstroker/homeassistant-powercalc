@@ -1938,6 +1938,61 @@
             "color_temp": 98.5
           },
           "hash": "4e827ea5ed26a735b9e51041797f2795"
+        },
+        {
+          "authors": [
+            {
+              "github": "Dr-Seltsam",
+              "name": "Dr-Seltsam"
+            }
+          ],
+          "calculation_strategy": "lut",
+          "created_at": "2026-12-15T08:52:12Z",
+          "device_specs": {
+            "connectivity": [
+              "zigbee"
+            ],
+            "form_factor": "fixture",
+            "rated_power": 24,
+            "socket": "integrated"
+          },
+          "device_type": "light",
+          "mains_voltage": 230,
+          "measure_description": "Measured with Powercalc Measure",
+          "measure_device": "TP-Link Kasa HS110",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "NUM_LIGHTS": 1,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.3:app"
+          },
+          "name": "Ceiling light L1-350",
+          "product_url": "https://www.aqarahk.com/en/products/light-ceiling-light-l1-350",
+          "standby_power": 0.62,
+          "voltage_range": {
+            "max": 240.28,
+            "min": 234.76
+          },
+          "id": "ZNXDD01LM",
+          "manufacturer": "aqara",
+          "updated_at": "2026-12-17T20:03:41",
+          "max_power": 24.1,
+          "sub_profile_count": 0,
+          "measurement_updated_at": "2026-12-17T20:03:41",
+          "power_range": {
+            "min": 0.54,
+            "max": 24.1
+          },
+          "color_modes": [
+            "color_temp"
+          ],
+          "lut_quality": {
+            "score": 98.0,
+            "color_temp": 98.0
+          },
+          "hash": "8ea0069519a3f862dac05679889155b1"
         }
       ],
       "device_types": [
@@ -14406,7 +14461,7 @@
           },
           "id": "OLS 210",
           "manufacturer": "innr",
-          "updated_at": "2026-12-14T20:07:22",
+          "updated_at": "2026-12-15T18:30:56",
           "max_power": 12.5,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-12-14T20:07:22",
@@ -14421,7 +14476,7 @@
             "score": 99.3,
             "brightness": 99.3
           },
-          "hash": "76e83173127658fe0753efbc9915d5a3"
+          "hash": "c82fa74e580a711ec86e0cc213449cfc"
         },
         {
           "calculation_strategy": "fixed",
@@ -22035,7 +22090,7 @@
           "standby_power_on": 1.1,
           "id": "NL29",
           "manufacturer": "nanoleaf",
-          "updated_at": "2026-12-15T18:30:32",
+          "updated_at": "2026-12-15T18:30:56",
           "max_power": 0.999,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-12-15T18:30:32",
@@ -22051,7 +22106,7 @@
             "score": 97.2,
             "color_temp": 97.2
           },
-          "hash": "839908cc3604aaa7799a30d4805db674"
+          "hash": "b585aa90641d33badf46080c6847ab58"
         },
         {
           "aliases": [
@@ -44826,6 +44881,62 @@
             "color_temp": 95.6
           },
           "hash": "a2ef68d6a0d0f6bd546749b68060dd11"
+        },
+        {
+          "authors": [
+            {
+              "github": "akashihi",
+              "name": "akashihi"
+            }
+          ],
+          "calculation_strategy": "lut",
+          "created_at": "2026-11-23T15:50:02Z",
+          "device_type": "light",
+          "gtin": [
+            "8719514865211"
+          ],
+          "mains_voltage": 230,
+          "measure_description": "Measured with Powercalc Measure",
+          "measure_device": "Power Strip 4 Gen4",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "NUM_LIGHTS": 1,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.3:app"
+          },
+          "name": "Gradient Light Bars",
+          "product_url": "https://www.wizconnected.com/de-de/p/gradient-lightbars/8719514865211",
+          "standby_power": 0.4,
+          "standby_power_estimated": true,
+          "voltage_range": {
+            "max": 237.5,
+            "min": 229.0
+          },
+          "aliases": [
+            "DMORGB"
+          ],
+          "id": "929004732301",
+          "manufacturer": "wiz",
+          "updated_at": "2026-12-17T20:04:08",
+          "max_power": 7.1,
+          "sub_profile_count": 0,
+          "measurement_updated_at": "2026-12-17T20:04:08",
+          "power_range": {
+            "min": 1.08,
+            "max": 7.1
+          },
+          "color_modes": [
+            "color_temp",
+            "effect",
+            "hs"
+          ],
+          "lut_quality": {
+            "score": 96.3,
+            "color_temp": 96.3
+          },
+          "hash": "bd67a1670607879b95649024f5755ae4"
         },
         {
           "calculation_strategy": "lut",
