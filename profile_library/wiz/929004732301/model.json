@@ -29,5 +29,6 @@
   "voltage_range": {
     "max": 237.5,
     "min": 229.0
-  }
+  },
+  "aliases": ["DMORGB"]
 }
