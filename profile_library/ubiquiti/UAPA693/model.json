@@ -24,7 +24,7 @@
     "power": 5.76
   },
   "measure_description": "Measured with Powercalc Measure",
-  "measure_device": "NETGEAR GS728TPv2 PoE port power",
+  "measure_device": "Unifi USW-Lite-8-POE port power",
   "measure_method": "script",
   "measure_settings": {
     "DUMMY_LOAD": false,
