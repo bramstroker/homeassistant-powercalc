@@ -22,7 +22,14 @@
       "lut_unsupported_color_mode": "Profilul LUT nu acceptă unul dintre modurile de culoare ale luminii dumneavoastră. Consultați jurnalele pentru mai multe informații",
       "lut_wrong_domain": "Numai entitățile luminoase pot folosi modul LUT",
       "playbook_mandatory": "Trebuie să specificați cel puțin un playbook",
-      "unknown": "A apărut o eroare necunoscută, vă rugăm să consultați jurnalele pentru informații suplimentare"
+      "unknown": "A apărut o eroare necunoscută, vă rugăm să consultați jurnalele pentru informații suplimentare",
+      "history_unavailable": "Istoricul energiei necesită Recorder și un grup care însumează senzorii de energie.",
+      "history_no_data": "Nu există statistici utilizabile pentru această selecție.",
+      "history_not_cumulative": "Fiecare membru de energie trebuie să fie un senzor de energie cumulativ (clasa de stare total sau total_increasing).",
+      "history_read_timeout": "Timpul de așteptare pentru citirea istoricului grupului a expirat. Încercați din nou sau continuați fără a importa istoricul.",
+      "history_read_failed": "Recorder nu a putut citi istoricul grupului. Încearcă din nou sau continuă fără a importa istoricul.",
+      "history_save_failed": "Planul de import nu a putut fi salvat. Încercați din nou sau continuați fără a importa istoricul.",
+      "history_preview_updated": "Previzualizarea include acum statistici mai recente. Verificați-o și confirmați din nou."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -276,14 +283,16 @@
               "force_calculate_group_energy": "Forțează calcularea energiei",
               "group_energy_start_at_zero": "Începe de la zero",
               "create_energy_sensor": "Creați un senzor de energie",
-              "create_utility_meters": "Creați contoare"
+              "create_utility_meters": "Creați contoare",
+              "import_history": "Importă istoricul energiei"
             },
             "data_description": {
               "device": "Adăugați entitățile de grup pe care powercalc le creează pe un dispozitiv existent",
               "include_non_powercalc_sensors": "Controlați dacă includeți senzori non-powercalc atunci când utilizați opțiunea zonă",
               "force_calculate_group_energy": "În mod implicit, Powercalc însumează senzorii de energie ai senzorilor membri. Activați această opțiune pentru a forța crearea unui senzor Riemann Sum",
               "group_energy_start_at_zero": "Când este activat, senzorul de energie va porni la zero când senzorul este creat. În caz contrar, va însuma toate stările actuale ale senzorilor de energie membri",
-              "create_energy_sensor": "Dacă Powercalc trebuie să creeze un senzor kWh"
+              "create_energy_sensor": "Dacă Powercalc trebuie să creeze un senzor kWh",
+              "import_history": "Completează istoricul grupului cu statisticile anterioare ale membrilor săi."
             }
           }
         },
@@ -596,6 +605,19 @@
         "data_description": {
           "current_entity": "Selectați opțional un senzor care furnizează curentul estimat în mA. Necesar doar atunci când Powercalc nu poate găsi automat senzorul WLED pentru curentul estimat, de exemplu atunci când limitatorul de luminozitate este configurat pentru fiecare ieșire."
         }
+      },
+      "group_history": {
+        "title": "Istoricul energiei",
+        "data": {
+          "import_history": "Importă istoricul energiei"
+        }
+      },
+      "group_history_preview": {
+        "title": "Verifică istoricul energiei",
+        "description": "**Energie de importat**\n{total}\n\n**Perioadă**\n{start} – {end}\n\n**Senzori sursă**\n\n{sources}\n\n**Surse cu date lipsă**\n\n{gaps}",
+        "data": {
+          "import_history": "Importă istoricul energiei"
+        }
       }
     }
   },
@@ -723,9 +745,29 @@
       "linear_mandatory": "Trebuie să furnizați cel puțin unul dintre max_power sau să calibrați",
       "linear_min_higher_as_max": "Puterea maximă nu poate fi mai mică decât puterea minimă",
       "linear_unsupported_domain": "Domeniul entității nu este acceptat pentru modul liniar. Trebuie să fie unul dintre: fan, light sau mediaplayer. Cu toate acestea, puteți utiliza opțiunea de calibrare",
-      "unknown": "A apărut o eroare necunoscută, vă rugăm să consultați jurnalele pentru informații suplimentare"
+      "unknown": "A apărut o eroare necunoscută, vă rugăm să consultați jurnalele pentru informații suplimentare",
+      "history_no_data": "Nu există statistici utilizabile pentru această selecție.",
+      "history_not_cumulative": "Fiecare membru de energie trebuie să fie un senzor de energie cumulativ (clasa de stare total sau total_increasing).",
+      "history_read_timeout": "Timpul de așteptare pentru citirea istoricului grupului a expirat. Încercați din nou sau continuați fără a importa istoricul.",
+      "history_read_failed": "Recorder nu a putut citi istoricul grupului. Încearcă din nou sau continuă fără a importa istoricul.",
+      "history_save_failed": "Planul de import nu a putut fi salvat. Încercați din nou sau continuați fără a importa istoricul.",
+      "history_no_existing_statistics": "Recorder nu are încă statistici pentru acest grup. Încearcă din nou după ce sunt înregistrate date.",
+      "history_group_changed": "Grupul sau starea importului s-a schimbat. Redeschide opțiunile grupului și încearcă din nou."
     },
     "step": {
+      "group_history": {
+        "title": "Istoricul energiei",
+        "data": {
+          "import_history": "Importă istoricul energiei"
+        }
+      },
+      "group_history_preview": {
+        "title": "Verifică istoricul energiei",
+        "description": "PowerCalc folosește membrii actuali ai grupului pentru această perioadă.\n\n**Energie de importat**\n{total}\n\n**Perioadă**\n{start} – {end}\n\n**Senzori sursă**\n\n{sources}\n\n**Surse cu date lipsă**\n\n{gaps}",
+        "data": {
+          "import_history": "Importă istoricul energiei"
+        }
+      },
       "advanced_options": {
         "title": "Opțiuni avansate",
         "data": {
@@ -1030,6 +1072,7 @@
           "energy_options": "Opțiuni energetice",
           "fixed": "Opțiuni fixe",
           "group_custom": "Opțiuni de grup",
+          "group_history": "Completează istoricul grupului",
           "group_domain": "Opțiuni de grup",
           "group_subtract": "Opțiuni de grup",
           "group_tracked_untracked": "Opțiuni de grup",
