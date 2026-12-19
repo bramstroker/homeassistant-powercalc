@@ -1,8 +1,7 @@
 {
   "name": "Multicolor Bulb E27 Gen3",
   "aliases": [
-    "Shelly Multicolor Bulb E27 Gen3",
-    "S3BL-C010007AEU"
+    "Shelly Multicolor Bulb Gen3"
   ],
   "device_type": "light",
   "calculation_strategy": "lut",
@@ -32,5 +31,6 @@
       "name": "Maximilian Kraus",
       "github": "Maxik933"
     }
-  ]
+  ],
+  "mains_voltage": 230
 }
