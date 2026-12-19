@@ -1,0 +1,343 @@
+{
+  "aliases": [
+    "roborock.vacuum.a298"
+  ],
+  "compatible_integrations": [
+    "roborock"
+  ],
+  "authors": [
+    {
+      "github": "sacredland",
+      "name": "JFB"
+    }
+  ],
+  "calculation_strategy": "composite",
+  "composite_config": {
+    "mode": "stop_at_first",
+    "strategies": [
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:dust_emptying]]",
+          "state": [
+            "on"
+          ]
+        },
+        "fixed": {
+          "power": 395.27
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:dust_emptying]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_washing]]",
+              "state": [
+                "on"
+              ]
+            }
+          ]
+        },
+        "fixed": {
+          "power": 165.33
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:dust_emptying]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_washing]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_drying]]",
+              "state": [
+                "on"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:status]]",
+              "state": [
+                "charging"
+              ]
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ 0 <= (states('[[entity_by_device_class:battery]]') | float(-1)) < 100 }}"
+            }
+          ]
+        },
+        "entity_id": "[[entity_by_device_class:battery]]",
+        "linear": {
+          "calibrate": [
+            "0 -> 90.92",
+            "64 -> 90.92",
+            "65 -> 88.57",
+            "66 -> 88.46",
+            "67 -> 88.36",
+            "68 -> 88.33",
+            "69 -> 88.47",
+            "70 -> 88.41",
+            "71 -> 88.41",
+            "72 -> 88.46",
+            "73 -> 88.52",
+            "74 -> 88.63",
+            "75 -> 88.55",
+            "76 -> 88.48",
+            "77 -> 88.52",
+            "78 -> 88.45",
+            "79 -> 88.59",
+            "80 -> 88.54",
+            "81 -> 88.61",
+            "82 -> 88.75",
+            "83 -> 88.76",
+            "84 -> 88.88",
+            "85 -> 88.82",
+            "86 -> 88.91",
+            "87 -> 88.93",
+            "88 -> 91.60",
+            "89 -> 88.99",
+            "90 -> 89.08",
+            "91 -> 89.07",
+            "92 -> 89.21",
+            "93 -> 89.23",
+            "94 -> 89.27",
+            "95 -> 89.26",
+            "96 -> 76.33",
+            "97 -> 69.93",
+            "98 -> 68.87",
+            "99 -> 67.56",
+            "100 -> 59.05"
+          ]
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:dust_emptying]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_washing]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_drying]]",
+              "state": [
+                "on"
+              ]
+            }
+          ]
+        },
+        "fixed": {
+          "power": 59.05
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:dust_emptying]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_washing]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_drying]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:status]]",
+              "state": [
+                "charging"
+              ]
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ (states('[[entity_by_device_class:battery]]') | float(-1)) == 100 }}"
+            }
+          ]
+        },
+        "fixed": {
+          "power": 3.2
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:dust_emptying]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_washing]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_drying]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:status]]",
+              "state": [
+                "charging"
+              ]
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ 0 <= (states('[[entity_by_device_class:battery]]') | float(-1)) < 100 }}"
+            }
+          ]
+        },
+        "entity_id": "[[entity_by_device_class:battery]]",
+        "linear": {
+          "calibrate": [
+            "0 -> 9.46",
+            "14 -> 9.46",
+            "15 -> 26.42",
+            "16 -> 28.33",
+            "17 -> 28.40",
+            "20 -> 28.43",
+            "25 -> 28.51",
+            "30 -> 28.71",
+            "35 -> 28.78",
+            "40 -> 28.94",
+            "45 -> 29.11",
+            "50 -> 29.30",
+            "55 -> 29.55",
+            "59 -> 29.60",
+            "60 -> 29.64",
+            "65 -> 29.91",
+            "70 -> 30.25",
+            "75 -> 30.56",
+            "80 -> 31.07",
+            "85 -> 31.41",
+            "90 -> 31.64",
+            "95 -> 31.95",
+            "96 -> 17.41",
+            "97 -> 13.87",
+            "98 -> 12.52",
+            "99 -> 10.85",
+            "100 -> 3.20"
+          ]
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:dust_emptying]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_washing]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_drying]]",
+              "state": [
+                "off"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:status]]",
+              "state": [
+                "segment_cleaning",
+                "paused",
+                "returning_home",
+                "going_to_wash_the_mop",
+                "zoned_cleaning",
+                "docking"
+              ]
+            }
+          ]
+        },
+        "fixed": {
+          "power": 0.42
+        }
+      }
+    ]
+  },
+  "created_at": "2026-12-08T19:56:33Z",
+  "device_type": "vacuum_robot",
+  "mains_voltage": 120,
+  "measure_description": "Measured with Powercalc Measure. Charging calibration includes raw measurements from 14% to 100%. Fully charged standby power measured at 3.2 W. Values below 14% are estimated. Drying updated from a separate 5003-sample recording: drying on, washing and dust emptying off; 2215 samples at 100% average 59.05 W; 1629 samples at 64-99% provide combined drying and charging calibration, grouped by battery percentage. Below 64% combined draw is estimated using the 64% mean; during drying, the power sensor may become unavailable when the battery level is unknown, until a valid battery reading returns. One cycle only; automatic held-out validation insufficient; updated profile not runtime validated. Physical model labels confirmed in PR #5298: robot RRE0VPC, dock EWFD68LRR. Original 63.86 W drying value could not be reproduced exactly. Charging-only calibration and all other original operating branches are unchanged.",
+  "measure_device": "TP-Link Tapo P115",
+  "measure_device_firmware": "1.4.3",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "QX Revo Ultra 2",
+  "voltage_range": {
+    "max": 120.16,
+    "min": 112.86
+  }
+}
