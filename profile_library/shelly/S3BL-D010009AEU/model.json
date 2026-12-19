@@ -1,8 +1,7 @@
 {
   "name": "Duo Bulb E27 Gen3",
   "aliases": [
-    "Shelly Duo Bulb E27 Gen3",
-    "S3BL-D010009AEU"
+    "Shelly Duo Bulb Gen3"
   ],
   "device_type": "light",
   "calculation_strategy": "lut",
@@ -31,5 +30,6 @@
       "name": "Maximilian Kraus",
       "github": "Maxik933"
     }
-  ]
+  ],
+  "mains_voltage": 230
 }
