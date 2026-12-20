@@ -1,0 +1,6 @@
+{
+  "name": "QX Revo Ultra 2 (120 V, EWFD68LRR)",
+  "created_at": "2026-12-20T21:06:00Z",
+  "mains_voltage": 120,
+  "config_flow_sub_profile_remarks": "Select this sub-profile for the 120 V docking station labelled EWFD68LRR. The existing measurement and calculation data are inherited unchanged from the parent profile."
+}
