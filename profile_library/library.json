@@ -39957,15 +39957,15 @@
               "zigbee"
             ]
           },
-          "measure_description": "Measured manually. Re-measured with a Brennenstuhl PM 231 E (issue #5217): 0.5 W with the relay on; the 0.1 W off reading is below the meter's specified measurement range, so the off value follows discussion #3108 (0.2 W, same meter type).",
-          "measure_device": "Brennenstuhl PM 231 E",
+          "measure_description": "Measured manually. Updated with more accurate values, see discussion #3108",
+          "measure_device": "Zhurui PR10",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "Extreme Zigbee Smart Switch",
           "only_self_usage": false,
           "product_url": "https://sonoff.tech/en-uk/products/sonoff-zbmini-extreme-zigbee-smart-switch-zbminir2",
-          "standby_power": 0.2,
-          "standby_power_on": 0.5,
+          "standby_power": 0.14,
+          "standby_power_on": 0.53,
           "authors": [
             {
               "name": "LtKowalski",
@@ -39974,18 +39974,22 @@
             {
               "name": "Pwnyrider",
               "github": "Pwnyrider"
+            },
+            {
+              "name": "ZleekWolf",
+              "github": "folfy"
             }
           ],
           "id": "ZBMINIR2",
           "manufacturer": "sonoff",
-          "updated_at": "2026-11-22T18:50:47",
-          "max_power": 0.5,
+          "updated_at": "2026-12-20T11:01:51",
+          "max_power": 0.53,
           "sub_profile_count": 0,
           "power_range": {
-            "min": 0.2,
-            "max": 0.5
+            "min": 0.14,
+            "max": 0.53
           },
-          "hash": "c3234bf707b2090fd267339fe1cd7055"
+          "hash": "16dea7394619e09cabb5a2264cf9ead7"
         }
       ],
       "device_types": [
