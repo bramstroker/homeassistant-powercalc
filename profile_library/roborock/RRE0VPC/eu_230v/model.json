@@ -1,0 +1,20 @@
+{
+  "name": "Qrevo Edge 2 EU (230 V, EWFD68HRR)",
+  "created_at": "2026-12-20T21:06:00Z",
+  "authors": [
+    {
+      "name": "Adam",
+      "github": "steadam96"
+    }
+  ],
+  "measure_method": "manual",
+  "measure_device": "Eve Energy (Matter)",
+  "measure_device_firmware": "3.5.0",
+  "mains_voltage": 230,
+  "voltage_range": {
+    "min": 213.899,
+    "max": 227.8
+  },
+  "config_flow_sub_profile_remarks": "Select this sub-profile for the EU docking station labelled EWFD68HRR (nominal 230 V). The 120 V dock variant EWFD68LRR is available as the us_120v sub-profile.",
+  "measure_description": "EU sub-profile for robot RRE0VPC with dock model EWFD68HRR, measured on 220-240 V mains using an Eve Energy Matter plug (firmware 3.5.0). Home Assistant recorder exports cover 2026-10-11 through 2026-12-20 for power and 2026-12-10 through 2026-12-20 for robot states and battery. Recorded voltage in the relevant period: 213.899-227.8 V (median 221.399 V). The EU measurements broadly corroborate the parent profile: 245 active charge-only power samples between 48% and 98% battery show about 28.1-30.6 W through 95%; during mop drying, 149 readings fall in an 85.4-87.2 W charging-plus-drying plateau and 41 readings at 99-100% battery have a median of 58.2 W. The calculation strategy and power curves are inherited unchanged from the parent RRE0VPC profile. This is intentional: the recorder export contains last_changed timestamps, with a median interval of about 60 seconds between power state changes, so it is not sufficiently time-resolved to recalibrate short dock operations reliably. Dust-emptying ran 18 times for an average of 23.4 seconds, but only five power samples fell within active intervals. Mop washing ran 12 times for an average of 203 seconds and includes short high-power peaks; the sparse samples cannot establish a reliable cycle-average value. The Eve Energy's approximately 12-second reporting interval is user-reported and is not represented as a complete 12-second series in this recorder export. Battery observations cover 47-100%; the inherited charging calibration outside the directly observed stable range is retained rather than extrapolated from sparse transition samples."
+}
