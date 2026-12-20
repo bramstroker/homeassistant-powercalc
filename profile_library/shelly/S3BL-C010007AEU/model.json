@@ -1,0 +1,36 @@
+{
+  "name": "Multicolor Bulb E27 Gen3",
+  "aliases": [
+    "Shelly Multicolor Bulb Gen3"
+  ],
+  "device_type": "light",
+  "calculation_strategy": "lut",
+  "description": "Smart Wi-Fi RGBW LED bulb with color temperature control",
+  "config_flow_sub_profile_remarks": "You need to select a profile depending on your settings.\nThe ECO setting only changes the power consumption in the listed configurations. Activating any other settings not listed in the profile name will change the power draw.\n\nNote: The Wi-Fi repeater function was disabled during all measurements.\n\nSub-profile configurations:\n\"WLAN\": Only WLAN turned on, ECO and Bluetooth turned off.\n\"WLAN + BT\": WLAN and Bluetooth turned on, ECO turned off.\n\"WLAN + ECO\": WLAN and ECO turned on, Bluetooth turned off.\n\"WLAN + BT + ECO\": All three turned on.",
+  "created_at": "2026-12-13T11:28:15Z",
+  "measure_method": "script",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_description": "Four runs with the Powercalc Measure app, one per ECO/Bluetooth combination, each covering the color temperature and the HS mode. Every run used a calibrated resistive dummy load (1576.36 ohm, about 33 W at 230 V) whose contribution is subtracted per sample by the measurement tool. Every sub-profile directory carries the LUTs measured in its own configuration. The Wi-Fi repeater function was disabled during all measurements.",
+  "standby_power": 0.77,
+  "device_specs": {
+    "form_factor": "bulb",
+    "socket": "E27",
+    "lumens": 800,
+    "rated_power": 8.5,
+    "connectivity": [
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "product_url": "https://www.shelly.com/products/shelly-multicolor-bulb-e27-gen3",
+  "gtin": [
+    "3800238073183"
+  ],
+  "authors": [
+    {
+      "name": "Maximilian Kraus",
+      "github": "Maxik933"
+    }
+  ],
+  "mains_voltage": 230
+}
