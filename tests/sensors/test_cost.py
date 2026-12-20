@@ -5,7 +5,7 @@ from freezegun import freeze_time
 from homeassistant.components.recorder import Recorder
 from homeassistant.components.recorder.statistics import validate_statistics
 from homeassistant.components.sensor import ATTR_LAST_RESET, ATTR_STATE_CLASS, SensorDeviceClass, SensorStateClass
-from homeassistant.components.utility_meter.const import DAILY
+from homeassistant.components.utility_meter.const import DAILY, MONTHLY, YEARLY
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_ENTITY_ID,
@@ -42,6 +42,7 @@ from custom_components.powercalc.const import (
     CONF_ENERGY_PRICE_SENSOR,
     CONF_ENERGY_PRICE_SURCHARGE,
     CONF_ENERGY_SENSOR_ID,
+    CONF_ENERGY_SENSOR_NAMING,
     CONF_FIXED,
     CONF_GROUP_TRACKED_POWER_ENTITIES,
     CONF_GROUP_TYPE,
@@ -49,10 +50,13 @@ from custom_components.powercalc.const import (
     CONF_MAIN_POWER_SENSOR,
     CONF_MODE,
     CONF_POWER,
+    CONF_POWER_SENSOR_NAMING,
     CONF_SUBTRACT_ENTITIES,
+    CONF_UTILITY_METER_TARIFFS,
     CONF_UTILITY_METER_TYPES,
     DOMAIN,
     DOMAIN_CONFIG,
+    ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
     SERVICE_CALIBRATE_COST,
     SERVICE_RESET_COST,
     CalculationStrategy,
@@ -71,6 +75,7 @@ from custom_components.powercalc.sensors.group.tracked_untracked import TrackedP
 from custom_components.powercalc.sensors.utility_meter import create_utility_meter
 from tests.common import (
     assert_entity_state,
+    create_mock_config_entry,
     get_simple_fixed_config,
     mock_entities_in_registry,
     mock_sensors_in_registry,
@@ -1024,6 +1029,42 @@ async def test_cost_sensor_created_per_utility_meter(hass: HomeAssistant) -> Non
     )
 
 
+async def test_utility_meter_cost_id_uses_meter_id_instead_of_display_name(hass: HomeAssistant) -> None:
+    """A YAML light can have a different display name from its entity ID."""
+    mock_entities_in_registry(hass, {"light.binnenplein_spot": {"original_name": "Tuin Spot"}})
+    await create_mock_config_entry(
+        hass,
+        {
+            CONF_CREATE_COST_SENSORS: True,
+            CONF_ENERGY_PRICE: 0.25,
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: [DAILY, MONTHLY, YEARLY],
+            CONF_UTILITY_METER_TARIFFS: ["general", "peak"],
+            CONF_POWER_SENSOR_NAMING: "{} vermogen",
+            CONF_ENERGY_SENSOR_NAMING: "{} energie",
+            CONF_COST_SENSOR_NAMING: "{} kost",
+        },
+        unique_id=ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
+        setup=False,
+    )
+    await run_powercalc_setup(hass, get_simple_fixed_config("light.binnenplein_spot", 100))
+
+    assert_entity_state(hass, "sensor.binnenplein_spot_vermogen")
+    assert_entity_state(hass, "sensor.binnenplein_spot_energie")
+    assert_entity_state(hass, "sensor.binnenplein_spot_kost", attributes={ATTR_FRIENDLY_NAME: "Tuin Spot kost"})
+    for period in [DAILY, MONTHLY, YEARLY]:
+        assert_entity_state(
+            hass,
+            f"sensor.binnenplein_spot_energie_{period}_kost",
+            attributes={ATTR_FRIENDLY_NAME: f"Tuin Spot energie {period} kost"},
+        )
+        assert_entity_state(
+            hass,
+            f"sensor.binnenplein_spot_energie_{period}_peak_kost",
+            attributes={ATTR_FRIENDLY_NAME: f"Tuin Spot energie {period} peak kost"},
+        )
+
+
 @pytest.mark.parametrize("device_name", [None, DeviceName("utility_meter_cycle", {"period": DAILY})])
 async def test_utility_meter_cost_sensor_with_optional_device_name(
     hass: HomeAssistant,
@@ -1073,9 +1114,14 @@ async def test_no_utility_meter_cost_sensor_when_meters_disabled(hass: HomeAssis
     assert hass.states.get("sensor.test_energy_daily_cost") is None
 
 
-async def test_utility_meter_cost_sensor_accumulates(hass: HomeAssistant) -> None:
+@pytest.mark.parametrize("meter_id", ["sensor.existing_energy_daily", "sensor.renamed_meter"])
+async def test_utility_meter_cost_sensor_accumulates(hass: HomeAssistant, meter_id: str) -> None:
     """The per-meter cost sensor accumulates the cost of the energy the meter tracks."""
-    mock_sensors_in_registry(hass, energy_entities=["sensor.existing_energy"])
+    registry = mock_sensors_in_registry(hass, energy_entities=["sensor.existing_energy"])
+    if meter_id == "sensor.renamed_meter":
+        registry.async_get_or_create(
+            "sensor", DOMAIN, "sensor.existing_energy_daily", suggested_object_id="renamed_meter"
+        )
     await run_powercalc_setup(
         hass,
         _cost_sensor_config(
@@ -1088,8 +1134,7 @@ async def test_utility_meter_cost_sensor_accumulates(hass: HomeAssistant) -> Non
         {CONF_ENERGY_PRICE: 0.25},
     )
 
-    meter_cost_id = "sensor.sensor_existing_energy_daily_cost"
-    meter_id = "sensor.existing_energy_daily"
+    meter_cost_id = f"{meter_id}_cost"
     for value in ("10", "20", "30", "40"):
         # energy -> utility meter -> cost sensor, so the change needs more than one pass
         # of the event loop to reach the cost sensor on HA <2026.7.
@@ -1126,7 +1171,7 @@ async def test_utility_meter_cost_sensor_exposes_last_reset(hass: HomeAssistant)
         {CONF_ENERGY_PRICE: 0.25},
     )
 
-    meter_cost_id = "sensor.sensor_existing_energy_daily_cost"
+    meter_cost_id = "sensor.existing_energy_daily_cost"
     meter_id = "sensor.existing_energy_daily"
 
     # A freshly created resetting cost sensor initializes last_reset immediately.
@@ -1158,14 +1203,18 @@ async def test_lifetime_cost_sensor_has_no_last_reset(hass: HomeAssistant) -> No
 
 
 async def test_utility_meter_cost_sensor_restores_last_reset(hass: HomeAssistant) -> None:
-    """A restarted per-meter cost sensor restores its previous last_reset instead of resetting it."""
+    """Keep the original display-name-based ID and its saved cost and reset time."""
     restored_reset = "2024-01-01T00:00:00+00:00"
-    mock_sensors_in_registry(hass, energy_entities=["sensor.existing_energy"])
-    restored_attrs = {"last_energy": "10", ATTR_LAST_RESET: restored_reset}
-    mock_restore_cache(
+    cost_id = "sensor.fridge_energy_daily_cost"
+    mock_entities_in_registry(
         hass,
-        [State("sensor.sensor_existing_energy_daily_cost", "3.0", restored_attrs)],
+        {
+            "sensor.existing_energy": {"name": "Fridge energy", "device_class": SensorDeviceClass.ENERGY},
+            cost_id: {"platform": DOMAIN, "unique_id": "sensor.existing_energy_daily_cost"},
+        },
     )
+    restored_attrs = {"last_energy": "10", ATTR_LAST_RESET: restored_reset}
+    mock_restore_cache(hass, [State(cost_id, "3.0", restored_attrs)])
     await run_powercalc_setup(
         hass,
         _cost_sensor_config(
@@ -1178,7 +1227,9 @@ async def test_utility_meter_cost_sensor_restores_last_reset(hass: HomeAssistant
         {CONF_ENERGY_PRICE: 0.25},
     )
 
-    assert_entity_state(hass, "sensor.sensor_existing_energy_daily_cost", attributes={ATTR_LAST_RESET: restored_reset})
+    assert_entity_state(hass, cost_id, attributes={ATTR_LAST_RESET: restored_reset})
+    _assert_cost(hass, 3.0, cost_id)
+    assert hass.states.get("sensor.existing_energy_daily_cost") is None
 
 
 async def test_restore_state(hass: HomeAssistant) -> None:

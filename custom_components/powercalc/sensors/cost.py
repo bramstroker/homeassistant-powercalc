@@ -15,7 +15,7 @@ from homeassistant.const import (
     EVENT_CORE_CONFIG_UPDATE,
     UnitOfEnergy,
 )
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback, split_entity_id
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_state_change_event
@@ -199,13 +199,17 @@ def create_cost_sensor(
 
     name_base = name if name is not None else sensor_config.get(CONF_NAME)
     cost_name = generate_cost_sensor_name(sensor_config, name_base, source_entity)
+    id_base = name_base
+    if isinstance(energy_sensor, VirtualUtilityMeter):
+        # The meter ID includes the cycle and tariff and can differ from its display name.
+        _, id_base = split_entity_id(energy_sensor.entity_id)
     if unique_id is None and energy_sensor.unique_id is not None:
         unique_id = f"{energy_sensor.unique_id}_cost"
     entity_id = generate_cost_sensor_entity_id(
         hass,
         sensor_config,
         source_entity,
-        name=name_base,
+        name=id_base,
         unique_id=unique_id,
     )
 
