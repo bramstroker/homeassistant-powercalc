@@ -1,0 +1,51 @@
+{
+  "name": "Smart Home Gateway",
+  "description": "Smart home gateway with Zigbee 3.0, DECT ULE, and Matter bridge support",
+  "aliases": [
+    "265"
+  ],
+  "device_type": "network",
+  "discovery_by": "device",
+  "device_specs": {
+    "form_factor": "gateway",
+    "rated_power": 3,
+    "connectivity": [
+      "wifi",
+      "ethernet",
+      "zigbee",
+      "matter",
+      "proprietary"
+    ]
+  },
+  "gtin": [
+    "4023125030123"
+  ],
+  "product_url": "https://fritz.com/en/products/fritz-smart-gateway-20003012",
+  "calculation_strategy": "fixed",
+  "fixed_config": {
+    "power": 2.35
+  },
+  "measure_method": "script",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_description": "measured using the PowerCalc HA app with a resistive dummy load (25W Osram E14 incandescent oven bulb)",
+  "measure_settings": {
+    "DUMMY_LOAD": true,
+    "DUMMY_LOAD_POWER": 25.19,
+    "DUMMY_LOAD_RESISTANCE": 2155.27,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2,
+    "VERSION": "v0.14.3:app"
+  },
+  "mains_voltage": 230,
+  "voltage_range": {
+    "max": 233.8,
+    "min": 232.2
+  },
+  "created_at": "2026-12-19T22:12:18Z",
+  "authors": [
+    {
+      "name": "ps1noob",
+      "github": "ps1noob"
+    }
+  ]
+}
