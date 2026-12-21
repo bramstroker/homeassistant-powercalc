@@ -1,0 +1,106 @@
+{
+  "name": "Tapo C510W",
+  "device_type": "camera",
+  "compatible_integrations": [
+    "tapo_control"
+  ],
+  "discovery_by": "device",
+  "min_version": "v1.26.0",
+  "authors": [
+    {
+      "github": "sacredland",
+      "name": "JFB"
+    }
+  ],
+  "calculation_strategy": "composite",
+  "fields": {
+    "privacy": {
+      "label": "Privacy switch",
+      "selector": {
+        "entity": {
+          "domain": "switch"
+        }
+      },
+      "auto_select": {
+        "integration": "tapo_control",
+        "unique_id_pattern": "-privacy$"
+      }
+    },
+    "vision": {
+      "label": "Night vision mode",
+      "selector": {
+        "entity": {
+          "domain": "select"
+        }
+      },
+      "auto_select": {
+        "integration": "tapo_control",
+        "unique_id_pattern": "-nightvision$"
+      }
+    },
+    "switching": {
+      "label": "Night vision switching",
+      "selector": {
+        "entity": {
+          "domain": "select"
+        }
+      },
+      "auto_select": {
+        "integration": "tapo_control",
+        "unique_id_pattern": "-nightvisionswitching$"
+      }
+    },
+    "floodlight": {
+      "label": "Timed floodlight",
+      "selector": {
+        "entity": {
+          "domain": "light"
+        }
+      },
+      "auto_select": {
+        "integration": "tapo_control",
+        "unique_id_pattern": "-floodlight\\(timed\\)$"
+      }
+    },
+    "intensity": {
+      "label": "Spotlight intensity",
+      "selector": {
+        "entity": {
+          "domain": "number"
+        }
+      },
+      "auto_select": {
+        "integration": "tapo_control",
+        "unique_id_pattern": "-spotlightintensity$"
+      }
+    },
+    "auto_night_policy": {
+      "label": "Automatic night vision assumption",
+      "description": "0 = assume daylight (also for illuminated outdoor areas at night). 1 = use sun position as an approximation. 2 = assume night whenever Auto is selected. Forced day/night always overrides this setting. Actual automatic infrared activation is not exposed by the integration.",
+      "default": 0,
+      "selector": {
+        "number": {
+          "min": 0,
+          "max": 2,
+          "step": 1,
+          "mode": "box"
+        }
+      }
+    }
+  },
+  "composite_config": {
+    "mode": "sum_all",
+    "strategies": [
+      {
+        "fixed": {
+          "power": "{% set privacy = is_state('[[privacy]]', 'on') %}\n{% set light = is_state('[[floodlight]]', 'on') %}\n{% set switching = states('[[switching]]') %}\n{% set auto_policy = [[auto_night_policy]] | int(0) %}\n{% set night = switching == 'on' or (switching == 'auto' and (auto_policy == 2 or (auto_policy == 1 and is_state('sun.sun', 'below_horizon')))) %}\n{% set vision = states('[[vision]]') %}\n{% set mode = vision if night and vision in ['Infrared Mode', 'Full Color Mode', 'Smart Mode'] else ('Infrared Mode' if night else 'Day') %}\n{% set base_power = {'Day': 1.69, 'Infrared Mode': 3.0, 'Full Color Mode': 3.02, 'Smart Mode': 3.03} %}\n{% set floodlight_power = {'Day': {1: 2.01, 2: 2.19, 3: 2.58, 4: 2.87, 5: 3.4}, 'Infrared Mode': {1: 1.98, 2: 2.2, 3: 2.47, 4: 2.85, 5: 3.34}, 'Full Color Mode': {1: 2.04, 2: 2.18, 3: 2.49, 4: 2.89, 5: 3.41}, 'Smart Mode': {1: 2.0, 2: 2.19, 3: 2.41, 4: 2.92, 5: 3.42}} %}\n{% set level = states('[[intensity]]') | int(0) %}\n{% if privacy %}\n  {{ 3.30 if light else 1.55 }}\n{% elif light %}\n  {{ floodlight_power[mode].get(level, floodlight_power[mode][3]) }}\n{% else %}\n  {{ base_power[mode] }}\n{% endif %}"
+        }
+      }
+    ]
+  },
+  "created_at": "2026-12-19T00:00:00Z",
+  "mains_voltage": 120,
+  "measure_device": "TP-Link Tapo P115",
+  "measure_method": "script",
+  "measure_description": "PowerCalc Measure: 6691 samples across 14 valid recordings, hardware 1.0, firmware 1.3.5 Build 260424 Rel.27892n. One recording from the wrong meter excluded, as were previous preliminary recordings. Frigate disabled for the baseline and most tests; streaming separately tested. Manual grouping of stable intervals; automated held-out validation did not pass. No independent electrical validation yet. All five spotlight levels measured in forced day and each forced-night vision mode (Infrared, Full Color, Smart). Spotlight-on values are total power, not additive to infrared power. Privacy with floodlight on uses a pooled approximate value because the requested levels showed no clear relationship to power and physical brightness was not confirmed. Auto in an illuminated outdoor location remained in color at night; automatic dark operation was not measured. Auto setting 0 uses the measured lit baseline; 1 uses sun.sun as an unvalidated proxy; 2 assumes night. Night estimates in Auto reuse forced-night measurements. Forced day uses the measured day curve across all vision selections. Unknown vision falls back to Infrared at night; unknown switching to day; unknown intensity to level 3; other unknown switch states are treated as off. Motor power was measured separately: observed active vertical movement 6.3-6.5 W and horizontal movement 8.0-8.9 W in forced day. Motor increments are deliberately omitted because Tapo Control resets the Patrol Mode select to unknown on coordinator refresh and does not expose reliable actual motor activity; preset patrol status is not a reliable indicator of movement. The Tapo Control maintainer confirmed that motor activity is not reported by the API (https://github.com/JurajNyiri/HomeAssistant-Tapo-Control/issues/1560). Manual movement and automatic tracking are likewise not modeled. Siren, speaker, volume, SD/audio recording, LED, microphone, detection sensitivity and streams showed no reliably separable power effect at this meter resolution or lacked reliable activity feedback; no separate increments assigned. The original profile was tested in Home Assistant with PowerCalc 1.27.1 using the P115: all 24 forced-mode lighting combinations (including lights off), privacy with floodlight off/on, and illuminated Auto were spot-checked. These are instantaneous comparisons, not independent integrated-energy validation. The revised motor-free profile preserves the exact validated base template; runtime retest is still pending. The local profile was configured manually by selecting the Tapo Control HD Stream source because discovery initially selected the TP-Link Smart Home integration and did not resolve fields."
+}
