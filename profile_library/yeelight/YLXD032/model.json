@@ -6,7 +6,8 @@
     }
   ],
   "aliases": [
-    "A2001C450"
+    "A2001C450",
+    "ceila"
   ],
   "calculation_strategy": "lut",
   "created_at": "2026-12-19T21:49:53Z",
@@ -29,5 +30,9 @@
       }
     ],
     "default": "default"
-  }
+  },
+  "compatible_integrations": [
+    "yeelight"
+  ],
+  "min_version": "v1.20.14"
 }
