@@ -1,0 +1,513 @@
+effect,bri,watt
+,5,0.69
+,45,1.2
+,85,1.78
+,125,2.32
+,165,2.85
+,205,3.39
+,245,3.7
+,255,3.73
+Adventure Game,5,0.99
+Adventure Game,45,0.88
+Adventure Game,85,1.19
+Adventure Game,125,1.69
+Adventure Game,165,2.12
+Adventure Game,205,2.44
+Adventure Game,245,3.24
+Adventure Game,255,2.98
+Asleep,5,0.65
+Asleep,45,0.58
+Asleep,85,0.74
+Asleep,125,1.0
+Asleep,165,1.25
+Asleep,205,1.38
+Asleep,245,1.62
+Asleep,255,1.68
+Aurora,5,0.8
+Aurora,45,0.87
+Aurora,85,1.05
+Aurora,125,1.64
+Aurora,165,1.78
+Aurora,205,2.32
+Aurora,245,2.57
+Aurora,255,2.68
+Awaken,5,0.96
+Awaken,45,0.71
+Awaken,85,0.98
+Awaken,125,1.49
+Awaken,165,1.6
+Awaken,205,2.19
+Awaken,245,2.37
+Awaken,255,2.47
+Business,5,4.17
+Business,45,1.43
+Business,85,1.55
+Business,125,2.28
+Business,165,2.79
+Business,205,3.36
+Business,245,4.0
+Business,255,4.13
+Candlelight,5,0.82
+Candlelight,45,0.89
+Candlelight,85,1.07
+Candlelight,125,1.57
+Candlelight,165,1.97
+Candlelight,205,2.33
+Candlelight,245,2.67
+Candlelight,255,2.96
+Candy,5,0.78
+Candy,45,0.78
+Candy,85,1.09
+Candy,125,1.4
+Candy,165,1.79
+Candy,205,2.03
+Candy,245,2.6
+Candy,255,2.57
+Cards Game,5,0.85
+Cards Game,45,0.89
+Cards Game,85,1.2
+Cards Game,125,1.87
+Cards Game,165,2.11
+Cards Game,205,2.97
+Cards Game,245,2.93
+Cards Game,255,3.12
+Care,5,0.85
+Care,45,0.92
+Care,85,1.25
+Care,125,1.65
+Care,165,2.11
+Care,205,2.48
+Care,245,2.81
+Care,255,2.94
+Carnival,5,1.04
+Carnival,45,1.12
+Carnival,85,1.54
+Carnival,125,2.18
+Carnival,165,2.84
+Carnival,205,3.49
+Carnival,245,4.02
+Carnival,255,4.28
+Cartoon,5,0.81
+Cartoon,45,0.9
+Cartoon,85,1.1
+Cartoon,125,1.57
+Cartoon,165,1.92
+Cartoon,205,2.09
+Cartoon,245,2.49
+Cartoon,255,2.88
+Christmas,5,0.98
+Christmas,45,0.99
+Christmas,85,1.35
+Christmas,125,1.87
+Christmas,165,2.43
+Christmas,205,2.81
+Christmas,245,3.4
+Christmas,255,3.54
+Clear Sky,5,1.43
+Clear Sky,45,1.33
+Clear Sky,85,1.98
+Clear Sky,125,2.84
+Clear Sky,165,3.74
+Clear Sky,205,4.6
+Clear Sky,245,5.36
+Clear Sky,255,5.69
+Cloudy,5,1.17
+Cloudy,45,1.25
+Cloudy,85,1.7
+Cloudy,125,2.47
+Cloudy,165,3.18
+Cloudy,205,3.89
+Cloudy,245,4.6
+Cloudy,255,4.83
+Cloudy Day,5,0.86
+Cloudy Day,45,0.84
+Cloudy Day,85,1.18
+Cloudy Day,125,1.62
+Cloudy Day,165,2.06
+Cloudy Day,205,2.48
+Cloudy Day,245,3.03
+Cloudy Day,255,3.12
+Dance Party,5,0.61
+Dance Party,45,0.53
+Dance Party,85,0.74
+Dance Party,125,0.98
+Dance Party,165,1.2
+Dance Party,205,1.4
+Dance Party,245,1.68
+Dance Party,255,1.65
+Desert,5,1.26
+Desert,45,1.33
+Desert,85,1.85
+Desert,125,2.59
+Desert,165,3.4
+Desert,205,4.17
+Desert,245,4.93
+Desert,255,5.19
+Dreamland,5,0.6
+Dreamland,45,0.63
+Dreamland,85,0.74
+Dreamland,125,0.97
+Dreamland,165,1.22
+Dreamland,205,1.36
+Dreamland,245,1.59
+Dreamland,255,1.63
+Dusk,5,1.09
+Dusk,45,1.1
+Dusk,85,1.46
+Dusk,125,2.0
+Dusk,165,2.57
+Dusk,205,3.16
+Dusk,245,3.69
+Dusk,255,3.89
+Enthusiastic,5,0.7
+Enthusiastic,45,0.7
+Enthusiastic,85,0.87
+Enthusiastic,125,1.13
+Enthusiastic,165,1.63
+Enthusiastic,205,1.81
+Enthusiastic,245,2.32
+Enthusiastic,255,2.48
+Father's Day,5,0.46
+Father's Day,45,0.44
+Father's Day,85,0.5
+Father's Day,125,0.58
+Father's Day,165,0.59
+Father's Day,205,0.77
+Father's Day,245,0.8
+Father's Day,255,0.84
+Fighting Game,5,0.76
+Fighting Game,45,0.88
+Fighting Game,85,1.04
+Fighting Game,125,1.4
+Fighting Game,165,1.95
+Fighting Game,205,2.18
+Fighting Game,245,2.62
+Fighting Game,255,2.44
+Fire,5,0.8
+Fire,45,0.82
+Fire,85,1.12
+Fire,125,1.57
+Fire,165,1.98
+Fire,205,2.33
+Fire,245,2.77
+Fire,255,2.94
+Floating Mist,5,1.02
+Floating Mist,45,1.05
+Floating Mist,85,1.45
+Floating Mist,125,2.06
+Floating Mist,165,2.59
+Floating Mist,205,3.04
+Floating Mist,245,3.62
+Floating Mist,255,3.65
+Flower Field,5,0.83
+Flower Field,45,0.76
+Flower Field,85,1.16
+Flower Field,125,1.68
+Flower Field,165,2.06
+Flower Field,205,2.33
+Flower Field,245,2.98
+Flower Field,255,2.91
+Forest,5,0.52
+Forest,45,0.57
+Forest,85,0.58
+Forest,125,0.78
+Forest,165,1.01
+Forest,205,1.1
+Forest,245,1.32
+Forest,255,1.28
+Game,5,0.7
+Game,45,0.69
+Game,85,0.83
+Game,125,1.22
+Game,165,1.54
+Game,205,1.67
+Game,245,2.1
+Game,255,2.1
+Halloween,5,0.85
+Halloween,45,0.82
+Halloween,85,1.2
+Halloween,125,1.53
+Halloween,165,1.94
+Halloween,205,2.45
+Halloween,245,2.97
+Halloween,255,2.99
+Happy,5,0.98
+Happy,45,1.0
+Happy,85,1.34
+Happy,125,1.91
+Happy,165,2.5
+Happy,205,3.14
+Happy,245,3.66
+Happy,255,3.88
+Healing,5,0.57
+Healing,45,0.53
+Healing,85,0.72
+Healing,125,0.91
+Healing,165,1.21
+Healing,205,1.35
+Healing,245,1.55
+Healing,255,1.65
+Karst Cave,5,0.6
+Karst Cave,45,0.62
+Karst Cave,85,0.71
+Karst Cave,125,1.02
+Karst Cave,165,1.27
+Karst Cave,205,1.57
+Karst Cave,245,1.73
+Karst Cave,255,1.92
+Longing,5,0.89
+Longing,45,0.93
+Longing,85,1.27
+Longing,125,1.66
+Longing,165,2.17
+Longing,205,2.59
+Longing,245,3.03
+Longing,255,3.23
+Meditation,5,0.44
+Meditation,45,0.53
+Meditation,85,0.59
+Meditation,125,0.7
+Meditation,165,0.83
+Meditation,205,0.97
+Meditation,245,1.1
+Meditation,255,1.12
+Mild,5,0.69
+Mild,45,0.73
+Mild,85,0.97
+Mild,125,1.33
+Mild,165,1.71
+Mild,205,2.11
+Mild,245,2.3
+Mild,255,2.44
+Morning,5,0.48
+Morning,45,0.45
+Morning,85,0.51
+Morning,125,0.55
+Morning,165,0.74
+Morning,205,0.8
+Morning,245,1.01
+Morning,255,1.02
+Mother's Day,5,0.56
+Mother's Day,45,0.61
+Mother's Day,85,0.76
+Mother's Day,125,0.94
+Mother's Day,165,1.17
+Mother's Day,205,1.3
+Mother's Day,245,1.49
+Mother's Day,255,1.6
+Movie,5,0.8
+Movie,45,0.87
+Movie,85,1.03
+Movie,125,1.56
+Movie,165,1.77
+Movie,205,2.32
+Movie,245,2.63
+Movie,255,2.88
+Night Light,5,0.52
+Night Light,45,0.55
+Night Light,85,0.79
+Night Light,125,1.02
+Night Light,165,1.24
+Night Light,205,1.5
+Night Light,245,1.73
+Night Light,255,1.76
+Party,5,0.97
+Party,45,0.99
+Party,85,1.46
+Party,125,1.95
+Party,165,2.47
+Party,205,3.1
+Party,245,3.65
+Party,255,3.73
+Profound,5,0.43
+Profound,45,0.37
+Profound,85,0.43
+Profound,125,0.39
+Profound,165,0.43
+Profound,205,0.47
+Profound,245,0.56
+Profound,255,0.58
+Puzzle Game,5,0.77
+Puzzle Game,45,0.76
+Puzzle Game,85,1.1
+Puzzle Game,125,1.35
+Puzzle Game,165,1.68
+Puzzle Game,205,2.19
+Puzzle Game,245,2.57
+Puzzle Game,255,2.49
+Quiet,5,0.46
+Quiet,45,0.44
+Quiet,85,0.44
+Quiet,125,0.5
+Quiet,165,0.61
+Quiet,205,0.65
+Quiet,245,0.81
+Quiet,255,0.76
+Racing Game,5,0.95
+Racing Game,45,0.97
+Racing Game,85,1.22
+Racing Game,125,1.77
+Racing Game,165,2.23
+Racing Game,205,2.75
+Racing Game,245,3.22
+Racing Game,255,3.38
+Rainbow,5,1.0
+Rainbow,45,1.01
+Rainbow,85,1.45
+Rainbow,125,1.84
+Rainbow,165,2.68
+Rainbow,205,2.95
+Rainbow,245,3.6
+Rainbow,255,3.76
+Reading,5,4.26
+Reading,45,1.49
+Reading,85,1.5
+Reading,125,2.24
+Reading,165,2.83
+Reading,205,3.38
+Reading,245,4.0
+Reading,255,4.2
+Relax,5,0.59
+Relax,45,0.62
+Relax,85,0.9
+Relax,125,1.19
+Relax,165,1.54
+Relax,205,1.67
+Relax,245,1.97
+Relax,255,2.01
+Rivalry,5,0.86
+Rivalry,45,0.82
+Rivalry,85,1.15
+Rivalry,125,1.58
+Rivalry,165,2.11
+Rivalry,205,2.46
+Rivalry,245,2.88
+Rivalry,255,2.99
+River,5,0.9
+River,45,0.96
+River,85,1.17
+River,125,1.61
+River,165,2.04
+River,205,2.41
+River,245,2.86
+River,255,3.0
+Romantic,5,0.75
+Romantic,45,0.67
+Romantic,85,0.94
+Romantic,125,1.15
+Romantic,165,1.41
+Romantic,205,1.7
+Romantic,245,1.99
+Romantic,255,2.06
+Shooting Game,5,0.57
+Shooting Game,45,0.55
+Shooting Game,85,0.76
+Shooting Game,125,0.91
+Shooting Game,165,1.09
+Shooting Game,205,1.55
+Shooting Game,245,1.63
+Shooting Game,255,1.56
+Snowing,5,1.23
+Snowing,45,1.25
+Snowing,85,1.77
+Snowing,125,2.55
+Snowing,165,3.06
+Snowing,205,3.76
+Snowing,245,4.57
+Snowing,255,4.36
+Sports Game,5,0.86
+Sports Game,45,0.86
+Sports Game,85,1.13
+Sports Game,125,1.57
+Sports Game,165,2.04
+Sports Game,205,2.38
+Sports Game,245,2.51
+Sports Game,255,2.89
+Starry Sky,5,0.46
+Starry Sky,45,0.46
+Starry Sky,85,0.59
+Starry Sky,125,0.56
+Starry Sky,165,0.71
+Starry Sky,205,0.78
+Starry Sky,245,0.86
+Starry Sky,255,0.91
+Study,5,4.19
+Study,45,1.46
+Study,85,1.62
+Study,125,2.23
+Study,165,2.91
+Study,205,3.4
+Study,245,4.06
+Study,255,4.19
+Sunset Glow,5,1.12
+Sunset Glow,45,1.12
+Sunset Glow,85,1.58
+Sunset Glow,125,2.22
+Sunset Glow,165,2.92
+Sunset Glow,205,3.51
+Sunset Glow,245,4.1
+Sunset Glow,255,4.29
+Sweet,5,0.99
+Sweet,45,0.96
+Sweet,85,1.36
+Sweet,125,1.9
+Sweet,165,2.5
+Sweet,205,2.96
+Sweet,245,3.45
+Sweet,255,3.6
+Technology,5,0.95
+Technology,45,0.97
+Technology,85,1.37
+Technology,125,1.73
+Technology,165,2.3
+Technology,205,2.79
+Technology,245,3.28
+Technology,255,3.41
+Thanksgiving,5,0.56
+Thanksgiving,45,0.59
+Thanksgiving,85,0.68
+Thanksgiving,125,0.79
+Thanksgiving,165,1.05
+Thanksgiving,205,1.23
+Thanksgiving,245,1.48
+Thanksgiving,255,1.45
+Thunderstorm,5,0.86
+Thunderstorm,45,0.89
+Thunderstorm,85,1.26
+Thunderstorm,125,1.69
+Thunderstorm,165,2.16
+Thunderstorm,205,2.49
+Thunderstorm,245,2.98
+Thunderstorm,255,3.14
+Valentine's Day,5,0.5
+Valentine's Day,45,0.47
+Valentine's Day,85,0.6
+Valentine's Day,125,0.85
+Valentine's Day,165,1.0
+Valentine's Day,205,1.14
+Valentine's Day,245,1.36
+Valentine's Day,255,1.38
+Warm,5,0.48
+Warm,45,0.48
+Warm,85,0.57
+Warm,125,0.67
+Warm,165,0.84
+Warm,205,0.94
+Warm,245,1.08
+Warm,255,1.17
+White Light,5,1.56
+White Light,45,1.85
+White Light,85,2.98
+White Light,125,4.27
+White Light,165,5.64
+White Light,205,6.8
+White Light,245,8.05
+White Light,255,8.4
+Windy Day,5,1.41
+Windy Day,45,1.47
+Windy Day,85,2.03
+Windy Day,125,2.95
+Windy Day,165,3.76
+Windy Day,205,4.62
+Windy Day,245,5.42
+Windy Day,255,5.72
