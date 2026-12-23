@@ -1,0 +1,48 @@
+{
+  "aliases": [
+    "Echo Show 5 1st gen (checkers)"
+  ],
+  "calculation_enabled_condition": "{{ is_state('[[entity]]', 'playing') }}",
+  "calculation_strategy": "linear",
+  "created_at": "2026-01-06T16:14:18Z",
+  "device_type": "smart_speaker",
+  "device_specs": {
+    "form_factor": "smart_display",
+    "connectivity": [
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "linear_config": {
+    "calibrate": [
+      "10 -> 3.6",
+      "20 -> 3.23",
+      "30 -> 3.46",
+      "40 -> 3.39",
+      "50 -> 3.53",
+      "60 -> 3.51",
+      "70 -> 3.84",
+      "80 -> 3.86",
+      "90 -> 4.01",
+      "100 -> 4.36",
+      "0 -> 3.41"
+    ]
+  },
+  "measure_description": "Values copied from amazon/H23K37, measured on the stock Amazon firmware (not on TECHO5). Measured with utils/measure script",
+  "measure_device": "Nous A1T",
+  "measure_method": "script",
+  "mains_voltage": 230,
+  "measure_settings": {
+    "SAMPLE_COUNT": 2,
+    "SLEEP_TIME": 3,
+    "VERSION": "v1.20.1:docker"
+  },
+  "name": "Echo Show 5 (Gen1)",
+  "standby_power": 2.7,
+  "authors": [
+    {
+      "name": "Jarod2801",
+      "github": "Jarod2801"
+    }
+  ]
+}
