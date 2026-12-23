@@ -46755,6 +46755,54 @@
       "device_types": [
         "light"
       ]
+    },
+    {
+      "aliases": [],
+      "name": "zooz",
+      "full_name": "Zooz",
+      "dir_name": "zooz",
+      "website": "https://www.getzooz.com",
+      "country": "US",
+      "description": "Z-Wave switches, dimmers, sensors and plugs for smart homes.",
+      "models": [
+        {
+          "calculation_strategy": "fixed",
+          "created_at": "2026-12-22T21:56:12Z",
+          "device_type": "network",
+          "device_specs": {
+            "form_factor": "repeater",
+            "connectivity": [
+              "zwave"
+            ]
+          },
+          "discovery_by": "device",
+          "measure_description": "Measured manually by subtraction, because on its own the ZAC38 is below the meter's resolution (0 W over 25 h). A Sabaj A2 amplifier shared the meter as a steady base load: amplifier + ZAC38 (battery fully charged) 5.12 W averaged over 10.25 h from the meter's energy counter; then the ZAC38 alone unplugged, running on its backup battery, 4.98 W over 2.9 h. ZAC38 = 0.14 W (firmware 1.30.0).",
+          "measure_device": "Shelly Plus Plug US",
+          "measure_method": "manual",
+          "mains_voltage": 120,
+          "name": "ZAC38 Range Extender",
+          "product_url": "https://www.getzooz.com/zac38-range-extender/",
+          "authors": [
+            {
+              "name": "Brian Egge",
+              "github": "brianegge"
+            }
+          ],
+          "id": "ZAC38",
+          "manufacturer": "zooz",
+          "updated_at": "2026-12-23T13:33:06",
+          "max_power": 0.14,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 0.14,
+            "max": 0.14
+          },
+          "hash": "e28ad1ceb26b72a7ebd9431ffb3b0d9d"
+        }
+      ],
+      "device_types": [
+        "network"
+      ]
     }
   ]
 }
