@@ -1,0 +1,32 @@
+{
+  "authors": [
+    {
+      "github": "scyllaL",
+      "name": "Dominik"
+    }
+  ],
+  "calculation_strategy": "lut",
+  "created_at": "2026-12-23T13:13:37Z",
+  "device_specs": {
+    "connectivity": [
+      "zigbee"
+    ]
+  },
+  "device_type": "light",
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure",
+  "measure_device": "Nous A1T",
+  "measure_device_firmware": "14.5.0",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "NUM_LIGHTS": 2,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "Hue White A60 E27 810lm",
+  "product_url": "https://www.philips-hue.com/de-de/p/hue-white-a60-smarte-lampe-e27-810-lm/8720169363649",
+  "standby_power": 0.33,
+  "standby_power_estimated": true
+}

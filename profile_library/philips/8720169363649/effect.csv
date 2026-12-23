@@ -1,0 +1,17 @@
+effect,bri,watt
+candle,5,0.78
+candle,45,0.79
+candle,85,0.78
+candle,125,0.78
+candle,165,0.77
+candle,205,0.79
+candle,245,0.78
+candle,255,0.77
+stop_hue_effect,5,0.8
+stop_hue_effect,45,0.61
+stop_hue_effect,85,1.07
+stop_hue_effect,125,1.86
+stop_hue_effect,165,2.99
+stop_hue_effect,205,4.49
+stop_hue_effect,245,6.26
+stop_hue_effect,255,6.78
