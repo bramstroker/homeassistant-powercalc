@@ -39982,14 +39982,14 @@
           ],
           "id": "ZBMINIR2",
           "manufacturer": "sonoff",
-          "updated_at": "2026-12-20T11:01:51",
+          "updated_at": "2026-12-23T13:32:55",
           "max_power": 0.53,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.14,
             "max": 0.53
           },
-          "hash": "16dea7394619e09cabb5a2264cf9ead7"
+          "hash": "4b34b9d9cebaad7150ae7586744f812f"
         }
       ],
       "device_types": [
