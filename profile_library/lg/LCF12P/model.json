@@ -1,5 +1,5 @@
 {
-  "name": "LCF12P.AATK Wi-Fi Ceiling Fan",
+  "name": "Wi-Fi Ceiling Fan",
   "device_type": "fan",
   "calculation_strategy": "linear",
   "linear_config": {
@@ -14,7 +14,9 @@
     "form_factor": "ceiling",
     "connectivity": [
       "wifi"
-    ]
+    ],
+    "mains_voltage": 230,
+    "rated_power": 30
   },
   "product_url": "https://www.lg.com/tr/air-care/tavanvantilatoru/lcf12p/",
   "measure_method": "manual",
@@ -23,5 +25,8 @@
   "measure_description": "Measured on the Shelly load output via Home Assistant at the four discrete fan speeds. Turbo was repeated for 125 seconds; the final seven distinct reports averaged 31.9 W. Estimated standby: the mean of two upstream fan-plus-Shelly readings (1.056 and 1.062 W) minus the previously measured Shelly-only reading (0.780 W) is 0.279 W. Relay state can affect this estimate.",
   "created_at": "2026-12-20T10:20:41Z",
   "standby_power": 0.28,
-  "standby_power_estimated": true
+  "standby_power_estimated": true,
+  "aliases": [
+    "LCF12P.AATK"
+  ]
 }
