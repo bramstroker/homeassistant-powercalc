@@ -32,14 +32,20 @@ class SubProfileRepairFlow(RepairsFlow):
         return await self.async_step_sub_profile()
 
     async def async_step_sub_profile(self, user_input: dict[str, str] | None = None) -> RepairsFlowResult:
+        # The stored model may still name a sub profile the library no longer has, so start from the main model.
+        main_model = str(self._config_entry.data[CONF_MODEL]).split("/", 1)[0]
         if user_input is not None:
             new_data = self._config_entry.data.copy()
-            new_data[CONF_MODEL] = f"{new_data[CONF_MODEL]}/{user_input[CONF_SUB_PROFILE]}"
+            new_data[CONF_MODEL] = f"{main_model}/{user_input[CONF_SUB_PROFILE]}"
             self._hass.config_entries.async_update_entry(self._config_entry, data=new_data)
             return self.async_create_entry(title="", data={})
 
         source_entity = create_source_entity(self._config_entry.data[CONF_ENTITY_ID], self._hass)
-        profile = await get_power_profile(self.hass, dict(self._config_entry.data), source_entity)
+        profile = await get_power_profile(
+            self.hass,
+            {**self._config_entry.data, CONF_MODEL: main_model},
+            source_entity,
+        )
         assert profile
         sub_profile_schema = await build_sub_profile_schema(profile, None)
 

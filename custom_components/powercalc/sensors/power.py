@@ -97,6 +97,7 @@ from custom_components.powercalc.discovery import get_discovery_manager
 from custom_components.powercalc.errors import (
     ModelNotSupportedError,
     StrategyConfigurationError,
+    SubProfileNotFoundError,
     UnsupportedStrategyError,
 )
 from custom_components.powercalc.issues import async_create_config_entry_issue
@@ -235,7 +236,8 @@ async def _needs_sub_profile_repair(
     strategy: CalculationStrategy,
 ) -> bool:
     """Check whether a config entry still needs a sub profile choice."""
-    if "/" in sensor_config.get(CONF_MODEL, ""):
+    # A stored sub profile only counts when the library still has it, see _get_power_profile.
+    if "/" in sensor_config.get(CONF_MODEL, "") and power_profile.sub_profile:
         return False
 
     if strategy == CalculationStrategy.LINEAR and CONF_LINEAR in sensor_config and power_profile.allows_manual_power:
@@ -257,12 +259,15 @@ async def _get_power_profile(
     power_profile = None
     try:
         model_info = discovery_manager.extract_model_info(source_entity)
-        power_profile = await get_power_profile(
-            hass,
-            sensor_config,
-            source_entity,
-            model_info=model_info,
-        )
+        try:
+            power_profile = await get_power_profile(
+                hass,
+                sensor_config,
+                source_entity,
+                model_info=model_info,
+            )
+        except SubProfileNotFoundError as err:
+            power_profile = await _get_power_profile_without_sub_profile(hass, sensor_config, source_entity, err)
         if power_profile and power_profile.has_sub_profile_select_matchers:
             await _select_sub_profile(hass, power_profile, power_profile.sub_profile_select, source_entity)  # type: ignore
     except ModelNotSupportedError as err:
@@ -274,6 +279,30 @@ async def _get_power_profile(
             )
             raise err
     return power_profile
+
+
+async def _get_power_profile_without_sub_profile(
+    hass: HomeAssistant,
+    sensor_config: ConfigType,
+    source_entity: SourceEntity,
+    err: SubProfileNotFoundError,
+) -> PowerProfile | None:
+    """Fall back to the main profile when the stored sub profile no longer exists.
+
+    The sensor keeps working on the main profile's values, and the sub profile repair lets the user
+    choose again.
+    """
+    model = str(sensor_config.get(CONF_MODEL, ""))
+    if "/" not in model:
+        raise err
+
+    _LOGGER.warning(
+        "%s: %s. Using the main profile until a sub profile is chosen",
+        source_entity.entity_id,
+        err,
+    )
+    main_model = model.split("/", 1)[0]
+    return await get_power_profile(hass, {**sensor_config, CONF_MODEL: main_model}, source_entity)
 
 
 async def _select_sub_profile(

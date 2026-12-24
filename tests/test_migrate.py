@@ -44,6 +44,7 @@ from custom_components.powercalc.const import (
     CalculationStrategy,
     SensorType,
 )
+from custom_components.powercalc.power_profile.error import LibraryError
 from custom_components.powercalc.power_profile.library import ModelInfo
 from tests.common import migrate_legacy_entry, mock_devices, requires_composite_devices, run_powercalc_setup
 from tests.ha_test import MockConfigEntry
@@ -329,6 +330,7 @@ async def test_fix_legacy_library_model_reference(
 
     library = Mock()
     library.find_model_migration = AsyncMock(return_value=migrated_profile)
+    library.get_profile = AsyncMock(side_effect=LibraryError("not in the mocked library"))
 
     with (
         patch("custom_components.powercalc.migrate.ProfileLibrary.factory", AsyncMock(return_value=library)),
