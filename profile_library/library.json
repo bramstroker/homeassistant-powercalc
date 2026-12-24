@@ -21317,10 +21317,52 @@
             "color_temp": 98.3
           },
           "hash": "84f098db848b8469131cf9498506784c"
+        },
+        {
+          "aliases": [
+            "40961"
+          ],
+          "calculation_strategy": "fixed",
+          "created_at": "2026-12-23T13:31:31Z",
+          "device_type": "smart_switch",
+          "device_specs": {
+            "form_factor": "plug",
+            "power_monitoring": false,
+            "connectivity": [
+              "wifi",
+              "matter"
+            ]
+          },
+          "measure_description": "Measured manually by subtraction, with the plug and a steady base load (a Sabaj A2 amplifier, 4.98 W, plus a Zooz ZAC38 repeater, 0.14 W) on one meter, using the meter's energy counter. Base load stability: the amplifier alone averaged 4.99 W over 4.6 h (5-minute means 4.94-5.04 W). Relay on: 6.20 W over 10.4 h (5-minute means 6.10-6.24 W, after the ZAC38 had finished recharging its battery), so 1.08 W. Relay off (load switched off, so only the amplifier and the plug on the meter): 5.56 W over 77 minutes (15-minute blocks 5.551-5.572 W), so 0.58 W. Matter firmware 9.3.26, hardware 9.0, US plug. In Home Assistant (Matter) the device reports model \"Smart Plug Mini\" with model ID 40961.",
+          "measure_device": "Shelly Plus Plug US",
+          "measure_method": "manual",
+          "mains_voltage": 120,
+          "name": "Smart Plug Mini (Matter)",
+          "only_self_usage": false,
+          "product_url": "https://www.meross.com/en-gc/smart_plug_and_switch/matter-smart-plug/136",
+          "standby_power": 0.58,
+          "standby_power_on": 1.08,
+          "authors": [
+            {
+              "name": "Brian Egge",
+              "github": "brianegge"
+            }
+          ],
+          "id": "MSS115",
+          "manufacturer": "meross",
+          "updated_at": "2026-12-24T09:13:23",
+          "max_power": 1.08,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 0.58,
+            "max": 1.08
+          },
+          "hash": "17f04d8c54c013cfea8c2570502f3eab"
         }
       ],
       "device_types": [
-        "light"
+        "light",
+        "smart_switch"
       ]
     },
     {
@@ -46451,7 +46493,7 @@
           "min_version": "v1.20.14",
           "id": "YLXD032",
           "manufacturer": "yeelight",
-          "updated_at": "2026-12-23T19:16:49",
+          "updated_at": "2026-12-23T19:18:11",
           "max_power": 48.2,
           "sub_profile_count": 2,
           "measurement_updated_at": "2026-12-23T19:16:49",
@@ -46468,7 +46510,7 @@
             "brightness": 95.8,
             "color_temp": 98.8
           },
-          "hash": "428948348b83e863170ead6147f17444"
+          "hash": "2461637e5c3161d326b457a6627bb1a1"
         }
       ],
       "device_types": [
