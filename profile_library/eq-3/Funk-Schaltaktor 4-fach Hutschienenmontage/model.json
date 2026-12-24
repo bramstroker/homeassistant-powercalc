@@ -1,0 +1,38 @@
+{
+  "authors": [
+    {
+      "github": "Technikfreund3000",
+      "name": "Technikfreund3000"
+    }
+  ],
+  "calculation_strategy": "multi_switch",
+  "created_at": "2026-12-24T12:06:18Z",
+  "device_specs": {
+    "power_monitoring": false
+  },
+  "device_type": "smart_switch",
+  "discovery_by": "device",
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure",
+  "measure_device": "Shelly Plug M Gen3",
+  "measure_device_firmware": "2.2.2",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": true,
+    "DUMMY_LOAD_POWER": 11.13,
+    "DUMMY_LOAD_RESISTANCE": 4949.04,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "multi_switch_config": {
+    "power": 0.589
+  },
+  "name": "HM-LC-Sw4-DR",
+  "only_self_usage": true,
+  "standby_power": 0.491,
+  "voltage_range": {
+    "max": 237.6,
+    "min": 232.8
+  }
+}
