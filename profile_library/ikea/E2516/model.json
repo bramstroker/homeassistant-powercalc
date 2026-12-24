@@ -16,7 +16,7 @@
       "thread"
     ],
     "lumens": 800,
-    "rated_power": 19,
+    "form_factor": "fixture",
     "socket": "integrated"
   },
   "device_type": "light",
