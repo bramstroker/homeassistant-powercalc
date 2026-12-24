@@ -1,5 +1,7 @@
 """Renamed sub profiles: `legacy_ids` in a sub profile's model.json keep old selections working."""
 
+from unittest.mock import AsyncMock, patch
+
 from homeassistant.components.repairs import RepairsFlowManager
 from homeassistant.const import CONF_ENTITY_ID, STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant
@@ -11,7 +13,7 @@ from custom_components.powercalc import CONF_SENSOR_TYPE, DOMAIN, SensorType
 from custom_components.powercalc.const import CONF_MANUFACTURER, CONF_MODEL
 from custom_components.powercalc.errors import SubProfileNotFoundError
 from custom_components.powercalc.power_profile.library import ModelInfo, ProfileLibrary
-from tests.common import assert_entity_state, create_mock_config_entry, set_states
+from tests.common import assert_entity_state, create_mock_config_entry, run_powercalc_setup, set_states
 
 # The test profile `sub_profile_legacy` has two sub profiles, `+wlan` (ECO off) and `+wlan_+eco`
 # (ECO on). Their legacy_ids list the names an older version of the profile used.
@@ -112,3 +114,23 @@ async def test_unknown_sub_profile_keeps_sensor_and_offers_repair(
     await hass.async_block_till_done()
     assert_entity_state(hass, "sensor.test_device_power", "0.24")
     assert not issue_registry.async_get_issue(DOMAIN, f"sub_profile_{entry.entry_id}")
+
+
+async def test_sub_profile_error_without_stored_sub_profile_is_not_hidden(
+    hass: HomeAssistant,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Without a stored sub profile there is nothing to fall back from, so the sensor is skipped as before."""
+    with patch(
+        "custom_components.powercalc.sensors.power.get_power_profile",
+        AsyncMock(side_effect=SubProfileNotFoundError("Sub profile not found")),
+    ):
+        await run_powercalc_setup(
+            hass,
+            {CONF_ENTITY_ID: "switch.test", CONF_MANUFACTURER: "test", CONF_MODEL: MODEL},
+        )
+
+    assert not [
+        entity_id for entity_id in hass.states.async_entity_ids("sensor") if entity_id.startswith("sensor.test")
+    ]
+    assert "Sub profile not found" in caplog.text
