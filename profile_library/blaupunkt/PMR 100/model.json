@@ -1,0 +1,54 @@
+{
+  "aliases": [
+    "PMR100"
+  ],
+  "authors": [
+    {
+      "github": "Dr-Seltsam",
+      "name": "Dr-Seltsam"
+    }
+  ],
+  "calculation_enabled_condition": "{{ is_state('[[entity]]', 'playing') }}",
+  "calculation_strategy": "linear",
+  "created_at": "2026-12-07T08:35:35Z",
+  "device_specs": {
+    "connectivity": [
+      "wifi",
+      "bluetooth"
+    ],
+    "rated_power": 6
+  },
+  "device_type": "smart_speaker",
+  "linear_config": {
+    "calibrate": [
+      "10 -> 1.44",
+      "20 -> 1.43",
+      "30 -> 1.45",
+      "40 -> 1.45",
+      "50 -> 1.43",
+      "60 -> 1.49",
+      "70 -> 1.46",
+      "80 -> 1.5",
+      "90 -> 1.54",
+      "100 -> 1.63",
+      "0 -> 1.41"
+    ]
+  },
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure",
+  "measure_device": "TP-Link Kasa HS110",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "Wi-Fi Speaker PMR 100",
+  "product_url": "https://www.blaupunkt.com/de-de/product/lautsprecher-pmr-100",
+  "standby_power": 1.353,
+  "voltage_range": {
+    "max": 236.13,
+    "min": 234.82
+  }
+}
