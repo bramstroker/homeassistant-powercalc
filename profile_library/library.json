@@ -10572,6 +10572,63 @@
           "hash": "9c6d1466e4f765a541f24aef7994f206"
         },
         {
+          "aliases": [
+            "36879"
+          ],
+          "authors": [
+            {
+              "github": "scyllaL",
+              "name": "Dominik"
+            }
+          ],
+          "calculation_strategy": "lut",
+          "created_at": "2026-12-23T12:43:26Z",
+          "device_specs": {
+            "connectivity": [
+              "matter",
+              "thread"
+            ],
+            "lumens": 800,
+            "form_factor": "fixture",
+            "socket": "integrated"
+          },
+          "device_type": "light",
+          "mains_voltage": 230,
+          "measure_description": "Measured with Powercalc Measure",
+          "measure_device": "Nous A1T",
+          "measure_device_firmware": "14.5.0",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "NUM_LIGHTS": 1,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.3:app"
+          },
+          "name": "VARMBLIXT pendant lamp",
+          "product_url": "https://www.ikea.com/de/de/p/varmblixt-led-haengeleuchte-dimmbar-smart-weisses-glas-weissspektrum-30625223/",
+          "standby_power": 0.3,
+          "id": "E2516",
+          "manufacturer": "ikea",
+          "updated_at": "2026-12-24T09:14:15",
+          "max_power": 10.6,
+          "sub_profile_count": 0,
+          "measurement_updated_at": "2026-12-24T09:14:15",
+          "power_range": {
+            "min": 0.3,
+            "max": 10.6
+          },
+          "color_modes": [
+            "color_temp",
+            "hs"
+          ],
+          "lut_quality": {
+            "score": 98.1,
+            "color_temp": 98.1
+          },
+          "hash": "25ad48bdddc4cdfded80dd6aa7ec515c"
+        },
+        {
           "authors": [
             {
               "github": "jan-brinkmann",
