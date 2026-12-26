@@ -75,11 +75,13 @@
         "title": "Energiindstillinger",
         "data": {
           "energy_integration_method": "Integrationsmetode",
+          "energy_sensor_precision": "Energisensor præcision",
           "energy_sensor_unit_prefix": "Enhedspræfiks",
           "energy_filter_outlier_enabled": "Filtrer afvigende værdier",
           "energy_filter_outlier_max_step": "Maksimalt trin for afvigelsesfilter"
         },
         "data_description": {
+          "energy_sensor_precision": "Antal decimaler i energisensorens tilstand. Lad feltet stå tomt for at bruge den globale indstilling.",
           "energy_filter_outlier_enabled": "Aktiver filtrering af afvigende værdier i energisensoren",
           "energy_filter_outlier_max_step": "Maksimalt forventet trin i effektværdier (i watt) for afvigelsesfilteret"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Beregning aktiveret tilstand",
           "energy_integration_method": "Energiintegrationsmetode",
+          "energy_sensor_precision": "Energisensor præcision",
           "energy_sensor_unit_prefix": "Energisensorenheds præfiks",
           "energy_filter_outlier_enabled": "Filtrer afvigende energiværdier",
           "energy_filter_outlier_max_step": "Maksimalt trin for afvigelsesfilter",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Den konfigurerede effektberegningsstrategi vil kun blive udført, når denne skabelon evalueres til sand eller 1, ellers vil effektsensoren vise 0",
+          "energy_sensor_precision": "Antal decimaler i energisensorens tilstand. Lad feltet stå tomt for at bruge den globale indstilling.",
           "energy_filter_outlier_enabled": "Aktiver filtrering af afvigende værdier i energisensoren",
           "energy_filter_outlier_max_step": "Maksimalt forventet trin i effektværdier (i watt) for afvigelsesfilteret",
           "ignore_unavailable_state": "Aktivér denne indstilling, hvis effektsensoren skal forblive tilgængelig, selvom kildeentiteten ikke er tilgængelig",
@@ -827,11 +831,13 @@
         "title": "Energiindstillinger",
         "data": {
           "energy_integration_method": "Integrationsmetode",
+          "energy_sensor_precision": "Energisensor præcision",
           "energy_sensor_unit_prefix": "Enhedspræfiks",
           "energy_filter_outlier_enabled": "Filtrer afvigende værdier",
           "energy_filter_outlier_max_step": "Maksimalt trin for afvigelsesfilter"
         },
         "data_description": {
+          "energy_sensor_precision": "Antal decimaler i energisensorens tilstand. Lad feltet stå tomt for at bruge den globale indstilling.",
           "energy_filter_outlier_enabled": "Aktiver filtrering af afvigende værdier i energisensoren",
           "energy_filter_outlier_max_step": "Maksimalt forventet trin i effektværdier (i watt) for afvigelsesfilteret"
         }

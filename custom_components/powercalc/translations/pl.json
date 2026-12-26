@@ -75,11 +75,13 @@
         "title": "Opcje energii",
         "data": {
           "energy_integration_method": "Metoda integracji",
+          "energy_sensor_precision": "Dokładność sensora energii",
           "energy_sensor_unit_prefix": "Prefiks jednostki",
           "energy_filter_outlier_enabled": "Filtruj wartości odstające",
           "energy_filter_outlier_max_step": "Maksymalny krok filtra wartości odstających"
         },
         "data_description": {
+          "energy_sensor_precision": "Liczba miejsc po przecinku w stanie sensora energii. Pozostaw to pole puste, aby użyć ustawienia globalnego.",
           "energy_filter_outlier_enabled": "Włącz filtrowanie wartości odstających w sensorze energii",
           "energy_filter_outlier_max_step": "Maksymalny oczekiwany krok w wartościach mocy (w watach) dla filtra wartości odstających"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Warunek włączenia obliczeń",
           "energy_integration_method": "Metoda całkowania energii",
+          "energy_sensor_precision": "Dokładność sensora energii",
           "energy_sensor_unit_prefix": "Przedrostek jednostki sensora energii",
           "energy_filter_outlier_enabled": "Wartości odstające filtra energii",
           "energy_filter_outlier_max_step": "Maksymalny krok filtra wartości odstających",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Skonfigurowana strategia obliczania mocy zostanie wykonana tylko wtedy, gdy ten szablon oszacuje prawdę lub 1, w przeciwnym razie czujnik mocy wyświetli 0",
+          "energy_sensor_precision": "Liczba miejsc po przecinku w stanie sensora energii. Pozostaw to pole puste, aby użyć ustawienia globalnego.",
           "energy_filter_outlier_enabled": "Włącz filtrowanie wartości odstających w czujniku energii",
           "energy_filter_outlier_max_step": "Maksymalny oczekiwany krok wartości mocy (w watach) dla filtra wartości odstających",
           "ignore_unavailable_state": "Przełącz to ustawienie, jeśli chcesz, aby czujnik mocy pozostał dostępny, nawet jeśli encja źródłowa jest niedostępna",
@@ -827,11 +831,13 @@
         "title": "Opcje energetyczne",
         "data": {
           "energy_integration_method": "Metoda integracji",
+          "energy_sensor_precision": "Dokładność sensora energii",
           "energy_sensor_unit_prefix": "Przedrostek jednostki",
           "energy_filter_outlier_enabled": "Filtruj wartości odstające",
           "energy_filter_outlier_max_step": "Maksymalny krok filtra wartości odstających"
         },
         "data_description": {
+          "energy_sensor_precision": "Liczba miejsc po przecinku w stanie sensora energii. Pozostaw to pole puste, aby użyć ustawienia globalnego.",
           "energy_filter_outlier_enabled": "Włącz filtrowanie wartości odstających w czujniku energii",
           "energy_filter_outlier_max_step": "Maksymalny oczekiwany krok wartości mocy (w watach) dla filtra wartości odstających"
         }

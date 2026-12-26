@@ -75,11 +75,13 @@
         "title": "Energiinnstillinger",
         "data": {
           "energy_integration_method": "Integrasjonsmetode",
+          "energy_sensor_precision": "Presisjon for energisensor",
           "energy_sensor_unit_prefix": "Enhetsprefiks",
           "energy_filter_outlier_enabled": "Filtrer avvik",
           "energy_filter_outlier_max_step": "Maksimal trinnstørrelse for avviksfilter"
         },
         "data_description": {
+          "energy_sensor_precision": "Antall desimaler i energisensorens tilstand. La feltet stå tomt for å bruke den globale innstillingen.",
           "energy_filter_outlier_enabled": "Aktiver filtrering av avviksverdier i energisensoren",
           "energy_filter_outlier_max_step": "Største forventede trinn i effektverdier (i watt) for avviksfilteret"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Beregning aktivert tilstand",
           "energy_integration_method": "Metode for energiintegrasjon",
+          "energy_sensor_precision": "Presisjon for energisensor",
           "energy_sensor_unit_prefix": "Enhetsprefiks for energisensor",
           "energy_filter_outlier_enabled": "Filtrer avvik i energisensor",
           "energy_filter_outlier_max_step": "Maksimalt trinn for avviksfilter",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Den konfigurerte effektberegningsstrategien kjøres bare når denne malen evalueres til true eller 1. Ellers viser effektsensoren 0",
+          "energy_sensor_precision": "Antall desimaler i energisensorens tilstand. La feltet stå tomt for å bruke den globale innstillingen.",
           "energy_filter_outlier_enabled": "Aktiver filtrering av avviksverdier i energisensoren",
           "energy_filter_outlier_max_step": "Største forventede trinn i effektverdier (i watt) for avviksfilteret",
           "ignore_unavailable_state": "Aktiver dette hvis effektsensoren skal forbli tilgjengelig selv om kildeentiteten er utilgjengelig",
@@ -827,11 +831,13 @@
         "title": "Energialternativer",
         "data": {
           "energy_integration_method": "Integrasjonsmetode",
+          "energy_sensor_precision": "Presisjon for energisensor",
           "energy_sensor_unit_prefix": "Enhetsprefiks",
           "energy_filter_outlier_enabled": "Filtrer avvik",
           "energy_filter_outlier_max_step": "Maksimalt trinn for avviksfilter"
         },
         "data_description": {
+          "energy_sensor_precision": "Antall desimaler i energisensorens tilstand. La feltet stå tomt for å bruke den globale innstillingen.",
           "energy_filter_outlier_enabled": "Aktiver filtrering av avviksverdier i energisensoren",
           "energy_filter_outlier_max_step": "Største forventede trinn i effektverdier (i watt) for avviksfilteret"
         }

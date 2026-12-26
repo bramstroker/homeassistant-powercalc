@@ -278,6 +278,7 @@ async def test_composite_library_profile_options_flow_builds_menu(
         Step.BASIC_OPTIONS,
         Step.LIBRARY_OPTIONS,
         Step.ADVANCED_OPTIONS,
+        Step.ENERGY_OPTIONS,
     ]
 
 

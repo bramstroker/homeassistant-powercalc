@@ -457,9 +457,17 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
         return attrs
 
     @property
+    def native_value(self) -> Decimal | None:
+        # Home Assistant treats zero digits as no rounding.
+        if self._round_digits == 0 and self._state is not None:
+            return round(self._state, 0)
+        return super().native_value
+
+    @property
     def extra_restore_state_data(self) -> VirtualEnergyExtraStoredData:
+        # Resume integration from the full total, even when the published state is rounded.
         return VirtualEnergyExtraStoredData(
-            self.native_value,
+            self._state,
             self.native_unit_of_measurement,
             self._source_entity,
             self._last_valid_state,

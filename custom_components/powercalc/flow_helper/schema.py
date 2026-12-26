@@ -22,6 +22,7 @@ from custom_components.powercalc.const import (
     CONF_ENERGY_PRICE_MULTIPLIER,
     CONF_ENERGY_PRICE_SENSOR,
     CONF_ENERGY_PRICE_SURCHARGE,
+    CONF_ENERGY_SENSOR_PRECISION,
     CONF_ENERGY_SENSOR_UNIT_PREFIX,
     CONF_SUB_PROFILE,
     CONF_UTILITY_METER_NET_CONSUMPTION,
@@ -178,6 +179,9 @@ SCHEMA_ENERGY_OPTIONS = vol.Schema(
                 options=ENERGY_INTEGRATION_METHODS,
                 mode=selector.SelectSelectorMode.DROPDOWN,
             ),
+        ),
+        vol.Optional(CONF_ENERGY_SENSOR_PRECISION): selector.NumberSelector(
+            selector.NumberSelectorConfig(min=0, max=6, mode=selector.NumberSelectorMode.BOX, step=1),
         ),
         vol.Optional(CONF_ENERGY_SENSOR_UNIT_PREFIX): selector.SelectSelector(
             selector.SelectSelectorConfig(

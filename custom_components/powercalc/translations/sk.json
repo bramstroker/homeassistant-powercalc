@@ -75,11 +75,13 @@
         "title": "Možnosti energie",
         "data": {
           "energy_integration_method": "Metóda integrácie",
+          "energy_sensor_precision": "Presnosť snímača energie",
           "energy_sensor_unit_prefix": "Predpona jednotky",
           "energy_filter_outlier_enabled": "Filtrovať odľahlé hodnoty",
           "energy_filter_outlier_max_step": "Maximálny krok filtra odľahlých hodnôt"
         },
         "data_description": {
+          "energy_sensor_precision": "Počet desatinných miest v stave snímača energie. Ak chcete použiť globálne nastavenie, nechajte pole prázdne.",
           "energy_filter_outlier_enabled": "Povoliť filtrovanie odľahlých hodnôt v snímači energie",
           "energy_filter_outlier_max_step": "Maximálny očakávaný krok v hodnotách výkonu (vo wattoch) pre filter odľahlých hodnôt"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Podmienka aktivácie výpočtu",
           "energy_integration_method": "Metóda energetickej integrácie",
+          "energy_sensor_precision": "Presnosť snímača energie",
           "energy_sensor_unit_prefix": "Predpona jednotky snímača energie",
           "energy_filter_outlier_enabled": "Odľahlé hodnoty energetického filtra",
           "energy_filter_outlier_max_step": "Maximálny krok filtra odľahlých hodnôt",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Konfigurovaná stratégia výpočtu výkonu sa vykoná len vtedy, keď sa táto šablóna vyhodnotí ako pravda alebo 1, inak snímač výkonu zobrazí 0",
+          "energy_sensor_precision": "Počet desatinných miest v stave snímača energie. Ak chcete použiť globálne nastavenie, nechajte pole prázdne.",
           "energy_filter_outlier_enabled": "Povoliť filtrovanie odľahlých hodnôt v senzore energie",
           "energy_filter_outlier_max_step": "Maximálny očakávaný krok v hodnotách výkonu (vo wattoch) pre odľahlý filter",
           "ignore_unavailable_state": "Toto nastavenie prepnite, ak chcete, aby snímač výkonu zostal dostupný, aj keď zdrojová entita nie je k dispozícii",
@@ -827,11 +831,13 @@
         "title": "Vlastnosti energie",
         "data": {
           "energy_integration_method": "Integračná metóda",
+          "energy_sensor_precision": "Presnosť snímača energie",
           "energy_sensor_unit_prefix": "Predpona jednotky",
           "energy_filter_outlier_enabled": "Filtrujte odľahlé hodnoty",
           "energy_filter_outlier_max_step": "Maximálny krok filtra odľahlých hodnôt"
         },
         "data_description": {
+          "energy_sensor_precision": "Počet desatinných miest v stave snímača energie. Ak chcete použiť globálne nastavenie, nechajte pole prázdne.",
           "energy_filter_outlier_enabled": "Povoliť filtrovanie odľahlých hodnôt v senzore energie",
           "energy_filter_outlier_max_step": "Maximálny očakávaný krok v hodnotách výkonu (vo wattoch) pre odľahlý filter"
         }

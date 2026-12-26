@@ -75,11 +75,13 @@
         "title": "Opcije energije",
         "data": {
           "energy_integration_method": "Metoda integracije",
+          "energy_sensor_precision": "Preciznost senzora energije",
           "energy_sensor_unit_prefix": "Prefiks jedinice",
           "energy_filter_outlier_enabled": "Filtriraj odstupanja",
           "energy_filter_outlier_max_step": "Maksimalni korak filtera odstupanja"
         },
         "data_description": {
+          "energy_sensor_precision": "Broj decimalnih mesta u stanju senzora energije. Ostavite polje prazno da biste koristili globalno podešavanje.",
           "energy_filter_outlier_enabled": "Omogući filtriranje vrednosti koje odstupaju u senzoru energije",
           "energy_filter_outlier_max_step": "Maksimalni očekivani skok u vrednostima snage (u vatima) za filter odstupanja"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Uslov za omogućeno izračunavanje",
           "energy_integration_method": "Metoda integracije energije",
+          "energy_sensor_precision": "Preciznost senzora energije",
           "energy_sensor_unit_prefix": "Prefiks jedinice senzora energije",
           "energy_filter_outlier_enabled": "Filtriraj odstupanja energije",
           "energy_filter_outlier_max_step": "Maksimalni korak filtera odstupanja",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Konfigurisana strategija izračunavanja snage će se izvršavati samo kada se ovaj šablon proceni kao tačan (true) ili 1, u suprotnom će senzor snage prikazivati 0",
+          "energy_sensor_precision": "Broj decimalnih mesta u stanju senzora energije. Ostavite polje prazno da biste koristili globalno podešavanje.",
           "energy_filter_outlier_enabled": "Omogući filtriranje vrednosti koje odstupaju u senzoru energije",
           "energy_filter_outlier_max_step": "Maksimalni očekivani skok u vrednostima snage (u vatima) za filter odstupanja",
           "ignore_unavailable_state": "Uključite ovu postavku kada želite da senzor snage ostane dostupan čak i ako je izvorni entitet nedostupan",
@@ -827,11 +831,13 @@
         "title": "Opcije energije",
         "data": {
           "energy_integration_method": "Metoda integracije",
+          "energy_sensor_precision": "Preciznost senzora energije",
           "energy_sensor_unit_prefix": "Prefiks jedinice",
           "energy_filter_outlier_enabled": "Filtriraj odstupanja",
           "energy_filter_outlier_max_step": "Maksimalni korak filtera odstupanja"
         },
         "data_description": {
+          "energy_sensor_precision": "Broj decimalnih mesta u stanju senzora energije. Ostavite polje prazno da biste koristili globalno podešavanje.",
           "energy_filter_outlier_enabled": "Omogući filtriranje vrednosti koje odstupaju u senzoru energije",
           "energy_filter_outlier_max_step": "Maksimalni očekivani skok u vrednostima snage (u vatima) za filter odstupanja"
         }
