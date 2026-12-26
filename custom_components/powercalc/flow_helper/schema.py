@@ -233,32 +233,28 @@ SCHEMA_UTILITY_METER_OPTIONS = vol.Schema(
 MANUAL_POWER_OPTION = "/manual_power"  # A directory name cannot contain a slash.
 
 
+def build_dropdown_schema(field: vol.Required, options: list[selector.SelectOptionDict]) -> vol.Schema:
+    """Build a form with a single required dropdown."""
+    config = selector.SelectSelectorConfig(options=options, mode=selector.SelectSelectorMode.DROPDOWN)
+    return vol.Schema({field: selector.SelectSelector(config)})
+
+
 async def build_sub_profile_schema(
     profile: PowerProfile,
     selected_sub_profile: str | None,
     manual_power_label: str | None = None,
 ) -> vol.Schema:
-    """Create sub profile schema."""
     sub_profiles = [
-        selector.SelectOptionDict(
-            value=sub_profile[0],
-            label=sub_profile[1]["name"] if "name" in sub_profile[1] else sub_profile[0],
-        )
-        for sub_profile in await profile.get_sub_profiles()
+        selector.SelectOptionDict(value=directory, label=metadata.get("name", directory))
+        for directory, metadata in await profile.get_sub_profiles()
     ]
     if manual_power_label:
         sub_profiles.append(selector.SelectOptionDict(value=MANUAL_POWER_OPTION, label=manual_power_label))
-    return vol.Schema(
-        {
-            vol.Required(
-                CONF_SUB_PROFILE,
-                description={"suggested_value": selected_sub_profile},
-                default=selected_sub_profile,
-            ): selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=sub_profiles,
-                    mode=selector.SelectSelectorMode.DROPDOWN,
-                ),
-            ),
-        },
+    return build_dropdown_schema(
+        vol.Required(
+            CONF_SUB_PROFILE,
+            description={"suggested_value": selected_sub_profile},
+            default=selected_sub_profile,
+        ),
+        sub_profiles,
     )
