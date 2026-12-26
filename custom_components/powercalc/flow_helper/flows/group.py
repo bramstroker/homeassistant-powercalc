@@ -243,7 +243,7 @@ def validate_group_input(user_input: dict[str, Any] | None = None) -> None:
         CONF_FLOOR,
     }
 
-    if not any(key in (user_input or {}) for key in required_keys):
+    if not any((user_input or {}).get(key) for key in required_keys):
         raise SchemaFlowError("group_mandatory")
 
 
