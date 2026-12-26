@@ -29,7 +29,7 @@
   },
   "mains_voltage": 230,
   "measure_description": "Measured with Powercalc Measure using pink noise played manually through Spotify on the Echo Spot, with automatic streaming disabled.",
-  "measure_device": "Shelly Plus 1 PM",
+  "measure_device": "Shelly Plus 1PM",
   "measure_method": "script",
   "measure_settings": {
     "DUMMY_LOAD": false,

@@ -17,8 +17,8 @@
     ]
   },
   "measure_description": "Standby power measured with smart plug",
-  "measure_device": "Nous A8T",
-  "measure_device_firmware": "EspHome",
+  "measure_device": "NOUS A8T",
+  "measure_device_firmware": "ESPHome",
   "measure_method": "manual",
   "mains_voltage": 230,
   "name": "TRADFRI LED Driver (30W)",
