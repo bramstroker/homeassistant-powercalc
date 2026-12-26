@@ -8,7 +8,6 @@ import time
 from typing import Any, TypedDict, cast, override
 
 from homeassistant.components.sensor import (
-    DOMAIN as SENSOR_DOMAIN,
     RestoreSensor,
     SensorDeviceClass,
     SensorEntity,
@@ -109,13 +108,8 @@ from custom_components.powercalc.group_include.filter import (
     FloorFilter,
 )
 from custom_components.powercalc.group_include.include import find_entities
-from custom_components.powercalc.sensors.abstract import (
-    BaseEntity,
-    generate_energy_sensor_entity_id,
-    generate_energy_sensor_name,
-    generate_power_sensor_entity_id,
-    generate_power_sensor_name,
-)
+from custom_components.powercalc.sensor_naming import ENERGY_NAMING, POWER_NAMING
+from custom_components.powercalc.sensors.abstract import BaseEntity
 from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEnergySensor, VirtualStandbyEnergySensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
 from custom_components.powercalc.sensors.group.history import HistoryImporter
@@ -127,8 +121,6 @@ from custom_components.powercalc.unit import (
     convert_to_decimal,
     parse_decimal,
 )
-
-ENTITY_ID_FORMAT = SENSOR_DOMAIN + ".{}"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -367,16 +359,9 @@ def create_grouped_power_sensor(
     sensor_config: ConfigType,
     power_sensor_ids: set[str],
 ) -> GroupedPowerSensor:
-    name = generate_power_sensor_name(sensor_config, group_name)
-    unique_id = sensor_config.get(CONF_UNIQUE_ID)
-    if not unique_id:
-        unique_id = generate_unique_id(sensor_config)
-    entity_id = generate_power_sensor_entity_id(
-        hass,
-        sensor_config,
-        name=group_name,
-        unique_id=unique_id,
-    )
+    name = POWER_NAMING.generate_name(sensor_config, name=group_name)
+    unique_id = sensor_config.get(CONF_UNIQUE_ID) or generate_unique_id(sensor_config)
+    entity_id = POWER_NAMING.generate_entity_id(hass, sensor_config, object_id=group_name, unique_id=unique_id)
 
     _LOGGER.debug("Creating grouped power sensor: %s (entity_id=%s, unique_id=%s)", name, entity_id, unique_id)
 
@@ -400,17 +385,10 @@ def create_grouped_energy_sensor(
     energy_sensor_ids: set[str],
     power_sensor: GroupedPowerSensor | None,
 ) -> EnergySensor:
-    name = generate_energy_sensor_name(sensor_config, group_name)
-    unique_id = sensor_config.get(CONF_UNIQUE_ID)
-    if not unique_id:
-        unique_id = generate_unique_id(sensor_config)
+    name = ENERGY_NAMING.generate_name(sensor_config, name=group_name)
+    unique_id = sensor_config.get(CONF_UNIQUE_ID) or generate_unique_id(sensor_config)
     energy_unique_id = f"{unique_id}_energy"
-    entity_id = generate_energy_sensor_entity_id(
-        hass,
-        sensor_config,
-        name=group_name,
-        unique_id=energy_unique_id,
-    )
+    entity_id = ENERGY_NAMING.generate_entity_id(hass, sensor_config, object_id=group_name, unique_id=energy_unique_id)
 
     _LOGGER.debug("Creating grouped energy sensor: %s (entity_id=%s)", name, entity_id)
 

@@ -443,7 +443,7 @@ class PowerProfile:
         if not await self.has_sub_profiles:
             return False
 
-        return not self.has_sub_profile_select_matchers
+        return self.sub_profile_select_with_matchers is None
 
     @property
     def allows_manual_power(self) -> bool:
@@ -463,11 +463,10 @@ class PowerProfile:
         return SubProfileSelectConfig(**select_dict)
 
     @property
-    def has_sub_profile_select_matchers(self) -> bool:
-        """Check whether the sub profile select has matchers."""
-        if not self.sub_profile_select:
-            return False
-        return bool(self.sub_profile_select.matchers)
+    def sub_profile_select_with_matchers(self) -> SubProfileSelectConfig | None:
+        """A default sub profile alone does not enable automatic switching."""
+        config = self.sub_profile_select
+        return config if config and config.matchers else None
 
     async def select_sub_profile(self, sub_profile: str) -> None:
         """Select a sub profile. Only applicable when to profile actually supports sub profiles."""

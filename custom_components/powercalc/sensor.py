@@ -123,7 +123,6 @@ from .sensors.power import PowerSensor, VirtualPowerSensor, create_power_sensor
 
 _LOGGER = logging.getLogger(__name__)
 
-ENTITY_ID_FORMAT = SENSOR_DOMAIN + ".{}"
 
 # Powercalc sensors are calculated from state changes and never poll, so updates
 # don't have to be serialized.
@@ -544,12 +543,12 @@ def collect_sensor_analytics(
     config_entry: ConfigEntry | None = None,
 ) -> None:
     """Collect sensor analytics data."""
-    a = collect_analytics(hass, config_entry)
-    a.inc(DATA_SENSOR_TYPES, sensor_type)
-    if discovery_type and discovery_type == PowercalcDiscoveryType.USER_YAML:
-        a.inc(DATA_CONFIG_TYPES, "yaml")
+    analytics = collect_analytics(hass, config_entry)
+    analytics.inc(DATA_SENSOR_TYPES, sensor_type)
+    if discovery_type == PowercalcDiscoveryType.USER_YAML:
+        analytics.inc(DATA_CONFIG_TYPES, "yaml")
     if config_entry:
-        a.inc(DATA_CONFIG_TYPES, "gui")
+        analytics.inc(DATA_CONFIG_TYPES, "gui")
 
 
 async def setup_nested_or_group_sensors(

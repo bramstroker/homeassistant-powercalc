@@ -14,7 +14,7 @@ from custom_components.powercalc.const import (
     GroupType,
 )
 from custom_components.powercalc.errors import SensorConfigurationError
-from custom_components.powercalc.sensors.abstract import generate_power_sensor_entity_id, generate_power_sensor_name
+from custom_components.powercalc.sensor_naming import POWER_NAMING
 from custom_components.powercalc.sensors.energy import create_energy_sensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
 from custom_components.powercalc.sensors.group.custom import GroupedPowerSensor
@@ -33,14 +33,9 @@ def create_subtract_group_sensors(
     base_entity_id = str(config.get(CONF_ENTITY_ID))
     subtract_entities = cast(list[str], config.get(CONF_SUBTRACT_ENTITIES))
 
-    name = generate_power_sensor_name(config, group_name)
+    name = POWER_NAMING.generate_name(config, name=group_name)
     unique_id = config.get(CONF_UNIQUE_ID, generate_unique_id(config))
-    entity_id = generate_power_sensor_entity_id(
-        hass,
-        config,
-        name=group_name,
-        unique_id=unique_id,
-    )
+    entity_id = POWER_NAMING.generate_entity_id(hass, config, object_id=group_name, unique_id=unique_id)
 
     _LOGGER.debug("Creating grouped power sensor: %s (entity_id=%s)", name, entity_id)
 

@@ -38,6 +38,7 @@ from tests.common import get_test_config_dir, get_test_profile_dir
 
 pytestmark = pytest.mark.skip_remote_loader_mocking
 
+TEST_MANIFEST_URL = f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download"
 LIBRARY_URL_PREFIX = "https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/profile_library"
 LIBRARY_RESOURCE_URL = f"{LIBRARY_URL_PREFIX}/test/model/model.json"
 LIBRARY_CSV_RESOURCE_URL = f"{LIBRARY_URL_PREFIX}/test/model/data.csv.gz"
@@ -74,18 +75,8 @@ async def remote_loader(hass: HomeAssistant, mock_library_json_response: None) -
 @pytest.fixture
 def mock_download_profile_endpoints(mock_aioresponse: aioresponses) -> list[dict]:
     remote_files = [
-        {
-            "path": "color_temp.csv.gz",
-            "url": "https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/profile_library/signify/LCA001/color_temp.csv.gz",
-        },
-        {
-            "path": "hs.csv.gz",
-            "url": "https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/profile_library/signify/LCA001/hs.csv.gz",
-        },
-        {
-            "path": "model.json",
-            "url": "https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/profile_library/signify/LCA001/model.json",
-        },
+        {"path": filename, "url": f"{LIBRARY_URL_PREFIX}/signify/LCA001/{filename}"}
+        for filename in ["color_temp.csv.gz", "hs.csv.gz", "model.json"]
     ]
 
     mock_aioresponse.get(
@@ -96,14 +87,13 @@ def mock_download_profile_endpoints(mock_aioresponse: aioresponses) -> list[dict
     )
 
     for remote_file in remote_files:
-        with open(get_test_profile_dir("signify_LCA001") + f"/{remote_file['path']}", "rb") as f:
-            mock_aioresponse.get(
-                remote_file["url"],
-                status=200,
-                body=f.read(),
-                repeat=True,
-            )
+        resource = Path(get_test_profile_dir("signify_LCA001")) / remote_file["path"]
+        mock_aioresponse.get(remote_file["url"], status=200, body=resource.read_bytes(), repeat=True)
     return remote_files
+
+
+def _mock_resource_manifest(mock_aioresponse: aioresponses, resources: object) -> None:
+    mock_aioresponse.get(TEST_MANIFEST_URL, status=200, payload=resources)
 
 
 async def test_download(
@@ -135,11 +125,7 @@ async def test_download_compresses_plain_csv_resources(
         {"path": "nested/data.csv", "url": LIBRARY_RAW_CSV_RESOURCE_URL},
         {"path": "model.json", "url": LIBRARY_RESOURCE_URL},
     ]
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=resources,
-    )
+    _mock_resource_manifest(mock_aioresponse, resources)
     mock_aioresponse.get(LIBRARY_RAW_CSV_RESOURCE_URL, status=200, body=csv_contents)
     mock_aioresponse.get(LIBRARY_RESOURCE_URL, status=200, body=b"{}")
     storage_path = tmp_path / "profiles"
@@ -159,11 +145,7 @@ async def test_download_preserves_gzipped_csv_resources(
 ) -> None:
     compressed_contents = gzip.compress(b"bri,watt\n1,2.5\n", mtime=123)
     resources = [{"path": "data.csv.gz", "url": LIBRARY_CSV_RESOURCE_URL}]
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=resources,
-    )
+    _mock_resource_manifest(mock_aioresponse, resources)
     mock_aioresponse.get(LIBRARY_CSV_RESOURCE_URL, status=200, body=compressed_contents)
     storage_path = tmp_path / "profiles"
 
@@ -192,11 +174,7 @@ async def test_download_prefers_gzipped_csv_when_both_formats_are_available(
     resources: list[dict[str, str]],
 ) -> None:
     compressed_contents = gzip.compress(b"bri,watt\n1,2.5\n", mtime=123)
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=resources,
-    )
+    _mock_resource_manifest(mock_aioresponse, resources)
     mock_aioresponse.get(LIBRARY_CSV_RESOURCE_URL, status=200, body=compressed_contents)
 
     storage_path = tmp_path / "profiles"
@@ -214,11 +192,7 @@ async def test_download_rejects_duplicate_resource_paths(
         {"path": "data.csv", "url": LIBRARY_RAW_CSV_RESOURCE_URL},
         {"path": "data.csv", "url": LIBRARY_RAW_CSV_RESOURCE_URL},
     ]
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=resources,
-    )
+    _mock_resource_manifest(mock_aioresponse, resources)
 
     with pytest.raises(ProfileDownloadError, match="duplicate resource path"):
         await remote_loader.download_profile("test", "model", str(tmp_path / "profiles"), "test_download")
@@ -267,11 +241,7 @@ async def test_download_keeps_existing_resources_when_a_later_download_fails(
             "url": LIBRARY_CSV_RESOURCE_URL,
         },
     ]
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=resources,
-    )
+    _mock_resource_manifest(mock_aioresponse, resources)
     mock_aioresponse.get(resources[0]["url"], status=200, body=b'{"new": true}')
     mock_aioresponse.get(resources[1]["url"], status=500)
 
@@ -372,11 +342,7 @@ async def test_download_rejects_untrusted_resource_url(
     tmp_path: Path,
     resource_url: str | None,
 ) -> None:
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=[{"path": "model.json", "url": resource_url}],
-    )
+    _mock_resource_manifest(mock_aioresponse, [{"path": "model.json", "url": resource_url}])
 
     with pytest.raises(ProfileDownloadError, match="URL"):
         await remote_loader.download_profile("test", "model", str(tmp_path / "profiles"), "test_download")
@@ -389,16 +355,7 @@ async def test_download_rejects_invalid_resource_path(
     tmp_path: Path,
     resource_path: str | None,
 ) -> None:
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=[
-            {
-                "path": resource_path,
-                "url": LIBRARY_RESOURCE_URL,
-            },
-        ],
-    )
+    _mock_resource_manifest(mock_aioresponse, [{"path": resource_path, "url": LIBRARY_RESOURCE_URL}])
 
     with pytest.raises(ProfileDownloadError, match="path"):
         await remote_loader.download_profile("test", "model", str(tmp_path / "profiles"), "test_download")
@@ -408,16 +365,7 @@ async def test_download_rejects_invalid_storage_path(
     remote_loader: RemoteLoader,
     mock_aioresponse: aioresponses,
 ) -> None:
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=[
-            {
-                "path": "model.json",
-                "url": LIBRARY_RESOURCE_URL,
-            },
-        ],
-    )
+    _mock_resource_manifest(mock_aioresponse, [{"path": "model.json", "url": LIBRARY_RESOURCE_URL}])
 
     with pytest.raises(ProfileDownloadError, match="invalid path"):
         await remote_loader.download_profile("test", "model", "invalid\0path", "test_download")
@@ -479,11 +427,7 @@ async def test_download_rejects_invalid_resource_manifest(
     tmp_path: Path,
     resources: object,
 ) -> None:
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=resources,
-    )
+    _mock_resource_manifest(mock_aioresponse, resources)
 
     with pytest.raises(ProfileDownloadError, match="invalid resources"):
         await remote_loader.download_profile("test", "model", str(tmp_path / "profiles"), "test_download")
@@ -495,11 +439,7 @@ async def test_download_rejects_a_manifest_that_is_not_json(
     tmp_path: Path,
 ) -> None:
     """A manifest that is not JSON must surface as a download error rather than a decoding crash."""
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        body=b"<html>gateway error</html>",
-    )
+    mock_aioresponse.get(TEST_MANIFEST_URL, status=200, body=b"<html>gateway error</html>")
 
     with pytest.raises(ProfileDownloadError, match="not valid JSON"):
         await remote_loader.download_profile("test", "model", str(tmp_path / "profiles"), "test_download")
@@ -510,16 +450,7 @@ async def test_download_rejects_absolute_resource_path(
     mock_aioresponse: aioresponses,
     tmp_path: Path,
 ) -> None:
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=[
-            {
-                "path": str(tmp_path / "outside.json"),
-                "url": LIBRARY_RESOURCE_URL,
-            },
-        ],
-    )
+    _mock_resource_manifest(mock_aioresponse, [{"path": str(tmp_path / "outside.json"), "url": LIBRARY_RESOURCE_URL}])
 
     with pytest.raises(ProfileDownloadError, match="path"):
         await remote_loader.download_profile("test", "model", str(tmp_path / "profiles"), "test_download")
@@ -537,16 +468,7 @@ async def test_download_rejects_resource_path_through_symlink(
     storage_path.mkdir()
     outside_path.mkdir()
     (storage_path / "linked").symlink_to(outside_path, target_is_directory=True)
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=[
-            {
-                "path": "linked/model.json",
-                "url": LIBRARY_RESOURCE_URL,
-            },
-        ],
-    )
+    _mock_resource_manifest(mock_aioresponse, [{"path": "linked/model.json", "url": LIBRARY_RESOURCE_URL}])
 
     with pytest.raises(ProfileDownloadError, match="path"):
         await remote_loader.download_profile("test", "model", str(storage_path), "test_download")
@@ -561,11 +483,7 @@ async def test_download_does_not_follow_resource_redirects(
 ) -> None:
     resource_url = LIBRARY_RESOURCE_URL
     redirected_url = "http://192.168.1.1/model.json"
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=[{"path": "model.json", "url": resource_url}],
-    )
+    _mock_resource_manifest(mock_aioresponse, [{"path": "model.json", "url": resource_url}])
     mock_aioresponse.get(resource_url, status=302, headers={"Location": redirected_url})
     mock_aioresponse.get(redirected_url, status=200, body=b"untrusted")
     storage_path = tmp_path / "profiles"
@@ -582,11 +500,7 @@ async def test_download_rejects_oversized_resource(
     tmp_path: Path,
 ) -> None:
     """A resource larger than the cap must be refused instead of buffered and written."""
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=[{"path": "model.json", "url": LIBRARY_RESOURCE_URL}],
-    )
+    _mock_resource_manifest(mock_aioresponse, [{"path": "model.json", "url": LIBRARY_RESOURCE_URL}])
     mock_aioresponse.get(LIBRARY_RESOURCE_URL, status=200, body=b"x" * 64)
     storage_path = tmp_path / "profiles"
 
@@ -608,11 +522,7 @@ async def test_download_rejects_too_many_resources(
         {"path": "model.json", "url": LIBRARY_RESOURCE_URL},
         {"path": "data.csv.gz", "url": LIBRARY_CSV_RESOURCE_URL},
     ]
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=resources,
-    )
+    _mock_resource_manifest(mock_aioresponse, resources)
 
     with (
         patch("custom_components.powercalc.power_profile.loader.remote.MAX_PROFILE_RESOURCES", 1),
@@ -621,56 +531,33 @@ async def test_download_rejects_too_many_resources(
         await remote_loader.download_profile("test", "model", str(tmp_path / "profiles"), "test_download")
 
 
+@pytest.mark.parametrize(
+    "model_size,csv_size,resource_limit",
+    [
+        pytest.param(8, 8, 10, id="combined-size-exceeds-limit"),
+        pytest.param(12, 1, 12, id="first-resource-fills-limit"),
+    ],
+)
 async def test_download_rejects_oversized_profile(
     remote_loader: RemoteLoader,
     mock_aioresponse: aioresponses,
     tmp_path: Path,
+    model_size: int,
+    csv_size: int,
+    resource_limit: int,
 ) -> None:
     resources = [
         {"path": "model.json", "url": LIBRARY_RESOURCE_URL},
         {"path": "data.csv.gz", "url": LIBRARY_CSV_RESOURCE_URL},
     ]
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=resources,
-    )
-    mock_aioresponse.get(LIBRARY_RESOURCE_URL, status=200, body=b"x" * 8)
-    mock_aioresponse.get(LIBRARY_CSV_RESOURCE_URL, status=200, body=b"x" * 8)
+    _mock_resource_manifest(mock_aioresponse, resources)
+    mock_aioresponse.get(LIBRARY_RESOURCE_URL, status=200, body=b"x" * model_size)
+    mock_aioresponse.get(LIBRARY_CSV_RESOURCE_URL, status=200, body=b"x" * csv_size)
     storage_path = tmp_path / "profiles"
 
     with (
         patch("custom_components.powercalc.power_profile.loader.remote.MAX_PROFILE_DOWNLOAD_SIZE", 12),
-        patch("custom_components.powercalc.power_profile.loader.remote.MAX_RESOURCE_SIZE", 10),
-        pytest.raises(ProfileDownloadError, match="Remote profile is larger than the maximum"),
-    ):
-        await remote_loader.download_profile("test", "model", str(storage_path), "test_download")
-
-    assert not (storage_path / "model.json").exists()
-    assert not (storage_path / "data.csv.gz").exists()
-
-
-async def test_download_rejects_resources_after_profile_size_limit(
-    remote_loader: RemoteLoader,
-    mock_aioresponse: aioresponses,
-    tmp_path: Path,
-) -> None:
-    resources = [
-        {"path": "model.json", "url": LIBRARY_RESOURCE_URL},
-        {"path": "data.csv.gz", "url": LIBRARY_CSV_RESOURCE_URL},
-    ]
-    mock_aioresponse.get(
-        f"{ENDPOINT_DOWNLOAD}/test/model?hash=test_download",
-        status=200,
-        payload=resources,
-    )
-    mock_aioresponse.get(LIBRARY_RESOURCE_URL, status=200, body=b"x" * 12)
-    mock_aioresponse.get(LIBRARY_CSV_RESOURCE_URL, status=200, body=b"x")
-    storage_path = tmp_path / "profiles"
-
-    with (
-        patch("custom_components.powercalc.power_profile.loader.remote.MAX_PROFILE_DOWNLOAD_SIZE", 12),
-        patch("custom_components.powercalc.power_profile.loader.remote.MAX_RESOURCE_SIZE", 12),
+        patch("custom_components.powercalc.power_profile.loader.remote.MAX_RESOURCE_SIZE", resource_limit),
         pytest.raises(ProfileDownloadError, match="Remote profile is larger than the maximum"),
     ):
         await remote_loader.download_profile("test", "model", str(storage_path), "test_download")
