@@ -1,0 +1,39 @@
+{
+  "name": "Apple TV HD",
+  "aliases": [
+    "Apple TV 4"
+  ],
+  "device_type": "set_top_box",
+  "device_specs": {
+    "connectivity": [
+      "wifi",
+      "ethernet",
+      "bluetooth"
+    ]
+  },
+  "calculation_strategy": "fixed",
+  "compatible_integrations": [
+    "apple_tv"
+  ],
+  "fixed_config": {
+    "states_power": {
+      "playing": 2.4,
+      "paused": 4.8,
+      "idle": 2.9
+    }
+  },
+  "standby_power": 1.4,
+  "measure_method": "manual",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_description": "Logged about once a second next to the state of the Home Assistant Apple TV integration. Off (asleep, still a HomeKit home hub): 1.42 W average over 11.6 hours overnight from the meter's energy counter, made up of a 1.1 W floor and short wake-ups, roughly hourly ones lasting 8-11 minutes and one of 30 minutes. Playing: 2.51 W over 11 minutes and 2.23 W over 10 minutes of video in the TV app. Idle: 2.86 W average over 55 minutes, a mix of the home screen (about 4.9 W) and being awake with the picture off (about 1.9 W), which the integration both reports as idle. Paused: settles at about 4.8 W, from one 5 minute run. tvOS 26.6.1.",
+  "mains_voltage": 120,
+  "product_url": "https://support.apple.com/en-us/111928",
+  "min_version": "v1.25.3",
+  "created_at": "2026-12-26T12:00:00Z",
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}
