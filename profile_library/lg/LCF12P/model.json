@@ -28,5 +28,12 @@
   "standby_power_estimated": true,
   "aliases": [
     "LCF12P.AATK"
+  ],
+  "authors": [
+    {
+      "name": "mfguney2024",
+      "github": "mfguney2024",
+      "email": "fatihguney@gmail.com"
+    }
   ]
 }

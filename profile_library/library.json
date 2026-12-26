@@ -531,7 +531,7 @@
             "840080593524"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -549,14 +549,14 @@
           ],
           "id": "B7W644",
           "manufacturer": "amazon",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 4.03,
           "sub_profile_count": 0,
           "power_range": {
             "min": 1.2,
             "max": 4.03
           },
-          "hash": "ac66836bb87151aa2acc8750e406cdda"
+          "hash": "9d83cb1e6b497571aa71c285b2071b0d"
         },
         {
           "aliases": [
@@ -619,7 +619,7 @@
           "device_type": "smart_speaker",
           "mains_voltage": 230,
           "measure_description": "Measured with Powercalc Measure using pink noise played manually through Spotify on the Echo Spot, with automatic streaming disabled.",
-          "measure_device": "Shelly Plus 1 PM",
+          "measure_device": "Shelly Plus 1PM",
           "measure_method": "script",
           "measure_settings": {
             "DUMMY_LOAD": false,
@@ -635,14 +635,14 @@
           },
           "id": "BV84J9",
           "manufacturer": "amazon",
-          "updated_at": "2026-10-31T08:25:42",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 3.98,
           "sub_profile_count": 0,
           "power_range": {
             "min": 1.96,
             "max": 3.98
           },
-          "hash": "d416d630bd23d1d0b6c7689842279053"
+          "hash": "554e137606f6145726c57fcdfd15e105"
         },
         {
           "aliases": [
@@ -761,7 +761,7 @@
             "810019526329"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -779,14 +779,14 @@
           ],
           "id": "C7H6N3",
           "manufacturer": "amazon",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 7.73,
           "sub_profile_count": 0,
           "power_range": {
             "min": 5.03,
             "max": 7.73
           },
-          "hash": "036941cca5b4d47750881589c341fdeb"
+          "hash": "7ba0b9d61a0e6b04131c8c052ee49498"
         },
         {
           "aliases": [
@@ -855,7 +855,7 @@
             "841667138091"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -873,14 +873,14 @@
           ],
           "id": "H23K37",
           "manufacturer": "amazon",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 4.36,
           "sub_profile_count": 0,
           "power_range": {
             "min": 3.23,
             "max": 4.36
           },
-          "hash": "3ac8745ec379bc63ad64b866cb90e1c8"
+          "hash": "8c304b78b4ff23b8fa1280ae474765be"
         },
         {
           "aliases": [
@@ -908,7 +908,7 @@
             "841667197616"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -926,14 +926,14 @@
           ],
           "id": "L9D29R",
           "manufacturer": "amazon",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 6.24,
           "sub_profile_count": 0,
           "power_range": {
             "min": 3.12,
             "max": 6.24
           },
-          "hash": "75e1a6f26a59a519eae75e43f4c081d4"
+          "hash": "8c66c8d548150be5a1ffabea44b1d4a4"
         },
         {
           "aliases": [
@@ -1302,7 +1302,7 @@
           "mains_voltage": 230,
           "created_at": "2026-10-09T00:32:34Z",
           "measure_method": "manual",
-          "measure_device": "2x Shelly Plug S Gen3 (before/after UPS)",
+          "measure_device": "Shelly Plug S Gen3",
           "measure_description": "Self-consumption measured as the difference between two Shelly Plug S Gen3 meters placed one before and one after the UPS; the median delta over 10 samples was ~15 W.",
           "authors": [
             {
@@ -1312,10 +1312,10 @@
           ],
           "id": "BX950MI-GR",
           "manufacturer": "apc",
-          "updated_at": "2026-10-13T10:40:01",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 0.0,
           "sub_profile_count": 0,
-          "hash": "ee429595624f7da5635c5dded21516c6"
+          "hash": "1f0817c056f3ab7220904b195a8a9910"
         }
       ],
       "device_types": [
@@ -2565,7 +2565,7 @@
             "4023125030437"
           ],
           "measure_description": "Manually measured.",
-          "measure_device": "Nous A1Z",
+          "measure_device": "NOUS A1Z",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "FRITZ!Box 5690 Pro",
@@ -2579,14 +2579,14 @@
           ],
           "id": "FRITZ!Box 5690 Pro",
           "manufacturer": "avm",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 14.5,
           "sub_profile_count": 0,
           "power_range": {
             "min": 14.5,
             "max": 14.5
           },
-          "hash": "bcbb183c2ea5525cdcfac7b7b34ddece"
+          "hash": "5292d423b8978cdb6109849abec6a32e"
         },
         {
           "name": "Cable Router",
@@ -2771,7 +2771,7 @@
             "4023125027239"
           ],
           "measure_description": "Manually measured.",
-          "measure_device": "Shelly Plus Plug S / AVM Fritz!DECT 200",
+          "measure_device": "Shelly Plus Plug S / AVM FRITZ!DECT 200",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "FRITZ!DECT 210",
@@ -2787,14 +2787,14 @@
           ],
           "id": "FRITZ!DECT 210",
           "manufacturer": "avm",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 1.1,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.35,
             "max": 1.1
           },
-          "hash": "ca5c1e434ab1a51df5fcdd5fd8102c91"
+          "hash": "9ddc522d3d07690bdc1dcd380fd5bcdb"
         },
         {
           "gtin": [
@@ -2904,7 +2904,7 @@
             "4023125029745"
           ],
           "measure_description": "Manually measured. See https://github.com/bramstroker/homeassistant-powercalc/issues/1726",
-          "measure_device": "Nous A1Z",
+          "measure_device": "NOUS A1Z",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "FRITZ!Repeater 1200 AX",
@@ -2918,14 +2918,14 @@
           ],
           "id": "FRITZ!Repeater 1200 AX",
           "manufacturer": "avm",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 3.0,
           "sub_profile_count": 0,
           "power_range": {
             "min": 3.0,
             "max": 3.0
           },
-          "hash": "bcb1e17d21dc5e79f4b2378b0ff01a80"
+          "hash": "780a2899e880d84f223e3f6825e40964"
         },
         {
           "calculation_strategy": "fixed",
@@ -2945,7 +2945,7 @@
             "4023125027123"
           ],
           "measure_description": "Manually measured",
-          "measure_device": "Shelly Plus Plug S / AVM Fritz!DECT 200",
+          "measure_device": "Shelly Plus Plug S / AVM FRITZ!DECT 200",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "FRITZ!Repeater 1750E",
@@ -2957,14 +2957,14 @@
           ],
           "id": "FRITZ!Repeater 1750E",
           "manufacturer": "avm",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 3.15,
           "sub_profile_count": 0,
           "power_range": {
             "min": 3.15,
             "max": 3.15
           },
-          "hash": "c125569b7feb93de4f515fdedb8b174a"
+          "hash": "239aa88bbf14132db263236562e1f568"
         },
         {
           "calculation_strategy": "fixed",
@@ -3421,8 +3421,8 @@
           "gtin": [
             "745883668373"
           ],
-          "measure_description": "Was not able to measure the standby power, the value is assumed",
-          "measure_device": "RRPM02 (Model); 4897037690801 (Barcode); Reduction Revolution Plug-in Power Meter",
+          "measure_description": "Meter barcode 4897037690801. Standby power could not be measured and is estimated.",
+          "measure_device": "Reduction Revolution Plug-in Power Meter RRPM02",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "Wemo Smart LED Bulb",
@@ -3437,7 +3437,7 @@
           ],
           "id": "F7C033",
           "manufacturer": "belkin",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 9.4,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -3452,7 +3452,7 @@
             "score": 95.4,
             "brightness": 95.4
           },
-          "hash": "7fa3d174d02f64fe9f6beb00f1490e1d"
+          "hash": "3f9cc278a4725770116cfe426a110f1b"
         },
         {
           "aliases": [
@@ -4189,7 +4189,7 @@
             "849665009542"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_device_firmware": "Tasmota",
           "measure_method": "script",
           "mains_voltage": 120,
@@ -4212,7 +4212,7 @@
           ],
           "id": "BA19-08027OMF-12CE26-1C100",
           "manufacturer": "cree",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 10.67,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -4227,7 +4227,7 @@
             "score": 97.6,
             "brightness": 97.6
           },
-          "hash": "b8e9a39a58a3de7a1425c4f54042c34e"
+          "hash": "0b2603471dd9cf8edf329827ecbd69c0"
         },
         {
           "calculation_strategy": "lut",
@@ -4489,16 +4489,16 @@
           "created_at": "2026-08-18T19:21:10Z",
           "measure_method": "manual",
           "mains_voltage": 230,
-          "measure_device": "Athom ESPHome Wifi plug",
+          "measure_device": "Athom ESPHome Wi-Fi Plug",
           "measure_description": "Measured dynamically with a calibrated smart plug during multiple full cycles including washing (all water temperatures tested), drying (all durations tested), auto-emptying, charging, and station cleaning.",
           "standby_power": 5.47,
           "calculation_strategy": "composite",
           "id": "RLX63CE-2",
           "manufacturer": "dreame",
-          "updated_at": "2026-10-20T11:14:20",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": null,
           "sub_profile_count": 0,
-          "hash": "02ac9500d83dda9b26be51586c023ef1"
+          "hash": "812518b822553627bc4a2efd475edf99"
         },
         {
           "aliases": [
@@ -6804,7 +6804,7 @@
             ]
           },
           "measure_description": "Transcribed from the manually measured configuration contributed in https://github.com/bramstroker/homeassistant-powercalc/pull/1006. The reported 0.2W relay-off reading was conservatively recorded as 0.3W because very low readings were considered unreliable.",
-          "measure_device": "Fibaro FGWP102",
+          "measure_device": "Fibaro FGWP-102",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "Z-Wave On/Off Plug with Power Metering",
@@ -6820,14 +6820,14 @@
           ],
           "id": "AN158",
           "manufacturer": "everspring",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 0.5,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.3,
             "max": 0.5
           },
-          "hash": "03da2b790810a233a05adc43c6d94f73"
+          "hash": "a981b64f33551133f60b4c65df81fdbd"
         }
       ],
       "device_types": [
@@ -6856,7 +6856,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Shelly 2.5 gen1 (SHSW-25)",
+          "measure_device": "Shelly 2.5 Gen1 (SHSW-25)",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -6874,7 +6874,7 @@
           ],
           "id": "2APYC-JL01",
           "manufacturer": "ewelight",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 4.88,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -6890,7 +6890,7 @@
             "score": 98.1,
             "color_temp": 98.1
           },
-          "hash": "183942d2dece54ed7be4ad248f9c92cc"
+          "hash": "3691a7fd41475fd9c1b307ac421a0d4f"
         }
       ],
       "device_types": [
@@ -7038,7 +7038,7 @@
             "FGWP102"
           ],
           "measure_description": "Manually transcribed from a Fibaro Wall Plug configured to include its own consumption in Z-Wave meter reports: https://github.com/bramstroker/homeassistant-powercalc/pull/1006#issuecomment-1219487713",
-          "measure_device": "Fibaro FGWP102",
+          "measure_device": "Fibaro FGWP-102",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "Wall Plug (Z-Wave Plus)",
@@ -7055,14 +7055,14 @@
           ],
           "id": "FGWP-102",
           "manufacturer": "fibaro",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 0.8,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.5,
             "max": 0.8
           },
-          "hash": "a25ef626d9005145e96b9fc7b1d83f65"
+          "hash": "626e23c0fb47b7753b68e3e08bedf274"
         }
       ],
       "device_types": [
@@ -7255,7 +7255,7 @@
             "840410102877"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Shelly 2 PM",
+          "measure_device": "Shelly 2PM",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -7273,7 +7273,7 @@
           ],
           "id": "PSB30-SW27",
           "manufacturer": "ge",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 9.8,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -7288,7 +7288,7 @@
             "score": 98.7,
             "brightness": 98.7
           },
-          "hash": "b789e99ade0fc9b7c83915c0a5118acf"
+          "hash": "ce0b226631be92d9df3995e5ba33d2cc"
         },
         {
           "aliases": [
@@ -7310,7 +7310,7 @@
             "840410102938"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Shelly 2 PM",
+          "measure_device": "Shelly 2PM",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -7328,7 +7328,7 @@
           ],
           "id": "PSB38-BW30",
           "manufacturer": "ge",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 13.3,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -7343,7 +7343,7 @@
             "score": 98.6,
             "brightness": 98.6
           },
-          "hash": "ad055f4dff635be2bb07dfe7e1ef05e2"
+          "hash": "78a97f56d55a5cdf54ad7362556d1594"
         }
       ],
       "device_types": [
@@ -8424,8 +8424,8 @@
             "Home"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A8T",
-          "measure_device_firmware": "EspHome",
+          "measure_device": "NOUS A8T",
+          "measure_device_firmware": "ESPHome",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -8444,14 +8444,14 @@
           ],
           "id": "H0ME",
           "manufacturer": "google",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 3.69,
           "sub_profile_count": 0,
           "power_range": {
             "min": 2.56,
             "max": 3.69
           },
-          "hash": "82057a6279df6f14cc1e2bde2b1b4186"
+          "hash": "3227e1bce3acb8294f1219b568115900"
         },
         {
           "aliases": [
@@ -8631,7 +8631,7 @@
             "sl2"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -8649,7 +8649,7 @@
           ],
           "id": "SL2",
           "manufacturer": "gosund",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 16.1,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -8665,7 +8665,7 @@
             "score": 98.3,
             "color_temp": 98.3
           },
-          "hash": "4dfd30ce2d4d8e189a42f07429f2354c"
+          "hash": "5cfec5710a07f2208022f03ecf990723"
         }
       ],
       "device_types": [
@@ -8833,10 +8833,23 @@
           },
           "id": "H1AB1",
           "manufacturer": "govee",
-          "updated_at": "2026-11-18T21:00:07",
-          "max_power": 0,
+          "updated_at": "2026-12-26T09:50:43",
+          "max_power": 18.9,
           "sub_profile_count": 0,
-          "hash": "46f37b5be292cb15df527c1d2a2c3d75"
+          "measurement_updated_at": "2026-12-26T09:50:43",
+          "power_range": {
+            "min": 1.7,
+            "max": 18.9
+          },
+          "color_modes": [
+            "color_temp",
+            "hs"
+          ],
+          "lut_quality": {
+            "score": 98.7,
+            "color_temp": 98.7
+          },
+          "hash": "517207a9277dd7b417742abf951dbdad"
         },
         {
           "authors": [
@@ -9251,8 +9264,8 @@
           "device_type": "light",
           "mains_voltage": 120,
           "measure_description": "Measured with Powercalc Measure",
-          "measure_device": "Kasa EP25",
-          "measure_device_firmware": "1.4.1 Build 260924 Rel. 202741",
+          "measure_device": "TP-Link Kasa EP25",
+          "measure_device_firmware": "1.4.1 Build 260924 Rel.202741",
           "measure_method": "script",
           "measure_settings": {
             "DUMMY_LOAD": false,
@@ -9270,7 +9283,7 @@
           },
           "id": "H6088",
           "manufacturer": "govee",
-          "updated_at": "2026-11-18T20:24:29",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 26.5,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-11-18T20:24:29",
@@ -9287,7 +9300,7 @@
             "score": 32.2,
             "color_temp": 32.2
           },
-          "hash": "099ac5070760fbc33881d26d4a03f4d3"
+          "hash": "395a4b59e3c9cec71c0f4c597f3063d7"
         },
         {
           "calculation_strategy": "lut",
@@ -9349,7 +9362,7 @@
           "calculation_strategy": "lut",
           "created_at": "2025-12-05T03:49:20Z",
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -9381,7 +9394,7 @@
           ],
           "id": "H61A1",
           "manufacturer": "govee",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 24.11,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -9393,7 +9406,7 @@
             "effect",
             "hs"
           ],
-          "hash": "dd8b9cf84361cc81ecd57e298df486d6"
+          "hash": "63469468d7129f4d2dd171a94207314c"
         },
         {
           "calculation_strategy": "lut",
@@ -9709,7 +9722,7 @@
             "rated_power": 1
           },
           "measure_description": "Manually measured. Transcribed from https://github.com/bramstroker/homeassistant-powercalc/discussions/207#discussioncomment-1484985",
-          "measure_device": "Fibaro FGWP102",
+          "measure_device": "Fibaro FGWP-102",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "PowerNode Z-Wave Smart Plug (1-port)",
@@ -9725,14 +9738,14 @@
           ],
           "id": "GWPN1",
           "manufacturer": "greenwave",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 1.1,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.3,
             "max": 1.1
           },
-          "hash": "89f1a598df1434f3d0e6c8441350b3b9"
+          "hash": "c5484575ece05a250ad13104b71e927d"
         }
       ],
       "device_types": [
@@ -10175,7 +10188,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_device_firmware": "ESPHome 2023.12.5",
           "measure_method": "script",
           "mains_voltage": 230,
@@ -10189,14 +10202,14 @@
           ],
           "id": "E1746",
           "manufacturer": "ikea",
-          "updated_at": "2026-12-09T18:15:00",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 0.26,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.26,
             "max": 0.26
           },
-          "hash": "99fd1ade3cf1572608e45e24891f1384"
+          "hash": "c71b8ad47f4235eb6b8a4d37ba58f910"
         },
         {
           "aliases": [
@@ -10217,7 +10230,7 @@
             "ASKVADER"
           ],
           "measure_description": "Manually measured.",
-          "measure_device": "Shelly Plus Plug S / AVM Fritz!DECT 200",
+          "measure_device": "Shelly Plus Plug S / AVM FRITZ!DECT 200",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "ASKVADER on/off switch",
@@ -10234,14 +10247,14 @@
           ],
           "id": "E1836",
           "manufacturer": "ikea",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 0.78,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.21,
             "max": 0.78
           },
-          "hash": "f836cec792a5bf5326a33dbf7e956396"
+          "hash": "908c53bba8a8445656a285c97970b69f"
         },
         {
           "aliases": [
@@ -10595,7 +10608,7 @@
           "device_type": "light",
           "mains_voltage": 230,
           "measure_description": "Measured with Powercalc Measure",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_device_firmware": "14.5.0",
           "measure_method": "script",
           "measure_settings": {
@@ -10610,7 +10623,7 @@
           "standby_power": 0.3,
           "id": "E2516",
           "manufacturer": "ikea",
-          "updated_at": "2026-12-24T09:14:15",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 10.6,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-12-24T09:14:15",
@@ -10626,7 +10639,7 @@
             "score": 98.1,
             "color_temp": 98.1
           },
-          "hash": "25ad48bdddc4cdfded80dd6aa7ec515c"
+          "hash": "10ef36faf3c000088aae249708df3dc1"
         },
         {
           "authors": [
@@ -10709,8 +10722,8 @@
             ]
           },
           "measure_description": "Standby power measured with smart plug",
-          "measure_device": "Nous A8T",
-          "measure_device_firmware": "EspHome",
+          "measure_device": "NOUS A8T",
+          "measure_device_firmware": "ESPHome",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "TRADFRI LED Driver (30W)",
@@ -10724,10 +10737,10 @@
           ],
           "id": "ICPSHC24-30EU-IL-1",
           "manufacturer": "ikea",
-          "updated_at": "2026-12-20T09:52:12",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 0.35,
           "sub_profile_count": 0,
-          "hash": "83769b7d667ef9f12016ac8b05d97310"
+          "hash": "056a1b133a628dbda33e794bac36315f"
         },
         {
           "aliases": [
@@ -10963,7 +10976,7 @@
             "ORMANAS LED Strip"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Fibaro FGWP102",
+          "measure_device": "Fibaro FGWP-102",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -10982,7 +10995,7 @@
           ],
           "id": "L2112",
           "manufacturer": "ikea",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 6.3,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -10998,7 +11011,7 @@
             "score": 98.1,
             "color_temp": 98.1
           },
-          "hash": "5813252378a9ae1b8badf2eedf9915df"
+          "hash": "9b6fa9084e49b2183b6080ff4a0cab79"
         },
         {
           "calculation_strategy": "lut",
@@ -11216,7 +11229,7 @@
               "zigbee"
             ]
           },
-          "measure_device": "AVM Fritz!DECT 200",
+          "measure_device": "AVM FRITZ!DECT 200",
           "measure_method": "script",
           "mains_voltage": 230,
           "name": "TRADFRI bulb E27 WS opal 980lm",
@@ -11231,7 +11244,7 @@
           ],
           "id": "LED1545G12",
           "manufacturer": "ikea",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 11.37,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -11246,7 +11259,7 @@
             "score": 98.8,
             "color_temp": 98.8
           },
-          "hash": "d695b47ec71ec863ca194d5f4ec21612"
+          "hash": "c4de72f96e141dcb4d9287b875c8f6c1"
         },
         {
           "aliases": [
@@ -11766,7 +11779,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_device_firmware": "ESPHome 2023.11.6",
           "measure_method": "script",
           "mains_voltage": 230,
@@ -11786,7 +11799,7 @@
           ],
           "id": "LED1805E22EU",
           "manufacturer": "ikea",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 23.33,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -11801,7 +11814,7 @@
             "score": 98.1,
             "color_temp": 98.1
           },
-          "hash": "eb3bbed7c16fe8c7824b67fa10985fb3"
+          "hash": "eb0d21bd337ddeb9139290c219bd656d"
         },
         {
           "aliases": [
@@ -11974,7 +11987,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -11993,7 +12006,7 @@
           ],
           "id": "LED1842G3",
           "manufacturer": "ikea",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 2.69,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -12008,7 +12021,7 @@
             "score": 99.9,
             "brightness": 99.9
           },
-          "hash": "7cbff92547c223968482d6404ee5fb15"
+          "hash": "4991ec73f7c47f7e808d42dcf48e5ef8"
         },
         {
           "aliases": [
@@ -12289,7 +12302,7 @@
               "zigbee"
             ]
           },
-          "linked_profile": "ikea/LED1937T5_E27",
+          "linked_profile": "ikea/LED1937T5",
           "measure_description": "Measured with utils/measure script",
           "measure_device": "Shelly Plus 1PM",
           "measure_method": "script",
@@ -12310,10 +12323,10 @@
           ],
           "id": "LED1936G5",
           "manufacturer": "ikea",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 5.3,
           "sub_profile_count": 0,
-          "measurement_updated_at": "2026-09-24T18:09:05",
+          "measurement_updated_at": "2026-12-26T09:50:43",
           "power_range": {
             "min": 0.2,
             "max": 5.3
@@ -12325,13 +12338,17 @@
             "score": 96.5,
             "color_temp": 96.5
           },
-          "hash": "9a7a3753adc95d08c025790820a690c2"
+          "hash": "0ecabe3c29acbe848ea961d858326de0"
         },
         {
           "aliases": [
             "TRADFRIbulbT120E27WSopal470lm",
             "TRADFRI bulb E27 W opal 470lm",
-            "TRADFRI bulb E27 opal 470lm"
+            "TRADFRI bulb E27 opal 470lm",
+            "LED1937T5_E27"
+          ],
+          "legacy_ids": [
+            "LED1937T5_E27"
           ],
           "calculation_strategy": "lut",
           "created_at": "2022-11-10T19:43:50Z",
@@ -12354,7 +12371,7 @@
             "SLEEP_TIME": 3,
             "VERSION": "v1.0.3:docker"
           },
-          "name": "TRADFRI bulb E27 470 lumen, dimmable, opal white",
+          "name": "TRADFRI bulb E27 WS 470lm, tube-shaped, opal white",
           "standby_power": 0.2,
           "authors": [
             {
@@ -12362,12 +12379,12 @@
               "github": "marthubner"
             }
           ],
-          "id": "LED1937T5_E27",
+          "id": "LED1937T5",
           "manufacturer": "ikea",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 5.3,
           "sub_profile_count": 0,
-          "measurement_updated_at": "2026-09-24T18:09:05",
+          "measurement_updated_at": "2026-12-26T09:50:43",
           "power_range": {
             "min": 0.2,
             "max": 5.3
@@ -12379,7 +12396,7 @@
             "score": 96.5,
             "color_temp": 96.5
           },
-          "hash": "7aac840287e73512c2529450d25e1893"
+          "hash": "7c9862c942f61aeab94f17c550b34d0b"
         },
         {
           "aliases": [
@@ -12657,7 +12674,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Meross mss315",
+          "measure_device": "Meross MSS315",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -12675,7 +12692,7 @@
           ],
           "id": "LED2035G10",
           "manufacturer": "ikea",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 9.79,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -12690,7 +12707,7 @@
             "score": 96.9,
             "color_temp": 96.9
           },
-          "hash": "78a51504cd452a0ccc835c9e6635a6db"
+          "hash": "fce470d89b6716242cb0c7645103301b"
         },
         {
           "aliases": [
@@ -14340,7 +14357,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -14359,7 +14376,7 @@
           ],
           "id": "AE 280 C",
           "manufacturer": "innr",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 9.72,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -14375,7 +14392,7 @@
             "score": 98.9,
             "color_temp": 98.9
           },
-          "hash": "dad5469d670b4a7e865993a5b1ac61a1"
+          "hash": "f460803a4a0abbccec8b249e215fffa3"
         },
         {
           "calculation_strategy": "lut",
@@ -14652,7 +14669,7 @@
             "8718781551810"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -14670,7 +14687,7 @@
           ],
           "id": "RB 148 T",
           "manufacturer": "innr",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 7.98,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -14685,7 +14702,7 @@
             "score": 34.1,
             "color_temp": 34.1
           },
-          "hash": "776b2e991f8442cc5047a1bfa1661f57"
+          "hash": "b8dbd2c81c31130db4141a07ea592a55"
         },
         {
           "calculation_strategy": "lut",
@@ -14752,7 +14769,7 @@
             "8718781551377"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -14770,7 +14787,7 @@
           ],
           "id": "RB 185 C",
           "manufacturer": "innr",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 12.78,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -14786,7 +14803,7 @@
             "score": 80.5,
             "color_temp": 80.5
           },
-          "hash": "91b6227c530114046012b9c301311dcd"
+          "hash": "744cc3b4495d433f520f3beea3dcf625"
         },
         {
           "calculation_strategy": "lut",
@@ -14913,7 +14930,7 @@
             "8718781553326"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1",
+          "measure_device": "NOUS A1",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -14931,7 +14948,7 @@
           ],
           "id": "RB 249 T",
           "manufacturer": "innr",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 4.85,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -14946,7 +14963,7 @@
             "score": 74.6,
             "color_temp": 74.6
           },
-          "hash": "b7489230894841bae7d81b228feba7b5"
+          "hash": "c056abe60ec9faae96917fdc08cbd317"
         },
         {
           "calculation_strategy": "lut",
@@ -15073,7 +15090,7 @@
             "8718781552244"
           ],
           "measure_description": "Measured 2 bulbs simultaneously with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -15092,7 +15109,7 @@
           ],
           "id": "RB 265",
           "manufacturer": "innr",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.25,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -15107,7 +15124,7 @@
             "score": 98.4,
             "brightness": 98.4
           },
-          "hash": "08f4fe7c1d20451b89e8dbdc1f58bed0"
+          "hash": "cfdbf71e11fd3538fef6e7935a7bbdf3"
         },
         {
           "calculation_strategy": "lut",
@@ -15404,7 +15421,7 @@
           ],
           "mains_voltage": 230,
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S60",
+          "measure_device": "SONOFF S60",
           "measure_method": "script",
           "measure_settings": {
             "SAMPLE_COUNT": 3,
@@ -15426,7 +15443,7 @@
           ],
           "id": "RF 262",
           "manufacturer": "innr",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 6.63,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -15442,7 +15459,7 @@
             "score": 98.7,
             "brightness": 98.7
           },
-          "hash": "8b0aa4f2b67598d5d620643827dcc144"
+          "hash": "ebb7a0da867a4d877fe50e3ca1e0f6e8"
         },
         {
           "calculation_strategy": "lut",
@@ -15462,7 +15479,7 @@
             "8718781552022"
           ],
           "measure_description": "Measured 3 bulbs simultaneously with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -15481,7 +15498,7 @@
           ],
           "id": "RF 263",
           "manufacturer": "innr",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 3.83,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -15496,7 +15513,7 @@
             "score": 92.3,
             "brightness": 92.3
           },
-          "hash": "0f2799a9d9df205110e1aa04155d981d"
+          "hash": "fcae865df51c8ea212c3be6a6c2827d4"
         },
         {
           "calculation_strategy": "lut",
@@ -15516,7 +15533,7 @@
             "8718781556389"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_device_firmware": "ESPHome 2026.4.2",
           "measure_method": "script",
           "mains_voltage": 230,
@@ -15536,7 +15553,7 @@
           ],
           "id": "RF 271 T",
           "manufacturer": "innr",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 7.36,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -15551,7 +15568,7 @@
             "score": 80.0,
             "color_temp": 80.0
           },
-          "hash": "76d6217f48c84a1c3560200997a4e2a5"
+          "hash": "1f0aa6dbe767e58d5f50d4e0fe214640"
         },
         {
           "calculation_strategy": "lut",
@@ -16285,8 +16302,8 @@
             "050036362603"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A8T",
-          "measure_device_firmware": "EspHome",
+          "measure_device": "NOUS A8T",
+          "measure_device_firmware": "ESPHome",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -16305,14 +16322,14 @@
           ],
           "id": "Link Music",
           "manufacturer": "jbl",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.56,
           "sub_profile_count": 0,
           "power_range": {
             "min": 2.71,
             "max": 8.56
           },
-          "hash": "3e6be6673026af55c008dd2d59f55334"
+          "hash": "b372861932c6b63ab57578005b795379"
         }
       ],
       "device_types": [
@@ -16602,7 +16619,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Tapo P110M",
+          "measure_device": "TP-Link Tapo P110M",
           "measure_method": "script",
           "measure_settings": {
             "DUMMY_LOAD": true,
@@ -16627,7 +16644,7 @@
           ],
           "id": "LDN22-RGBWW5",
           "manufacturer": "ledisons",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 5.63,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -16644,7 +16661,7 @@
             "score": 96.6,
             "color_temp": 96.6
           },
-          "hash": "fd35849be958ca2bf69ffcc09bac839e"
+          "hash": "4e0467f85599488e15ec9b0f50d9770c"
         }
       ],
       "device_types": [
@@ -16735,7 +16752,7 @@
             "046135737411"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_device_firmware": "Tasmota",
           "measure_method": "script",
           "mains_voltage": 120,
@@ -16755,7 +16772,7 @@
           ],
           "id": "73741",
           "manufacturer": "ledvance",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.75,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -16766,7 +16783,7 @@
           "color_modes": [
             "hs"
           ],
-          "hash": "b663e9a5ebb147cb74b2c7b4e16904d0"
+          "hash": "b3c7a808a5ddd145be821a92059d5ee5"
         },
         {
           "calculation_strategy": "lut",
@@ -16785,7 +16802,7 @@
             "046135737428"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_device_firmware": "Tasmota",
           "measure_method": "script",
           "mains_voltage": 120,
@@ -16805,7 +16822,7 @@
           ],
           "id": "73742",
           "manufacturer": "ledvance",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 10.0,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -16820,7 +16837,7 @@
             "score": 97.6,
             "color_temp": 97.6
           },
-          "hash": "6a098d1a5c2abf8e10dfac6d0ca9ce8b"
+          "hash": "58df5be7d0cdc3a0828b644c88630b8f"
         },
         {
           "aliases": [
@@ -16933,6 +16950,12 @@
           "hash": "ce6ae8e99aa4b9f5e99c3f2d65ae3239"
         },
         {
+          "aliases": [
+            "ac264430155"
+          ],
+          "legacy_ids": [
+            "ac264430155"
+          ],
           "gtin": [
             "4058075484313"
           ],
@@ -16967,12 +16990,12 @@
               "github": "fribse"
             }
           ],
-          "id": "ac264430155",
+          "id": "AC26442",
           "manufacturer": "ledvance",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 19.35,
           "sub_profile_count": 0,
-          "measurement_updated_at": "2026-09-24T18:09:05",
+          "measurement_updated_at": "2026-12-26T09:50:43",
           "power_range": {
             "min": 2.2,
             "max": 19.35
@@ -16984,7 +17007,7 @@
             "score": 99.4,
             "color_temp": 99.4
           },
-          "hash": "880beb5243498e4acafac024e461cb8b"
+          "hash": "e774fe8c0a2ad17ae381787601ca7890"
         },
         {
           "aliases": [
@@ -17255,7 +17278,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff POWR2",
+          "measure_device": "SONOFF POWR2",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -17274,7 +17297,7 @@
           ],
           "id": "AC41293",
           "manufacturer": "ledvance",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 5.57,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -17289,14 +17312,14 @@
             "score": 99.2,
             "brightness": 99.2
           },
-          "hash": "02c54b384b4df393a81022370a9d04c8"
+          "hash": "40caa23bc458d4041fa769471065800c"
         },
         {
           "calculation_strategy": "lut",
           "created_at": "2025-12-10T02:27:02Z",
           "device_type": "light",
           "measure_description": "Measured with utils/measure script using the base set of five poles plus two extensions with three poles each and the default powersupply",
-          "measure_device": "Shelly, PM mini Gen3",
+          "measure_device": "Shelly PM Mini Gen3",
           "measure_method": "script",
           "measure_settings": {
             "SAMPLE_COUNT": 2,
@@ -17316,7 +17339,7 @@
           ],
           "id": "AC4129900NJ",
           "manufacturer": "ledvance",
-          "updated_at": "2026-10-19T15:06:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 11.58,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-10-13T16:14:33",
@@ -17332,7 +17355,7 @@
             "score": 97.1,
             "color_temp": 97.1
           },
-          "hash": "e8ea596a9ec4e226dc016a2f4012625d"
+          "hash": "a44f7bc19beb97e58344e53ac5b1c67d"
         },
         {
           "aliases": [
@@ -17362,7 +17385,7 @@
           ],
           "mains_voltage": 230,
           "measure_description": "Measured with Powercalc Measure",
-          "measure_device": "Power Strip 4 Gen4",
+          "measure_device": "Shelly Power Strip 4 Gen4",
           "measure_method": "script",
           "measure_settings": {
             "DUMMY_LOAD": false,
@@ -17379,7 +17402,7 @@
           },
           "id": "AC73907",
           "manufacturer": "ledvance",
-          "updated_at": "2026-11-24T08:00:35",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 15.0,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-11-23T11:14:33",
@@ -17394,7 +17417,7 @@
             "score": 98.8,
             "color_temp": 98.8
           },
-          "hash": "898d5fe9a94f2b5ac3011400e70a1d4a"
+          "hash": "8fe498be83a2c5dce4ca6e34bd6f6c52"
         },
         {
           "gtin": [
@@ -17708,6 +17731,54 @@
       ],
       "device_types": [
         "light"
+      ]
+    },
+    {
+      "aliases": [
+        "LGE"
+      ],
+      "name": "lg",
+      "full_name": "LG",
+      "dir_name": "lg",
+      "website": "https://www.lg.com/",
+      "models": [
+        {
+          "name": "Wi-Fi Ceiling Fan",
+          "device_type": "fan",
+          "calculation_strategy": "linear",
+          "mains_voltage": 230,
+          "device_specs": {
+            "form_factor": "ceiling",
+            "connectivity": [
+              "wifi"
+            ],
+            "rated_power": 30
+          },
+          "product_url": "https://www.lg.com/tr/air-care/tavanvantilatoru/lcf12p/",
+          "measure_method": "manual",
+          "measure_device": "Shelly Plus 2PM",
+          "measure_device_firmware": "1.3.3",
+          "measure_description": "Measured on the Shelly load output via Home Assistant at the four discrete fan speeds. Turbo was repeated for 125 seconds; the final seven distinct reports averaged 31.9 W. Estimated standby: the mean of two upstream fan-plus-Shelly readings (1.056 and 1.062 W) minus the previously measured Shelly-only reading (0.780 W) is 0.279 W. Relay state can affect this estimate.",
+          "created_at": "2026-12-20T10:20:41Z",
+          "standby_power": 0.28,
+          "standby_power_estimated": true,
+          "aliases": [
+            "LCF12P.AATK"
+          ],
+          "id": "LCF12P",
+          "manufacturer": "lg",
+          "updated_at": "2026-12-26T09:08:35",
+          "max_power": 31.9,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 5.0,
+            "max": 31.9
+          },
+          "hash": "7d97b351cbfacdf4eda7df5e345a70aa"
+        }
+      ],
+      "device_types": [
+        "fan"
       ]
     },
     {
@@ -19040,8 +19111,8 @@
               "zigbee"
             ]
           },
-          "measure_description": "Manually measured",
-          "measure_device": "Voltcraft VC270 with Voltcraft VC-510 and 20 windings",
+          "measure_description": "Manually measured with 20 windings through the VOLTCRAFT VC-510 clamp.",
+          "measure_device": "VOLTCRAFT VC270 / VOLTCRAFT VC-510",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "Silvercrest smart plug with power monitoring (EU, FR)",
@@ -19056,14 +19127,14 @@
           ],
           "id": "HG08673",
           "manufacturer": "lidl",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 1.071,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.595,
             "max": 1.071
           },
-          "hash": "9b44685a72aff90f5c1591b3644e37ee"
+          "hash": "1febf52db675a84b157837c76e0bb2e1"
         }
       ],
       "device_types": [
@@ -19955,7 +20026,7 @@
           "device_type": "light",
           "mains_voltage": 120,
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Tapo P110M",
+          "measure_device": "TP-Link Tapo P110M",
           "measure_method": "script",
           "measure_settings": {
             "SAMPLE_COUNT": 1,
@@ -19973,7 +20044,7 @@
           ],
           "id": "LI-E12-B11-6W-MT",
           "manufacturer": "lightinginside",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 4.98,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -19989,7 +20060,7 @@
             "score": 97.2,
             "color_temp": 97.2
           },
-          "hash": "f93d6259ae3873e63001028fcb4d4ba0"
+          "hash": "f90bb0679675a571a53a1e886a9bd91f"
         },
         {
           "calculation_strategy": "lut",
@@ -22231,8 +22302,8 @@
             }
           },
           "mains_voltage": 230,
-          "measure_description": "Measured with Powercalc Measure on two setups using the same controller and one power supply (DSL-24WF-42): the control square alone (1 panel) and 17 panels including the control square. The lookup tables hold the power of one additional panel, (P17 - P1) / 16 at each point; the 1-panel colour temperature grid was interpolated by 1 mired to match the 17-panel grid. Four HS readings at brightness 225 in the 17-panel run were interpolated. The fixed controller draw while on (standby_power_on 1.1 W) is the median of P1 - per-panel power (1.12 W). Standby: 1.6 W with 1 panel and 4.7 W for the whole 17-panel setup, about 0.19 W per additional panel.",
-          "measure_device": "IKEA INSPELNING (Zigbee) for the 1-panel runs and the 17-panel color_temp run, IKEA GRILLPLATS (Matter) for the 17-panel hs run",
+          "measure_description": "Measured with Powercalc Measure on two setups using the same controller and one power supply (DSL-24WF-42): the control square alone (1 panel) and 17 panels including the control square. The lookup tables hold the power of one additional panel, (P17 - P1) / 16 at each point; the 1-panel colour temperature grid was interpolated by 1 mired to match the 17-panel grid. Four HS readings at brightness 225 in the 17-panel run were interpolated. The fixed controller draw while on (standby_power_on 1.1 W) is the median of P1 - per-panel power (1.12 W). Standby: 1.6 W with 1 panel and 4.7 W for the whole 17-panel setup, about 0.19 W per additional panel. The IKEA INSPELNING (Zigbee) measured the single-panel runs and the 17-panel color_temp run. The IKEA GRILLPLATS (Matter) measured the 17-panel hs run.",
+          "measure_device": "IKEA INSPELNING smart plug / IKEA GRILLPLATS smart plug",
           "measure_method": "script",
           "measure_settings": {
             "DUMMY_LOAD": false,
@@ -22248,7 +22319,7 @@
           "standby_power_on": 1.1,
           "id": "NL29",
           "manufacturer": "nanoleaf",
-          "updated_at": "2026-12-15T18:30:56",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 0.999,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-12-15T18:30:32",
@@ -22264,7 +22335,7 @@
             "score": 97.2,
             "color_temp": 97.2
           },
-          "hash": "b585aa90641d33badf46080c6847ab58"
+          "hash": "ef43bff9431a8c0db9130fb53fbaa86e"
         },
         {
           "aliases": [
@@ -22498,7 +22569,7 @@
         {
           "discovery_by": "manual",
           "name": "8-Port Gigabit Unmanaged Switch with 10G/Multi-Gig Uplinks",
-          "measure_device": "Athom ESPHome Wifi plug",
+          "measure_device": "Athom ESPHome Wi-Fi Plug",
           "measure_method": "manual",
           "mains_voltage": 230,
           "device_type": "network",
@@ -22524,14 +22595,14 @@
           ],
           "id": "GS110MX",
           "manufacturer": "netgear",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.0,
           "sub_profile_count": 0,
           "power_range": {
             "min": 8.0,
             "max": 8.0
           },
-          "hash": "89905d76afde7c732e87225c78006aa4"
+          "hash": "eb4b6a1f5b98adbdb38605c3713d22f7"
         }
       ],
       "device_types": [
@@ -23250,7 +23321,7 @@
             "4058075816558"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -23268,7 +23339,7 @@
           ],
           "id": "AC03647",
           "manufacturer": "osram",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.95,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -23284,7 +23355,7 @@
             "score": 97.5,
             "color_temp": 97.5
           },
-          "hash": "e4d71a311fe89cc7c8cda3bd0d34b938"
+          "hash": "3bf7d356fd0268a1421be137b67b5c29"
         },
         {
           "aliases": [
@@ -23369,7 +23440,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Shelly 2.5 gen1 (SHSW-25)",
+          "measure_device": "Shelly 2.5 Gen1 (SHSW-25)",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -23387,7 +23458,7 @@
           ],
           "id": "DL41-03-10-R-ZB",
           "manufacturer": "oz smart things",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 19.24,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -23403,7 +23474,7 @@
             "score": 99.5,
             "color_temp": 99.5
           },
-          "hash": "dca036c8e3500604ffa9aebb98a2447a"
+          "hash": "92e951105baaf0c8b2fddbb070ac002c"
         }
       ],
       "device_types": [
@@ -23955,7 +24026,7 @@
             "Smart Plug 16A"
           ],
           "measure_description": "Manually measured. Transcribed from https://github.com/bramstroker/homeassistant-powercalc/discussions/207",
-          "measure_device": "Fibaro FGWP102",
+          "measure_device": "Fibaro FGWP-102",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "Smart Plug 16A",
@@ -23972,14 +24043,14 @@
           ],
           "id": "ZMNHYD1",
           "manufacturer": "qubino",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 0.5,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.3,
             "max": 0.5
           },
-          "hash": "d5780d7724fac3883ed4398beb2ed282"
+          "hash": "865425f1f0af2382a3ba198bce248673"
         }
       ],
       "device_types": [
@@ -24054,7 +24125,7 @@
             ]
           },
           "measure_description": "Manually measured as an average over several weeks. Observed power fluctuated by approximately 2 W while normal camera activity and automatic day/night changes were active.",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "4K Wi-Fi 6 Surveillance Camera",
@@ -24068,14 +24139,14 @@
           ],
           "id": "RLC-810WA",
           "manufacturer": "reolink",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.0,
           "sub_profile_count": 0,
           "power_range": {
             "min": 8.0,
             "max": 8.0
           },
-          "hash": "c5adfff479edf61489008b69cf0e317a"
+          "hash": "e5bbff65d0bbd939ccede774d3d391ea"
         }
       ],
       "device_types": [
@@ -24283,7 +24354,7 @@
           "calculation_strategy": "composite",
           "standby_power": 0.3,
           "measure_method": "manual",
-          "measure_device": "ThirdReality 3RSP02064Z",
+          "measure_device": "Third Reality 3RSP02064Z",
           "measure_description": "Whole dock + robot measured at the wall with a ThirdReality Gen3 plug (2 s / 3 W power reporting, 1 Wh energy counter) over Oct 20-25 2026 runs; activity energies cross-checked against the plug's energy counter. Activities come from the dock's dust_emptying, mop_washing and mop_drying switches and the robot's status and battery. Sub-profiles match the dock's mop wash temperature setting: high_temperature and room_temperature. Branch values are total wall power: 0.3 W with the robot away (dock alone), 2.0 W with the robot docked at 100%, and charging is mapped from battery % using a clean charge from 14% to 100% (Oct 25 2026, washing and drying off): 18.1 W at the wall at 15% rising to 20.2 W at 99%, averaging 19.0 W, with no taper; it drops straight to the 2.0 W docked idle when full. A ~10 min ~8.5 W pause before charging from very low battery is not modelled. Robot label: model RRE0PEE, product ID QSP51-01 (US 120 V).",
           "mains_voltage": 120,
           "min_version": "v1.26.0",
@@ -24297,10 +24368,10 @@
           ],
           "id": "QSP51-01",
           "manufacturer": "roborock",
-          "updated_at": "2026-10-31T18:47:32",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": null,
           "sub_profile_count": 2,
-          "hash": "ecf566d76762d9962b59db2fd5504c9c"
+          "hash": "6155d2174d01068a08666c547ce7c0b7"
         },
         {
           "aliases": [
@@ -24353,7 +24424,7 @@
           "calculation_strategy": "composite",
           "standby_power": 0.3,
           "measure_method": "manual",
-          "measure_device": "ThirdReality 3RSP02064Z",
+          "measure_device": "Third Reality 3RSP02064Z",
           "measure_description": "Dock and robot measured together at the wall. Charging uses battery_rate at 1.00 Wh per battery %, so it follows both slow and fast charging; over eight, charging energy came within 1% of the plug's energy counter. Mop drying adds 56.2 W to the 3.5 W docked baseline. Robot: S91COP, 20 V 2.5 A. Dock: EWFD28LRR, 120 V 60 Hz.",
           "mains_voltage": 120,
           "min_version": "v1.27.1",
@@ -24367,10 +24438,10 @@
           ],
           "id": "S10R51-01",
           "manufacturer": "roborock",
-          "updated_at": "2026-11-26T09:05:20",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": null,
           "sub_profile_count": 3,
-          "hash": "4316afe59912f0175c094937b1e4f9d8"
+          "hash": "c5cad37cce36d627b92d95967371d9df"
         },
         {
           "aliases": [
@@ -24394,7 +24465,7 @@
             "6970995781939"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Athom ESPHome Wifi plug",
+          "measure_device": "Athom ESPHome Wi-Fi Plug",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -24416,14 +24487,14 @@
           ],
           "id": "S5E02-00",
           "manufacturer": "roborock",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 20.43,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.7,
             "max": 20.43
           },
-          "hash": "f067eecdb0a7f23d9108d31b3446185c"
+          "hash": "b65d2cbf746708b2d01a0dcb4108dfe1"
         },
         {
           "aliases": [
@@ -26495,7 +26566,7 @@
           "legacy_ids": [
             "Shelly Plus Plug US"
           ],
-          "calculation_strategy": "lut",
+          "calculation_strategy": "fixed",
           "description": "Smart Wi-Fi Plug with Power Monitoring",
           "created_at": "2025-07-15T04:34:00Z",
           "device_type": "smart_switch",
@@ -26529,10 +26600,14 @@
           "id": "SNPL-00116US",
           "manufacturer": "shelly",
           "updated_at": "2026-11-25T07:49:18",
-          "max_power": 0,
+          "max_power": 1.021,
           "sub_profile_count": 8,
+          "power_range": {
+            "min": 0.133,
+            "max": 1.021
+          },
           "standby_power": 0.606,
-          "hash": "e2ae74c2f18fd0fc23f21272cdb9e739"
+          "hash": "d061ecaeed3f00cfa9ef3e97af3a0587"
         },
         {
           "aliases": [
@@ -29156,8 +29231,8 @@
               "bluetooth"
             ]
           },
-          "measure_description": "Measured with utils/measure script",
-          "measure_device": "PeakTech P 4250 (1 mV/10 mA) with VOLTCRAFT VC270",
+          "measure_description": "Measured with utils/measure script. The PeakTech P 4250 was set to 1 mV/10 mA.",
+          "measure_device": "PeakTech P 4250 / VOLTCRAFT VC270",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -29175,7 +29250,7 @@
           ],
           "id": "929002469202",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 10.49,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -29190,7 +29265,7 @@
             "score": 98.6,
             "brightness": 98.6
           },
-          "hash": "b9dd205be7957a21b4e4104450dee0e0"
+          "hash": "26eb72775b650e614ba28e20e990d3a2"
         },
         {
           "gtin": [
@@ -31142,8 +31217,8 @@
             ]
           },
           "measure_description": "Used script in utils/measure from repository with SAMPLE_COUNT=10",
-          "measure_device": "Nous A1",
-          "measure_device_firmware": "TASMOTA 9.5.0",
+          "measure_device": "NOUS A1",
+          "measure_device_firmware": "Tasmota 9.5.0",
           "measure_method": "script",
           "mains_voltage": 230,
           "name": "Hue White and Color Ambiance E27/B22 1100lm with BT",
@@ -31156,7 +31231,7 @@
           ],
           "id": "LCA006",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 9.15,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -31172,7 +31247,7 @@
             "score": 95.0,
             "color_temp": 95.0
           },
-          "hash": "a1927bb9bb1a9ab15435f55b43faa532"
+          "hash": "9106e75d22139f3a6fb307dcf1db8077"
         },
         {
           "aliases": [
@@ -31195,8 +31270,8 @@
           ],
           "linked_profile": "signify/LCA006",
           "measure_description": "Used script in utils/measure from repository with SAMPLE_COUNT=10",
-          "measure_device": "Nous A1",
-          "measure_device_firmware": "TASMOTA 9.5.0",
+          "measure_device": "NOUS A1",
+          "measure_device_firmware": "Tasmota 9.5.0",
           "measure_method": "script",
           "mains_voltage": 230,
           "name": "Hue White and Color Ambiance A19 E26 1100lm",
@@ -31209,7 +31284,7 @@
           ],
           "id": "LCA007",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 9.15,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -31225,7 +31300,7 @@
             "score": 95.0,
             "color_temp": 95.0
           },
-          "hash": "359f4df89bf34c03fd72076873a572fe"
+          "hash": "57d55bbd80f0e99030a852ac4e6cbd38"
         },
         {
           "aliases": [
@@ -31753,9 +31828,9 @@
             "046677592561"
           ],
           "mains_voltage": 120,
-          "measure_description": "Measured with Powercalc Measure. Used a sonoff s31 flashed with esphome set to 1 sec updates. Had to use a resistive load to get it to work.",
-          "measure_device": "Sonoff S31",
-          "measure_device_firmware": "ESPHOME",
+          "measure_description": "Measured with Powercalc Measure. Used a SONOFF S31 flashed with ESPHome set to 1 sec updates. Had to use a resistive load to get it to work.",
+          "measure_device": "SONOFF S31",
+          "measure_device_firmware": "ESPHome",
           "measure_method": "script",
           "measure_settings": {
             "DUMMY_LOAD": true,
@@ -31775,7 +31850,7 @@
           },
           "id": "LCA017",
           "manufacturer": "signify",
-          "updated_at": "2026-11-22T16:20:58",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.19,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-11-21T21:41:51",
@@ -31792,7 +31867,7 @@
             "score": 97.3,
             "color_temp": 97.3
           },
-          "hash": "ffb95eb4e33700a1ee19d3b6e6e966d7"
+          "hash": "a9444009a4090f2ef14e46da749cdc61"
         },
         {
           "aliases": [
@@ -32336,7 +32411,7 @@
             ]
           },
           "measure_description": "Measured with own custom script",
-          "measure_device": "AVM Fritz!DECT 200",
+          "measure_device": "AVM FRITZ!DECT 200",
           "measure_method": "script",
           "mains_voltage": 230,
           "name": "Hue White and Color Ambiance E14 Candle w/ BT",
@@ -32350,7 +32425,7 @@
           ],
           "id": "LCE002",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 4.72,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -32366,7 +32441,7 @@
             "score": 93.6,
             "color_temp": 93.6
           },
-          "hash": "ec3949414a73e46662ff9a95e84de2ec"
+          "hash": "02025903fe700d4dc7e235fc27d05349"
         },
         {
           "aliases": [
@@ -33029,7 +33104,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -33047,7 +33122,7 @@
           ],
           "id": "LCT002",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 6.93,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -33063,7 +33138,7 @@
             "score": 93.2,
             "color_temp": 93.2
           },
-          "hash": "255e9cceb9e760d2e5164b5d85a0437a"
+          "hash": "260eaae6e0e3bc1e2a9160d8415f586a"
         },
         {
           "aliases": [
@@ -33134,8 +33209,8 @@
             ]
           },
           "measure_description": "Used script in utils/measure from repository",
-          "measure_device": "Nous A1",
-          "measure_device_firmware": "TASMOTA 9.5.0",
+          "measure_device": "NOUS A1",
+          "measure_device_firmware": "Tasmota 9.5.0",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -33155,7 +33230,7 @@
           ],
           "id": "LCT007",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 10.3,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -33171,7 +33246,7 @@
             "score": 96.3,
             "color_temp": 96.3
           },
-          "hash": "a548d934dc7c47e9367effcd7a5c14b6"
+          "hash": "a7d8a80f1f9398134dd415f5666bee8b"
         },
         {
           "aliases": [
@@ -33355,7 +33430,7 @@
             ]
           },
           "measure_description": "",
-          "measure_device": "AVM Fritz!DECT 200",
+          "measure_device": "AVM FRITZ!DECT 200",
           "measure_method": "script",
           "mains_voltage": 230,
           "name": "Hue White and Color Ambiance A19 E26/E27 (Gen 4)",
@@ -33369,7 +33444,7 @@
           ],
           "id": "LCT015",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.58,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -33385,7 +33460,7 @@
             "score": 95.7,
             "color_temp": 95.7
           },
-          "hash": "edf551db996834e742f78486887974e4"
+          "hash": "d3cca9d4e5d83ae0e0101a4ba2572def"
         },
         {
           "aliases": [
@@ -34639,7 +34714,7 @@
             "8718696129388"
           ],
           "measure_description": "Measured by custom script with all lightstrip extensions detached. Measured standby power with ELV Energy Master Profi 2",
-          "measure_device": "AVM Fritz!DECT 200",
+          "measure_device": "AVM FRITZ!DECT 200",
           "measure_method": "script",
           "mains_voltage": 230,
           "name": "Hue LightStrip Plus (2m)",
@@ -34653,7 +34728,7 @@
           ],
           "id": "LST002",
           "manufacturer": "signify",
-          "updated_at": "2026-10-19T12:45:29",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 21.88,
           "sub_profile_count": 2,
           "measurement_updated_at": "2026-10-19T11:58:02",
@@ -34669,7 +34744,7 @@
             "score": 32.7,
             "color_temp": 32.7
           },
-          "hash": "bb16e010330a1b8f98a7ebf8b63e05b0"
+          "hash": "36d3bc5586b8d71735c4542a9562f991"
         },
         {
           "aliases": [
@@ -34791,7 +34866,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -34810,7 +34885,7 @@
           ],
           "id": "LTA003",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 7.59,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -34825,7 +34900,7 @@
             "score": 98.3,
             "color_temp": 98.3
           },
-          "hash": "c663fcc0f34ba3a7fcedea419ffd7c8d"
+          "hash": "a516dd42dc47fc9570eb73e4b97885f3"
         },
         {
           "aliases": [
@@ -34849,7 +34924,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Fibaro FGWP102",
+          "measure_device": "Fibaro FGWP-102",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -34867,7 +34942,7 @@
           ],
           "id": "LTA004",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 6.9,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -34882,7 +34957,7 @@
             "score": 99.1,
             "color_temp": 99.1
           },
-          "hash": "326c95133473f94b4100a3ebfe59888d"
+          "hash": "6a4bef94256dd43cc4bc453c105099ec"
         },
         {
           "aliases": [
@@ -35315,7 +35390,7 @@
             "8720169364806"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Nous A1",
+          "measure_device": "NOUS A1",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -35334,7 +35409,7 @@
           ],
           "id": "LTA015",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 7.95,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -35349,7 +35424,7 @@
             "score": 31.2,
             "color_temp": 31.2
           },
-          "hash": "c7489fc5dae41d4bed4bc2ccc8a18a31"
+          "hash": "ce2540bb104d646b8d9e4795ee761a9c"
         },
         {
           "aliases": [
@@ -35540,7 +35615,7 @@
             "8718696159248"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff POWR2",
+          "measure_device": "SONOFF POWR2",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -35559,7 +35634,7 @@
           ],
           "id": "LTC003",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 32.44,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -35574,7 +35649,7 @@
             "score": 98.7,
             "color_temp": 98.7
           },
-          "hash": "8376e0679e54e04ee59a79845ebd4139"
+          "hash": "67c1c6947656697fcb7c28929701cbbf"
         },
         {
           "aliases": [
@@ -36835,7 +36910,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -36854,7 +36929,7 @@
           ],
           "id": "LTW004",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 9.45,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -36869,7 +36944,7 @@
             "score": 93.5,
             "color_temp": 93.5
           },
-          "hash": "15234228a681fb4f98dc6e33e16db045"
+          "hash": "2b61cd3d5b8b8031dbaf1eeb6ce98458"
         },
         {
           "aliases": [
@@ -36944,7 +37019,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -36962,7 +37037,7 @@
           ],
           "id": "LTW011",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 7.7,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -36977,7 +37052,7 @@
             "score": 87.2,
             "color_temp": 87.2
           },
-          "hash": "d13605224cb5d0379d677818a00d89d2"
+          "hash": "fa21c03a8440b51b73ac7bc951630fd0"
         },
         {
           "aliases": [
@@ -37491,7 +37566,7 @@
             "046677551773"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -37510,7 +37585,7 @@
           ],
           "id": "LWA005",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 7.0,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -37525,7 +37600,7 @@
             "score": 97.8,
             "brightness": 97.8
           },
-          "hash": "a1ed1279e8ec49912805e97cf5a61256"
+          "hash": "050bcbff0a60858b3350ce6a4fa7ebfc"
         },
         {
           "aliases": [
@@ -38019,7 +38094,7 @@
             "8720169202528"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Shelly Plus1PM",
+          "measure_device": "Shelly Plus 1PM",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -38037,7 +38112,7 @@
           ],
           "id": "LWA024",
           "manufacturer": "signify",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.21,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -38052,7 +38127,7 @@
             "score": 99.5,
             "brightness": 99.5
           },
-          "hash": "6b01b7f8ff71526c13405de82e526a3e"
+          "hash": "f270547028f0b6fbd320f672c6171b8b"
         },
         {
           "aliases": [
@@ -39634,7 +39709,7 @@
             "6920075776171"
           ],
           "measure_description": "Took several readings on every 10% of the lamp and did a linear regression to estimate the correct consumptions. Standby power is assumed",
-          "measure_device": "Sonoff DualR3",
+          "measure_device": "SONOFF DUALR3",
           "measure_method": "script",
           "mains_voltage": 230,
           "name": "Wi-Fi Smart LED Bulb",
@@ -39651,7 +39726,7 @@
           ],
           "id": "B02-B-A60",
           "manufacturer": "sonoff",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 9.22,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -39666,7 +39741,7 @@
             "score": 99.5,
             "color_temp": 99.5
           },
-          "hash": "f1d0a0fe2ae8681b09bb8f58887454fe"
+          "hash": "e5081561e2ab65417833b818c3241dc8"
         },
         {
           "aliases": [
@@ -39888,7 +39963,7 @@
             "6920075701234"
           ],
           "measure_description": "Measured with utils/measure script (5min average)",
-          "measure_device": "Nous A1T",
+          "measure_device": "NOUS A1T",
           "measure_device_firmware": "ESPHome 2023.10.3",
           "measure_method": "script",
           "mains_voltage": 230,
@@ -39904,14 +39979,14 @@
           ],
           "id": "S20",
           "manufacturer": "sonoff",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 1.14,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.29,
             "max": 1.14
           },
-          "hash": "50eec3949da5c84c9e071f113b9195da"
+          "hash": "8cf17c07704d74ff6743b60cfbe20dce"
         },
         {
           "aliases": [
@@ -40014,8 +40089,8 @@
               "zigbee"
             ]
           },
-          "measure_description": "Measured manually",
-          "measure_device": "PeakTech P 4250 (1 mV/10 mA) with VOLTCRAFT VC270",
+          "measure_description": "Measured manually. The PeakTech P 4250 was set to 1 mV/10 mA.",
+          "measure_device": "PeakTech P 4250 / VOLTCRAFT VC270",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "Zigbee Two-Way Smart Switch",
@@ -40030,14 +40105,14 @@
           ],
           "id": "ZBMINI",
           "manufacturer": "sonoff",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 0.49,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.33,
             "max": 0.49
           },
-          "hash": "e33b20755239fbb4891890bef12e114b"
+          "hash": "bc2586bec129d82960bd1aadc0a7fcc1"
         },
         {
           "aliases": [
@@ -40273,7 +40348,7 @@
             "8717755778130"
           ],
           "measure_description": "Streamed 'Pink noise' from https://www.genelec.com/audio-test-signals and measured using HAOS; manual mute/zero volume measurement.",
-          "measure_device": "ZOOZ Z-WAVE PLUS S2 POWER STRIP ZEN20 VER. 3.0",
+          "measure_device": "Zooz Z-Wave Plus S2 Power Strip ZEN20 ver. 3.0",
           "measure_method": "script",
           "mains_voltage": 120,
           "name": "Beam (Gen 2)",
@@ -40287,14 +40362,14 @@
           ],
           "id": "beam",
           "manufacturer": "sonos",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 23.6,
           "sub_profile_count": 0,
           "power_range": {
             "min": 7.3,
             "max": 23.6
           },
-          "hash": "b42eab832bc42776a5ff5e66be172ef9"
+          "hash": "52f355617c2cbeda44e3c362286176d7"
         },
         {
           "calculation_strategy": "fixed",
@@ -40355,7 +40430,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Mylocalbytes, Type G",
+          "measure_device": "LocalBytes Smart Plug (Type G)",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -40375,18 +40450,21 @@
           ],
           "id": "era 100",
           "manufacturer": "sonos",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 22.71,
           "sub_profile_count": 0,
           "power_range": {
             "min": 3.0,
             "max": 22.71
           },
-          "hash": "f89ba1e8bf60f8ec3b24a9fd2de23310"
+          "hash": "f5674de392406c1e0494b1178393ad9d"
         },
         {
           "aliases": [
             "S41"
+          ],
+          "legacy_ids": [
+            "Era 300"
           ],
           "calculation_strategy": "linear",
           "created_at": "2025-08-30T17:48:07Z",
@@ -40421,16 +40499,16 @@
               "github": "barndawgie"
             }
           ],
-          "id": "Era 300",
+          "id": "era 300",
           "manufacturer": "sonos",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 49.17,
           "sub_profile_count": 0,
           "power_range": {
             "min": 1.9,
             "max": 49.17
           },
-          "hash": "9378ee8b06b8a197c3d6c6fe80ce77ba"
+          "hash": "b03df1be9220424d258fb9e074af86b2"
         },
         {
           "aliases": [
@@ -40580,7 +40658,7 @@
             "878269000280"
           ],
           "measure_description": "Streamed 'Pink noise' from https://www.genelec.com/audio-test-signals and measured using HAOS; manual mute/zero volume measurement.",
-          "measure_device": "ZOOZ Z-WAVE PLUS S2 POWER STRIP ZEN20 VER. 3.0",
+          "measure_device": "Zooz Z-Wave Plus S2 Power Strip ZEN20 ver. 3.0",
           "measure_method": "script",
           "mains_voltage": 120,
           "name": "Play:1",
@@ -40594,14 +40672,14 @@
           ],
           "id": "play 1",
           "manufacturer": "sonos",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 11.4,
           "sub_profile_count": 0,
           "power_range": {
             "min": 3.4,
             "max": 11.4
           },
-          "hash": "5dfd6ef4a4d8e11862eeda7bb575e497"
+          "hash": "ad29b51a824e94e82104a9595a1b8b77"
         },
         {
           "aliases": [
@@ -40713,7 +40791,7 @@
             "8717755771681"
           ],
           "measure_description": "Streamed 'Pink noise' from https://www.genelec.com/audio-test-signals and measured using HAOS; manual mute/zero volume measurement.",
-          "measure_device": "ZOOZ Z-WAVE PLUS S2 POWER STRIP ZEN20 VER. 3.0",
+          "measure_device": "Zooz Z-Wave Plus S2 Power Strip ZEN20 ver. 3.0",
           "measure_method": "script",
           "mains_voltage": 120,
           "name": "Playbar",
@@ -40727,14 +40805,14 @@
           ],
           "id": "playbar",
           "manufacturer": "sonos",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 26.9,
           "sub_profile_count": 0,
           "power_range": {
             "min": 10.0,
             "max": 26.9
           },
-          "hash": "19f47e18b8b2d3c5adccf14bfedef554"
+          "hash": "8427e3dac1e0afbf725385c5e46c0f15"
         },
         {
           "aliases": [
@@ -40757,7 +40835,7 @@
             "878269001386"
           ],
           "measure_description": "Streamed 'Pink noise' from https://www.genelec.com/audio-test-signals and measured using HAOS; manual mute/zero volume measurement.",
-          "measure_device": "ZOOZ Z-WAVE PLUS S2 POWER STRIP ZEN20 VER. 3.0",
+          "measure_device": "Zooz Z-Wave Plus S2 Power Strip ZEN20 ver. 3.0",
           "measure_method": "script",
           "mains_voltage": 120,
           "name": "Playbase",
@@ -40771,14 +40849,14 @@
           ],
           "id": "playbase",
           "manufacturer": "sonos",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 34.5,
           "sub_profile_count": 0,
           "power_range": {
             "min": 3.7,
             "max": 34.5
           },
-          "hash": "c6a154d5169ce6d8ad8b3ffbf4f4f930"
+          "hash": "ee69cb5289548063b2ed341862bdb473"
         },
         {
           "aliases": [
@@ -41134,7 +41212,7 @@
             ]
           },
           "measure_description": "Streamed white noise from Spotify for this test",
-          "measure_device": "Meross mss305",
+          "measure_device": "Meross MSS305",
           "measure_method": "manual",
           "name": "Google Assistant Built-in Wireless Speaker",
           "product_url": "https://www.sony.com/electronics/support/speakers-wireless-speakers/lf-s50g/specifications",
@@ -41147,14 +41225,14 @@
           ],
           "id": "LF-S50G",
           "manufacturer": "sony",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 6.9,
           "sub_profile_count": 0,
           "power_range": {
             "min": 3.79,
             "max": 6.9
           },
-          "hash": "9585929a5bbb77bf78f594a8c7462a2e"
+          "hash": "bd11c3bf027b600564254f4d1c20c7d7"
         }
       ],
       "device_types": [
@@ -42118,7 +42196,7 @@
           "device_type": "light",
           "mains_voltage": 230,
           "measure_description": "Measured with Powercalc Measure",
-          "measure_device": "Power Strip 4 Gen4",
+          "measure_device": "Shelly Power Strip 4 Gen4",
           "measure_method": "script",
           "measure_settings": {
             "DUMMY_LOAD": false,
@@ -42136,7 +42214,7 @@
           },
           "id": "3RCB02070Z",
           "manufacturer": "third reality",
-          "updated_at": "2026-11-18T09:52:32",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 10.5,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-11-18T09:43:01",
@@ -42153,7 +42231,7 @@
             "score": 98.1,
             "color_temp": 98.1
           },
-          "hash": "34fb61e05204c399b21faff6baa17312"
+          "hash": "8208de7ac554235fd856753da7309ddb"
         }
       ],
       "device_types": [
@@ -42400,6 +42478,114 @@
           "max_power": null,
           "sub_profile_count": 0,
           "hash": "0ce1a9f3de9646c3da3cdba734911228"
+        },
+        {
+          "name": "Tapo C510W",
+          "device_type": "camera",
+          "compatible_integrations": [
+            "tapo_control"
+          ],
+          "discovery_by": "device",
+          "min_version": "v1.26.0",
+          "authors": [
+            {
+              "github": "sacredland",
+              "name": "JFB"
+            }
+          ],
+          "calculation_strategy": "fixed",
+          "fields": {
+            "privacy": {
+              "label": "Privacy switch",
+              "selector": {
+                "entity": {
+                  "domain": "switch"
+                }
+              },
+              "auto_select": {
+                "integration": "tapo_control",
+                "unique_id_pattern": "-privacy$"
+              }
+            },
+            "vision": {
+              "label": "Night vision mode",
+              "selector": {
+                "entity": {
+                  "domain": "select"
+                }
+              },
+              "auto_select": {
+                "integration": "tapo_control",
+                "unique_id_pattern": "-nightvision$"
+              }
+            },
+            "switching": {
+              "label": "Night vision switching",
+              "selector": {
+                "entity": {
+                  "domain": "select"
+                }
+              },
+              "auto_select": {
+                "integration": "tapo_control",
+                "unique_id_pattern": "-nightvisionswitching$"
+              }
+            },
+            "floodlight": {
+              "label": "Timed floodlight",
+              "selector": {
+                "entity": {
+                  "domain": "light"
+                }
+              },
+              "auto_select": {
+                "integration": "tapo_control",
+                "unique_id_pattern": "-floodlight\\(timed\\)$"
+              }
+            },
+            "intensity": {
+              "label": "Spotlight intensity",
+              "selector": {
+                "entity": {
+                  "domain": "number"
+                }
+              },
+              "auto_select": {
+                "integration": "tapo_control",
+                "unique_id_pattern": "-spotlightintensity$"
+              }
+            },
+            "auto_night_policy": {
+              "label": "Automatic night vision assumption",
+              "description": "0 = assume daylight (also for illuminated outdoor areas at night). 1 = use sun position as an approximation. 2 = assume night whenever Auto is selected. Forced day/night always overrides this setting. Actual automatic infrared activation is not exposed by the integration.",
+              "default": 0,
+              "selector": {
+                "number": {
+                  "min": 0,
+                  "max": 2,
+                  "step": 1,
+                  "mode": "box"
+                }
+              }
+            }
+          },
+          "created_at": "2026-12-19T00:00:00Z",
+          "mains_voltage": 120,
+          "measure_device": "TP-Link Tapo P115",
+          "measure_method": "script",
+          "measure_description": "PowerCalc Measure: 6691 samples across 14 valid recordings, hardware 1.0, firmware 1.3.5 Build 260424 Rel.27892n. One recording from the wrong meter excluded, as were previous preliminary recordings. Frigate disabled for the baseline and most tests; streaming separately tested. Manual grouping of stable intervals. The automated analysis reported insufficient_data, not a numerical validation failure: the latest recording did not contain at least five samples of every learned state (835 samples analysed). No held-out error metrics or affected-mode breakdown were reported. No independent electrical validation yet. All five spotlight levels measured in forced day and each forced-night vision mode (Infrared, Full Color, Smart). Spotlight-on values are total power, not additive to infrared power. Privacy with floodlight on uses a pooled approximate value because the requested levels showed no clear relationship to power and physical brightness was not confirmed. Auto in an illuminated outdoor location remained in color at night; automatic dark operation was not measured. Auto setting 0 uses the measured lit baseline; 1 uses sun.sun as an unvalidated proxy; 2 assumes night. Night estimates in Auto reuse forced-night measurements. Forced day uses the measured day curve across all vision selections. Unknown vision falls back to Infrared at night; unknown switching to day; unknown intensity to level 3; other unknown switch states are treated as off. Motor power was measured separately: observed active vertical movement 6.3-6.5 W and horizontal movement 8.0-8.9 W in forced day. Motor increments are deliberately omitted because Tapo Control resets the Patrol Mode select to unknown on coordinator refresh and does not expose reliable actual motor activity; preset patrol status is not a reliable indicator of movement. The Tapo Control maintainer confirmed that motor activity is not reported by the API (https://github.com/JurajNyiri/HomeAssistant-Tapo-Control/issues/1560). Manual movement and automatic tracking are likewise not modeled. Siren, speaker, volume, SD/audio recording, LED, microphone, detection sensitivity and streams showed no reliably separable power effect at this meter resolution or lacked reliable activity feedback; no separate increments assigned. The original profile was tested in Home Assistant with PowerCalc 1.27.1 using the P115: all 24 forced-mode lighting combinations (including lights off), privacy with floodlight off/on, and illuminated Auto were spot-checked. These are instantaneous comparisons, not independent integrated-energy validation. The revised motor-free profile preserves the exact validated base template. The single-template composite strategy was subsequently converted to fixed without modifying the power template. Runtime retest successfully completed on 2026-12-21 in Home Assistant: stationary power 1.80 W, horizontal movement 9.30 W, and vertical movement 6.20 W. PowerCalc maintained a numerical estimate of 1.69 W during all three tests. PTZ motor consumption remains intentionally excluded. The local profile was configured manually by selecting the Tapo Control HD Stream source because discovery initially selected the TP-Link Smart Home integration and did not resolve fields.",
+          "device_specs": {
+            "connectivity": [
+              "wifi"
+            ]
+          },
+          "product_url": "https://tapo.com/us/product/tapo-c510w-security-camera/v1/specs",
+          "id": "C510W",
+          "manufacturer": "tp-link",
+          "updated_at": "2026-12-26T09:08:20",
+          "max_power": 0.0,
+          "sub_profile_count": 0,
+          "hash": "01ad7da2275008f08dfeedac07a11d53"
         },
         {
           "calculation_strategy": "fixed",
@@ -43275,7 +43461,7 @@
             "728458730453"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -43293,7 +43479,7 @@
           ],
           "id": "SL20",
           "manufacturer": "treatlife",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.7,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -43308,7 +43494,7 @@
             "score": 98.6,
             "color_temp": 98.6
           },
-          "hash": "d015f96a3bec28bfc110a405deed2a0c"
+          "hash": "7e79bacc3a252b48995af439dcdc30ca"
         }
       ],
       "device_types": [
@@ -43519,7 +43705,7 @@
             "tuya"
           ],
           "calculation_strategy": "fixed",
-          "measure_device": "Homewizard Energy socket",
+          "measure_device": "HomeWizard Energy Socket",
           "standby_power": 0.1,
           "measure_description": "Measured with homewizard energy socket, measured each preset separately for 10 seconds.",
           "measure_method": "manual",
@@ -43533,14 +43719,14 @@
           ],
           "id": "T17",
           "manufacturer": "tuya",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 3000.0,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.1,
             "max": 3000.0
           },
-          "hash": "dcb827af3217fa0795cf59dd1b097e48"
+          "hash": "2ff667232e62fba37d0dd944bf60e961"
         },
         {
           "aliases": [
@@ -43558,8 +43744,8 @@
               "zigbee"
             ]
           },
-          "measure_description": "Measured manually",
-          "measure_device": "PeakTech P 4250 (1 mV/10 mA) with VOLTCRAFT VC270",
+          "measure_description": "Measured manually. The PeakTech P 4250 was set to 1 mV/10 mA.",
+          "measure_device": "PeakTech P 4250 / VOLTCRAFT VC270",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "Smart Plug with Power Monitoring",
@@ -43574,14 +43760,14 @@
           ],
           "id": "TS011F",
           "manufacturer": "tuya",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 0.39,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.13,
             "max": 0.39
           },
-          "hash": "0f2c2c495a7988ec812cc50a7433ef7a"
+          "hash": "0584824bce8aa61ffe473c2eb28b397a"
         },
         {
           "calculation_strategy": "fixed",
@@ -43962,7 +44148,8 @@
         {
           "calculation_strategy": "fixed",
           "created_at": "2026-06-01T00:00:00Z",
-          "device_type": "fan",
+          "device_type": "air_purifier",
+          "min_version": "v1.25.3",
           "device_specs": {
             "form_factor": "air_purifier",
             "rated_power": 37,
@@ -43995,7 +44182,7 @@
           ],
           "id": "Core200S",
           "manufacturer": "vesync",
-          "updated_at": "2026-09-15T10:52:34",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 39.0,
           "sub_profile_count": 3,
           "power_range": {
@@ -44003,12 +44190,13 @@
             "max": 39.0
           },
           "standby_power": 1.06,
-          "hash": "f0e4a103f5f6d778448d3d15b8207bc4"
+          "hash": "a650e99b5a3a6bff02a59c7203482bd4"
         },
         {
           "calculation_strategy": "fixed",
           "created_at": "2026-06-01T00:00:00Z",
-          "device_type": "fan",
+          "device_type": "air_purifier",
+          "min_version": "v1.25.3",
           "device_specs": {
             "form_factor": "air_purifier",
             "rated_power": 39,
@@ -44034,19 +44222,20 @@
           ],
           "id": "Core300S",
           "manufacturer": "vesync",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 37.0,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.5,
             "max": 37.0
           },
-          "hash": "277c49b0e10a00711b0828cf2d8da15e"
+          "hash": "e502d89c7d93a60288c2a33d772c5d49"
         },
         {
           "calculation_strategy": "fixed",
           "created_at": "2026-08-09T00:00:00Z",
-          "device_type": "fan",
+          "device_type": "air_purifier",
+          "min_version": "v1.25.3",
           "device_specs": {
             "form_factor": "air_purifier",
             "rated_power": 38,
@@ -44071,14 +44260,14 @@
           ],
           "id": "Core400S",
           "manufacturer": "vesync",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 37.0,
           "sub_profile_count": 0,
           "power_range": {
             "min": 1.2,
             "max": 37.0
           },
-          "hash": "b8aaf29d527f797f2baff75a756b389f"
+          "hash": "443df3c94d7563e51b89f712c40d870e"
         },
         {
           "calculation_strategy": "fixed",
@@ -44092,9 +44281,10 @@
               "wifi"
             ]
           },
-          "measure_device": "Sonoff S31",
+          "measure_device": "SONOFF S31",
+          "measure_device_firmware": "Tasmota",
           "measure_method": "manual",
-          "measure_description": "Vital 200S-P, US 120 V, measured at the wall with a Tasmota Sonoff S31; three minute averages per state. Display draws 0.6 W and is subtracted when display_status is off. Manual speeds and sleep are measured directly. Auto changes the fan speed dynamically depending on air quality and available light. Pet cycles between speeds on a timer, also depending on available light. The profile follows the speed the fan reports. When no speed is reported, it falls back to an estimate. See the Vital 200S user manual for how these modes work. Standby is below the S31's floor and comes from corrected Shelly Plug history.",
+          "measure_description": "Vital 200S-P, US 120 V, measured at the wall with a SONOFF S31 running Tasmota; three minute averages per state. Display draws 0.6 W and is subtracted when display_status is off. Manual speeds and sleep are measured directly. Auto changes the fan speed dynamically depending on air quality and available light. Pet cycles between speeds on a timer, also depending on available light. The profile follows the speed the fan reports. When no speed is reported, it falls back to an estimate. See the Vital 200S user manual for how these modes work. Standby is below the S31's floor and comes from corrected Shelly Plug history.",
           "mains_voltage": 120,
           "name": "Smart Air Purifier",
           "aliases": [
@@ -44115,18 +44305,17 @@
           ],
           "id": "Vital 200S",
           "manufacturer": "vesync",
-          "updated_at": "2026-09-27T03:53:58",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 2.91,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.25,
             "max": 2.91
           },
-          "hash": "c5eae7689713b10bfa3be1f315463933"
+          "hash": "de71592fcf08d82789082eee7e28adca"
         }
       ],
       "device_types": [
-        "fan",
         "air_purifier"
       ]
     },
@@ -44675,7 +44864,7 @@
             "8719514372689"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Meross mss315",
+          "measure_device": "Meross MSS315",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -44693,7 +44882,7 @@
           ],
           "id": "9290024484A",
           "manufacturer": "wiz",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 4.55,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -44709,7 +44898,7 @@
             "score": 93.2,
             "color_temp": 93.2
           },
-          "hash": "ec6b67645e257ebbe250e024768b6eb6"
+          "hash": "78cc4f539d6223c7a8c4046b9b9c6be4"
         },
         {
           "aliases": [
@@ -45097,7 +45286,7 @@
             "8720169075771"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Meross mss315",
+          "measure_device": "Meross MSS315",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -45115,7 +45304,7 @@
           ],
           "id": "9290036010",
           "manufacturer": "wiz",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.07,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -45131,7 +45320,7 @@
             "score": 95.9,
             "color_temp": 95.9
           },
-          "hash": "14d7feb5203fee810a4ad117d1277607"
+          "hash": "06380571cf974ef369645be294fa0fdc"
         },
         {
           "aliases": [
@@ -45151,7 +45340,7 @@
           ],
           "mains_voltage": 230,
           "measure_description": "Measured with Powercalc Measure",
-          "measure_device": "Sonoff DualR3",
+          "measure_device": "SONOFF DUALR3",
           "measure_method": "script",
           "measure_settings": {
             "DUMMY_LOAD": true,
@@ -45171,7 +45360,7 @@
           },
           "id": "929003824501",
           "manufacturer": "wiz",
-          "updated_at": "2026-10-04T16:34:20",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 16.28,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-10-04T12:46:59",
@@ -45187,7 +45376,7 @@
             "score": 95.6,
             "color_temp": 95.6
           },
-          "hash": "a2ef68d6a0d0f6bd546749b68060dd11"
+          "hash": "80a6a550418c16961677786ca86a554b"
         },
         {
           "authors": [
@@ -45204,7 +45393,7 @@
           ],
           "mains_voltage": 230,
           "measure_description": "Measured with Powercalc Measure",
-          "measure_device": "Power Strip 4 Gen4",
+          "measure_device": "Shelly Power Strip 4 Gen4",
           "measure_method": "script",
           "measure_settings": {
             "DUMMY_LOAD": false,
@@ -45226,7 +45415,7 @@
           ],
           "id": "929004732301",
           "manufacturer": "wiz",
-          "updated_at": "2026-12-20T09:55:23",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 7.1,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-12-17T20:04:08",
@@ -45243,7 +45432,7 @@
             "score": 96.3,
             "color_temp": 96.3
           },
-          "hash": "3436a016f7a169992b0602ec1dfd5227"
+          "hash": "977c6619625524ca98f9075573a4fa4a"
         },
         {
           "calculation_strategy": "lut",
@@ -45256,7 +45445,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Kasa EP25",
+          "measure_device": "TP-Link Kasa EP25",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -45275,7 +45464,7 @@
           ],
           "id": "SHTW",
           "manufacturer": "wiz",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 6.59,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -45290,7 +45479,7 @@
             "score": 97.9,
             "color_temp": 97.9
           },
-          "hash": "76eb56d2355f7772d1ea400251bb45b8"
+          "hash": "3056116ceeeb31eb06503f2c36291158"
         }
       ],
       "device_types": [
@@ -45492,7 +45681,7 @@
             ]
           },
           "measure_description": "Manually measured",
-          "measure_device": "Meross mss310",
+          "measure_device": "Meross MSS310",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "Mi Smart Standing Fan 2",
@@ -45510,14 +45699,14 @@
           ],
           "id": "BPLDS02DM",
           "manufacturer": "xiaomi",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 34.0,
           "sub_profile_count": 0,
           "power_range": {
             "min": 24.0,
             "max": 34.0
           },
-          "hash": "e5607c74e5b7ac5a9ec1be8047522190"
+          "hash": "42408d65946b8b85b7aabad542209a3f"
         },
         {
           "aliases": [
@@ -46086,8 +46275,8 @@
           "gtin": [
             "4897037690801"
           ],
-          "measure_description": "No comments",
-          "measure_device": "RRPM02 (Model); 4897037690801 (Barcode); Reduction Revolution Plug-in Power Meter",
+          "measure_description": "Meter barcode 4897037690801.",
+          "measure_device": "Reduction Revolution Plug-in Power Meter RRPM02",
           "measure_method": "manual",
           "mains_voltage": 230,
           "name": "LED Bulb (White, 600 lm, 4000 K, 8W)",
@@ -46101,7 +46290,7 @@
           ],
           "id": "YLDP01YL",
           "manufacturer": "yeelight",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 8.3,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -46116,7 +46305,7 @@
             "score": 94.6,
             "brightness": 94.6
           },
-          "hash": "75ecdc69ecc2bdacefeb37d6c0a57b20"
+          "hash": "5680f70c0baba9a779c4025af296cfa2"
         },
         {
           "calculation_strategy": "lut",
@@ -46783,7 +46972,7 @@
             ]
           },
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Kasa EP25",
+          "measure_device": "TP-Link Kasa EP25",
           "measure_method": "script",
           "mains_voltage": 120,
           "measure_settings": {
@@ -46808,7 +46997,7 @@
           ],
           "id": "AK001-ZJ2104",
           "manufacturer": "zengge",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 6.59,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -46824,7 +47013,7 @@
             "score": 97.9,
             "color_temp": 97.9
           },
-          "hash": "e6bf735847224d07a46369f89711f881"
+          "hash": "efd10c1a604a2f3a9ae4bec30b58e24e"
         }
       ],
       "device_types": [
@@ -46861,7 +47050,7 @@
             "3858890733464"
           ],
           "measure_description": "Measured with utils/measure script",
-          "measure_device": "Fibaro FGWP102",
+          "measure_device": "Fibaro FGWP-102",
           "measure_method": "script",
           "mains_voltage": 230,
           "measure_settings": {
@@ -46879,7 +47068,7 @@
           ],
           "id": "RGBWE2",
           "manufacturer": "zipato",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2026-12-26T09:50:43",
           "max_power": 9.8,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -46895,7 +47084,7 @@
             "score": 88.6,
             "color_temp": 88.6
           },
-          "hash": "333c1e79931b9e7b6031f834f74a7f72"
+          "hash": "ce6613102e44de8338f28de50b32fe1f"
         }
       ],
       "device_types": [
