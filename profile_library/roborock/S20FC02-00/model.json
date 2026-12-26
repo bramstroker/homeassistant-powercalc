@@ -1,0 +1,137 @@
+{
+  "name": "Saros 20 Flow",
+  "aliases": [
+    "roborock.vacuum.a307"
+  ],
+  "compatible_integrations": [
+    "roborock"
+  ],
+  "device_type": "vacuum_robot",
+  "calculation_strategy": "composite",
+  "standby_power": 0.3,
+  "measure_method": "manual",
+  "measure_device": "Meross MSS310",
+  "measure_description": "Dock and robot measured together at the wall, 13-26 Dec 2026, 230 V. Docked idle 2.3 W. Mop drying averages 66.8 W; the heater cycles, so this value follows the plug's energy counter (65-69 Wh per full hour) rather than polled power. Charging uses battery_rate at 1.15 Wh per battery %. Mop washing was measured with cold water only (3.4 W); warmer wash settings are not covered. Dust emptying runs at 515-550 W, but the dust_emptying switch stays on slightly longer than the motor, so 440 W is the average over the time the switch is on (about 3.5 Wh per run, 8 runs checked). Over 75 hours the profile gave 1303 Wh against 1348 Wh on the plug's energy counter (-3.4%).",
+  "mains_voltage": 230,
+  "min_version": "v1.27.1",
+  "product_url": "https://global.roborock.com/pages/roborock-saros-20-flow",
+  "created_at": "2026-12-26T00:00:00Z",
+  "authors": [
+    {
+      "name": "xUniverse",
+      "github": "xUniverse"
+    }
+  ],
+  "composite_config": {
+    "mode": "stop_at_first",
+    "strategies": [
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:dust_emptying]]",
+          "state": [
+            "on"
+          ]
+        },
+        "fixed": {
+          "power": 440
+        }
+      },
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:mop_washing]]",
+          "state": [
+            "on"
+          ]
+        },
+        "fixed": {
+          "power": 3.4
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_drying]]",
+              "state": [
+                "on"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:status]]",
+              "state": [
+                "charging"
+              ]
+            }
+          ]
+        },
+        "battery_rate": {
+          "entity_id": "[[entity_by_device_class:battery]]",
+          "energy_per_percent": 1.15,
+          "base_power": 66.8,
+          "window": 600,
+          "max_power": 137
+        }
+      },
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:mop_drying]]",
+          "state": [
+            "on"
+          ]
+        },
+        "fixed": {
+          "power": 66.8
+        }
+      },
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:status]]",
+          "state": [
+            "charging"
+          ]
+        },
+        "battery_rate": {
+          "entity_id": "[[entity_by_device_class:battery]]",
+          "energy_per_percent": 1.15,
+          "base_power": 2.3,
+          "window": 600,
+          "max_power": 70
+        }
+      },
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:status]]",
+          "state": [
+            "cleaning",
+            "segment_cleaning",
+            "zoned_cleaning",
+            "spot_cleaning",
+            "returning_home",
+            "going_to_wash_the_mop",
+            "going_to_target",
+            "paused",
+            "detaching_the_mop",
+            "attaching_the_mop",
+            "charger_disconnected"
+          ]
+        },
+        "fixed": {
+          "power": 0.3
+        }
+      },
+      {
+        "fixed": {
+          "power": 2.3
+        }
+      }
+    ]
+  }
+}
