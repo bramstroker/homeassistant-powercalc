@@ -75,11 +75,13 @@
         "title": "能源選項",
         "data": {
           "energy_integration_method": "積分方法",
+          "energy_sensor_precision": "能源感測器精準度",
           "energy_sensor_unit_prefix": "單位前綴",
           "energy_filter_outlier_enabled": "過濾離群值",
           "energy_filter_outlier_max_step": "離群值過濾最大變化量"
         },
         "data_description": {
+          "energy_sensor_precision": "能源感測器狀態保留的小數位數。留空以使用全域設定。",
           "energy_filter_outlier_enabled": "啟用能源感測器的離群值過濾",
           "energy_filter_outlier_max_step": "離群值過濾器預期的功率值最大變化量（以瓦特為單位）"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "啟用計算的條件",
           "energy_integration_method": "能源積分方法",
+          "energy_sensor_precision": "能源感測器精準度",
           "energy_sensor_unit_prefix": "能源感測器單位前綴",
           "energy_filter_outlier_enabled": "能源離群值過濾",
           "energy_filter_outlier_max_step": "離群值過濾最大變化量",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "只有當此模板的結果為 true 或 1 時，才會執行所設定的功率計算策略，否則功率感測器會顯示 0",
+          "energy_sensor_precision": "能源感測器狀態保留的小數位數。留空以使用全域設定。",
           "energy_filter_outlier_enabled": "啟用能源感測器的離群值過濾",
           "energy_filter_outlier_max_step": "離群值過濾器預期的功率值最大變化量（以瓦特為單位）",
           "ignore_unavailable_state": "若希望即使來源實體無法使用，功率感測器仍保持可用，請開啟此設定",
@@ -827,11 +831,13 @@
         "title": "能源選項",
         "data": {
           "energy_integration_method": "積分方法",
+          "energy_sensor_precision": "能源感測器精準度",
           "energy_sensor_unit_prefix": "單位前綴",
           "energy_filter_outlier_enabled": "過濾離群值",
           "energy_filter_outlier_max_step": "離群值過濾最大變化量"
         },
         "data_description": {
+          "energy_sensor_precision": "能源感測器狀態保留的小數位數。留空以使用全域設定。",
           "energy_filter_outlier_enabled": "啟用能源感測器的離群值過濾",
           "energy_filter_outlier_max_step": "離群值過濾器預期的功率值最大變化量（以瓦特為單位）"
         }

@@ -75,11 +75,13 @@
         "title": "Možnosti energie",
         "data": {
           "energy_integration_method": "Metoda integrace",
+          "energy_sensor_precision": "Přesnost senzoru energie",
           "energy_sensor_unit_prefix": "Předpona jednotky",
           "energy_filter_outlier_enabled": "Filtrovat odlehlé hodnoty",
           "energy_filter_outlier_max_step": "Maximální krok filtru odlehlých hodnot"
         },
         "data_description": {
+          "energy_sensor_precision": "Počet desetinných míst ve stavu senzoru energie. Pro použití globálního nastavení ponechte pole prázdné.",
           "energy_filter_outlier_enabled": "Povolit filtrování odlehlých hodnot v senzoru energie",
           "energy_filter_outlier_max_step": "Maximální očekávaný krok v hodnotách výkonu (ve wattech) pro filtr odlehlých hodnot"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Podmínka povolení výpočtu",
           "energy_integration_method": "Metoda energetické integrace",
+          "energy_sensor_precision": "Přesnost senzoru energie",
           "energy_sensor_unit_prefix": "Předpona jednotky senzoru energie",
           "energy_filter_outlier_enabled": "Filtrovat odlehlé hodnoty energie",
           "energy_filter_outlier_max_step": "Maximální krok filtru odlehlých hodnot",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Konfigurovaná strategie výpočtu spotřeby bude aplikováná, pouze pokud se tato šablona vyhodnotí jako true nebo 1. Jinak bude senzor zobrazovat 0",
+          "energy_sensor_precision": "Počet desetinných míst ve stavu senzoru energie. Pro použití globálního nastavení ponechte pole prázdné.",
           "energy_filter_outlier_enabled": "Povolit filtrování odlehlých hodnot v senzoru energie",
           "energy_filter_outlier_max_step": "Maximální očekávaný krok hodnot výkonu (ve wattech) pro filtr odlehlých hodnot",
           "ignore_unavailable_state": "Přepněte toto nastavení, pokud chcete, aby byl senzor energie k dispozici i v případě, že zdrojová entita není dostupná",
@@ -827,11 +831,13 @@
         "title": "Možnosti energie",
         "data": {
           "energy_integration_method": "Metoda integrace",
+          "energy_sensor_precision": "Přesnost senzoru energie",
           "energy_sensor_unit_prefix": "Předpona jednotky",
           "energy_filter_outlier_enabled": "Filtrovat odlehlé hodnoty",
           "energy_filter_outlier_max_step": "Maximální krok filtru odlehlých hodnot"
         },
         "data_description": {
+          "energy_sensor_precision": "Počet desetinných míst ve stavu senzoru energie. Pro použití globálního nastavení ponechte pole prázdné.",
           "energy_filter_outlier_enabled": "Povolit filtrování odlehlých hodnot v senzoru energie",
           "energy_filter_outlier_max_step": "Maximální očekávaný krok hodnot výkonu (ve wattech) pro filtr odlehlých hodnot"
         }

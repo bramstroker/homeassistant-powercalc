@@ -75,11 +75,13 @@
         "title": "能源选项",
         "data": {
           "energy_integration_method": "积分方法",
+          "energy_sensor_precision": "能源传感器精度",
           "energy_sensor_unit_prefix": "单位前缀",
           "energy_filter_outlier_enabled": "过滤异常值",
           "energy_filter_outlier_max_step": "异常值过滤器最大步长"
         },
         "data_description": {
+          "energy_sensor_precision": "能源传感器状态保留的小数位数。留空以使用全局设置。",
           "energy_filter_outlier_enabled": "启用能源传感器异常值过滤",
           "energy_filter_outlier_max_step": "异常值过滤器允许的功率值最大步长（瓦）"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "启用计算的条件",
           "energy_integration_method": "能源积分方法",
+          "energy_sensor_precision": "能源传感器精度",
           "energy_sensor_unit_prefix": "能源传感器单位前缀",
           "energy_filter_outlier_enabled": "过滤能源异常值",
           "energy_filter_outlier_max_step": "异常值过滤器最大步长",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "仅当此模板的计算结果为 true 或 1 时，才会执行已配置的功率计算策略；否则功率传感器将显示 0",
+          "energy_sensor_precision": "能源传感器状态保留的小数位数。留空以使用全局设置。",
           "energy_filter_outlier_enabled": "启用能源传感器异常值过滤",
           "energy_filter_outlier_max_step": "异常值过滤器允许的功率值最大步长（瓦）",
           "ignore_unavailable_state": "如需在源实体不可用时仍让功率传感器保持可用，请启用此设置",
@@ -827,11 +831,13 @@
         "title": "能源选项",
         "data": {
           "energy_integration_method": "积分方法",
+          "energy_sensor_precision": "能源传感器精度",
           "energy_sensor_unit_prefix": "单位前缀",
           "energy_filter_outlier_enabled": "过滤异常值",
           "energy_filter_outlier_max_step": "异常值过滤器最大步长"
         },
         "data_description": {
+          "energy_sensor_precision": "能源传感器状态保留的小数位数。留空以使用全局设置。",
           "energy_filter_outlier_enabled": "启用能源传感器异常值过滤",
           "energy_filter_outlier_max_step": "异常值过滤器允许的功率值最大步长（瓦）"
         }

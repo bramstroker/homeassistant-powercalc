@@ -22,8 +22,6 @@ from custom_components.powercalc.const import (
     CONF_AUTOSTART,
     CONF_CALCULATION_ENABLED_CONDITION,
     CONF_CALIBRATE,
-    CONF_CREATE_ENERGY_SENSOR,
-    CONF_CREATE_STANDBY_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_CURRENT_ENTITY,
     CONF_FIXED,
@@ -385,18 +383,14 @@ class VirtualPowerFlow:
             return self.flow.persist_config_entry()
 
         schema = SCHEMA_POWER_ADVANCED
-        if self.flow.sensor_config.get(CONF_CREATE_ENERGY_SENSOR) or self.flow.sensor_config.get(
-            CONF_CREATE_STANDBY_ENERGY_SENSOR,
-        ):
+        if self.flow.has_energy_sensor():
             schema = schema.extend(SCHEMA_SENSOR_ENERGY_OPTIONS.schema)
 
         return await self.flow.handle_form_step(
             PowercalcFormStep(
                 step=Step.POWER_ADVANCED,
-                schema=fill_schema_defaults(
-                    schema,
-                    get_global_powercalc_config(self.flow),
-                ),
+                schema=schema,
+                form_data=self.flow.get_energy_form_data(),
             ),
         )
 

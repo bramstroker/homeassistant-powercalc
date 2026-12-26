@@ -75,11 +75,13 @@
         "title": "Opciones de energía",
         "data": {
           "energy_integration_method": "Método de integración",
+          "energy_sensor_precision": "Precisión del sensor de energía",
           "energy_sensor_unit_prefix": "Prefijo de unidad",
           "energy_filter_outlier_enabled": "Filtrar valores atípicos",
           "energy_filter_outlier_max_step": "Paso máximo del filtro de valores atípicos"
         },
         "data_description": {
+          "energy_sensor_precision": "Número de decimales en el estado del sensor de energía. Deja el campo en blanco para usar la configuración global.",
           "energy_filter_outlier_enabled": "Habilitar el filtrado de valores atípicos en el sensor de energía",
           "energy_filter_outlier_max_step": "Paso máximo esperado en valores de potencia (en vatios) para el filtro de valores atípicos"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Condición de cálculo habilitada",
           "energy_integration_method": "Método de integración de energía",
+          "energy_sensor_precision": "Precisión del sensor de energía",
           "energy_sensor_unit_prefix": "Prefijo de unidad de sensor de energía",
           "energy_filter_outlier_enabled": "Filtro de valores atípicos de energía",
           "energy_filter_outlier_max_step": "Paso máximo del filtro de valores atípicos",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "La estrategia de cálculo de energía configurada solo se ejecutará cuando esta plantilla se evalúe a verdadero o 1, de lo contrario el sensor de energía mostrará 0",
+          "energy_sensor_precision": "Número de decimales en el estado del sensor de energía. Deja el campo en blanco para usar la configuración global.",
           "energy_filter_outlier_enabled": "Habilitar el filtrado de valores atípicos en el sensor de energía",
           "energy_filter_outlier_max_step": "Paso máximo esperado en valores de potencia (en vatios) para el filtro de valores atípicos",
           "ignore_unavailable_state": "Cambiar esta opción cuando desea que el sensor de potencia permanezca disponible incluso si la entidad fuente no está disponible",
@@ -827,11 +831,13 @@
         "title": "Opciones de energía",
         "data": {
           "energy_integration_method": "Método de integración",
+          "energy_sensor_precision": "Precisión del sensor de energía",
           "energy_sensor_unit_prefix": "Prefijo de unidad",
           "energy_filter_outlier_enabled": "Filtrar valores atípicos",
           "energy_filter_outlier_max_step": "Paso máximo del filtro de valores atípicos"
         },
         "data_description": {
+          "energy_sensor_precision": "Número de decimales en el estado del sensor de energía. Deja el campo en blanco para usar la configuración global.",
           "energy_filter_outlier_enabled": "Habilitar el filtrado de valores atípicos en el sensor de energía",
           "energy_filter_outlier_max_step": "Máximo paso esperado en valores de potencia (en vatios) para el filtro de valores atípicos"
         }

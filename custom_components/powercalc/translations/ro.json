@@ -75,11 +75,13 @@
         "title": "Opțiuni energie",
         "data": {
           "energy_integration_method": "Metodă de integrare",
+          "energy_sensor_precision": "Precizia senzorului de energie",
           "energy_sensor_unit_prefix": "Prefix unitate",
           "energy_filter_outlier_enabled": "Filtrare valori aberante",
           "energy_filter_outlier_max_step": "Pasul maxim al filtrului de valori aberante"
         },
         "data_description": {
+          "energy_sensor_precision": "Numărul de zecimale din starea senzorului de energie. Lăsați câmpul gol pentru a utiliza setarea globală.",
           "energy_filter_outlier_enabled": "Activați filtrarea valorilor aberante în senzorul de energie",
           "energy_filter_outlier_max_step": "Pasul maxim așteptat în valorile de putere (în wați) pentru filtrul de valori aberante"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Condiție de calcul activat",
           "energy_integration_method": "Metoda de integrare energetică",
+          "energy_sensor_precision": "Precizia senzorului de energie",
           "energy_sensor_unit_prefix": "Prefixul unității senzorului de energie",
           "energy_filter_outlier_enabled": "Valori aberante ale filtrului de energie",
           "energy_filter_outlier_max_step": "Pasul maxim al filtrului outlier",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Strategia configurată de calcul al puterii va fi executată numai atunci când acest șablon este evaluat la adevărat sau la 1, altfel senzorul de putere va afișa 0",
+          "energy_sensor_precision": "Numărul de zecimale din starea senzorului de energie. Lăsați câmpul gol pentru a utiliza setarea globală.",
           "energy_filter_outlier_enabled": "Activați filtrarea valorilor aberante în senzorul de energie",
           "energy_filter_outlier_max_step": "Pasul maxim așteptat în valorile puterii (în wați) pentru filtrul de valori aberante",
           "ignore_unavailable_state": "Comutați această setare atunci când doriți ca senzorul de putere să rămână disponibil chiar dacă entitatea sursă nu este disponibilă",
@@ -827,11 +831,13 @@
         "title": "Opțiuni energetice",
         "data": {
           "energy_integration_method": "Metoda de integrare",
+          "energy_sensor_precision": "Precizia senzorului de energie",
           "energy_sensor_unit_prefix": "Prefixul unității",
           "energy_filter_outlier_enabled": "Filtrați valorile aberante",
           "energy_filter_outlier_max_step": "Pasul maxim al filtrului outlier"
         },
         "data_description": {
+          "energy_sensor_precision": "Numărul de zecimale din starea senzorului de energie. Lăsați câmpul gol pentru a utiliza setarea globală.",
           "energy_filter_outlier_enabled": "Activați filtrarea valorilor aberante în senzorul de energie",
           "energy_filter_outlier_max_step": "Pasul maxim așteptat în valorile puterii (în wați) pentru filtrul de valori aberante"
         }

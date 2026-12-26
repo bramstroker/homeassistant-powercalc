@@ -75,11 +75,13 @@
         "title": "Energiabeállítások",
         "data": {
           "energy_integration_method": "Integrációs módszer",
+          "energy_sensor_precision": "Energiaérzékelő pontosság",
           "energy_sensor_unit_prefix": "Mértékegység-előtag",
           "energy_filter_outlier_enabled": "Kiugró értékek szűrése",
           "energy_filter_outlier_max_step": "A kiugróérték-szűrő maximális lépése"
         },
         "data_description": {
+          "energy_sensor_precision": "Az energiaérzékelő állapotának tizedesjegyei. A globális beállítás használatához hagyja üresen a mezőt.",
           "energy_filter_outlier_enabled": "A kiugró értékek szűrésének engedélyezése az energiaérzékelőben",
           "energy_filter_outlier_max_step": "A kiugróérték-szűrő által várt maximális teljesítménylépés wattban"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Számítást engedélyező feltétel",
           "energy_integration_method": "Energiaintegrációs módszer",
+          "energy_sensor_precision": "Energiaérzékelő pontosság",
           "energy_sensor_unit_prefix": "Energiaérzékelő egység előtag",
           "energy_filter_outlier_enabled": "Energiaérzékelő kiugró értékeinek szűrése",
           "energy_filter_outlier_max_step": "Kiugróérték-szűrő maximális lépése",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "A konfigurált teljesítményszámítási stratégia csak akkor kerül végrehajtásra, ha ez a sablon igaz vagy 1-re van kiértékelve, ellenkező esetben a teljesítményérzékelő 0-t jelenít meg.",
+          "energy_sensor_precision": "Az energiaérzékelő állapotának tizedesjegyei. A globális beállítás használatához hagyja üresen a mezőt.",
           "energy_filter_outlier_enabled": "Engedélyezze a kiugró értékek szűrését az energiaérzékelőben",
           "energy_filter_outlier_max_step": "Maximális várható lépés teljesítményértékekben (wattban) a kiugró szűrőhöz",
           "ignore_unavailable_state": "Kapcsolja be, ha a teljesítményérzékelőnek akkor is elérhetőnek kell maradnia, amikor a forrásentitás nem érhető el",
@@ -827,11 +831,13 @@
         "title": "Energiabeállítások",
         "data": {
           "energy_integration_method": "Integrációs módszer",
+          "energy_sensor_precision": "Energiaérzékelő pontosság",
           "energy_sensor_unit_prefix": "Mértékegység előtag",
           "energy_filter_outlier_enabled": "Kiugró értékek szűrése",
           "energy_filter_outlier_max_step": "Kiugróérték-szűrő maximális lépése"
         },
         "data_description": {
+          "energy_sensor_precision": "Az energiaérzékelő állapotának tizedesjegyei. A globális beállítás használatához hagyja üresen a mezőt.",
           "energy_filter_outlier_enabled": "Engedélyezze a kiugró értékek szűrését az energiaérzékelőben",
           "energy_filter_outlier_max_step": "Maximális várható lépés teljesítményértékekben (wattban) a kiugró szűrőhöz"
         }
