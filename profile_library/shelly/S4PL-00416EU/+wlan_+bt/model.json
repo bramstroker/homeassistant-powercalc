@@ -1,5 +1,5 @@
 {
-  "name": "+WLAN +BT",
+  "name": "WLAN + BT",
   "standby_power": 0.673,
   "multi_switch_config": {
     "power": 0.482

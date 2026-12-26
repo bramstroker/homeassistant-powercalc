@@ -1,5 +1,5 @@
 {
-  "name": "+WLAN +BT +LED",
+  "name": "WLAN + BT + LED",
   "legacy_ids": [
     "+wlan_+led_+bt"
   ],
