@@ -15,7 +15,7 @@
   "device_type": "light",
   "mains_voltage": 230,
   "measure_description": "Measured with Powercalc Measure",
-  "measure_device": "Power Strip 4 Gen4",
+  "measure_device": "Shelly Power Strip 4 Gen4",
   "measure_method": "script",
   "measure_settings": {
     "DUMMY_LOAD": false,

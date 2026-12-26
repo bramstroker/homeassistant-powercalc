@@ -14,7 +14,7 @@
     "tuya"
   ],
   "calculation_strategy": "fixed",
-  "measure_device": "Homewizard Energy socket",
+  "measure_device": "HomeWizard Energy Socket",
   "standby_power": 0.1,
   "fixed_config": {
     "states_power": {

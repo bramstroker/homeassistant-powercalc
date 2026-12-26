@@ -21,7 +21,7 @@
     "Smart Plug 16A"
   ],
   "measure_description": "Manually measured. Transcribed from https://github.com/bramstroker/homeassistant-powercalc/discussions/207",
-  "measure_device": "Fibaro FGWP102",
+  "measure_device": "Fibaro FGWP-102",
   "measure_method": "manual",
   "mains_voltage": 230,
   "name": "Smart Plug 16A",

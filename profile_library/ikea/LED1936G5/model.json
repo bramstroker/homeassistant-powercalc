@@ -11,7 +11,7 @@
       "zigbee"
     ]
   },
-  "linked_profile": "ikea/LED1937T5_E27",
+  "linked_profile": "ikea/LED1937T5",
   "measure_description": "Measured with utils/measure script",
   "measure_device": "Shelly Plus 1PM",
   "measure_method": "script",

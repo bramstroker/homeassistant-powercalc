@@ -32,8 +32,8 @@
     ]
   },
   "measure_description": "Measured with utils/measure script",
-  "measure_device": "Nous A8T",
-  "measure_device_firmware": "EspHome",
+  "measure_device": "NOUS A8T",
+  "measure_device_firmware": "ESPHome",
   "measure_method": "script",
   "mains_voltage": 230,
   "measure_settings": {

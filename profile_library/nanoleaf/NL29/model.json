@@ -33,8 +33,8 @@
     }
   },
   "mains_voltage": 230,
-  "measure_description": "Measured with Powercalc Measure on two setups using the same controller and one power supply (DSL-24WF-42): the control square alone (1 panel) and 17 panels including the control square. The lookup tables hold the power of one additional panel, (P17 - P1) / 16 at each point; the 1-panel colour temperature grid was interpolated by 1 mired to match the 17-panel grid. Four HS readings at brightness 225 in the 17-panel run were interpolated. The fixed controller draw while on (standby_power_on 1.1 W) is the median of P1 - per-panel power (1.12 W). Standby: 1.6 W with 1 panel and 4.7 W for the whole 17-panel setup, about 0.19 W per additional panel.",
-  "measure_device": "IKEA INSPELNING (Zigbee) for the 1-panel runs and the 17-panel color_temp run, IKEA GRILLPLATS (Matter) for the 17-panel hs run",
+  "measure_description": "Measured with Powercalc Measure on two setups using the same controller and one power supply (DSL-24WF-42): the control square alone (1 panel) and 17 panels including the control square. The lookup tables hold the power of one additional panel, (P17 - P1) / 16 at each point; the 1-panel colour temperature grid was interpolated by 1 mired to match the 17-panel grid. Four HS readings at brightness 225 in the 17-panel run were interpolated. The fixed controller draw while on (standby_power_on 1.1 W) is the median of P1 - per-panel power (1.12 W). Standby: 1.6 W with 1 panel and 4.7 W for the whole 17-panel setup, about 0.19 W per additional panel. The IKEA INSPELNING (Zigbee) measured the single-panel runs and the 17-panel color_temp run. The IKEA GRILLPLATS (Matter) measured the 17-panel hs run.",
+  "measure_device": "IKEA INSPELNING smart plug / IKEA GRILLPLATS smart plug",
   "measure_method": "script",
   "measure_settings": {
     "DUMMY_LOAD": false,

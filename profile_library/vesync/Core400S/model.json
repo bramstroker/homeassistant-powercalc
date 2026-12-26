@@ -1,7 +1,8 @@
 {
   "calculation_strategy": "fixed",
   "created_at": "2026-08-09T00:00:00Z",
-  "device_type": "fan",
+  "device_type": "air_purifier",
+  "min_version": "v1.25.3",
   "device_specs": {
     "form_factor": "air_purifier",
     "rated_power": 38,
