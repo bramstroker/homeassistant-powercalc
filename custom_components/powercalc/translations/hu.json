@@ -723,6 +723,10 @@
       "title": "A YAML konfiguráció megváltozott",
       "description": "A {type} YAML konfigurációját frissíteni kell az új szerkezetre. További információkért kattintson a További információ gombra."
     },
+    "missing_entity": {
+      "title": "Hiányzó entitás ({entity_id}) a(z) {name} beállításaiban",
+      "description": "Ellenőrizze a(z) `{locations}` mezőt a Powercalc beállításaiban. Állítsa vissza a(z) `{entity_id}` entitást, vagy frissítse a hivatkozást."
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

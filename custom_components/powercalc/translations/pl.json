@@ -723,6 +723,10 @@
       "title": "Konfiguracja YAML wykrywania została zmieniona",
       "description": "Twoja konfiguracja YAML dla {type} musi zostać zaktualizowana do nowej struktury. Aby uzyskać więcej informacji, kliknij 'Dowiedz się więcej'."
     },
+    "missing_entity": {
+      "title": "Brak encji {entity_id} w {name}",
+      "description": "Sprawdź `{locations}` w konfiguracji Powercalc. Przywróć encję `{entity_id}` lub zaktualizuj odwołanie."
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

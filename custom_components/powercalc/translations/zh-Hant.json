@@ -723,6 +723,10 @@
       "title": "YAML 設定已變更",
       "description": "您 {type} 的 YAML 設定需要更新為新結構。點擊「了解更多」以取得進一步資訊。"
     },
+    "missing_entity": {
+      "title": "實體 {entity_id} 在 {name} 中遺失",
+      "description": "請檢查 Powercalc 設定中的 `{locations}`。請還原 `{entity_id}` 或更新參照。"
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

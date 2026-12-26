@@ -723,6 +723,10 @@
       "title": "YAML konfiguracija je promenjena",
       "description": "Vašu YAML konfiguraciju za {type} je potrebno ažurirati na novu strukturu. Kliknite na 'Saznaj više' za dodatne informacije."
     },
+    "missing_entity": {
+      "title": "Nedostaje entitet {entity_id} u konfiguraciji {name}",
+      "description": "Proverite `{locations}` u konfiguraciji za Powercalc. Vratite entitet `{entity_id}` ili ažurirajte referencu."
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {
