@@ -4,6 +4,7 @@ import argparse
 from dataclasses import dataclass
 import json
 from pathlib import Path
+import re
 from typing import cast
 
 from jsonschema import Draft202012Validator
@@ -26,6 +27,99 @@ class ProfileJson:
 MODEL_JSON = ProfileJson(file_name="model.json", path_length=4)
 MANUFACTURER_JSON = ProfileJson(file_name="manufacturer.json", path_length=3)
 PROFILE_JSON_KINDS = (MODEL_JSON, MANUFACTURER_JSON)
+
+# Signed feature tokens a sub profile directory may carry, in the order the docs require:
+# network interfaces first, then ECO, AP (repeater), Bluetooth and LED, display last.
+SUB_PROFILE_FEATURE_ORDER = {
+    "addon": 0,
+    "wlan": 1,
+    "lan": 2,
+    "eth": 3,
+    "wifi_ap": 4,
+    "wifi_clnt": 5,
+    "eco": 6,
+    "ap": 7,
+    "bt": 8,
+    "led": 9,
+    "display": 10,
+}
+SUB_PROFILE_DIRECTORY_DOC = "docs/source/library/sub-profiles.md"
+
+
+def _feature_tokens(directory_name: str) -> list[str]:
+    """Split a signed sub profile directory name into feature tokens."""
+    tokens: list[str] = []
+    for chunk in directory_name.split("_+"):
+        body = chunk.removeprefix("+")
+        if "_display_" in body:
+            base, _, value = body.partition("_display_")
+            tokens.extend((base, "display" if value.isdigit() else f"display_{value}"))
+        elif body.endswith("_-led"):
+            tokens.extend((body[: -len("_-led")], "led"))
+        else:
+            tokens.append(body)
+    return tokens
+
+
+def sub_profile_name_errors(directory_name: str, has_signed_sibling: bool = False) -> list[str]:
+    """Return the naming scheme violations of a sub profile directory name.
+
+    Unsigned names are only reported when they clearly describe a feature combination, so semantic
+    names such as `nightlight`, `top` or Sagemcom's `eco` mode are left alone.
+    """
+    if not directory_name.startswith("+"):
+        words = [word for word in re.split(r"[^A-Za-z0-9]+", directory_name) if word]
+        feature_words = [word for word in words if word in SUB_PROFILE_FEATURE_ORDER]
+        if len(feature_words) >= 2 or (feature_words and has_signed_sibling):
+            return ["the name must start with a signed feature token such as `+wlan`"]
+        return []
+
+    if " " in directory_name:
+        return ["the directory name contains a space"]
+
+    tokens = _feature_tokens(directory_name)
+    unknown = sorted({feature for feature in tokens if feature not in SUB_PROFILE_FEATURE_ORDER})
+    if unknown:
+        return [f"unknown feature token(s): {', '.join(unknown)}"]
+
+    display_positions = [index for index, feature in enumerate(tokens) if feature == "display"]
+    if display_positions and display_positions != [len(tokens) - 1]:
+        return ["the display suffix must be the last token"]
+
+    ranks = [SUB_PROFILE_FEATURE_ORDER[feature] for feature in tokens if feature != "display"]
+    if ranks != sorted(ranks):
+        ordered = ", ".join(name for name, _ in sorted(SUB_PROFILE_FEATURE_ORDER.items(), key=lambda item: item[1]))
+        return [f"the feature tokens are not in the documented order ({ordered})"]
+
+    return []
+
+
+def _model_directories(changed_files: list[Path]) -> set[Path]:
+    """Return the model directories whose sub profiles a PR touched."""
+    directories: set[Path] = set()
+    for path in changed_files:
+        parts = path.parts
+        if len(parts) not in (4, 5) or parts[0] != PROFILE_DIRECTORY or parts[-1] != "model.json":
+            continue
+        directories.add(path.parent if len(parts) == 4 else path.parent.parent)
+    return directories
+
+
+def _sub_profile_name_errors(changed_files: list[Path]) -> dict[Path, list[str]]:
+    """Check the sub profile directory names of every model a PR touched."""
+    errors: dict[Path, list[str]] = {}
+    for model_directory in sorted(_model_directories(changed_files)):
+        if not model_directory.is_dir():
+            continue
+        sub_profiles = sorted(path for path in model_directory.iterdir() if path.is_dir())
+        has_signed_sibling = any(path.name.startswith("+") for path in sub_profiles)
+        for sub_profile in sub_profiles:
+            if sub_profile.name in {"other", "default"}:
+                continue
+            messages = sub_profile_name_errors(sub_profile.name, has_signed_sibling)
+            if messages:
+                errors[sub_profile] = messages
+    return errors
 
 
 def _format_path(error: ValidationError) -> str:
@@ -81,14 +175,28 @@ def _validated_file_names() -> str:
     return " and ".join(f"`{profile_json.file_name}`" for profile_json in PROFILE_JSON_KINDS)
 
 
-def _build_report(errors_by_file: dict[Path, list[ValidationError]]) -> str:
-    if not errors_by_file:
+def _build_report(
+    errors_by_file: dict[Path, list[ValidationError]],
+    name_errors: dict[Path, list[str]] | None = None,
+) -> str:
+    name_errors = name_errors or {}
+    if not errors_by_file and not name_errors:
         return f"{COMMENT_MARKER}\n\nAll changed {_validated_file_names()} files are valid."
 
-    sections = [COMMENT_MARKER, f"JSON Schema validation failed for changed {_validated_file_names()} files."]
-    for path, errors in errors_by_file.items():
-        sections.append(f"## `{path}`")
-        sections.extend(_format_error(error) for error in errors)
+    sections = [COMMENT_MARKER]
+    if errors_by_file:
+        sections.append(f"JSON Schema validation failed for changed {_validated_file_names()} files.")
+        for path, errors in errors_by_file.items():
+            sections.append(f"## `{path}`")
+            sections.extend(_format_error(error) for error in errors)
+
+    if name_errors:
+        sections.append(
+            f"Sub profile directory names do not follow the naming scheme in `{SUB_PROFILE_DIRECTORY_DOC}`.",
+        )
+        for path, messages in name_errors.items():
+            sections.append(f"## `{path}`")
+            sections.extend(f"- {message}" for message in messages)
 
     return "\n\n".join(sections)
 
@@ -102,15 +210,21 @@ def main() -> int:
     parser.add_argument("--status", type=Path, required=True)
     args = parser.parse_args()
 
+    changed_files = _load_changed_files(args.changed_files)
     errors_by_file = _validate_files(
-        _load_changed_files(args.changed_files),
+        changed_files,
         {MODEL_JSON: args.model_schema, MANUFACTURER_JSON: args.manufacturer_schema},
     )
+    name_errors = _sub_profile_name_errors(changed_files)
 
-    args.report.write_text(_build_report(errors_by_file), encoding="utf-8")
-    args.status.write_text("failure" if errors_by_file else "success", encoding="utf-8")
+    # Paths come from the workflow definition, not from user input.
+    args.report.write_text(_build_report(errors_by_file, name_errors), encoding="utf-8")  # NOSONAR
+    args.status.write_text(
+        "failure" if errors_by_file or name_errors else "success",
+        encoding="utf-8",
+    )  # NOSONAR
 
-    return 1 if errors_by_file else 0
+    return 1 if errors_by_file or name_errors else 0
 
 
 if __name__ == "__main__":  # pragma: no cover
