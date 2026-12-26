@@ -471,15 +471,9 @@ class PowerProfile:
 
     async def find_sub_profile(self, sub_profile: str) -> str | None:
         """Return the sub profile directory for a name, following `legacy_ids` of renamed sub profiles."""
-        sub_profiles = await self.get_sub_profiles()
-        for sub_dir, _ in sub_profiles:
-            if sub_dir == sub_profile:
+        for sub_dir, json_data in await self.get_sub_profiles():
+            if sub_dir == sub_profile or sub_profile in json_data.get("legacy_ids", []):
                 return sub_dir
-
-        for sub_dir, json_data in sub_profiles:
-            if sub_profile in json_data.get("legacy_ids", []):
-                return sub_dir
-
         return None
 
     async def select_sub_profile(self, sub_profile: str) -> None:

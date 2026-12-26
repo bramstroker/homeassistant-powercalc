@@ -134,3 +134,43 @@ async def test_sub_profile_error_without_stored_sub_profile_is_not_hidden(
         entity_id for entity_id in hass.states.async_entity_ids("sensor") if entity_id.startswith("sensor.test")
     ]
     assert "Sub profile not found" in caplog.text
+
+
+async def test_unknown_sub_profile_with_default_still_offers_repair(
+    hass: HomeAssistant,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """A profile with a `sub_profile_select.default` falls back to that default, but the stored choice is still gone."""
+    await set_states(hass, [("switch.test", STATE_OFF)])
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_ENTITY_ID: "switch.test",
+            CONF_MANUFACTURER: "test",
+            CONF_MODEL: "sub_profile_default/removed",
+        },
+    )
+
+    # The default sub profile `a` keeps the sensor working until the user chooses
+    assert_entity_state(hass, "sensor.test_power", "0.50")
+    assert issue_registry.async_get_issue(DOMAIN, f"sub_profile_{entry.entry_id}")
+
+
+async def test_known_sub_profile_with_default_needs_no_repair(
+    hass: HomeAssistant,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    await set_states(hass, [("switch.test", STATE_OFF)])
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_ENTITY_ID: "switch.test",
+            CONF_MANUFACTURER: "test",
+            CONF_MODEL: "sub_profile_default/b",
+        },
+    )
+
+    assert_entity_state(hass, "sensor.test_power", "0.80")
+    assert not issue_registry.async_get_issue(DOMAIN, f"sub_profile_{entry.entry_id}")

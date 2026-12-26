@@ -236,8 +236,10 @@ async def _needs_sub_profile_repair(
     strategy: CalculationStrategy,
 ) -> bool:
     """Check whether a config entry still needs a sub profile choice."""
-    # A stored sub profile only counts when the library still has it, see _get_power_profile.
-    if "/" in sensor_config.get(CONF_MODEL, "") and power_profile.sub_profile:
+    # A stored sub profile only counts when the library still has it. When it does not, _get_power_profile
+    # falls back to the main profile, which may select `sub_profile_select.default`, so check the stored name.
+    model = str(sensor_config.get(CONF_MODEL, ""))
+    if "/" in model and await power_profile.find_sub_profile(model.split("/", 1)[1]):
         return False
 
     if strategy == CalculationStrategy.LINEAR and CONF_LINEAR in sensor_config and power_profile.allows_manual_power:
