@@ -1,19 +1,19 @@
 ---
-name: powercalc-pr-triage
-description: Triage the Powercalc maintainer inbox. Find open GitHub PRs, issues and discussions that need a first response or follow-up after comments or commits. Use for prioritization and local acknowledgments. Leave code and profile reviews to a separate request.
+name: powercalc-triage
+description: Triage the PowerCalc maintainer inbox. Find open GitHub PRs, issues and discussions that need a first response or follow-up after comments or commits. Use for prioritization and local acknowledgments. Leave code and profile reviews to a separate request.
 ---
 
-# Triage the Powercalc inbox
+# PowerCalc maintainer triage
 
 ## Start with the queue
 
 Run the repository helper from the checkout that holds the user's local triage state.
 Use Python 3.11+ and authenticated `gh`. In a fresh checkout, first check
-[local state and the discussion cutoff](references/state.md). Powercalc discussions opened before
+[local state and the discussion cutoff](references/state.md). PowerCalc discussions opened before
 1 September 2026 at midnight in Amsterdam stay excluded, even after recent replies.
 
 ```sh
-uv run --no-project python .agents/skills/powercalc-pr-triage/scripts/check_replies.py --queue
+uv run --no-project python .agents/skills/powercalc-triage/scripts/check_replies.py --queue
 ```
 
 By default, scan all open items in `bramstroker/homeassistant-powercalc` within the saved cutoff.
@@ -51,7 +51,7 @@ read the relevant thread or fetch the detailed report for those numbers. Keep th
 file, select one kind and omit `--queue`.
 
 ```sh
-uv run --no-project python .agents/skills/powercalc-pr-triage/scripts/check_replies.py --kind pr --number 1234 1235
+uv run --no-project python .agents/skills/powercalc-triage/scripts/check_replies.py --kind pr --number 1234 1235
 ```
 
 The opening counts as the user's first response on their own items. Later textual responses set the cutoff
