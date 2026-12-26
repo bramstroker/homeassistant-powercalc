@@ -43,6 +43,7 @@ LIBRARY_URL_PREFIX = "https://raw.githubusercontent.com/bramstroker/homeassistan
 LIBRARY_RESOURCE_URL = f"{LIBRARY_URL_PREFIX}/test/model/model.json"
 LIBRARY_CSV_RESOURCE_URL = f"{LIBRARY_URL_PREFIX}/test/model/data.csv.gz"
 LIBRARY_RAW_CSV_RESOURCE_URL = f"{LIBRARY_URL_PREFIX}/test/model/data.csv"
+WINDOWS_ERROR_PRIVILEGE_NOT_HELD = 1314
 
 
 @pytest.fixture
@@ -367,7 +368,11 @@ async def test_download_rejects_invalid_storage_path(
 ) -> None:
     _mock_resource_manifest(mock_aioresponse, [{"path": "model.json", "url": LIBRARY_RESOURCE_URL}])
 
-    with pytest.raises(ProfileDownloadError, match="invalid path"):
+    # Windows only rejects a null byte when the path is used, so force the resolution error.
+    with (
+        patch.object(Path, "resolve", side_effect=ValueError("embedded null byte")),
+        pytest.raises(ProfileDownloadError, match="invalid path"),
+    ):
         await remote_loader.download_profile("test", "model", "invalid\0path", "test_download")
 
 
@@ -389,6 +394,16 @@ def test_get_storage_path_rejects_unsafe_library_identifiers(
         remote_loader.get_storage_path(manufacturer, model)
 
 
+def _create_directory_symlink(link: Path, target: Path) -> None:
+    """Create a directory symlink, skipping the test when Windows does not permit it."""
+    try:
+        link.symlink_to(target, target_is_directory=True)
+    except OSError as err:
+        if getattr(err, "winerror", None) != WINDOWS_ERROR_PRIVILEGE_NOT_HELD:
+            raise
+        pytest.skip("Creating symlinks on Windows requires Developer Mode or administrator rights")
+
+
 def test_get_storage_path_rejects_symlink_escape(
     remote_loader: RemoteLoader,
     tmp_path: Path,
@@ -397,7 +412,7 @@ def test_get_storage_path_rejects_symlink_escape(
     outside_path = tmp_path / "outside"
     storage_root.mkdir()
     outside_path.mkdir()
-    (storage_root / "linked").symlink_to(outside_path, target_is_directory=True)
+    _create_directory_symlink(storage_root / "linked", outside_path)
 
     with (
         patch.object(remote_loader.hass.config, "path", return_value=str(storage_root)),
@@ -467,7 +482,7 @@ async def test_download_rejects_resource_path_through_symlink(
     outside_path = tmp_path / "outside"
     storage_path.mkdir()
     outside_path.mkdir()
-    (storage_path / "linked").symlink_to(outside_path, target_is_directory=True)
+    _create_directory_symlink(storage_path / "linked", outside_path)
     _mock_resource_manifest(mock_aioresponse, [{"path": "linked/model.json", "url": LIBRARY_RESOURCE_URL}])
 
     with pytest.raises(ProfileDownloadError, match="path"):
