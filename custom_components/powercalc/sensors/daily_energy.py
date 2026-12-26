@@ -225,6 +225,9 @@ class DailyEnergySensor(EnergySensor, RestoreEntity, SensorEntity):
                 self._state = restored
             self._last_updated = state.last_changed.timestamp()
             self._state += self.calculate_delta()
+            # The time since the restored state is now counted; don't count it again
+            assert self._last_delta_calculate is not None
+            self._last_updated = self._last_delta_calculate
             self.async_schedule_update_ha_state()
         else:
             self._state = Decimal(0)

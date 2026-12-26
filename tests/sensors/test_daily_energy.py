@@ -503,6 +503,31 @@ async def test_restore_state(hass: HomeAssistant, restored_state: str, expected_
     assert_entity_state(hass, "sensor.my_daily_energy", expected_state)
 
 
+async def test_restore_state_period_not_counted_twice(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """The time since the restored state must not be counted again at the next update."""
+    restored = State("sensor.router_energy", "1")
+    freezer.tick(timedelta(minutes=90))
+    mock_restore_cache(hass, [restored])
+    await set_states(hass, [("input_number.test", 0)])
+    await run_powercalc_setup(
+        hass,
+        {
+            CONF_NAME: "Router",
+            CONF_DAILY_FIXED_ENERGY: {
+                CONF_VALUE: "{{states('input_number.test')}}",
+                CONF_UNIT_OF_MEASUREMENT: UnitOfPower.WATT,
+            },
+        },
+    )
+    assert_entity_state(hass, "sensor.router_energy", "1.0000")
+
+    # 48 W for one 30 minute interval is 0.024 kWh
+    await set_states(hass, [("input_number.test", 48)])
+    freezer.tick(timedelta(seconds=DEFAULT_DAILY_UPDATE_FREQUENCY))
+    await async_advance_time(hass, 0)
+    assert_entity_state(hass, "sensor.router_energy", "1.0240")
+
+
 async def test_small_update_frequency_updates_correctly(hass: HomeAssistant) -> None:
     await run_powercalc_setup(
         hass,
