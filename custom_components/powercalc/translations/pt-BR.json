@@ -75,11 +75,13 @@
         "title": "Opções de energia",
         "data": {
           "energy_integration_method": "Método de integração",
+          "energy_sensor_precision": "Precisão do sensor de energia",
           "energy_sensor_unit_prefix": "Prefixo de unidade",
           "energy_filter_outlier_enabled": "Filtrar valores discrepantes",
           "energy_filter_outlier_max_step": "Passo máximo do filtro de valores discrepantes"
         },
         "data_description": {
+          "energy_sensor_precision": "Número de casas decimais no estado do sensor de energia. Deixe em branco para usar a configuração global.",
           "energy_filter_outlier_enabled": "Ativar filtragem de valores discrepantes no sensor de energia",
           "energy_filter_outlier_max_step": "Passo máximo esperado nos valores de potência (em watts) para o filtro de valores discrepantes"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Condição habilitada de cálculo",
           "energy_integration_method": "Método de integração de energia",
+          "energy_sensor_precision": "Precisão do sensor de energia",
           "energy_sensor_unit_prefix": "Prefixo de unidade do sensor de energia",
           "energy_filter_outlier_enabled": "Filtro de valores atípicos",
           "energy_filter_outlier_max_step": "Passo máximo do filtro de valores atípicos",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "A estratégia de cálculo de energia configurada só será executada quando este modelo for avaliado como verdadeiro ou 1, caso contrário, o sensor de energia exibirá 0",
+          "energy_sensor_precision": "Número de casas decimais no estado do sensor de energia. Deixe em branco para usar a configuração global.",
           "energy_filter_outlier_enabled": "Ativar filtragem de valores atípicos no sensor de energia",
           "energy_filter_outlier_max_step": "Variação máxima esperada nos valores de potência (em watts) para o filtro de valores discrepantes",
           "ignore_unavailable_state": "Alternar essa configuração quando quiser que o sensor de energia permaneça disponível, mesmo que a entidade de origem esteja indisponível",
@@ -827,11 +831,13 @@
         "title": "Opções de energia",
         "data": {
           "energy_integration_method": "Método de integração",
+          "energy_sensor_precision": "Precisão do sensor de energia",
           "energy_sensor_unit_prefix": "Prefixo de unidade",
           "energy_filter_outlier_enabled": "Filtrar valores atípicos",
           "energy_filter_outlier_max_step": "Passo máximo do filtro de valores atípicos"
         },
         "data_description": {
+          "energy_sensor_precision": "Número de casas decimais no estado do sensor de energia. Deixe em branco para usar a configuração global.",
           "energy_filter_outlier_enabled": "Ativar filtragem de valores atípicos no sensor de energia",
           "energy_filter_outlier_max_step": "Passo máximo esperado nos valores de potência (em watts) para o filtro de valores atípicos"
         }

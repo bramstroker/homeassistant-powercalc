@@ -9,8 +9,8 @@
       "zigbee"
     ]
   },
-  "measure_description": "Manually measured",
-  "measure_device": "Voltcraft VC270 with Voltcraft VC-510 and 20 windings",
+  "measure_description": "Manually measured with 20 windings through the VOLTCRAFT VC-510 clamp.",
+  "measure_device": "VOLTCRAFT VC270 / VOLTCRAFT VC-510",
   "measure_method": "manual",
   "mains_voltage": 230,
   "name": "Silvercrest smart plug with power monitoring (EU, FR)",

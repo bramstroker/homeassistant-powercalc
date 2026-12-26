@@ -16,6 +16,7 @@ from homeassistant.helpers.area_registry import AreaRegistry
 from homeassistant.helpers.floor_registry import FloorRegistry
 from homeassistant.helpers.selector import SelectSelector
 from homeassistant.helpers.translation import async_get_translations
+import pytest
 import voluptuous as vol
 
 from custom_components.powercalc import SensorType
@@ -472,9 +473,16 @@ async def test_real_power_entry_selectable_as_group_member(
     )
 
 
-async def test_group_error_mandatory(hass: HomeAssistant) -> None:
+@pytest.mark.parametrize(
+    "members",
+    [
+        pytest.param({}, id="missing-members"),
+        pytest.param({CONF_GROUP_POWER_ENTITIES: []}, id="empty-selection"),
+    ],
+)
+async def test_group_error_mandatory(hass: HomeAssistant, members: dict[str, list[str]]) -> None:
     result = await select_menu_item(hass, Step.MENU_GROUP, Step.GROUP_CUSTOM)
-    result = await submit_form_step(hass, result, {CONF_NAME: "My group sensor"})
+    result = await submit_form_step(hass, result, {CONF_NAME: "My group sensor", **members})
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["errors"]
     assert result["errors"]["base"] == "group_mandatory"

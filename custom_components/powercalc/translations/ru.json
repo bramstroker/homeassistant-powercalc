@@ -75,11 +75,13 @@
         "title": "Параметры энергии",
         "data": {
           "energy_integration_method": "Метод интеграции",
+          "energy_sensor_precision": "Точность сенсора энергии",
           "energy_sensor_unit_prefix": "Префикс единицы",
           "energy_filter_outlier_enabled": "Фильтровать выбросы",
           "energy_filter_outlier_max_step": "Максимальный шаг фильтра выбросов"
         },
         "data_description": {
+          "energy_sensor_precision": "Количество знаков после запятой в состоянии сенсора энергии. Оставьте поле пустым, чтобы использовать глобальную настройку.",
           "energy_filter_outlier_enabled": "Включить фильтрацию выбросов в сенсоре энергии",
           "energy_filter_outlier_max_step": "Максимально ожидаемый шаг значений мощности (в ваттах) для фильтра выбросов"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Условие расчёта",
           "energy_integration_method": "Метод интеграции энергии",
+          "energy_sensor_precision": "Точность сенсора энергии",
           "energy_sensor_unit_prefix": "Префикс единицы сенсора энергии",
           "energy_filter_outlier_enabled": "Фильтровать выбросы энергии",
           "energy_filter_outlier_max_step": "Максимальный шаг фильтра выбросов",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Настроенная стратегия расчёта будет выполняться только когда этот шаблон возвращает true или 1, иначе сенсор мощности покажет 0",
+          "energy_sensor_precision": "Количество знаков после запятой в состоянии сенсора энергии. Оставьте поле пустым, чтобы использовать глобальную настройку.",
           "energy_filter_outlier_enabled": "Включить фильтрацию выбросов в сенсоре энергии",
           "energy_filter_outlier_max_step": "Максимально ожидаемый шаг значений мощности (в ваттах) для фильтра выбросов",
           "ignore_unavailable_state": "Включите, чтобы сенсор мощности оставался доступным даже при недоступности исходного объекта",
@@ -827,11 +831,13 @@
         "title": "Параметры энергии",
         "data": {
           "energy_integration_method": "Метод интеграции",
+          "energy_sensor_precision": "Точность сенсора энергии",
           "energy_sensor_unit_prefix": "Префикс единицы",
           "energy_filter_outlier_enabled": "Фильтровать выбросы",
           "energy_filter_outlier_max_step": "Максимальный шаг фильтра выбросов"
         },
         "data_description": {
+          "energy_sensor_precision": "Количество знаков после запятой в состоянии сенсора энергии. Оставьте поле пустым, чтобы использовать глобальную настройку.",
           "energy_filter_outlier_enabled": "Включить фильтрацию выбросов в сенсоре энергии",
           "energy_filter_outlier_max_step": "Максимально ожидаемый шаг значений мощности (в ваттах) для фильтра выбросов"
         }

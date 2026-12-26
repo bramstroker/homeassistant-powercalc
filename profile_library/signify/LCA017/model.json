@@ -28,9 +28,9 @@
     "046677592561"
   ],
   "mains_voltage": 120,
-  "measure_description": "Measured with Powercalc Measure. Used a sonoff s31 flashed with esphome set to 1 sec updates. Had to use a resistive load to get it to work.",
-  "measure_device": "Sonoff S31",
-  "measure_device_firmware": "ESPHOME",
+  "measure_description": "Measured with Powercalc Measure. Used a SONOFF S31 flashed with ESPHome set to 1 sec updates. Had to use a resistive load to get it to work.",
+  "measure_device": "SONOFF S31",
+  "measure_device_firmware": "ESPHome",
   "measure_method": "script",
   "measure_settings": {
     "DUMMY_LOAD": true,

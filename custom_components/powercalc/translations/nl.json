@@ -75,11 +75,13 @@
         "title": "Energieopties",
         "data": {
           "energy_integration_method": "Integratie methode",
+          "energy_sensor_precision": "Nauwkeurigheid energiesensor",
           "energy_sensor_unit_prefix": "Eenheid voorvoegsel",
           "energy_filter_outlier_enabled": "Filter uitschieters",
           "energy_filter_outlier_max_step": "Maximale stap voor uitschieter filter"
         },
         "data_description": {
+          "energy_sensor_precision": "Aantal decimalen in de waarde van de energiesensor. Laat dit veld leeg om de globale instelling te gebruiken.",
           "energy_filter_outlier_enabled": "Schakel filtering van uitschieters in de energiesensor in",
           "energy_filter_outlier_max_step": "Maximale verwachte stap in vermogenswaarden (in watt) voor het uitschieter filter"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Calculatie ingeschakeld conditie",
           "energy_integration_method": "Energie integratie methode",
+          "energy_sensor_precision": "Nauwkeurigheid energiesensor",
           "energy_sensor_unit_prefix": "Voorvoegsel van de energiesensor eenheid",
           "energy_filter_outlier_enabled": "Filter energie uitschieters",
           "energy_filter_outlier_max_step": "Maximale stap voor uitschieter filter",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "De geconfigureerde vermogen calculatie strategie wordt alleen uitgevoerd indien dit template evalueert naar 1, anders zal de sensor 0 tonen",
+          "energy_sensor_precision": "Aantal decimalen in de waarde van de energiesensor. Laat dit veld leeg om de globale instelling te gebruiken.",
           "energy_filter_outlier_enabled": "Schakel filtering van uitschieters in de energiesensor in",
           "energy_filter_outlier_max_step": "Maximale verwachte stap in vermogenswaarden (in watt) voor het uitschieter filter",
           "ignore_unavailable_state": "Zet dit aan wanneer je de vermogensensor beschikbaar wil houden ongeacht de bron sensor niet beschikbaar is",
@@ -827,11 +831,13 @@
         "title": "Energie opties",
         "data": {
           "energy_integration_method": "Integratie methode",
+          "energy_sensor_precision": "Energiesensor nauwkeurigheid",
           "energy_sensor_unit_prefix": "Eenheid voorvoegsel",
           "energy_filter_outlier_enabled": "Filter uitschieters",
           "energy_filter_outlier_max_step": "Maximale stap voor uitschieter filter"
         },
         "data_description": {
+          "energy_sensor_precision": "Aantal decimalen in de waarde van de energiesensor. Laat dit veld leeg om de globale instelling te gebruiken.",
           "energy_filter_outlier_enabled": "Schakel filtering van uitschieters in de energiesensor in",
           "energy_filter_outlier_max_step": "Maximale verwachte stap in vermogenswaarden (in watt) voor het uitschieter filter"
         }

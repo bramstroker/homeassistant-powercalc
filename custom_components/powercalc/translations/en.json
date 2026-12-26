@@ -75,11 +75,13 @@
         "title": "Energy options",
         "data": {
           "energy_integration_method": "Integration method",
+          "energy_sensor_precision": "Energy sensor precision",
           "energy_sensor_unit_prefix": "Unit prefix",
           "energy_filter_outlier_enabled": "Filter outliers",
           "energy_filter_outlier_max_step": "Outlier filter max step"
         },
         "data_description": {
+          "energy_sensor_precision": "Number of decimal places in the energy sensor state. Leave blank to use the global setting.",
           "energy_filter_outlier_enabled": "Enable filtering of outlier values in the energy sensor",
           "energy_filter_outlier_max_step": "Maximum expected step in power values (in watts) for the outlier filter"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Calculation enabled condition",
           "energy_integration_method": "Energy integration method",
+          "energy_sensor_precision": "Energy sensor precision",
           "energy_sensor_unit_prefix": "Energy sensor unit prefix",
           "energy_filter_outlier_enabled": "Energy filter outliers",
           "energy_filter_outlier_max_step": "Outlier filter max step",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "The configured power calculation strategy will only be executed when this template evaluates to true or 1, otherwise the power sensor will display 0",
+          "energy_sensor_precision": "Number of decimal places in the energy sensor state. Leave blank to use the global setting.",
           "energy_filter_outlier_enabled": "Enable filtering of outlier values in the energy sensor",
           "energy_filter_outlier_max_step": "Maximum expected step in power values (in watts) for the outlier filter",
           "ignore_unavailable_state": "Toggle this setting when you want the power sensor to stay available even if the source entity is unavailable",
@@ -827,11 +831,13 @@
         "title": "Energy options",
         "data": {
           "energy_integration_method": "Integration method",
+          "energy_sensor_precision": "Energy sensor precision",
           "energy_sensor_unit_prefix": "Unit prefix",
           "energy_filter_outlier_enabled": "Filter outliers",
           "energy_filter_outlier_max_step": "Outlier filter max step"
         },
         "data_description": {
+          "energy_sensor_precision": "Number of decimal places in the energy sensor state. Leave blank to use the global setting.",
           "energy_filter_outlier_enabled": "Enable filtering of outlier values in the energy sensor",
           "energy_filter_outlier_max_step": "Maximum expected step in power values (in watts) for the outlier filter"
         }

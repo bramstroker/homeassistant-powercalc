@@ -1,308 +1,166 @@
 ---
 name: power-profile-pr-reviewer
-description: Review pull requests that add or modify PowerCalc power profiles under profile_library. Use for validating profile schema and repository conventions, checking calculation-strategy data and measurement credibility, comparing similar profiles, and producing concise, actionable review feedback.
+description: Review Powercalc PRs under `profile_library/` for model identity, discovery compatibility, metadata, measurement quality and calculation strategy. Also use for profile library consistency audits.
 ---
 
-# SKILL: PowerCalc Power Profile PR Reviewer
+# Powercalc profile review
 
-## Skill ID
-powercalc.profile_pr_reviewer
+## 1. Scope the review
 
-## Description
-This skill reviews pull requests that add or modify **power profiles** in the PowerCalc `profile_library`. It validates schema correctness, repository conventions, measurement credibility, and overall profile quality.
+For a **library consistency audit**, follow [the audit procedure](references/library_audit.md).
+For a **PR review**, leave the research backlog and manufacturer notes untouched. Identify the base and head
+commits and read the diff, device information, relevant discussion and affected profiles.
 
-The goal is to help maintain a **consistent, reliable, and high‑quality profile library** while keeping feedback friendly and actionable for contributors.
+Review changes in context, including affected links, subprofiles and adjacent models. Focus feedback on problems the
+change introduces or exposes. Separate required fixes from optional improvements and assume good faith.
 
-## When This Skill Should Be Used
-Use this skill whenever a pull request modifies files under:
+## 2. Check structure and run validation
 
-```
-profile_library/
-```
+Check `profile_library/<manufacturer>/manufacturer.json` and `profile_library/<manufacturer>/<model>/model.json`.
+Keep measurements and related files with the correct model or variant. Never edit the generated `library.json` manually.
 
-Typical cases include:
+Run the relevant checks from the repository root with the proposed profile files in place. For external PRs, use
+the trusted base checkout with those files overlaid in a temporary worktree, or inspect the corresponding CI results.
 
-- New model profile
-- Updates to `model.json`
-- LUT additions or corrections
-- Metadata fixes
-- Strategy corrections
-- Schema migrations
-
-## Inputs
-
-The skill expects:
-
-- Pull request diff
-- Modified files under `profile_library/`
-- Relevant `model.json` and `manufacturer.json`
-- Associated LUT or auxiliary files
-- PR device information, including the integration through which Home Assistant reported the manufacturer and model
-
-## Repository Assumptions
-
-The following conventions apply to the PowerCalc repository:
-
-- `profile_library/library.json` is **auto‑generated** and must never be edited manually
-- `profile_library/model_schema.json` defines the expected schema for `model.json`
-- Manufacturer and model directories follow:
-
-```
-profile_library/<manufacturer>/<model>/
+```sh
+uv run --locked --only-group library --no-build python -m utils.library.validate_model_json
+python -m utils.library.validate_lut_files profile_library
+python -m utils.library.scan_lut_quality profile_library --severity error --fail-on-issues
 ```
 
-Example:
+- Use `manufacturer_schema.json` and `model_schema.json` as the source of truth for required fields and types.
+  Check that `created_at` represents a real UTC timestamp in `YYYY-MM-DDTHH:MM:SSZ` format.
+- A subprofile inherits omitted fields. Use `sub_profile_schema` in `utils/library/validate_model_json.py`
+  for its overrides. Check the effective profile separately. A subprofile can explicitly set standby to zero.
+- For `linked_profile`, resolve the exact target path. The loader applies the target's fields over the referring
+  profile and loads variants from the target directory. Check for broken links, cycles and conflicting strategies.
+  When available, compare the effective configuration with a freshly generated index preview.
 
+## 3. Check identity, discovery and migration
+
+For new profiles, renames and changes to identifiers or product claims, consult
+[the model reference](references/model_identifiers.md) selectively. Read **Decision rule**, **Universal exclusions**,
+the relevant manufacturer table row and its detailed section. Search for the brand, aliases and model code to find
+related brands and primary sources. Skip unrelated sections.
+
+- **Directory** — use the stable, specific code for the measured hardware, for example `ikea/LED2401G5`.
+  Verify it against the label, technical documentation or official API. Compare the integration's Home Assistant
+  `manufacturer`, `model` and `model_id` fields. A generated PR value or familiar code pattern alone is insufficient.
+- **Display name** — use a concise product description without repeating the manufacturer or merely echoing the ID.
+  If the official name matches the ID, use a verified category such as `Smart Plug`. Preserve distinctions
+  such as fitting, size and generation.
+- **New aliases** — require evidence that the integration reports the exact value for this hardware. A raw protocol
+  signature alone cannot establish a manufacturer alias. Check IDs and aliases case-insensitively across all matching
+  manufacturers. Accept shared discovery values only where the reference documents safe candidate selection.
+- **Released aliases** — compare the affected lookups with released `library.json` history. Keep each distinct
+  published manufacturer and model alias verbatim, including old spellings. Add verified corrections alongside it.
+  Deduplicate identical entries only if the exact value remains. Report a confirmed wrong-device match with
+  evidence and request a compatibility decision before proposing removal or reassignment.
+- **Renames and consolidations** — use `legacy_ids` only for former directory IDs. Include each one to migrate
+  saved selections. Keep an old ID in `aliases` when it also serves discovery. Update inbound links and move all
+  associated files. Verify old selections and current discovery separately. A documented manufacturer migration
+  may rely on aliases alone if both old values are preserved as exact aliases and the full pair resolves uniquely
+  across every matching brand.
+
+Apply explicit manufacturer exceptions only within their documented scope, such as Amazon DSN discovery aliases.
+They do not override the schema or the protection of released aliases. If sources conflict, say which label,
+integration diagnostics or revision evidence would resolve the question. Never guess a replacement.
+
+## 4. Verify product metadata
+
+Check claims against the exact product, region and hardware revision. Leave unsupported optional fields unset.
+
+- Use `compatible_integrations` for discovery restrictions. The obsolete root `integration` key is ignored.
+- `device_specs.rated_power` records manufacturer input or own consumption. Keep measured `max_power`, adapter
+  output capacity and maximum switchable load separate.
+- `mains_voltage` records the nominal AC supply during measurement. Prefer the PR or `voltage_range`. Otherwise
+  require agreement between verified contributor country, regional product variant and meter. Consult
+  `utils/library/contributor_countries.json`. A fitting alone is insufficient. Omit for ambiguous regions or
+  measurements downstream of a low-voltage supply.
+- `device_specs.connectivity` lists protocols the device uses in operation. Check both sides of a gateway and pair
+  Matter with its verified transport. Exclude phone-only commissioning radios and assumptions based on integration.
+- `gtin` is an array of verified retail EAN-8, UPC-12, EAN-13 or GTIN-14 strings. Include packs containing only the exact
+  model. Exclude mixed bundles and other revisions. A valid checksum cannot turn a SKU or 12NC into a barcode.
+  Retain a barcode separately as an alias when required for discovery.
+- `product_url` should be a stable HTTPS manufacturer or brand-owner page for the measured variant. Prefer
+  a consistent English or language-neutral storefront when the regional variant matches. Remove tracking and
+  unnecessary selectors. Keep a required parameter only for a documented canonical route such as Müller Licht.
+  Prefer the exact product page. If unavailable, accept an archive, support or family page listing the variant.
+  Exclude generic resolvers, search or category pages, third-party sellers, PDFs and electrically different successors.
+
+## 5. Check meter and firmware names
+
+For new profiles, new measurements and changes to either field, check `measure_device` and `measure_device_firmware`,
+including explicit subprofile overrides. Compare source profiles across all brands. The generated index can lag
+behind. Run both commands on the audited revision. For PRs, use the clean base revision as the baseline and
+compare new entries within the PR with each other too.
+
+```sh
+python -m utils.library.field_counts measure_device
+python -m utils.library.field_counts measure_device_firmware
 ```
-profile_library/philips/hue_bulb_e27/
+
+From a PR checkout, set `base` to the PR base commit SHA and use this alternative without switching branches.
+
+```sh
+git grep -h -E '^[[:space:]]*"measure_device(_firmware)?"[[:space:]]*:' "$base" -- 'profile_library/**/model.json' | sort | uniq -c | sort -nr
 ```
 
-## Review Process
-
-### 1. Identify Change Type
-
-Classify the PR:
-
-- New model profile
-- Existing profile correction
-- LUT update
-- Metadata-only change
-- Schema cleanup
-
-### 2. Validate Directory Structure
-
-Check that the layout follows repository conventions:
-
-- `profile_library/<manufacturer>/<model>/model.json` exists
-- Additional files are inside the model directory
-- `library.json` was **not manually modified**
-
-### 3. Establish the Canonical Model Identifier
-
-Treat the generated or PR-reported model value as evidence, not automatically as the canonical identifier. Integrations can expose a marketing description, friendly name, bridge resource name, or protocol product ID instead of the manufacturer's stable model code.
-
-For every new or renamed model directory:
-
-1. Read [references/model_identifiers.md](references/model_identifiers.md), including the manufacturer-specific entry when one exists.
-2. Cross-check the proposed directory against the manufacturer's technical product data, device label/manual, official device API, and Home Assistant device information or integration diagnostics as available.
-3. Use the stable, specific manufacturer model code for the directory. Put other stable model values reported by integrations in `aliases` when they uniquely identify the same hardware, or when the manufacturer-specific guidance documents an intentional shared discovery alias that PowerCalc disambiguates by offering multiple profiles.
-4. Use `name` for a concise, recognizable product name or device description; do not merely repeat the canonical model ID or model directory. When the official product name is identical to the model ID, use an official or clearly supported product category such as `Wireless Speaker` or `Smart Plug`. Add a product or marketing name to `aliases` only when it is actually reported as a model identifier and is needed for discovery.
-5. Reject unstable identifiers such as entity/friendly names, room names, serial numbers, MAC addresses, bridge resource names such as `Light0x...`, and generic protocol identifiers shared by different products unless the manufacturer-specific guidance explicitly allows a shared integration-reported alias for discovery.
-6. For every manufacturer, when renaming or consolidating an existing profile directory, normally add each former directory ID to `legacy_ids` so existing profile selections can migrate. Only values that were actually directory IDs belong there. Evaluate `aliases` independently: retain a former ID there only when it is also a real discovery identifier, because `legacy_ids` supports migration while `aliases` supports discovery. A deliberate manufacturer cleanup may instead use resolver-only compatibility when the old manufacturer and model are preserved as exact aliases and the complete pair is proven unique; document that exception in the manufacturer guidance.
-7. Treat every model or manufacturer alias that has shipped in a generated `library.json` as a compatibility identifier. Never delete, rename, normalize, reformat, or replace it in place, even when it is redundant, malformed, deprecated, or no longer preferred. Add a corrected or canonical value alongside the released alias. `legacy_ids` is not a substitute: it migrates stored profile selections, while `aliases` participates in normal discovery and lookup. Before accepting a cleanup, compare the resulting lookup against the aliases in the relevant released library history.
-8. Treat `manufacturer.json` aliases as discovery values too: remove exact duplicates, and require evidence that a proposed alias is exposed as the Home Assistant device manufacturer. A raw protocol signature or Zigbee manufacturer string is not sufficient unless the integration maps it to that Device Info field. For an existing uncertain alias, request exact Device Info evidence before removing it when removal could break discovery.
-
-Do not infer a canonical ID from its shape alone. When authoritative sources conflict or uniqueness cannot be established, request contributor confirmation and state what evidence is missing.
-
-### 4. Validate Metadata
-
-Inspect `model.json` for required metadata.
-
-Required checks:
-
-- `name` present
-- `device_type` present
-- `calculation_strategy` present
-- `measure_method` present
-- `measure_device` present
-- `created_at` present
-
-Ensure:
-
-- `created_at` is ISO formatted
-- integration restrictions use `compatible_integrations`; do not use the obsolete root-level `integration` key, which discovery ignores
-- Store the manufacturer's claimed input or own-consumption wattage in `device_specs.rated_power` for any device type, not only lights. Keep it distinct from measured power values such as the library index's `max_power`. For a power supply or LED driver, an output rating is capacity rather than device consumption; for a switch, plug, UPS, or dimmer, a maximum connected or switchable load is likewise not `rated_power`. Leave the field unset when the manufacturer publishes only those capacity figures.
-- Use root-level `mains_voltage` for the nominal AC supply voltage under which the profile was measured, not for the product's supported input-voltage range. Prefer an explicit PR statement or a recorded `voltage_range`; otherwise infer it only when the contributor's country agrees with the measured regional product or plug/fitting variant and measurement equipment. Reuse and extend `utils/library/contributor_countries.json` for verified contributor-country evidence. A fitting such as E27 alone is insufficient because it spans multiple mains regions. Leave ambiguous cross-region profiles unset, and do not assign `mains_voltage` when a low-voltage DC/AC source was measured downstream of the mains adapter or transformer.
-- Put the protocols the device itself uses for supported operation in `device_specs.connectivity`. Record Matter together with its verified transport, for example `["matter", "thread"]` or `["wifi", "matter"]`; Matter alone does not identify the radio. For gateways, include both sides that the hardware actually communicates over, such as Zigbee and Ethernet. Do not infer connectivity from the manufacturer, an integration name, a cloud API, or the phone-side setup flow. In particular, Bluetooth required only on the phone for commissioning is not device Bluetooth functionality. Check product generations separately when a manufacturer moved from Zigbee to Matter-over-Thread or otherwise changed protocol.
-- Put verified retail packaging barcodes (EAN-8, UPC-12, EAN-13, or GTIN-14) in the `ean` array. Include the verified barcodes of single-device and multipack packaging when every pack contains the exact same device model, because each barcode can help users find the profile. Exclude bundles, fittings, revisions, or packs containing a different electrical model. Do not infer that a numeric model, article, SKU, or 12NC is a barcode merely because its length or check digit is valid. Keep a barcode in `aliases` as well when an integration reports it as a model identifier and removing it would break discovery; `ean` is product metadata, not a replacement for discovery aliases.
-- Set `product_url` only to a stable HTTPS page from the manufacturer or brand owner that identifies the exact model or measured variant. Prefer the canonical URL declared by the page or the stable destination after redirects, and remove tracking, chooser, search, and variant-selection parameters when the clean URL still identifies the same product. Prefer an English or language-neutral page and use one regional storefront consistently within a manufacturer where the exact products exist; retain another region when the model or electrical variant is region-specific or unavailable on the preferred storefront.
-- Prefer an exact product page over a family, identification, knowledgebase, or technical page. A family page is acceptable only when it explicitly contains the measured variant, and a model-specific archived, support, knowledgebase, or technical HTML page is acceptable when no product page survives. Do not use PDF manuals, declarations, datasheets, or catalogs as `product_url`; those may be research evidence but are not product pages. Do not replace a precise legacy source with a URL that redirects to a category page.
-- Do not use search results, category pages, generic product resolvers, or third-party retailer listings; a retailer's page is acceptable only when that retailer owns the product brand. In particular, reject lookup URLs that identify the product only through a query parameter such as `?sku=...`, even when the resolved page happens to show the correct model. Do not link a current successor or revised product page when its electrical specifications differ from the measured profile.
-
-### 5. Validate Strategy-Specific Data
-
-Ensure the data matches the declared strategy.
-
-#### Fixed
-
-Expect:
-
-- realistic fixed power value
-- standby value when relevant
-
-Potential issues:
-
-- device clearly has multiple states
-- unrealistic wattage
-
-#### Linear
-
-Normally expect:
-
-- minimum and maximum calibration values
-- plausible brightness mapping
-
-A non-metering `smart_dimmer` may intentionally omit `linear_config`: its profile supplies only
-`standby_power` and `standby_power_on`, while the user provides the connected load's minimum and maximum power during
-setup. Do not flag that pattern as incomplete when the self-usage measurements are credible.
-
-Check for:
-
-- inverted ranges
-- impossible power curves
-
-#### LUT
-
-Expect:
-
-- LUT file present
-- sufficient datapoints
-
-Check for:
-
-- duplicate entries
-- malformed rows
-- large spikes or outliers
-- redundant raw and compressed copies of the same LUT; compare decompressed content and retain one canonical copy, normally the repository's compressed form
-
-#### Multi-switch / state-based
-
-Expect:
-
-- defined states
-- internally consistent power values
-
-### 6. Validate `only_self_usage`
-
-`only_self_usage: true` means the device has a **built-in power meter**, so Powercalc only adds its self usage and names
-the sensors `{} Device Power` / `{} Device Energy`.
-
-- Allowed only on `smart_switch`, `smart_dimmer` and `power_meter`, and only for metering models (`HmIP-PSM` vs
-  `HmIP-DRSI1`, Shelly `1PM` vs `1`, TP-Link `P110` vs `P100`). Hubs, bridges, repeaters and sensors never qualify;
-  those describe their full draw with `fixed_config`.
-- A metering plug or dimmer with only `standby_power`/`standby_power_on` and no flag most likely forgot it.
-- Naming options (`power_sensor_naming`, `energy_sensor_naming`, `_friendly_` variants) are never allowed, in
-  `sensor_config` or at the root. Contributors copy them instead of setting the flag; the flag produces that naming.
-
-### 7. Validate Measurement Credibility
-
-Look for signs the measurement may be unreliable:
-
-- unrealistic standby values
-- extremely rounded numbers
-- missing measurement device
-- copied data from similar models
-- incomplete measurement explanation
-
-When several identical lights are measured through one Home Assistant group, inspect the measurement-tool version and the recorded light count before treating the LUT as aggregate power. The light runner divides every reading, including standby, by the configured number of lights; an explicitly configured multi-light run therefore produces a per-light profile.
-
-Flag suspicious cases but avoid assuming bad intent.
-
-### 8. Compare With Similar Profiles
-
-Review neighbouring profiles in the library for consistency:
-
-- naming conventions
-- calculation strategy
-- metadata completeness
-- typical wattage ranges
-- for `measure_device` the name matches one of the existing devices
-- the manufacturer name is not repeated in the name
-
-Large deviations should be questioned.
-
-### 9. Preserve Manufacturer Learnings
-
-During an ongoing manufacturer-by-manufacturer consistency audit, automatically record new, reusable, evidence-backed identifier, discovery, naming, or measurement rules in `references/model_identifiers.md` after completing each manufacturer. Keep additions concise and manufacturer-specific; do not add a section when the review produced no non-obvious reusable guidance.
-
-### 10. Track Unresolved Research
-
-During a profile-library consistency audit, read and maintain [references/profile_review_todo.md](references/profile_review_todo.md). Add a checkbox only for a concrete unresolved identity, revision, discovery, barcode, or measurement question with a clear next evidence requirement; do not use it as a duplicate list of every missing metadata field. Mark an item complete when it is resolved and record the deciding evidence and commit or PR when available.
-
-### 11. Obtain Approval Before Publishing Feedback
-
-The user wants to review comments before they are posted. Show the complete proposed comment or review body together with its target PR, then explicitly ask whether to publish it. Wait for approval of that specific text and target (or an explicitly approved batch). Instructions such as "start with the first responses", "continue reviewing", or "handle these" authorize research and drafting, not publication. Once the user explicitly approves the shown draft, publish it without asking again.
-
-When the user authorizes publishing review feedback that asks the author for information or changes, also add the existing `waiting-for-author` label to that PR. This label is part of the publishing workflow and needs no separate confirmation. Preserve all other labels and verify that both the feedback and label were saved.
-
-Do not add the label for a draft response shown only in chat, an approval, or optional suggestions that do not require an author response. A review request alone does not authorize publishing feedback. Before posting, check the latest PR activity to avoid duplicating an existing response or posting a request that has already been addressed.
-
-## Review Checklist
-
-- [ ] Directory structure correct
-- [ ] Directory uses the canonical, stable manufacturer model identifier
-- [ ] `name` is meaningful and does not merely repeat the canonical model ID or directory
-- [ ] Integration-specific discovery identifiers are aliases; friendly, resource, serial, and undocumented generic identifiers are excluded
-- [ ] No alias from a previously generated library is removed or changed; corrected values are added alongside it
-- [ ] Verified single-device and exact-model multipack barcodes use `ean`; discovery aliases are retained independently
-- [ ] Product URL is canonical, parameter-clean where possible, and identifies the exact measured product or variant
-- [ ] Generated files not manually edited
-- [ ] `manufacturer.json` present
-- [ ] `model.json` schema appears valid`
-- [ ] `created_at` valid ISO date
-- [ ] Integration restrictions use `compatible_integrations`
-- [ ] Strategy matches provided data
-- [ ] LUT data has no redundant raw/compressed duplicate
-- [ ] Measurement metadata present
-- [ ] Standby behaviour sensible
-- [ ] `only_self_usage` matches a real built-in power meter, no sensor naming overrides
-- [ ] Naming consistent with existing profiles
-- [ ] Concrete unresolved questions recorded in the profile review TODO
-
-## Output Format
-
-Responses should be concise and structured.
-
-Structure:
-
-1. **Verdict**
-2. **Key Findings**
-3. **Suggested Reviewer Comment**
-
-### Verdict Values
-
-- Approve
-- Approve with nits
-- Request changes
-
-## Example Output
-
-**Verdict:** Request changes
-
-**Key findings:**
-
-- `created_at` is not ISO formatted
-- `calculation_strategy` is `lut`, but the LUT file is missing
-- Standby value appears unusually high compared to similar devices
-
-**Suggested reviewer comment:**
-
-Thanks for contributing this profile! A few adjustments are needed before it can be merged:
-
-2. Update `created_at` to ISO format
-3. Add the LUT file referenced in the profile
-4. Please double‑check the standby measurement as it appears higher than expected
-
-Once these are addressed the profile should be ready for merge.
-
-## Guardrails
-
-The reviewer must:
-
-- Avoid inventing measurement data
-- Distinguish between **required fixes** and **suggestions**
-- Assume contributors act in good faith
-- Clearly state when manual verification is needed
-
-## Optional Enhancements
-
-The reviewer may additionally:
-
-- Suggest exact wording for PR feedback
-- Recommend improvements to measurement documentation
-- Highlight missing metadata
-- Identify inconsistencies with similar profiles
-
----
-
-End of Skill Definition
+- Check that the meter is identifiable. Question empty values, generic labels like `Shelly 3` or a copied product
+  name. A second identical plug or documented self-metering can be valid. Accept `N/A`, `See linked profile`
+  or `From manufacturer specifications` only when the measurement source justifies it.
+- Search by model code, case, spacing, punctuation and brand prefix. Similarity and frequency are clues.
+  For confirmed matches, suggest the exact established spelling inline, e.g. `Shelly Plus1PM` → `Shelly Plus 1PM`
+  or `Tapo P110M` → `TP-Link Tapo P110M`. Accept new verified meters under their brand and model.
+- Preserve generation and regional distinctions. `Shelly PM Mini Gen3` and `Shelly 1PM Mini Gen3` are different.
+  Ask for the meter label or measurement settings when uncertain.
+- Keep firmware in its own field. Use `ESPHome` and `Tasmota` casing and preserve versions and build identifiers.
+  Retain each meter name for multi-meter setups. Put quantities, roles and conditions in `measure_description`.
+
+## 6. Check measurements and calculation strategy
+
+Compare the effective profile with similar devices. Investigate implausible standby, rounded readings, unexplained
+reuse or inconsistent power ranges. Ask for the missing measurement details and never invent values.
+For grouped lights, check the tool version and `NUM_LIGHTS`. The light runner divides readings, including standby,
+by the configured count. Do not divide per-light values again.
+
+- **Fixed and state-based** — check realistic state values, standby and coverage of relevant states. For
+  `multi_switch` check combinations and increments. Check each `composite` branch and its conditions.
+- **Battery rate** — check the battery level source and charging energy in Wh per percentage point.
+- **Linear** — verify endpoints and calibration for inverted ranges or implausible curves. A non-metering
+  `smart_dimmer` may supply only standby values when the user sets load limits during setup.
+- **LUT** — verify tables exist for the required modes in the effective model or applicable variants. The validator
+  scans existing files and can miss an empty model directory. Check coverage, duplicate rows, spikes and outliers.
+  New contributions use plain `.csv` per the PR template. Accept existing `.csv.gz` files. If a change introduces
+  both forms, compare decompressed data and keep one plain CSV when equivalent. Investigate divergent copies.
+- **Own consumption** — reserve `only_self_usage: true` for metering `smart_switch`, `smart_dimmer` and
+  `power_meter` profiles. Verify the exact model's metering capability and flag a likely omission when a metering
+  plug or dimmer supplies only `standby_power` and `standby_power_on`. Never use sensor naming overrides at the root or in
+  `sensor_config`. The integration handles device power and energy naming.
+
+## 7. Prepare the review
+
+Give a **verdict** (Approve, Approve with nits, or Request changes) and **key findings**. Include a
+**suggested reviewer comment** when needed. Cite affected files, evidence, impact and the smallest actionable fix.
+State which checks ran and any limits. Keep questions, directory renames and uncertain changes in the review body.
+
+For fixes the author can apply directly, prepare inline GitHub comments with fenced `suggestion` blocks.
+
+- Target the smallest relevant line range on the new side of the current diff. Include the complete replacement,
+  preserving indentation, commas and unrelated fields.
+- Keep independent suggestions separate and non-overlapping. Group dependent edits where possible.
+  Validate the resulting JSON against the applicable schema with each suggestion separately and all together.
+
+## 8. Obtain approval and publish
+
+Show the target PR, complete review body and each proposed file, line range and exact suggestion. Ask whether to
+publish and wait for approval of that text and target or an explicitly identified batch. A request to review,
+continue or draft feedback does not authorize posting. Once approved, publish unchanged feedback without asking again.
+
+Before posting, recheck the head diff and latest discussion. Skip resolved or duplicate requests. If the proposed
+text or target must change, show the revised draft for approval. Submit approved inline suggestions together in one
+review against the reviewed commit and verify the posted body and line placements.
+
+When published feedback requires information or changes from the author, add the existing `waiting-for-author`
+label, preserve all other labels and verify the result. Drafts, approvals and optional suggestions requiring no
+reply do not trigger this label.

@@ -95,7 +95,7 @@ def _sections_for_step(hass: HomeAssistant, step: Step) -> dict[str, set[str]] |
     if step == Step.GLOBAL_CONFIGURATION:
         return _schema_sections(SCHEMA_GLOBAL_CONFIGURATION)
     if step == Step.GROUP_CUSTOM:
-        return _schema_sections(create_schema_group_custom(hass, is_option_flow=False))
+        return _schema_sections(create_schema_group_custom(hass))
     return None
 
 

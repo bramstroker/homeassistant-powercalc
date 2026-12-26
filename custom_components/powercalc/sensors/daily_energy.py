@@ -5,7 +5,6 @@ import logging
 from typing import Any
 
 from homeassistant.components.sensor import (
-    DOMAIN as SENSOR_DOMAIN,
     SensorDeviceClass,
     SensorEntity,
     SensorStateClass,
@@ -42,15 +41,14 @@ from custom_components.powercalc.const import (
     DEFAULT_ENERGY_SENSOR_PRECISION,
     UnitPrefix,
 )
+from custom_components.powercalc.sensor_naming import ENERGY_NAMING
 from custom_components.powercalc.unit import ENERGY_UNIT_PREFIX_MAPPING, evaluate_to_decimal, parse_decimal
 from custom_components.powercalc.validation import vol
 
-from .abstract import generate_energy_sensor_entity_id, generate_energy_sensor_name
 from .energy import EnergySensor
 from .power import VirtualPowerSensor, create_virtual_power_sensor
 
 ENERGY_ICON = "mdi:lightning-bolt"
-ENTITY_ID_FORMAT = SENSOR_DOMAIN + ".{}"
 
 DEFAULT_DAILY_UPDATE_FREQUENCY = 1800
 DAILY_FIXED_ENERGY_SCHEMA = vol.Schema(
@@ -81,18 +79,9 @@ def create_daily_fixed_energy_sensor(
 ) -> DailyEnergySensor:
     mode_config: ConfigType = sensor_config.get(CONF_DAILY_FIXED_ENERGY)  # type: ignore
 
-    name = generate_energy_sensor_name(
-        sensor_config,
-        sensor_config.get(CONF_NAME),
-        source_entity,
-    )
+    name = ENERGY_NAMING.generate_name(sensor_config, source_entity)
     unique_id = sensor_config.get(CONF_UNIQUE_ID) or None
-    entity_id = generate_energy_sensor_entity_id(
-        hass,
-        sensor_config,
-        unique_id=unique_id,
-        source_entity=source_entity,
-    )
+    entity_id = ENERGY_NAMING.generate_entity_id(hass, sensor_config, source_entity, unique_id=unique_id)
 
     _LOGGER.debug(
         "Creating daily_fixed_energy energy sensor (name=%s, entity_id=%s, unique_id=%s)",

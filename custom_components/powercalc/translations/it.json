@@ -75,11 +75,13 @@
         "title": "Opzioni energia",
         "data": {
           "energy_integration_method": "Metodo di integrazione",
+          "energy_sensor_precision": "Precisione del sensore di energia",
           "energy_sensor_unit_prefix": "Prefisso unità",
           "energy_filter_outlier_enabled": "Filtra valori anomali",
           "energy_filter_outlier_max_step": "Passo massimo del filtro valori anomali"
         },
         "data_description": {
+          "energy_sensor_precision": "Numero di cifre decimali nello stato del sensore di energia. Lascia vuoto per usare l’impostazione globale.",
           "energy_filter_outlier_enabled": "Abilita il filtraggio dei valori anomali nel sensore di energia",
           "energy_filter_outlier_max_step": "Passo massimo previsto nei valori di potenza (in watt) per il filtro dei valori anomali"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Condizione di calcolo abilitata",
           "energy_integration_method": "Metodo di integrazione energetica",
+          "energy_sensor_precision": "Precisione del sensore di energia",
           "energy_sensor_unit_prefix": "Prefisso unità sensore di energia",
           "energy_filter_outlier_enabled": " Filtro valori energetici anomali",
           "energy_filter_outlier_max_step": "Filtro passo massimo valori anomali",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "La strategia di calcolo della potenza configurata sarà eseguita solo quando questo modello restituisce true o 1, altrimenti il sensore di potenza visualizzerà 0",
+          "energy_sensor_precision": "Numero di cifre decimali nello stato del sensore di energia. Lascia vuoto per usare l’impostazione globale.",
           "energy_filter_outlier_enabled": "Abilita il filtraggio dei valori anomali nel sensore di energia",
           "energy_filter_outlier_max_step": "Passo massimo previsto nei valori di potenza (in watt) per il filtro dei valori anomali",
           "ignore_unavailable_state": "Attiva/disattiva questa impostazione quando vuoi che il sensore di potenza rimanga disponibile anche se l'entità di origine non è disponibile",
@@ -827,11 +831,13 @@
         "title": "Opzioni di energia",
         "data": {
           "energy_integration_method": "Metodo di integrazione",
+          "energy_sensor_precision": "Precisione del sensore di energia",
           "energy_sensor_unit_prefix": "Prefisso unità",
           "energy_filter_outlier_enabled": "Filtro valori anomali",
           "energy_filter_outlier_max_step": "Filtro passo massimo valori anomali"
         },
         "data_description": {
+          "energy_sensor_precision": "Numero di cifre decimali nello stato del sensore di energia. Lascia vuoto per usare l’impostazione globale.",
           "energy_filter_outlier_enabled": "Abilita il filtraggio dei valori anomali nel sensore di energia",
           "energy_filter_outlier_max_step": "Incremento massimo previsto nei valori di potenza (in watt) per il filtro anomalo"
         }

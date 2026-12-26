@@ -5,10 +5,9 @@ import logging
 from typing import Any
 
 from homeassistant.components.integration.sensor import IntegrationSensor, IntegrationSensorExtraStoredData
-from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorDeviceClass, SensorStateClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
-    CONF_NAME,
     EntityCategory,
     UnitOfEnergy,
     UnitOfPower,
@@ -42,18 +41,12 @@ from custom_components.powercalc.const import (
 from custom_components.powercalc.device_naming import DeviceName
 from custom_components.powercalc.errors import SensorConfigurationError
 from custom_components.powercalc.filter.outlier import OutlierFilter
+from custom_components.powercalc.sensor_naming import ENERGY_NAMING, STANDBY_ENERGY_NAMING
 
-from .abstract import (
-    BaseEntity,
-    generate_energy_sensor_entity_id,
-    generate_energy_sensor_name,
-    generate_standby_energy_sensor_entity_id,
-    generate_standby_energy_sensor_name,
-)
+from .abstract import BaseEntity
 from .power import PowerSensor, RealPowerSensor, VirtualPowerSensor
 
 ENERGY_ICON = "mdi:lightning-bolt"
-ENTITY_ID_FORMAT = SENSOR_DOMAIN + ".{}"
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -68,25 +61,34 @@ def _numeric_state_value(state: State | None) -> float | None:
         return None
 
 
+def _state_with_power(state: State | None, power: Decimal | float) -> State | None:
+    """Replace the power reading while preserving timestamps and context for integration."""
+    if state is None or state.state in UNAVAILABLE_STATES:
+        return state
+    return State(
+        state.entity_id,
+        str(power),
+        state.attributes,
+        last_changed=state.last_changed,
+        last_reported=state.last_reported,
+        last_updated=state.last_updated,
+        context=state.context,
+    )
+
+
 def create_energy_sensor(
     hass: HomeAssistant,
     sensor_config: ConfigType,
     power_sensor: PowerSensor,
     source_entity: SourceEntity | None = None,
 ) -> EnergySensor:
-    """Create the energy sensor entity."""
+    """Prefer an explicitly configured or related energy sensor before integrating power."""
+    if CONF_ENERGY_SENSOR_ID in sensor_config:
+        return resolve_existing_energy_sensor(hass, sensor_config[CONF_ENERGY_SENSOR_ID])
 
-    # Check for existing energy sensor
-    energy_sensor = _get_existing_energy_sensor(hass, sensor_config)
-    if energy_sensor:
-        return energy_sensor
+    if related_sensor := _get_related_energy_sensor(hass, sensor_config, power_sensor):
+        return related_sensor
 
-    # Check if we should find or create a related energy sensor
-    energy_sensor = _get_related_energy_sensor(hass, sensor_config, power_sensor)
-    if energy_sensor:
-        return energy_sensor
-
-    # Create a new virtual energy sensor based on the virtual power sensor
     return _create_virtual_energy_sensor(hass, sensor_config, power_sensor, source_entity)
 
 
@@ -97,14 +99,9 @@ def create_standby_energy_sensor(
     source_entity: SourceEntity,
 ) -> VirtualStandbyEnergySensor:
     """Create an energy sensor which only integrates standby power."""
-    name = generate_standby_energy_sensor_name(sensor_config, sensor_config.get(CONF_NAME), source_entity)
+    name = STANDBY_ENERGY_NAMING.generate_name(sensor_config, source_entity)
     unique_id = f"{power_sensor.unique_id}_standby_energy" if power_sensor.unique_id is not None else None
-    entity_id = generate_standby_energy_sensor_entity_id(
-        hass,
-        sensor_config,
-        source_entity,
-        unique_id=unique_id,
-    )
+    entity_id = STANDBY_ENERGY_NAMING.generate_entity_id(hass, sensor_config, source_entity, unique_id=unique_id)
     entity_category = sensor_config.get(CONF_ENERGY_SENSOR_CATEGORY)
     unit_prefix = get_unit_prefix(hass, sensor_config, power_sensor)
 
@@ -141,23 +138,12 @@ def resolve_existing_energy_sensor(hass: HomeAssistant, energy_sensor_id: str) -
     return RealEnergySensor.from_registry_entry(entity_entry)
 
 
-def _get_existing_energy_sensor(
-    hass: HomeAssistant,
-    sensor_config: ConfigType,
-) -> EnergySensor | None:
-    """Check if the user specified an existing energy sensor."""
-    if CONF_ENERGY_SENSOR_ID not in sensor_config:
-        return None
-
-    return resolve_existing_energy_sensor(hass, sensor_config[CONF_ENERGY_SENSOR_ID])
-
-
 def _get_related_energy_sensor(
     hass: HomeAssistant,
     sensor_config: ConfigType,
     power_sensor: PowerSensor,
-) -> EnergySensor | None:
-    """Find or create a related energy sensor based on the power sensor."""
+) -> RealEnergySensor | None:
+    """Reuse a meter on the same device unless a new energy sensor was requested."""
 
     if CONF_POWER_SENSOR_ID not in sensor_config or not isinstance(power_sensor, RealPowerSensor):
         return None
@@ -191,19 +177,10 @@ def _create_virtual_energy_sensor(
     power_sensor: PowerSensor,
     source_entity: SourceEntity | None,
 ) -> VirtualEnergySensor:
-    """Create a virtual energy sensor using riemann integral integration."""
-    name = generate_energy_sensor_name(
-        sensor_config,
-        sensor_config.get(CONF_NAME),
-        source_entity,
-    )
+    """Integrate power over time to calculate energy consumption."""
+    name = ENERGY_NAMING.generate_name(sensor_config, source_entity)
     unique_id = f"{power_sensor.unique_id}_energy" if power_sensor.unique_id is not None else None
-    entity_id = generate_energy_sensor_entity_id(
-        hass,
-        sensor_config,
-        source_entity,
-        unique_id=unique_id,
-    )
+    entity_id = ENERGY_NAMING.generate_entity_id(hass, sensor_config, source_entity, unique_id=unique_id)
     entity_category = sensor_config.get(CONF_ENERGY_SENSOR_CATEGORY)
     unit_prefix = get_unit_prefix(hass, sensor_config, power_sensor)
 
@@ -428,15 +405,7 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
             return state
         if _numeric_state_value(state) != self._last_rejected_value:
             return state
-        return State(
-            state.entity_id,
-            str(self._last_accepted_value),
-            state.attributes,
-            last_changed=state.last_changed,
-            last_reported=state.last_reported,
-            last_updated=state.last_updated,
-            context=state.context,
-        )
+        return _state_with_power(state, self._last_accepted_value)
 
     @property
     def extra_state_attributes(self) -> dict[str, str] | None:
@@ -457,9 +426,17 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
         return attrs
 
     @property
+    def native_value(self) -> Decimal | None:
+        # Home Assistant treats zero digits as no rounding.
+        if self._round_digits == 0 and self._state is not None:
+            return round(self._state, 0)
+        return super().native_value
+
+    @property
     def extra_restore_state_data(self) -> VirtualEnergyExtraStoredData:
+        # Resume integration from the full total, even when the published state is rounded.
         return VirtualEnergyExtraStoredData(
-            self.native_value,
+            self._state,
             self.native_unit_of_measurement,
             self._source_entity,
             self._last_valid_state,
@@ -531,29 +508,15 @@ class VirtualStandbyEnergySensor(VirtualEnergySensor):
     ) -> None:
         """Replace total power states with their standby component before integrating."""
         current_standby_power = self._power_sensor.current_standby_power
-        old_state = self._state_with_power(old_state, self._last_standby_power)
-        new_state = self._state_with_power(new_state, current_standby_power)
+        old_state = _state_with_power(old_state, self._last_standby_power)
+        new_state = _state_with_power(new_state, current_standby_power)
         self._last_standby_power = current_standby_power
         super()._integrate_on_state_change(old_timestamp, new_timestamp, old_state, new_state)
 
     def _schedule_max_sub_interval_exceeded_if_state_is_numeric(self, source_state: State | None) -> None:
         """Schedule periodic integration using standby power rather than total power."""
         super()._schedule_max_sub_interval_exceeded_if_state_is_numeric(
-            self._state_with_power(source_state, self._power_sensor.current_standby_power),
-        )
-
-    @staticmethod
-    def _state_with_power(state: State | None, power: Decimal) -> State | None:
-        if state is None or state.state in UNAVAILABLE_STATES:
-            return state
-        return State(
-            state.entity_id,
-            str(power),
-            state.attributes,
-            last_changed=state.last_changed,
-            last_reported=state.last_reported,
-            last_updated=state.last_updated,
-            context=state.context,
+            _state_with_power(source_state, self._power_sensor.current_standby_power),
         )
 
 

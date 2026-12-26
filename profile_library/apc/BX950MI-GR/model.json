@@ -21,7 +21,7 @@
   "mains_voltage": 230,
   "created_at": "2026-10-09T00:32:34Z",
   "measure_method": "manual",
-  "measure_device": "2x Shelly Plug S Gen3 (before/after UPS)",
+  "measure_device": "Shelly Plug S Gen3",
   "measure_description": "Self-consumption measured as the difference between two Shelly Plug S Gen3 meters placed one before and one after the UPS; the median delta over 10 samples was ~15 W.",
   "config_flow_discovery_remarks": "This calculation uses the 'Nominal real power' diagnostic and the 'Status data' (ups.status) sensor of the NUT integration. The 'Nominal real power' diagnostic is disabled by default and must be enabled first; the 'Status data' sensor is enabled by default.",
   "fixed_config": {

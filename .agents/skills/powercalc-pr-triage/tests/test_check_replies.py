@@ -258,6 +258,64 @@ class CheckRepliesTest(unittest.TestCase):
         self.assertEqual(len(combined["new_commits"]), 1)
         self.assertTrue(all(commit["is_bot"] for commit in bot_commits["new_commits"]))
 
+    def test_queue_keeps_review_activity_when_issue_comment_count_is_zero(self) -> None:
+        item = {
+            "number": 1,
+            "title": "New profile",
+            "user": {"login": "contributor"},
+            "html_url": f"https://github.com/{REPO}/pull/1",
+            "created_at": "2026-10-01T12:00:00Z",
+            "pull_request": {},
+            "comments": 0,
+        }
+        responses = {
+            "user": {"login": "bramstroker"},
+            f"repos/{REPO}/issues?state=open&per_page=100": [[item]],
+            f"repos/{REPO}/pulls/1/reviews?per_page=100": [
+                [create_comment("bramstroker", 2, submitted_at="2026-10-02T12:00:00Z")]
+            ],
+            f"repos/{REPO}/pulls/1/comments?per_page=100": [
+                [
+                    create_comment("author", 3),
+                    create_comment("author", 4, body="Updated. " * 80),
+                    create_comment("ci[bot]", 5),
+                ]
+            ],
+            f"repos/{REPO}/pulls/1/commits?per_page=100": [[create_commit("author", 3), create_commit("ci[bot]", 6)]],
+        }
+        args = ["--kind", "pr", "--queue"]
+        report = self.run_cli(responses, args)
+        self.assertNotIn("pull_requests", report)
+        (follow_up,) = report["queue"]["follow_ups"]
+        self.assertEqual(follow_up["status"], "new_human_comments_and_commits")
+        self.assertEqual(follow_up["comment_count"], 2)
+        self.assertEqual(follow_up["commit_count"], 1)
+        self.assertEqual(follow_up["latest_comment"]["url"], create_comment("author", 4)["html_url"])
+        self.assertLessEqual(len(follow_up["latest_comment"]["preview"]), 180)
+        self.assertEqual(follow_up["latest_commit"]["url"], create_commit("author", 3)["html_url"])
+        self.assertEqual(follow_up["latest_activity_at"], "2026-10-04T12:00:00Z")
+        responses[f"repos/{REPO}/pulls/1/commits?per_page=100"] = subprocess.CalledProcessError(
+            1, ["gh"], stderr="Retrieval failed"
+        )
+        self.run_cli(responses, args, expected_error="Retrieval failed")
+
+    def test_number_only_retrieves_selected_threads_without_writing_state(self) -> None:
+        responses = {
+            "user": {"login": "bramstroker"},
+            ("discussions", None, None): {
+                "data": {"repository": {"discussions": create_connection([create_discussion(1), create_discussion(2)])}}
+            },
+            ("comments", "d2", None): {"data": {"node": {"comments": create_connection([])}}},
+        }
+        with TemporaryDirectory() as directory:
+            state = Path(directory) / "state.json"
+            args = ["--kind", "discussion", "--number"]
+            report = self.run_cli(responses, [*args, "2"], state_path=state)
+            self.assertEqual([item["number"] for item in report["discussions"]], [2])
+            self.assertEqual(report["discussions"][0]["body"], "Help with my device")
+            self.run_cli(responses, [*args, "2", "3"], state_path=state, expected_error="Requested items are not open")
+            self.assertFalse(state.exists())
+
     def test_overrides_and_empty_repository(self) -> None:
         report = self.run_cli(
             {
@@ -441,6 +499,17 @@ class CheckRepliesTest(unittest.TestCase):
         self.assertFalse(waiting["needs_attention"])
         self.assertEqual(own_discussion["status"], "no_new_activity")
 
+        compact = self.run_cli(responses, ["--queue"])
+        self.assertEqual(compact["counts"], report["counts"])
+        self.assertEqual(compact["totals"], {"pr": 4, "issue": 3, "discussion": 5})
+        self.assertEqual(compact["attention_counts"], report["attention_counts"])
+        queue = compact["queue"]
+        self.assertEqual([item["number"] for item in queue["follow_ups"]], [9, 2, 4])
+        self.assertEqual(queue["follow_ups"][0]["latest_comment"]["url"], replies["new_comments"][0]["url"])
+        self.assertEqual([item["number"] for item in queue["first_responses"]], [1, 5, 6, 7, 8])
+        self.assertEqual([item["number"] for item in queue["automation"]], [3])
+        self.assertNotIn("activity_snapshot", json.dumps(queue))
+
     def test_drafts_need_first_responses_and_human_follow_ups(self) -> None:
         items = [
             {
@@ -483,6 +552,10 @@ class CheckRepliesTest(unittest.TestCase):
             [True, False, True, False, False],
         )
         self.assertEqual(report["pull_requests"][2]["new_comments"][0]["author"], "contributor")
+
+        queue = self.run_cli(responses, ["--kind", "pr", "--queue"])["queue"]
+        self.assertEqual([item["number"] for item in queue["first_responses"]], [1])
+        self.assertEqual([item["number"] for item in queue["follow_ups"]], [3])
 
     def test_acknowledged_draft_returns_when_a_new_human_comment_arrives(self) -> None:
         summarize = runpy.run_path(str(SCRIPT))["summarize_item"]
@@ -854,6 +927,9 @@ class CheckRepliesTest(unittest.TestCase):
 
     def test_invalid_acknowledgment_arguments(self) -> None:
         cases = [
+            (["--queue", "--acknowledge", "1"], "read-only"),
+            (["--number", "1", "--ignore-discussions-before", "2026-09-01"], "read-only"),
+            (["--number", "1"], "requires exactly one --kind"),
             (["--acknowledge", "1"], "requires exactly one --kind"),
             (["--kind", "discussion", "--acknowledge-before", "bad-date"], "Use an ISO date"),
             (["--kind", "discussion", "--acknowledge-before", "2026-09-01", "--acknowledge", "1"], "not allowed"),

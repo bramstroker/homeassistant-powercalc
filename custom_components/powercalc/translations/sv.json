@@ -75,11 +75,13 @@
         "title": "Energialternativ",
         "data": {
           "energy_integration_method": "Integrationsmetod",
+          "energy_sensor_precision": "Energisensorprecision",
           "energy_sensor_unit_prefix": "Enhetsprefix",
           "energy_filter_outlier_enabled": "Filtrera extremvärden",
           "energy_filter_outlier_max_step": "Outlier filter max steg"
         },
         "data_description": {
+          "energy_sensor_precision": "Antal decimaler i energisensorns tillstånd. Lämna fältet tomt för att använda den globala inställningen.",
           "energy_filter_outlier_enabled": "Aktivera filtrering av extremvärden i energisensorn",
           "energy_filter_outlier_max_step": "Maximalt förväntat steg i effektvärden (i watt) för det extrema filtret"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Beräkning aktiverat vilkor",
           "energy_integration_method": "Energi integrations-metod",
+          "energy_sensor_precision": "Energisensorprecision",
           "energy_sensor_unit_prefix": "Energisensorenhets prefix",
           "energy_filter_outlier_enabled": "Energifilter utliggare",
           "energy_filter_outlier_max_step": "Outlier filter max steg",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Den konfigurerade strategin för effektberäkning kommer endast att utföras när denna mall utvärderas som sann eller 1. Annars kommer effektsensorn att visa 0",
+          "energy_sensor_precision": "Antal decimaler i energisensorns tillstånd. Lämna fältet tomt för att använda den globala inställningen.",
           "energy_filter_outlier_enabled": "Aktivera filtrering av extremvärden i energisensorn",
           "energy_filter_outlier_max_step": "Maximalt förväntat steg i effektvärden (i watt) för det extrema filtret",
           "ignore_unavailable_state": "Växla den här inställningen när du vill att effektsensorn ska förbli tillgänglig även om källentiteten är otillgänglig",
@@ -827,11 +831,13 @@
         "title": "Energialternativ",
         "data": {
           "energy_integration_method": "Integrationsmetod",
+          "energy_sensor_precision": "Energisensorprecision",
           "energy_sensor_unit_prefix": "Enhetsprefix",
           "energy_filter_outlier_enabled": "Filtrera extremvärden",
           "energy_filter_outlier_max_step": "Outlier filter max steg"
         },
         "data_description": {
+          "energy_sensor_precision": "Antal decimaler i energisensorns tillstånd. Lämna fältet tomt för att använda den globala inställningen.",
           "energy_filter_outlier_enabled": "Aktivera filtrering av extremvärden i energisensorn",
           "energy_filter_outlier_max_step": "Maximalt förväntat steg i effektvärden (i watt) för det extrema filtret"
         }

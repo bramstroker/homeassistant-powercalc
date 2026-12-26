@@ -75,11 +75,13 @@
         "title": "Energieoptionen",
         "data": {
           "energy_integration_method": "Integrationsmethode",
+          "energy_sensor_precision": "Genauigkeit des Energiesensors",
           "energy_sensor_unit_prefix": "Einheitenpräfix",
           "energy_filter_outlier_enabled": "Ausreißer filtern",
           "energy_filter_outlier_max_step": "Maximaler Schritt für Ausreißerfilter"
         },
         "data_description": {
+          "energy_sensor_precision": "Anzahl der Nachkommastellen im Zustand des Energiesensors. Leer lassen, um die globale Einstellung zu verwenden.",
           "energy_filter_outlier_enabled": "Aktivieren Sie die Filterung von Ausreißerwerten im Energiesensor",
           "energy_filter_outlier_max_step": "Maximaler erwarteter Schritt in Leistungswerten (in Watt) für den Ausreißerfilter"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Bedingung zur Aktivierung der Berechnung",
           "energy_integration_method": "Integrations/Summierungs-Methode",
+          "energy_sensor_precision": "Genauigkeit des Energiesensors",
           "energy_sensor_unit_prefix": "Präfix für Energiesensoren-Einheit",
           "energy_filter_outlier_enabled": "Ausreißer beim Energieverbrauch filtern",
           "energy_filter_outlier_max_step": "Maximaler Schritt des Ausreißerfilters",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Die konfigurierte Leistungsberechnungsstrategie wird nur ausgeführt, wenn diese Vorlage den Wert true oder 1 ergibt, andernfalls zeigt der Leistungssensor 0 an",
+          "energy_sensor_precision": "Anzahl der Nachkommastellen im Zustand des Energiesensors. Leer lassen, um die globale Einstellung zu verwenden.",
           "energy_filter_outlier_enabled": "Ermöglichung der Filterung von Ausreißer werten im Energiesensor",
           "energy_filter_outlier_max_step": "Maximal erwarteter Schritt der Leistungswerte (in watts) für den Ausreißer filter",
           "ignore_unavailable_state": "Schalten Sie diese Einstellung um, wenn Sie möchten, dass der Leistungssensor auch dann verfügbar bleibt, wenn die Quell-Entität nicht verfügbar ist",
@@ -827,11 +831,13 @@
         "title": "Energieoptionen",
         "data": {
           "energy_integration_method": "Integrationsmethode",
+          "energy_sensor_precision": "Genauigkeit des Energiesensors",
           "energy_sensor_unit_prefix": "Einheitenpräfix",
           "energy_filter_outlier_enabled": "Ausreißer filtern",
           "energy_filter_outlier_max_step": "Maximaler Schritt des Ausreißerfilters"
         },
         "data_description": {
+          "energy_sensor_precision": "Anzahl der Nachkommastellen im Zustand des Energiesensors. Leer lassen, um die globale Einstellung zu verwenden.",
           "energy_filter_outlier_enabled": "Filterung von Ausreißerwerten im Energiesensor aktivieren",
           "energy_filter_outlier_max_step": "Maximal erwarteter Schritt der Leistungswerte (in Watt) für den Ausreißerfilter"
         }

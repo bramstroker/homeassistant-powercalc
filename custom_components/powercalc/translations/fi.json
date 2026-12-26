@@ -75,11 +75,13 @@
         "title": "Energia-asetukset",
         "data": {
           "energy_integration_method": "Integrointimenetelmä",
+          "energy_sensor_precision": "Energia-anturin tarkkuus",
           "energy_sensor_unit_prefix": "Yksikköetuliite",
           "energy_filter_outlier_enabled": "Suodata poikkeamat",
           "energy_filter_outlier_max_step": "Poikkeamasuodattimen enimmäisaskel"
         },
         "data_description": {
+          "energy_sensor_precision": "Energia-anturin tilan desimaalien määrä. Jätä kenttä tyhjäksi, jos haluat käyttää yleistä asetusta.",
           "energy_filter_outlier_enabled": "Ota energia-anturin poikkeavien arvojen suodatus käyttöön",
           "energy_filter_outlier_max_step": "Poikkeamasuodattimen tehoarvoille (watteina) sallima enimmäisaskel"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Laskenta käytössä tila",
           "energy_integration_method": "Energian integrointimenetelmä",
+          "energy_sensor_precision": "Energia-anturin tarkkuus",
           "energy_sensor_unit_prefix": "Energia-anturiyksikön etuliite",
           "energy_filter_outlier_enabled": "Energiasuodattimen poikkeamat",
           "energy_filter_outlier_max_step": "Poikkeamasuodattimen enimmäisaskel",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Määritetty tehonlaskentastrategia suoritetaan vain, kun tämä malli antaa arvoksi tosi tai 1, muuten tehoanturi näyttää 0",
+          "energy_sensor_precision": "Energia-anturin tilan desimaalien määrä. Jätä kenttä tyhjäksi, jos haluat käyttää yleistä asetusta.",
           "energy_filter_outlier_enabled": "Ota käyttöön poikkeavien arvojen suodatus energia-anturissa",
           "energy_filter_outlier_max_step": "Suurin odotettu askel tehoarvoissa (watteina) poikkeamasuodattimelle",
           "ignore_unavailable_state": "Ota tämä asetus käyttöön, kun haluat tehoanturin pysyvän käytettävissä, vaikka lähde-entiteetti ei olisi käytettävissä",
@@ -827,11 +831,13 @@
         "title": "Energiavaihtoehdot",
         "data": {
           "energy_integration_method": "Integrointimenetelmä",
+          "energy_sensor_precision": "Energia-anturin tarkkuus",
           "energy_sensor_unit_prefix": "Yksikön etuliite",
           "energy_filter_outlier_enabled": "Suodata poikkeamat",
           "energy_filter_outlier_max_step": "Poikkeamasuodattimen enimmäisaskel"
         },
         "data_description": {
+          "energy_sensor_precision": "Energia-anturin tilan desimaalien määrä. Jätä kenttä tyhjäksi, jos haluat käyttää yleistä asetusta.",
           "energy_filter_outlier_enabled": "Ota käyttöön poikkeavien arvojen suodatus energia-anturissa",
           "energy_filter_outlier_max_step": "Suurin odotettu askel tehoarvoissa (watteina) poikkeamasuodattimelle"
         }

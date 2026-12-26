@@ -22,7 +22,7 @@
   "device_type": "light",
   "mains_voltage": 230,
   "measure_description": "Measured with Powercalc Measure",
-  "measure_device": "Nous A1T",
+  "measure_device": "NOUS A1T",
   "measure_device_firmware": "14.5.0",
   "measure_method": "script",
   "measure_settings": {

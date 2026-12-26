@@ -75,11 +75,13 @@
         "title": "Options d'énergie",
         "data": {
           "energy_integration_method": "Méthode d'intégration",
+          "energy_sensor_precision": "Précision du capteur d'énergie",
           "energy_sensor_unit_prefix": "Préfixe d'unité",
           "energy_filter_outlier_enabled": "Filtrer les valeurs aberrantes",
           "energy_filter_outlier_max_step": "Étape maximale du filtre des valeurs aberrantes"
         },
         "data_description": {
+          "energy_sensor_precision": "Nombre de décimales dans l’état du capteur d’énergie. Laissez ce champ vide pour utiliser le réglage global.",
           "energy_filter_outlier_enabled": "Activer le filtrage des valeurs aberrantes dans le capteur d'énergie",
           "energy_filter_outlier_max_step": "Étape maximale attendue dans les valeurs de puissance (en watts) pour le filtre des valeurs aberrantes"
         }
@@ -452,6 +454,7 @@
         "data": {
           "calculation_enabled_condition": "Condition de calcul activé",
           "energy_integration_method": "Méthode d'intégration énergétique",
+          "energy_sensor_precision": "Précision du capteur d'énergie",
           "energy_sensor_unit_prefix": "Préfixe d'unité du capteur d'énergie",
           "energy_filter_outlier_enabled": "Filtrer les valeurs aberrantes d'énergie",
           "energy_filter_outlier_max_step": "Écart maximal du filtre des valeurs aberrantes",
@@ -462,6 +465,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "La stratégie de calcul de puissance configurée ne sera exécutée que lorsque ce modèle sera évalué à vrai ou 1, sinon le capteur de puissance affichera 0",
+          "energy_sensor_precision": "Nombre de décimales dans l’état du capteur d’énergie. Laissez ce champ vide pour utiliser le réglage global.",
           "energy_filter_outlier_enabled": "Activer le filtrage des valeurs aberrantes dans le capteur d'énergie",
           "energy_filter_outlier_max_step": "Écart maximal attendu dans les valeurs de puissance (en watts) pour le filtre des valeurs aberrantes",
           "ignore_unavailable_state": "Activez ce paramètre lorsque vous souhaitez que le capteur de puissance reste disponible même si l'entité source n'est pas disponible",
@@ -827,11 +831,13 @@
         "title": "Options d'énergie",
         "data": {
           "energy_integration_method": "Méthode d'intégration",
+          "energy_sensor_precision": "Précision du capteur d'énergie",
           "energy_sensor_unit_prefix": "Préfixe d'unité",
           "energy_filter_outlier_enabled": "Filtrer les valeurs aberrantes",
           "energy_filter_outlier_max_step": "Écart maximal du filtre des valeurs aberrantes"
         },
         "data_description": {
+          "energy_sensor_precision": "Nombre de décimales dans l’état du capteur d’énergie. Laissez ce champ vide pour utiliser le réglage global.",
           "energy_filter_outlier_enabled": "Activer le filtrage des valeurs aberrantes dans le capteur d'énergie",
           "energy_filter_outlier_max_step": "Écart maximal attendu dans les valeurs de puissance (en watts) pour le filtre des valeurs aberrantes"
         }
