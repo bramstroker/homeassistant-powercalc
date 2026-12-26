@@ -219,7 +219,15 @@ During an ongoing manufacturer-by-manufacturer consistency audit, automatically 
 
 During a profile-library consistency audit, read and maintain [references/profile_review_todo.md](references/profile_review_todo.md). Add a checkbox only for a concrete unresolved identity, revision, discovery, barcode, or measurement question with a clear next evidence requirement; do not use it as a duplicate list of every missing metadata field. Mark an item complete when it is resolved and record the deciding evidence and commit or PR when available.
 
-### 11. Obtain Approval Before Publishing Feedback
+### 11. Prepare Inline Suggestions
+
+For concrete edits the author can apply directly, use GitHub inline review comments with fenced `suggestion` blocks. Keep questions, directory renames and changes that depend on unconfirmed device details in the review body.
+
+- Target the smallest relevant line range on the new side of the current PR diff. Include the complete replacement for that range, preserving indentation, commas and unrelated fields.
+- Keep independent suggestions separate and avoid overlapping ranges. Check that the resulting JSON passes the applicable schema with each suggestion applied separately and with all suggestions applied together. Group dependent edits into one suggestion when possible.
+- Show the file, line range and exact suggestion for approval alongside the review body. Before publishing, recheck the diff and submit the approved suggestions together in one review against the reviewed commit. Verify each suggestion landed on the intended lines.
+
+### 12. Obtain Approval Before Publishing Feedback
 
 The user wants to review comments before they are posted. Show the complete proposed comment or review body together with its target PR, then explicitly ask whether to publish it. Wait for approval of that specific text and target (or an explicitly approved batch). Instructions such as "start with the first responses", "continue reviewing", or "handle these" authorize research and drafting, not publication. Once the user explicitly approves the shown draft, publish it without asking again.
 
