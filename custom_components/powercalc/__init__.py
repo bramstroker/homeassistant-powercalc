@@ -98,6 +98,7 @@ from .const import (
     DATA_MEASURE_APP_COORDINATOR,
     DATA_STANDBY_POWER_SENSORS,
     DATA_USED_UNIQUE_IDS,
+    DATA_YAML_CONFIG,
     DISCOVERY_TYPE,
     DOMAIN,
     DOMAIN_CONFIG,
@@ -228,6 +229,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         DATA_DISCOVERY_MANAGER: discovery_manager,
         DATA_MEASURE_APP_COORDINATOR: measure_app_coordinator,
         DOMAIN_CONFIG: global_config,
+        DATA_YAML_CONFIG: config.get(DOMAIN, {}),
         DATA_CONFIGURED_ENTITIES: {},
         DATA_DOMAIN_ENTITIES: {},
         DATA_GROUP_ENTITIES: {},
@@ -347,6 +349,7 @@ def register_services(hass: HomeAssistant) -> None:
         hass.data[DOMAIN][DATA_USED_UNIQUE_IDS] = []
         hass.data[DOMAIN][DATA_CONFIGURED_ENTITIES] = {}
         hass.data[DOMAIN][DATA_ANALYTICS] = {}
+        hass.data[DOMAIN][DATA_YAML_CONFIG] = reload_config.get(DOMAIN, {})
         hass.data[DOMAIN][DOMAIN_CONFIG] = get_global_configuration(hass, reload_config)
 
         # Reload YAML sensors if any
@@ -360,7 +363,7 @@ def register_services(hass: HomeAssistant) -> None:
             _LOGGER.debug("Reloading config entry %s", entry.entry_id)
             await hass.config_entries.async_reload(entry.entry_id)
 
-        global_config = get_global_configuration(hass, reload_config)
+        global_config = hass.data[DOMAIN][DOMAIN_CONFIG]
         setup_domain_groups(hass, global_config)
         await create_standby_group(hass, global_config)
 
@@ -509,9 +512,11 @@ async def async_update_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def apply_global_gui_configuration_changes(hass: HomeAssistant) -> None:
     """Apply global configuration changes to all entities."""
+    yaml_config = hass.data[DOMAIN][DATA_YAML_CONFIG]
+    updated_config = get_global_configuration(hass, {DOMAIN: yaml_config})
     global_config = hass.data[DOMAIN][DOMAIN_CONFIG]
     global_config.clear()
-    global_config.update(get_global_configuration(hass, {}))
+    global_config.update(updated_config)
     for entry in get_entries_excluding_global_config(hass):
         if entry.state != ConfigEntryState.LOADED:  # pragma: no cover
             continue
