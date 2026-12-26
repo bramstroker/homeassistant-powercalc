@@ -1,5 +1,5 @@
 import logging
-from unittest.mock import MagicMock
+from unittest.mock import patch
 
 from homeassistant import data_entry_flow
 from homeassistant.components.sensor import SensorDeviceClass
@@ -53,6 +53,8 @@ from tests.config_flow.common import (
     select_manufacturer_and_model,
     select_menu_item,
     set_virtual_power_configuration,
+    submit_form_step,
+    submit_options_step,
 )
 
 
@@ -71,13 +73,15 @@ async def test_manually_setup_from_library(
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.VIRTUAL_POWER
 
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_ENTITY_ID: "light.test"},
-    )
+    # A user can start setup before Home Assistant has cached the integration's translations.
+    with patch("homeassistant.helpers.translation.async_get_cached_translations", return_value={}):
+        result = await submit_form_step(hass, result, {CONF_ENTITY_ID: "light.test"})
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.LIBRARY
+    assert result["description_placeholders"]["profile_details"] == (
+        "\n\n[View measurement details](https://library.powercalc.nl/profiles/ikea/led1545g12)"
+    )
 
     result = await set_virtual_power_configuration(
         hass,
@@ -104,10 +108,7 @@ async def test_manual_setup_from_library_skips_to_manufacturer_step(
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.VIRTUAL_POWER
 
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_ENTITY_ID: "light.test"},
-    )
+    result = await submit_form_step(hass, result, {CONF_ENTITY_ID: "light.test"})
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.MANUFACTURER
@@ -128,7 +129,7 @@ async def test_manual_composite_profile_resolves_entities_before_validation(hass
     )
 
     result = await select_menu_item(hass, Step.MENU_LIBRARY)
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_ENTITY_ID: "vacuum.test"})
+    result = await submit_form_step(hass, result, {CONF_ENTITY_ID: "vacuum.test"})
     result = await select_manufacturer_and_model(hass, result, "test", "vacuum_dock")
 
     assert result["step_id"] != Step.MODEL
@@ -143,7 +144,7 @@ async def test_manual_composite_profile_reports_missing_related_entity(
     mock_entities_in_registry(hass, {"vacuum.test": {"device_id": "vacuum-device", "platform": "test"}})
 
     result = await select_menu_item(hass, Step.MENU_LIBRARY)
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_ENTITY_ID: "vacuum.test"})
+    result = await submit_form_step(hass, result, {CONF_ENTITY_ID: "vacuum.test"})
     result = await select_manufacturer_and_model(hass, result, "test", "vacuum_dock")
 
     assert result["step_id"] == Step.MODEL
@@ -151,53 +152,36 @@ async def test_manual_composite_profile_reports_missing_related_entity(
     assert "Could not find related entity for translation key mop_drying" in caplog.text
 
 
-async def test_manufacturer_listing_is_filtered_for_light_entity(
+@pytest.mark.parametrize(
+    "entity_id,manufacturer,label",
+    [
+        ("light.test", "signify", "Signify"),
+        ("switch.test", "shelly", "Shelly"),
+    ],
+)
+async def test_manufacturer_listing_is_filtered_by_entity_domain(
     hass: HomeAssistant,
+    entity_id: str,
+    manufacturer: str,
+    label: str,
 ) -> None:
-    mock_entities_in_registry(hass, {"light.test": {"unique_id": DEFAULT_UNIQUE_ID}})
-    await set_states(hass, [("light.test", STATE_ON)])
+    mock_entities_in_registry(hass, {entity_id: {"unique_id": DEFAULT_UNIQUE_ID}})
+    await set_states(hass, [(entity_id, STATE_ON)])
 
-    result = await goto_virtual_power_strategy_step(hass, CalculationStrategy.LUT)
+    result = await goto_virtual_power_strategy_step(hass, CalculationStrategy.LUT, {CONF_ENTITY_ID: entity_id})
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.MANUFACTURER
-    data_schema: vol.Schema = result["data_schema"]
-    manufacturer_select: SelectSelector = data_schema.schema["manufacturer"]
-    manufacturer_options = manufacturer_select.config["options"]
-    assert {"value": "sonos", "label": "Sonos"} not in manufacturer_options
-    assert {"value": "signify", "label": "Signify"} in manufacturer_options
-
-
-async def test_manufacturer_listing_is_filtered_for_switch_entity(
-    hass: HomeAssistant,
-) -> None:
-    result = await goto_virtual_power_strategy_step(
-        hass,
-        CalculationStrategy.LUT,
-        {
-            CONF_ENTITY_ID: "switch.test",
-        },
-    )
-
-    assert result["type"] == data_entry_flow.FlowResultType.FORM
-    assert result["step_id"] == Step.MANUFACTURER
-    data_schema: vol.Schema = result["data_schema"]
-    manufacturer_select: SelectSelector = data_schema.schema["manufacturer"]
-    manufacturer_options = manufacturer_select.config["options"]
-    assert {"value": "sonos", "label": "Sonos"} not in manufacturer_options
-    assert {"value": "shelly", "label": "Shelly"} in manufacturer_options
+    manufacturer_select: SelectSelector = result["data_schema"].schema[CONF_MANUFACTURER]
+    options = manufacturer_select.config["options"]
+    assert {"value": "sonos", "label": "Sonos"} not in options
+    assert {"value": manufacturer, "label": label} in options
 
 
 async def test_model_listing_falls_back_to_model_id_when_name_missing(hass: HomeAssistant) -> None:
     result = await select_menu_item(hass, Step.MENU_LIBRARY)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_ENTITY_ID: "light.test"},
-    )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_MANUFACTURER: "test"},
-    )
+    result = await submit_form_step(hass, result, {CONF_ENTITY_ID: "light.test"})
+    result = await submit_form_step(hass, result, {CONF_MANUFACTURER: "test"})
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.MODEL
@@ -210,10 +194,7 @@ async def test_model_listing_falls_back_to_model_id_when_name_missing(hass: Home
 
 async def test_fixed_power_is_skipped_when_only_self_usage_true(hass: HomeAssistant) -> None:
     result = await select_menu_item(hass, Step.MENU_LIBRARY)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_ENTITY_ID: "switch.test"},
-    )
+    result = await submit_form_step(hass, result, {CONF_ENTITY_ID: "switch.test"})
     result = await select_manufacturer_and_model(hass, result, "test", "smart_switch_with_pm_new")
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
 
@@ -301,26 +282,17 @@ async def test_change_manufacturer_model_from_options_flow(hass: HomeAssistant) 
         "profile_details": ("\n\n[View measurement details](https://library.powercalc.nl/profiles/ikea/led1545g12)"),
     }
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={},
-    )
+    result = await submit_options_step(hass, result)
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.MANUFACTURER
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_MANUFACTURER: "signify"},
-    )
+    result = await submit_options_step(hass, result, {CONF_MANUFACTURER: "signify"})
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.MODEL
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_MODEL: "LWB010"},
-    )
+    result = await submit_options_step(hass, result, {CONF_MODEL: "LWB010"})
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert entry.data[CONF_MANUFACTURER] == "signify"
@@ -339,10 +311,7 @@ async def test_device_discovered_entry_keeps_device_type_filter_in_library_optio
     )
 
     result = await initialize_options_flow(hass, entry, Step.LIBRARY_OPTIONS)
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={},
-    )
+    result = await submit_options_step(hass, result)
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.MANUFACTURER
@@ -351,10 +320,7 @@ async def test_device_discovered_entry_keeps_device_type_filter_in_library_optio
     manufacturer_options = manufacturer_select.config["options"]
     assert {"value": "signify", "label": "Signify"} in manufacturer_options
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_MANUFACTURER: "signify"},
-    )
+    result = await submit_options_step(hass, result, {CONF_MANUFACTURER: "signify"})
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.MODEL
@@ -389,11 +355,8 @@ async def test_config_entry_discovered_entry_keeps_discovery_filter_in_library_o
     )
 
     result = await initialize_options_flow(hass, entry, Step.LIBRARY_OPTIONS)
-    result = await hass.config_entries.options.async_configure(result["flow_id"], user_input={})
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_MANUFACTURER: "test"},
-    )
+    result = await submit_options_step(hass, result)
+    result = await submit_options_step(hass, result, {CONF_MANUFACTURER: "test"})
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.MODEL
@@ -439,10 +402,7 @@ async def test_change_device_from_options_flow(hass: HomeAssistant) -> None:
         "device-2",
     ]
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_DEVICE: "device-2"},
-    )
+    result = await submit_options_step(hass, result, {CONF_DEVICE: "device-2"})
     await hass.async_block_till_done()
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
@@ -512,10 +472,7 @@ async def test_change_device_from_options_flow_discovery_by_device(hass: HomeAss
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert isinstance(result["data_schema"].schema[vol.Required(CONF_DEVICE)], DeviceSelector)
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_DEVICE: "device-b"},
-    )
+    result = await submit_options_step(hass, result, {CONF_DEVICE: "device-b"})
     await hass.async_block_till_done()
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
@@ -566,26 +523,14 @@ async def test_change_sub_profile_options_flow(hass: HomeAssistant) -> None:
 
     result = await initialize_options_flow(hass, entry, Step.LIBRARY_OPTIONS)
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={},
-    )
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_MANUFACTURER: "yeelight"},
-    )
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_MODEL: "YLDD04YL"},
-    )
+    result = await submit_options_step(hass, result)
+    result = await submit_options_step(hass, result, {CONF_MANUFACTURER: "yeelight"})
+    result = await submit_options_step(hass, result, {CONF_MODEL: "YLDD04YL"})
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.SUB_PROFILE
 
-    await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_SUB_PROFILE: "extension_5x1meter"},
-    )
+    await submit_options_step(hass, result, {CONF_SUB_PROFILE: "extension_5x1meter"})
 
     assert entry.data[CONF_MANUFACTURER] == "yeelight"
     assert entry.data[CONF_MODEL] == "YLDD04YL/extension_5x1meter"
@@ -617,20 +562,16 @@ async def test_sub_profile_options_flow_accepts_unchanged_defaults(
     )
 
     result = await initialize_options_flow(hass, entry, Step.LIBRARY_OPTIONS)
-    result = await hass.config_entries.options.async_configure(result["flow_id"], user_input={})
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_MANUFACTURER: manufacturer},
-    )
+    result = await submit_options_step(hass, result)
+    result = await submit_options_step(hass, result, {CONF_MANUFACTURER: manufacturer})
 
     assert result["step_id"] == Step.MODEL
     model_schema = result["data_schema"]
     model_key = next(iter(model_schema.schema))
     assert model_key.description == {"suggested_value": model}
     assert model_key.default() == model
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input=model_schema({CONF_MODEL: model_key.description["suggested_value"]}),
+    result = await submit_options_step(
+        hass, result, model_schema({CONF_MODEL: model_key.description["suggested_value"]})
     )
 
     assert result["step_id"] == Step.SUB_PROFILE
@@ -638,9 +579,8 @@ async def test_sub_profile_options_flow_accepts_unchanged_defaults(
     sub_profile_key = next(iter(sub_profile_schema.schema))
     assert sub_profile_key.description == {"suggested_value": sub_profile}
     assert sub_profile_key.default() == sub_profile
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input=sub_profile_schema({CONF_SUB_PROFILE: sub_profile_key.description["suggested_value"]}),
+    result = await submit_options_step(
+        hass, result, sub_profile_schema({CONF_SUB_PROFILE: sub_profile_key.description["suggested_value"]})
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
@@ -661,10 +601,7 @@ async def test_configured_model_populated_in_options_flow(hass: HomeAssistant) -
 
     result = await initialize_options_flow(hass, entry, Step.LIBRARY_OPTIONS)
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={},
-    )
+    result = await submit_options_step(hass, result)
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.MANUFACTURER
@@ -673,10 +610,7 @@ async def test_configured_model_populated_in_options_flow(hass: HomeAssistant) -
         "suggested_value": "signify",
     }
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_MANUFACTURER: "signify"},
-    )
+    result = await submit_options_step(hass, result, {CONF_MANUFACTURER: "signify"})
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.MODEL
@@ -689,10 +623,7 @@ async def test_configured_model_populated_in_options_flow(hass: HomeAssistant) -
     assert {"value": "LCT010", "label": "LCT010 (Hue White and Color Ambiance A19 E26 (Gen 3))"} in model_options
     assert {"value": "LCA001", "label": "LCA001 (Hue White and Color Ambiance A19 E26/E27 (Gen 5))"} in model_options
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        user_input={CONF_MODEL: "LCA001"},
-    )
+    result = await submit_options_step(hass, result, {CONF_MODEL: "LCA001"})
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert entry.data[CONF_MANUFACTURER] == "signify"
@@ -813,10 +744,7 @@ async def test_manual_library_flow_autodiscovers_device_profile_with_custom_fiel
     )
 
     result = await select_menu_item(hass, Step.MENU_LIBRARY)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_ENTITY_ID: "switch.test_device"},
-    )
+    result = await submit_form_step(hass, result, {CONF_ENTITY_ID: "switch.test_device"})
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.LIBRARY
@@ -835,79 +763,48 @@ async def test_manual_library_flow_defers_device_profile_custom_field_validation
     )
 
     result = await select_menu_item(hass, Step.MENU_LIBRARY)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_ENTITY_ID: "switch.test_device"},
-    )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_CONFIRM_AUTODISCOVERED_MODEL: True},
-    )
+    result = await submit_form_step(hass, result, {CONF_ENTITY_ID: "switch.test_device"})
+    result = await confirm_auto_discovered_model(hass, result)
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.LIBRARY_CUSTOM_FIELDS
 
 
-async def test_sub_profiles_select_options(hass: HomeAssistant) -> None:
+@pytest.mark.parametrize(
+    "model,choice,remarks",
+    [
+        ("sub_profile", "a", "\n\nMore info\n\nBla bla\n*Bla bla*"),
+        ("sub_profile_default", "b", ""),
+    ],
+)
+async def test_sub_profile_selection_without_matchers(
+    hass: HomeAssistant, model: str, choice: str, remarks: str
+) -> None:
+    """A default subprofile alone still allows the user to select another one."""
     result = await select_menu_item(hass, Step.MENU_LIBRARY)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_ENTITY_ID: "switch.test"},
-    )
-    result = await select_manufacturer_and_model(hass, result, "test", "sub_profile")
+    result = await submit_form_step(hass, result, {CONF_ENTITY_ID: "switch.test"})
+    result = await select_manufacturer_and_model(hass, result, "test", model)
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.SUB_PROFILE
-    assert result["description_placeholders"]["remarks"] == "\n\nMore info\n\nBla bla\n*Bla bla*"
+    assert result["description_placeholders"]["remarks"] == remarks
 
     data_schema: vol.Schema = result["data_schema"]
     sub_profile_selector: SelectSelector = data_schema.schema["sub_profile"]
     options = sub_profile_selector.config["options"]
     assert options == [{"label": "Name A", "value": "a"}, {"label": "Name B", "value": "b"}]
 
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_SUB_PROFILE: "a"},
-    )
+    result = await submit_form_step(hass, result, {CONF_SUB_PROFILE: choice})
     assert result["step_id"] == Step.SMART_SWITCH
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_POWER: 5, CONF_SELF_USAGE_INCLUDED: False},
-    )
+    result = await submit_form_step(hass, result, {CONF_POWER: 5, CONF_SELF_USAGE_INCLUDED: False})
     assert result["step_id"] == Step.POWER_ADVANCED
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {},
-    )
+    result = await submit_form_step(hass, result)
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_MODEL] == f"{model}/{choice}"
 
 
-async def test_sub_profile_selection_available_default_sub_profile(hass: HomeAssistant) -> None:
-    """
-    Test the sub profile selection is still provided to the user, even when a default sub profile is defined.
-    We only want to omit the sub profile step when matchers are defined.
-    """
+async def test_sub_profile_selection_skipped_with_matchers(hass: HomeAssistant) -> None:
     result = await select_menu_item(hass, Step.MENU_LIBRARY)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_ENTITY_ID: "switch.test"},
-    )
-    result = await select_manufacturer_and_model(hass, result, "test", "sub_profile_default")
-
-    data_schema: vol.Schema = result["data_schema"]
-    sub_profile_selector: SelectSelector = data_schema.schema["sub_profile"]
-    options = sub_profile_selector.config["options"]
-    assert options == [{"label": "Name A", "value": "a"}, {"label": "Name B", "value": "b"}]
-
-
-async def test_sub_profile_selection_omitted(hass: HomeAssistant) -> None:
-    """
-    Test the sub profile selection is omitted when matchers are defined.
-    """
-    result = await select_menu_item(hass, Step.MENU_LIBRARY)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_ENTITY_ID: "switch.test"},
-    )
+    result = await submit_form_step(hass, result, {CONF_ENTITY_ID: "switch.test"})
     result = await select_manufacturer_and_model(hass, result, "test", "sub_profile_matchers")
     assert result["step_id"] != Step.SUB_PROFILE
 
@@ -930,17 +827,11 @@ async def test_sub_profile_selection_discovery_by_device(
 
     assert result["step_id"] == Step.AVAILABILITY_ENTITY
 
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_AVAILABILITY_ENTITY: "switch.test"},
-    )
+    result = await submit_form_step(hass, result, {CONF_AVAILABILITY_ENTITY: "switch.test"})
 
     assert result["step_id"] == Step.SUB_PROFILE_PER_DEVICE
 
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_SUB_PROFILE: "a"},
-    )
+    result = await submit_form_step(hass, result, {CONF_SUB_PROFILE: "a"})
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
 
@@ -956,12 +847,13 @@ async def test_discovery_flow_documentation_url_in_remarks(hass: HomeAssistant) 
     assert "[Documentation](https://docs.powercalc.nl/cookbook/ups/)" in remarks
 
 
-def test_custom_profile_has_no_public_library_link() -> None:
-    """Custom profiles are not available in the public library."""
-    flow = MagicMock()
-    profile = MagicMock(is_custom_profile=True)
+async def test_custom_profile_has_no_public_library_link(hass: HomeAssistant) -> None:
+    source_entity = create_source_entity("light.test", hass)
+    profile = await get_power_profile(hass, {}, source_entity, ModelInfo("test", "composite_lut"))
+    result = await initialize_discovery_flow(hass, source_entity, profile)
 
-    assert LibraryConfigFlow(flow)._build_profile_details(profile) == ""  # noqa: SLF001
+    assert result["step_id"] == Step.LIBRARY
+    assert result["description_placeholders"]["profile_details"] == ""
 
 
 async def test_custom_fields_documentation_url_placeholder(
@@ -976,16 +868,10 @@ async def test_custom_fields_documentation_url_placeholder(
     )
 
     result = await select_menu_item(hass, Step.MENU_LIBRARY)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_ENTITY_ID: "sensor.test"},
-    )
+    result = await submit_form_step(hass, result, {CONF_ENTITY_ID: "sensor.test"})
     assert result["step_id"] == Step.LIBRARY
 
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {CONF_CONFIRM_AUTODISCOVERED_MODEL: True},
-    )
+    result = await confirm_auto_discovered_model(hass, result)
     assert result["step_id"] == Step.LIBRARY_CUSTOM_FIELDS
     assert result["description_placeholders"]["documentation_url"] == "https://docs.powercalc.nl/cookbook/ups/"
 
@@ -1070,18 +956,14 @@ async def test_edit_custom_field_with_translation_key(hass: HomeAssistant) -> No
     )
 
     result = await initialize_options_flow(hass, entry, Step.LIBRARY_OPTIONS)
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {})
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_MANUFACTURER: "test"})
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {CONF_MODEL: "custom_fields_translation_key"}
-    )
+    result = await submit_options_step(hass, result)
+    result = await submit_options_step(hass, result, {CONF_MANUFACTURER: "test"})
+    result = await submit_options_step(hass, result, {CONF_MODEL: "custom_fields_translation_key"})
 
     assert result["step_id"] == Step.LIBRARY_CUSTOM_FIELDS
     assert result["data_schema"]({}) == {"profile_dependency": "sensor.saved"}
 
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"profile_dependency": "sensor.replacement"}
-    )
+    result = await submit_options_step(hass, result, {"profile_dependency": "sensor.replacement"})
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert entry.data[CONF_VARIABLES] == {"some_entity": "sensor.replacement"}
 

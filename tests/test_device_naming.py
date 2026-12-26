@@ -13,6 +13,7 @@ import pytest
 
 from custom_components.powercalc.common import create_source_entity
 from custom_components.powercalc.const import (
+    CONF_COST_SENSOR_FRIENDLY_NAMING,
     CONF_CREATE_COST_SENSOR,
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_STANDBY_ENERGY_SENSOR,
@@ -20,6 +21,7 @@ from custom_components.powercalc.const import (
     CONF_DAILY_FIXED_ENERGY,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_SENSOR_ID,
+    CONF_ENERGY_SENSOR_NAMING,
     CONF_FIXED,
     CONF_FOLLOW_DEVICE_NAME,
     CONF_GROUP_MEMBER_SENSORS,
@@ -30,6 +32,7 @@ from custom_components.powercalc.const import (
     CONF_POWER_SENSOR_FRIENDLY_NAMING,
     CONF_POWER_SENSOR_NAMING,
     CONF_SENSOR_TYPE,
+    CONF_STANDBY_ENERGY_SENSOR_NAMING,
     CONF_STANDBY_POWER,
     CONF_UTILITY_METER_TARIFFS,
     CONF_UTILITY_METER_TYPES,
@@ -357,6 +360,9 @@ async def test_global_naming_allows_editing_unsupported_entries(hass: HomeAssist
         ({CONF_MODE: CalculationStrategy.MULTI_SWITCH}, "device_naming_ambiguous"),
         ({CONF_POWER_SENSOR_NAMING: "{} consumption"}, "device_naming_custom_pattern"),
         ({CONF_POWER_SENSOR_FRIENDLY_NAMING: "Power of {}"}, "device_naming_custom_pattern"),
+        ({CONF_ENERGY_SENSOR_NAMING: "{} consumption"}, "device_naming_custom_pattern"),
+        ({CONF_COST_SENSOR_FRIENDLY_NAMING: "Cost of {}"}, "device_naming_custom_pattern"),
+        ({CONF_STANDBY_ENERGY_SENSOR_NAMING: "{} idle consumption"}, "device_naming_custom_pattern"),
         ({CONF_POWER_SENSOR_NAMING: "{} watts", CONF_POWER_SENSOR_FRIENDLY_NAMING: "{} power"}, None),
     ],
 )

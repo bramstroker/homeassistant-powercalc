@@ -56,10 +56,7 @@ from custom_components.powercalc.flow_helper.common import (
     fill_schema_defaults,
 )
 from custom_components.powercalc.flow_helper.flows.global_configuration import get_global_powercalc_config
-from custom_components.powercalc.flow_helper.flows.library import (
-    SCHEMA_POWER_OPTIONS_LIBRARY,
-    SCHEMA_POWER_SMART_SWITCH,
-)
+from custom_components.powercalc.flow_helper.flows.library import SCHEMA_POWER_SMART_SWITCH
 from custom_components.powercalc.flow_helper.profile_preview import PREVIEW_NAME
 from custom_components.powercalc.flow_helper.schema import (
     SCHEMA_ENERGY_SENSOR_TOGGLE,
@@ -97,12 +94,18 @@ SCHEMA_POWER_BASE = vol.Schema(
     },
 )
 
-SCHEMA_POWER_OPTIONS = vol.Schema(
+SCHEMA_POWER_SENSOR_TOGGLES = vol.Schema(
     {
-        vol.Optional(CONF_STANDBY_POWER): vol.Coerce(float),
         **SCHEMA_ENERGY_SENSOR_TOGGLE.schema,
         **SCHEMA_STANDBY_ENERGY_SENSOR_TOGGLE.schema,
         **SCHEMA_UTILITY_METER_TOGGLE.schema,
+    },
+)
+
+SCHEMA_POWER_OPTIONS = vol.Schema(
+    {
+        vol.Optional(CONF_STANDBY_POWER): vol.Coerce(float),
+        **SCHEMA_POWER_SENSOR_TOGGLES.schema,
     },
 )
 
@@ -420,7 +423,7 @@ class VirtualPowerConfigFlow(VirtualPowerFlow):
             )
             options_schema = SCHEMA_POWER_OPTIONS
         else:
-            options_schema = SCHEMA_POWER_OPTIONS_LIBRARY
+            options_schema = SCHEMA_POWER_SENSOR_TOGGLES
 
         power_options = fill_schema_defaults(
             options_schema,
