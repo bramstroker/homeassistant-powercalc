@@ -35,7 +35,7 @@
   "description": "Smart Wi-Fi Relay Switch with Dry Contacts",
   "only_self_usage": false,
   "product_url": "https://www.shelly.com/products/shelly-1-gen3",
-  "config_flow_sub_profile_remarks": "Select a profile depending on your Shelly device configuration.",
+  "config_flow_sub_profile_remarks": "You need to select the profile that matches your device settings.\nThe measured values only apply to the configuration named in the profile; enabling any other setting changes the power draw.\n\nSub-profile names list every feature that is enabled: WLAN, AP (repeater), Bluetooth and ECO mode. An `+addon` prefix means the profile was measured with the Shelly Add-on attached. Any feature that is not named is turned off.",
   "created_at": "2026-01-15T10:15:00Z",
   "authors": [
     {
