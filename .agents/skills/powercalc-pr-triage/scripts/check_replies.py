@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 import json
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from textwrap import shorten
 from urllib.parse import quote, urlencode
 
 DISCUSSIONS_QUERY = """
@@ -241,10 +243,11 @@ def collect_discussion_comments(node_id: str) -> list[dict]:
     return comments
 
 
-def collect_comments(repo: str, number: int, *, is_pr: bool = True) -> list[dict]:
-    sources = [
-        ["discussion", f"repos/{repo}/issues/{number}/comments", "created_at"],
-    ]
+def collect_comments(repo: str, number: int, *, is_pr: bool = True, comment_count: int | None = None) -> list[dict]:
+    sources = []
+    # The issue list count excludes inline comments and review bodies.
+    if comment_count != 0:
+        sources.append(["discussion", f"repos/{repo}/issues/{number}/comments", "created_at"])
     if is_pr:
         sources.extend(
             [
@@ -410,21 +413,7 @@ def should_scan_item(item: dict, numbers: list[int] | None, before: datetime | N
     return before is None or parse_time(item["created_at"]) < before
 
 
-def create_item_report(repo: str, login: str, kind: str, item: dict, acknowledgments: dict[str, dict]) -> dict:
-    print(f"Checking {kind} #{item['number']}: {item['title']}", file=sys.stderr)
-    if kind == "discussion":
-        comments = collect_discussion_comments(item["node_id"])
-    else:
-        comments = collect_comments(repo, item["number"], is_pr=kind == "pr")
-    commits = collect_commits(repo, item["number"]) if kind == "pr" else []
-    key = acknowledgment_key(repo, login, kind, item["number"])
-    return summarize_item(item, comments, commits, login, kind, acknowledgments.get(key))
-
-
-def collect_reports(
-    args: argparse.Namespace, login: str, acknowledgments: dict[str, dict], discussions_since: datetime | None
-) -> list[dict]:
-    reports = []
+def iter_open_items(args: argparse.Namespace, discussions_since: datetime | None) -> Iterator[tuple[str, dict]]:
     if "pr" in args.kind or "issue" in args.kind:
         parameters = {"state": "open"}
         if args.label:
@@ -433,18 +422,82 @@ def collect_reports(
         query = urlencode(parameters)
         for item in read_api(f"repos/{args.repo}/issues?{query}", paginate=True):
             kind = "pr" if "pull_request" in item else "issue"
-            if kind in args.kind and should_scan_item(item, args.acknowledge, args.acknowledge_before):
-                reports.append(create_item_report(args.repo, login, kind, item, acknowledgments))
+            if kind in args.kind:
+                yield kind, item
     if "discussion" in args.kind:
         for item in collect_discussions(args.repo, args.label, discussions_since):
-            if should_scan_item(item, args.acknowledge, args.acknowledge_before):
-                # Keep serial API requests and progress reporting explicit.
-                reports.append(create_item_report(args.repo, login, "discussion", item, acknowledgments))  # noqa: PERF401
-    if args.acknowledge:
-        missing = set(args.acknowledge) - {report["number"] for report in reports}
+            yield "discussion", item
+
+
+def collect_reports(
+    args: argparse.Namespace, login: str, acknowledgments: dict[str, dict], discussions_since: datetime | None
+) -> list[dict]:
+    numbers = args.number or args.acknowledge
+    selected = [
+        (kind, item)
+        for kind, item in iter_open_items(args, discussions_since)
+        if should_scan_item(item, numbers, args.acknowledge_before)
+    ]
+    if numbers:
+        missing = set(numbers) - {item["number"] for _, item in selected}
         if missing:
             raise RuntimeError(f"Requested items are not open or do not match the filters: {sorted(missing)}")
-    return reports
+
+    def check_item(candidate: tuple[str, dict]) -> dict:
+        kind, item = candidate
+        if not args.queue:
+            print(f"Checking {kind} #{item['number']}: {item['title']}", file=sys.stderr)
+        if kind == "discussion":
+            comments = collect_discussion_comments(item["node_id"])
+        else:
+            comments = collect_comments(
+                args.repo, item["number"], is_pr=kind == "pr", comment_count=item.get("comments")
+            )
+        commits = collect_commits(args.repo, item["number"]) if kind == "pr" else []
+        key = acknowledgment_key(args.repo, login, kind, item["number"])
+        return summarize_item(item, comments, commits, login, kind, acknowledgments.get(key))
+
+    # Each worker runs one gh command at a time. Preserve listing order and finish before saving any state.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        return list(pool.map(check_item, selected))
+
+
+def build_queue(reports: list[dict]) -> dict[str, list[dict]]:
+    """Show each actionable item once, with the most recent human signals for context."""
+    groups: dict[str, list[dict]] = {"follow_ups": [], "first_responses": [], "automation": []}
+    pending = [item for item in reports if item["needs_attention"]]
+    pending.sort(key=lambda item: parse_time(item["latest_activity_at"]), reverse=True)
+    for item in pending:
+        comments = [comment for comment in item["new_comments"] if not comment["is_bot"]]
+        commits = [commit for commit in item["new_commits"] if not commit["is_bot"]]
+        entry = {
+            field: item[field]
+            for field in ["kind", "number", "title", "url", "author", "status", "created_at", "latest_activity_at"]
+        }
+        if comments:
+            latest = comments[-1]
+            entry["comment_count"] = len(comments)
+            entry["latest_comment"] = {
+                "author": latest["author"],
+                "url": latest["url"],
+                "created_at": latest["created_at"],
+                "preview": shorten(latest["body"], width=180),
+            }
+        if commits:
+            latest = commits[-1]
+            entry["commit_count"] = len(commits)
+            entry["latest_commit"] = {
+                "author": latest["author"],
+                "url": latest["url"],
+                "committed_at": latest["committed_at"],
+                "preview": shorten(latest["message"], width=120),
+            }
+        group = "follow_ups"
+        if not comments and not commits:
+            group = "automation" if item["author_is_bot"] else "first_responses"
+            entry["preview"] = shorten(item["body"], width=180)
+        groups[group].append(entry)
+    return groups
 
 
 def acknowledge_reports(reports: list[dict], repo: str, login: str, acknowledgments: dict[str, dict]) -> None:
@@ -470,6 +523,7 @@ def main() -> int:
         "--kind", nargs="+", choices=["pr", "issue", "discussion"], default=["pr", "issue", "discussion"]
     )
     parser.add_argument("--login")
+    parser.add_argument("--queue", action="store_true", help="Show grouped actionable items and counts only")
     parser.add_argument("--state", type=Path, default=DEFAULT_STATE_PATH, help="Local acknowledgment file")
     parser.add_argument(
         "--ignore-discussions-before",
@@ -477,9 +531,10 @@ def main() -> int:
         metavar="DATE_OR_TIMESTAMP",
         help="Save a permanent opening-date cutoff for discussions in the local state",
     )
-    acknowledgment_options = parser.add_mutually_exclusive_group()
-    acknowledgment_options.add_argument("--acknowledge", nargs="+", type=int, metavar="NUMBER")
-    acknowledgment_options.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--number", nargs="+", type=int, help="Inspect specific open items of one kind")
+    selection.add_argument("--acknowledge", nargs="+", type=int, metavar="NUMBER")
+    selection.add_argument(
         "--acknowledge-before",
         type=parse_cutoff,
         metavar="DATE_OR_TIMESTAMP",
@@ -487,8 +542,10 @@ def main() -> int:
     )
     args = parser.parse_args()
     is_acknowledging = args.acknowledge is not None or args.acknowledge_before is not None
-    if is_acknowledging and len(set(args.kind)) != 1:
-        parser.error("Acknowledgment requires exactly one --kind: pr, issue, or discussion")
+    if (args.queue or args.number) and (is_acknowledging or args.ignore_discussions_before):
+        parser.error("--queue and --number are read-only and cannot change triage state")
+    if (is_acknowledging or args.number) and len(set(args.kind)) != 1:
+        parser.error("Selecting items by number or acknowledging work requires exactly one --kind")
     state = read_state(args.state)
     acknowledgments = state["acknowledgments"]
     login = args.login or read_api("user")["login"]
@@ -510,31 +567,29 @@ def main() -> int:
         status = report["status"]
         counts[status] = counts.get(status, 0) + 1
     by_kind = {kind: [report for report in reports if report["kind"] == kind] for kind in args.kind}
-    print(
-        json.dumps(
-            {
-                "checked_at": datetime.now(UTC).isoformat(),
-                "repository": args.repo,
-                "label": args.label,
-                "kinds": args.kind,
-                "commit_time_basis": "committer_date",
-                "login": login,
-                "state_path": str(args.state),
-                "discussions_ignored_before": discussions_since.isoformat() if discussions_since else None,
-                "acknowledged_count": len(reports) if is_acknowledging else 0,
-                "total_items": len(reports),
-                "total_prs": len(by_kind.get("pr", [])),
-                "attention_counts": {
-                    kind: sum(report["needs_attention"] for report in items) for kind, items in by_kind.items()
-                },
-                "counts": counts,
-                "pull_requests": by_kind.get("pr", []),
-                "issues": by_kind.get("issue", []),
-                "discussions": by_kind.get("discussion", []),
-            },
-            indent=2,
-        )
-    )
+    summary = {
+        "checked_at": datetime.now(UTC).isoformat(),
+        "repository": args.repo,
+        "label": args.label,
+        "kinds": args.kind,
+        "commit_time_basis": "committer_date",
+        "login": login,
+        "state_path": str(args.state),
+        "discussions_ignored_before": discussions_since.isoformat() if discussions_since else None,
+        "acknowledged_count": len(reports) if is_acknowledging else 0,
+        "total_items": len(reports),
+        "total_prs": len(by_kind.get("pr", [])),
+        "attention_counts": {kind: sum(item["needs_attention"] for item in items) for kind, items in by_kind.items()},
+        "counts": counts,
+    }
+    if args.queue:
+        summary["totals"] = {kind: len(items) for kind, items in by_kind.items()}
+        summary["queue"] = build_queue(reports)
+    else:
+        summary["pull_requests"] = by_kind.get("pr", [])
+        summary["issues"] = by_kind.get("issue", [])
+        summary["discussions"] = by_kind.get("discussion", [])
+    print(json.dumps(summary, indent=2))
     return 0
 
 
