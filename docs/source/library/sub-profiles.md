@@ -132,3 +132,27 @@ See: [signify/929003736201](https://github.com/bramstroker/homeassistant-powerca
     }
 }
 ```
+
+## Renaming or removing a sub profile
+
+The sub profile directory name is stored in the user's configuration (`model: {modelid}/{subprofile}`),
+so renaming or removing a published sub profile would leave those configurations pointing at nothing.
+To keep them working, list the old names in `legacy_ids` of the sub profile that replaces them:
+
+```json
+{
+    "name": "ECO on",
+    "legacy_ids": [
+        "+wlan_+eco_+bt",
+        "+wlan_+eco_+led"
+    ],
+    "standby_power": 0.24,
+    "standby_power_on": 0.51
+}
+```
+
+A stored old name loads the sub profile that lists it, and config entries are rewritten to the new name
+when Powercalc starts. Update any `sub_profile_select` matchers in the main `model.json` to the new names as well.
+
+When a stored sub profile is not found at all, the sensor keeps working on the values of the main `model.json`
+and Powercalc raises a repair, so the user can choose a sub profile again.

@@ -41,8 +41,8 @@ from custom_components.powercalc.const import (
     PowerProfileSource,
 )
 from custom_components.powercalc.errors import (
-    ModelNotSupportedError,
     StrategyConfigurationError,
+    SubProfileNotFoundError,
     UnsupportedStrategyError,
 )
 from custom_components.powercalc.power_profile.sub_profile_selector import SubProfileSelectConfig
@@ -468,6 +468,13 @@ class PowerProfile:
         config = self.sub_profile_select
         return config if config and config.matchers else None
 
+    async def find_sub_profile(self, sub_profile: str) -> str | None:
+        """Return the sub profile directory for a name, following `legacy_ids` of renamed sub profiles."""
+        for sub_dir, json_data in await self.get_sub_profiles():
+            if sub_dir == sub_profile or sub_profile in json_data.get("legacy_ids", []):
+                return sub_dir
+        return None
+
     async def select_sub_profile(self, sub_profile: str) -> None:
         """Select a sub profile. Only applicable when to profile actually supports sub profiles."""
         if not await self.has_sub_profiles:
@@ -477,26 +484,25 @@ class PowerProfile:
         if self.sub_profile == sub_profile:
             return
 
-        sub_profiles = await self.get_sub_profiles()
-        found_profile = None
-        for sub_dir, json_data in sub_profiles:
-            if sub_dir == sub_profile:
-                found_profile = json_data
-                break
-
-        if found_profile is None:
-            raise ModelNotSupportedError(
+        sub_dir = await self.find_sub_profile(sub_profile)
+        if sub_dir is None:
+            raise SubProfileNotFoundError(
                 f"Sub profile not found (manufacturer: {self._manufacturer}, "
                 f"model: {self._model}, sub_profile: {sub_profile})",
             )
+        if sub_dir != sub_profile:
+            _LOGGER.debug("Sub profile %s was renamed to %s", sub_profile, sub_dir)
 
-        self._sub_profile_dir = os.path.join(self._directory, sub_profile)
-        _LOGGER.debug("Loading sub profile: %s", sub_profile)
+        sub_profile_json = deepcopy(dict(await self.get_sub_profiles())[sub_dir])
+        # A sub profile's legacy_ids name its old directory names, not legacy models, so keep them out.
+        sub_profile_json.pop("legacy_ids", None)
+        self._sub_profile_dir = os.path.join(self._directory, sub_dir)
+        _LOGGER.debug("Loading sub profile: %s", sub_dir)
 
         self._json_data = deepcopy(self._base_json_data)
-        self._json_data.update(deepcopy(found_profile))
+        self._json_data.update(sub_profile_json)
 
-        self.sub_profile = sub_profile
+        self.sub_profile = sub_dir
 
     @property
     async def needs_user_configuration(self) -> bool:

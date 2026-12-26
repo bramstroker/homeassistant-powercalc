@@ -36,6 +36,10 @@ class ModelNotSupportedError(StrategyConfigurationError):
     """Raised when model is not supported."""
 
 
+class SubProfileNotFoundError(ModelNotSupportedError):
+    """Raised when a profile has no sub profile with the requested name, nor one listing it in `legacy_ids`."""
+
+
 class UnsupportedStrategyError(PowercalcSetupError):
     """Mode not supported."""
 
