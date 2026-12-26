@@ -1,0 +1,10 @@
+{
+  "name": "WLAN + ECO",
+  "legacy_ids": [
+    "wlan_+eco"
+  ],
+  "standby_power": 0.29,
+  "multi_switch_config": {
+    "power": 0.23
+  }
+}

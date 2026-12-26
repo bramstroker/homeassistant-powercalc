@@ -1,0 +1,9 @@
+{
+  "name": "WLAN + ECO + Bluetooth",
+  "legacy_ids": [
+    "+wlan_+bt_+eco"
+  ],
+  "fixed_config": {
+    "power": 0.3
+  }
+}

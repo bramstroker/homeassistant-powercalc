@@ -1,7 +1,0 @@
-{
-  "name": "WLAN + ECO",
-  "standby_power": 0.595,
-  "multi_switch_config": {
-    "power": 0.2075
-  }
-}
