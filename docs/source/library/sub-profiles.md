@@ -15,18 +15,21 @@ Examples:
 ## Naming
 
 Sub profiles for the same device often differ only in which features are turned on. Name those
-sub profiles with one signed token per feature, in a fixed order: WLAN, ECO, AP (repeater),
-Bluetooth, LED.
+sub profiles with one signed token per feature and keep a fixed order: network interfaces first
+(WLAN, LAN, Ethernet, WiFi AP, WiFi client), then ECO, AP (repeater), Bluetooth and LED.
 
 ```text
 +wlan
-+wlan_+eco
++wlan_+lan_+eco
 +wlan_+eco_+ap
 +wlan_+eco_+ap_+bt
 +wlan_+eco_+bt_+led
++eth_+wifi_clnt_+bt
 ```
 
 Use `-led` for a variant where the LED is explicitly turned off, for example `+wlan_+eco_-led`.
+A display brightness is a value, not a feature, so it stays an unsigned suffix:
+`+wlan_+eco_+bt_display_50`.
 Keep the `name` label in the same order ("WLAN + ECO + Bluetooth + LED"), so the picker and the
 directory read the same way. A published directory name is stored in user configurations, so
 renames need the `legacy_ids` described below.
