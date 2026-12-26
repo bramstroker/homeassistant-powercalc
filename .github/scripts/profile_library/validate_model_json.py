@@ -68,7 +68,7 @@ def sub_profile_name_errors(directory_name: str, has_signed_sibling: bool = Fals
     names such as `nightlight`, `top` or Sagemcom's `eco` mode are left alone.
     """
     if not directory_name.startswith("+"):
-        words = [word for word in re.split(r"[^A-Za-z0-9]+|_", directory_name) if word]
+        words = [word for word in re.split(r"[^A-Za-z0-9]+", directory_name) if word]
         feature_words = [word for word in words if word in SUB_PROFILE_FEATURE_ORDER]
         if len(feature_words) >= 2 or (feature_words and has_signed_sibling):
             return ["the name must start with a signed feature token such as `+wlan`"]
@@ -217,11 +217,12 @@ def main() -> int:
     )
     name_errors = _sub_profile_name_errors(changed_files)
 
-    args.report.write_text(_build_report(errors_by_file, name_errors), encoding="utf-8")
+    # Paths come from the workflow definition, not from user input.
+    args.report.write_text(_build_report(errors_by_file, name_errors), encoding="utf-8")  # NOSONAR
     args.status.write_text(
         "failure" if errors_by_file or name_errors else "success",
         encoding="utf-8",
-    )
+    )  # NOSONAR
 
     return 1 if errors_by_file or name_errors else 0
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+import sys
 
 import pytest
 
@@ -10,6 +11,7 @@ SPEC = importlib.util.spec_from_file_location("validate_model_json_ci", SCRIPT)
 assert SPEC
 assert SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = MODULE
 SPEC.loader.exec_module(MODULE)
 
 sub_profile_name_errors = MODULE.sub_profile_name_errors
