@@ -1,6 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.sensor import ATTR_STATE_CLASS, SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
@@ -312,6 +313,37 @@ async def test_template_value(hass: HomeAssistant) -> None:
     await async_advance_time(hass, 43200, block=False)
 
     assert_entity_state(hass, "sensor.router_energy", "0.0250")
+
+
+async def test_template_value_zero_period_not_counted(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """Time spent at a zero value must not be counted at the next non-zero value."""
+    await set_states(hass, [("input_number.test", 0)])
+    await run_powercalc_setup(
+        hass,
+        {
+            CONF_NAME: "Router",
+            CONF_DAILY_FIXED_ENERGY: {
+                CONF_VALUE: "{{states('input_number.test')}}",
+                CONF_UNIT_OF_MEASUREMENT: UnitOfPower.WATT,
+            },
+        },
+    )
+
+    async def tick() -> None:
+        freezer.tick(timedelta(seconds=DEFAULT_DAILY_UPDATE_FREQUENCY))
+        await async_advance_time(hass, 0)
+
+    for _ in range(3):
+        await tick()
+    assert_entity_state(hass, "sensor.router_energy", "0.0000")
+
+    # 48 W for one 30 minute interval is 0.024 kWh
+    await set_states(hass, [("input_number.test", 48)])
+    await tick()
+    assert_entity_state(hass, "sensor.router_energy", "0.0240")
+
+    await tick()
+    assert_entity_state(hass, "sensor.router_energy", "0.0480")
 
 
 async def test_config_flow_template_value(hass: HomeAssistant) -> None:

@@ -235,6 +235,12 @@ class DailyEnergySensor(EnergySensor, RestoreEntity, SensorEntity):
         def refresh(__: datetime) -> None:
             """Update the energy sensor state."""
             delta = self.calculate_delta(self._update_frequency)
+            # Reuse the timestamp captured by calculate_delta. Reading the clock again here can
+            # cross a whole-second boundary and make the next interval one second too short.
+            # Move it on even when nothing was added, so a period at a zero (or unavailable)
+            # value is not counted again at the next non-zero value.
+            assert self._last_delta_calculate is not None
+            self._last_updated = self._last_delta_calculate
             if delta > 0:
                 self._state = self._state + delta
                 _LOGGER.debug(
@@ -243,10 +249,6 @@ class DailyEnergySensor(EnergySensor, RestoreEntity, SensorEntity):
                     self._state,
                 )
                 self.async_schedule_update_ha_state()
-                # Reuse the timestamp captured by calculate_delta. Reading the clock again here can
-                # cross a whole-second boundary and make the next interval one second too short.
-                assert self._last_delta_calculate is not None
-                self._last_updated = self._last_delta_calculate
 
         self._update_timer_removal = async_track_time_interval(
             self.hass,
