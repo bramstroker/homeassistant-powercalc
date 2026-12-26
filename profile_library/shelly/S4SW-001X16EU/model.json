@@ -5,7 +5,7 @@
   "calculation_strategy": "fixed",
   "description": "Smart Wi-Fi Relay Switch with Dry Contacts",
   "discovery_by": "device",
-  "config_flow_sub_profile_remarks": "You need to select a profile depending on your settings.\nThe ECO setting only changes the power consumption in the listed configurations. Activating any other settings not listed in the profile name will change the power draw.\n\"WLAN + BT + ECO\": All three turned on, repeater turned off.\n\"WLAN + ECO\": Both turned on, repeater turned off.\n\"WLAN + BT\": Both turned on, ECO and repeater turned off.\n\"WLAN\": Only WLAN turned on, ECO and repeater turned off.",
+  "config_flow_sub_profile_remarks": "You need to select the profile that matches your device settings.\nThe measured values only apply to the configuration named in the profile; enabling any other setting changes the power draw.\n\nSub-profile configurations:\n\"WLAN + ECO + BT\": All three turned on, repeater turned off.\n\"WLAN + ECO\": Both turned on, repeater turned off.\n\"WLAN + BT\": Both turned on, ECO and repeater turned off.\n\"WLAN\": Only WLAN turned on, ECO and repeater turned off.",
   "created_at": "2026-10-23T01:30:00Z",
   "device_type": "smart_switch",
   "device_specs": {

@@ -34,6 +34,20 @@ Keep the `name` label in the same order ("WLAN + ECO + Bluetooth + LED"), so the
 directory read the same way. A published directory name is stored in user configurations, so
 renames need the `legacy_ids` described below.
 
+## Config flow remarks
+
+Profiles with sub profiles should use the same introductory wording in
+`config_flow_sub_profile_remarks`, so the picker reads the same everywhere:
+
+```text
+You need to select the profile that matches your device settings.
+The measured values only apply to the configuration named in the profile; enabling any other
+setting changes the power draw.
+```
+
+Device-specific notes (display, LED indication, interfaces, outlets) go after that, separated by a
+blank line.
+
 ## Sub profile select
 
 ### Entity ID
