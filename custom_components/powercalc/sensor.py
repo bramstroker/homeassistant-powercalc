@@ -516,7 +516,7 @@ async def _create_sensors_for_single_config(
 ) -> EntitiesBucket:
     """Create sensors for a single group, standalone cost sensor or source entity."""
     if CONF_COST in config:
-        config = {**config, CONF_SENSOR_TYPE: SensorType.COST}
+        config[CONF_SENSOR_TYPE] = SensorType.COST
 
     sensor_type = SensorType(config.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER))
     merged_sensor_config = get_merged_sensor_configuration(global_config, config)
