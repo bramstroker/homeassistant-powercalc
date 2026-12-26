@@ -1,9 +1,9 @@
 ---
-name: power-profile-pr-reviewer
-description: Review Powercalc PRs under `profile_library/` for model identity, discovery compatibility, metadata, measurement quality and calculation strategy. Also use for profile library consistency audits.
+name: powercalc-profile-review
+description: Review PowerCalc PRs under `profile_library/` for model identity, discovery compatibility, metadata, measurement quality and calculation strategy. Also use for profile library consistency audits.
 ---
 
-# Powercalc profile review
+# PowerCalc profile review
 
 ## 1. Scope the review
 

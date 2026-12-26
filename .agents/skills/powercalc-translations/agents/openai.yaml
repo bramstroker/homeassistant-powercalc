@@ -1,0 +1,4 @@
+interface:
+  display_name: "PowerCalc Translations"
+  short_description: "Keep Home Assistant strings and placeholders in sync"
+  default_prompt: "Use $powercalc-translations to check the changed integration strings across all locales."
