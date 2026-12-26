@@ -1,0 +1,38 @@
+{
+  "aliases": [
+    "Donut Lamp"
+  ],
+  "authors": [
+    {
+      "github": "rutger1337",
+      "name": "rutger1337"
+    }
+  ],
+  "calculation_strategy": "lut",
+  "created_at": "2026-12-25T15:39:06Z",
+  "device_specs": {
+    "connectivity": [
+      "thread",
+      "matter"
+    ]
+  },
+  "device_type": "light",
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure",
+  "measure_device": "Sonoff POWR2",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "NUM_LIGHTS": 1,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 15.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "VARMBLIXT table/wall lamp",
+  "product_url": "https://www.ikea.com/nl/nl/p/varmblixt-led-lamp-tafel-muur-dimbaar-smart-wit-glas-kleur-en-wit-spectrum-70612940/",
+  "standby_power": 0.51,
+  "voltage_range": {
+    "max": 232.68,
+    "min": 226.87
+  }
+}
