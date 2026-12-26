@@ -1,7 +1,17 @@
+from datetime import timedelta
+
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant import data_entry_flow
 from homeassistant.components.utility_meter.const import DAILY, WEEKLY
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME, CONF_SENSOR_TYPE
+from homeassistant.const import (
+    ATTR_UNIT_OF_MEASUREMENT,
+    CONF_DEVICE,
+    CONF_ENTITY_ID,
+    CONF_NAME,
+    CONF_SENSOR_TYPE,
+    UnitOfPower,
+)
 from homeassistant.core import HomeAssistant
 
 from custom_components.powercalc import (
@@ -15,13 +25,24 @@ from custom_components.powercalc.config_flow import Step
 from custom_components.powercalc.const import (
     CONF_ENERGY_FILTER_OUTLIER_ENABLED,
     CONF_ENERGY_FILTER_OUTLIER_MAX,
+    CONF_ENERGY_SENSOR_PRECISION,
     CONF_ENERGY_SENSOR_UNIT_PREFIX,
+    CONF_ENERGY_UPDATE_INTERVAL,
+    DEFAULT_ENERGY_UPDATE_INTERVAL,
     ENERGY_INTEGRATION_METHOD_TRAPEZODIAL,
     UnitPrefix,
 )
-from tests.common import assert_entity_state, create_mock_config_entry, mock_device, mock_entities_in_registry
+from tests.common import (
+    assert_entity_state,
+    create_mock_config_entry,
+    mock_device,
+    mock_entities_in_registry,
+    run_powercalc_setup,
+    set_states,
+)
 from tests.config_flow.common import (
     handle_options_flow_update,
+    initialize_options_flow,
     select_menu_item,
 )
 
@@ -41,6 +62,8 @@ async def test_real_power(hass: HomeAssistant) -> None:
 
     # Submit energy options step
     assert result["step_id"] == Step.ENERGY_OPTIONS
+    precision = next(key for key in result["data_schema"].schema if key == CONF_ENERGY_SENSOR_PRECISION)
+    assert not precision.description
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
 
     # Submit utility meter options step with default settings
@@ -53,6 +76,7 @@ async def test_real_power(hass: HomeAssistant) -> None:
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
 
+    assert CONF_ENERGY_SENSOR_PRECISION not in result["data"]
     assert hass.states.get("sensor.washing_machine_energy")
     assert hass.states.get("sensor.washing_machine_energy_daily")
 
@@ -116,8 +140,12 @@ async def test_real_power_options(hass: HomeAssistant) -> None:
     assert_entity_state(hass, "sensor.some_name_energy", attributes={"source": "sensor.my_new_real_power"})
 
 
-async def test_energy_options_flow(hass: HomeAssistant) -> None:
-    """Test energy options flow."""
+async def test_energy_options_flow(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """Clearing the override restores global precision without losing accumulated energy."""
+    await run_powercalc_setup(
+        hass,
+        domain_config={CONF_ENERGY_SENSOR_PRECISION: 3, CONF_ENERGY_UPDATE_INTERVAL: DEFAULT_ENERGY_UPDATE_INTERVAL},
+    )
     entry = await create_mock_config_entry(
         hass,
         {
@@ -128,22 +156,38 @@ async def test_energy_options_flow(hass: HomeAssistant) -> None:
         },
     )
 
+    energy_options = {
+        CONF_ENERGY_INTEGRATION_METHOD: ENERGY_INTEGRATION_METHOD_TRAPEZODIAL,
+        CONF_ENERGY_SENSOR_UNIT_PREFIX: UnitPrefix.KILO,
+        CONF_ENERGY_FILTER_OUTLIER_ENABLED: True,
+        CONF_ENERGY_FILTER_OUTLIER_MAX: 2000,
+    }
     await handle_options_flow_update(
         hass,
         entry,
         Step.ENERGY_OPTIONS,
-        {
-            CONF_ENERGY_INTEGRATION_METHOD: ENERGY_INTEGRATION_METHOD_TRAPEZODIAL,
-            CONF_ENERGY_SENSOR_UNIT_PREFIX: UnitPrefix.KILO,
-            CONF_ENERGY_FILTER_OUTLIER_ENABLED: True,
-            CONF_ENERGY_FILTER_OUTLIER_MAX: 2000,
-        },
+        {**energy_options, CONF_ENERGY_SENSOR_PRECISION: 2},
     )
 
     assert entry.data[CONF_ENERGY_INTEGRATION_METHOD] == ENERGY_INTEGRATION_METHOD_TRAPEZODIAL
     assert entry.data[CONF_ENERGY_SENSOR_UNIT_PREFIX] == UnitPrefix.KILO
     assert entry.data[CONF_ENERGY_FILTER_OUTLIER_ENABLED]
     assert entry.data[CONF_ENERGY_FILTER_OUTLIER_MAX] == 2000
+    assert entry.data[CONF_ENERGY_SENSOR_PRECISION] == 2
+
+    reading = ("sensor.my_real_power", "120", {ATTR_UNIT_OF_MEASUREMENT: UnitOfPower.WATT})
+    await set_states(hass, [reading])
+    freezer.tick(timedelta(minutes=7))
+    await set_states(hass, [reading])
+    assert_entity_state(hass, "sensor.some_name_energy", "0.01")
+
+    result = await initialize_options_flow(hass, entry, Step.ENERGY_OPTIONS)
+    precision = next(key for key in result["data_schema"].schema if key == CONF_ENERGY_SENSOR_PRECISION)
+    assert precision.description == {"suggested_value": 2}
+    await hass.config_entries.options.async_configure(result["flow_id"], energy_options)
+    await hass.async_block_till_done()
+    assert CONF_ENERGY_SENSOR_PRECISION not in entry.data
+    assert_entity_state(hass, "sensor.some_name_energy", "0.014")
 
 
 async def test_attach_to_custom_device(hass: HomeAssistant) -> None:

@@ -16,8 +16,8 @@
       "zigbee"
     ]
   },
-  "measure_description": "Measured manually",
-  "measure_device": "PeakTech P 4250 (1 mV/10 mA) with VOLTCRAFT VC270",
+  "measure_description": "Measured manually. The PeakTech P 4250 was set to 1 mV/10 mA.",
+  "measure_device": "PeakTech P 4250 / VOLTCRAFT VC270",
   "measure_method": "manual",
   "mains_voltage": 230,
   "name": "Zigbee Two-Way Smart Switch",

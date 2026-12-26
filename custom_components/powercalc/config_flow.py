@@ -32,8 +32,14 @@ from .common import SourceEntity, create_source_entity
 from .const import (
     CONF_CALIBRATE,
     CONF_CREATE_COST_SENSOR,
+    CONF_CREATE_ENERGY_SENSOR,
+    CONF_CREATE_ENERGY_SENSORS,
+    CONF_CREATE_STANDBY_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_PRICE_SENSOR,
+    CONF_ENERGY_SENSOR_PRECISION,
+    CONF_GROUP_HISTORY_BACKFILLED,
+    CONF_GROUP_HISTORY_IMPORT_ID,
     CONF_LINEAR,
     CONF_MANUFACTURER,
     CONF_MAX_POWER,
@@ -72,6 +78,7 @@ from .flow_helper.flows.global_configuration import (
     get_global_powercalc_config,
 )
 from .flow_helper.flows.group import (
+    IMPORT_HISTORY,
     GroupConfigFlow,
     GroupOptionsFlow,
 )
@@ -381,20 +388,23 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
             PowercalcFormStep(
                 step=Step.UTILITY_METER_OPTIONS,
                 schema=SCHEMA_UTILITY_METER_OPTIONS,
+                next_step=Step.GROUP_HISTORY if self.sensor_config.get(IMPORT_HISTORY) else None,
             ),
             user_input,
         )
 
-    async def async_step_energy_options(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Handle the flow for utility meter options."""
-        return await self.handle_form_step(
-            PowercalcFormStep(
-                step=Step.ENERGY_OPTIONS,
-                schema=SCHEMA_SENSOR_ENERGY_OPTIONS,
-                continue_utility_meter_options_step=not self.is_options_flow,
-            ),
-            user_input,
+    def has_energy_sensor(self) -> bool:
+        default = get_global_powercalc_config(self).get(CONF_CREATE_ENERGY_SENSORS, True)
+        return bool(
+            self.sensor_config.get(CONF_CREATE_ENERGY_SENSOR, default)
+            or self.sensor_config.get(CONF_CREATE_STANDBY_ENERGY_SENSOR)
         )
+
+    def get_energy_form_data(self) -> dict[str, Any]:
+        defaults = get_global_powercalc_config(self).copy()
+        # Prefilling the global precision would save it as an explicit override on submit.
+        defaults.pop(CONF_ENERGY_SENSOR_PRECISION, None)
+        return {**defaults, **self.sensor_config}
 
 
 class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
@@ -406,6 +416,17 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
         """Initialize options flow."""
         self.discovered_profiles: dict[str, PowerProfile] = {}
         super().__init__()
+
+    async def async_step_energy_options(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self.handle_form_step(
+            PowercalcFormStep(
+                step=Step.ENERGY_OPTIONS,
+                schema=SCHEMA_SENSOR_ENERGY_OPTIONS,
+                form_data=self.get_energy_form_data(),
+                continue_utility_meter_options_step=True,
+            ),
+            user_input,
+        )
 
     @staticmethod
     @callback
@@ -616,6 +637,8 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
         if self.should_add_select_device_to_menu():
             menu.append(Step.SELECT_DEVICE)
         menu.append(Step.ADVANCED_OPTIONS)
+        if self.has_energy_sensor():
+            menu.append(Step.ENERGY_OPTIONS)
         return menu
 
     def should_add_select_device_to_menu(self) -> bool:
@@ -662,6 +685,10 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
             Step.UTILITY_METER_OPTIONS,
         )
 
+    async def async_step_energy_options(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        schema = fill_schema_defaults(SCHEMA_SENSOR_ENERGY_OPTIONS, self.get_energy_form_data())
+        return await self.async_handle_options_step(user_input, schema, Step.ENERGY_OPTIONS)
+
     async def async_step_cost_options(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the per sensor energy price override."""
         return await self.async_handle_options_step(
@@ -702,6 +729,12 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
         data = (
             self.config_entry.unique_id == ENTRY_GLOBAL_CONFIG_UNIQUE_ID and self.global_config
         ) or self.sensor_config
+        if self.selected_sensor_type == SensorType.GROUP:
+            for key in [CONF_GROUP_HISTORY_IMPORT_ID, CONF_GROUP_HISTORY_BACKFILLED]:
+                if key in self.config_entry.data:
+                    data[key] = self.config_entry.data[key]
+                else:
+                    data.pop(key, None)
 
         self.hass.config_entries.async_update_entry(
             self.config_entry,

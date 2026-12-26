@@ -1,0 +1,37 @@
+{
+  "authors": [
+    {
+      "github": "Dr-Seltsam",
+      "name": "Dr-Seltsam"
+    }
+  ],
+  "calculation_strategy": "lut",
+  "created_at": "2026-12-15T08:52:12Z",
+  "device_specs": {
+    "connectivity": [
+      "zigbee"
+    ],
+    "form_factor": "fixture",
+    "rated_power": 24,
+    "socket": "integrated"
+  },
+  "device_type": "light",
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure",
+  "measure_device": "TP-Link Kasa HS110",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "NUM_LIGHTS": 1,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "Ceiling light L1-350",
+  "product_url": "https://www.aqarahk.com/en/products/light-ceiling-light-l1-350",
+  "standby_power": 0.62,
+  "voltage_range": {
+    "max": 240.28,
+    "min": 234.76
+  }
+}

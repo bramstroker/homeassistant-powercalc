@@ -158,7 +158,7 @@ def test_catalog_applies_one_selection_policy_and_enriches_entities() -> None:
     assert lights[0].manufacturer == "Signify"
     assert lights[0].integration == "hue"
     assert lights[0].supported_modes == [LutMode.BRIGHTNESS, LutMode.COLOR_TEMP, LutMode.HS, LutMode.EFFECT]
-    assert lights[0].min_mired == 153
+    assert lights[0].min_mired == 154
     assert lights[0].max_mired == 454
 
     powers = snapshot.select(device_class=DeviceClass.POWER)

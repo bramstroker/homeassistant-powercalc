@@ -15,8 +15,8 @@
       "bluetooth"
     ]
   },
-  "measure_description": "Measured with utils/measure script",
-  "measure_device": "PeakTech P 4250 (1 mV/10 mA) with VOLTCRAFT VC270",
+  "measure_description": "Measured with utils/measure script. The PeakTech P 4250 was set to 1 mV/10 mA.",
+  "measure_device": "PeakTech P 4250 / VOLTCRAFT VC270",
   "measure_method": "script",
   "mains_voltage": 230,
   "measure_settings": {

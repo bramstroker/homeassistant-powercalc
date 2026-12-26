@@ -1,0 +1,31 @@
+{
+  "aliases": [
+    "40961"
+  ],
+  "calculation_strategy": "fixed",
+  "created_at": "2026-12-23T13:31:31Z",
+  "device_type": "smart_switch",
+  "device_specs": {
+    "form_factor": "plug",
+    "power_monitoring": false,
+    "connectivity": [
+      "wifi",
+      "matter"
+    ]
+  },
+  "measure_description": "Measured manually by subtraction, with the plug and a steady base load (a Sabaj A2 amplifier, 4.98 W, plus a Zooz ZAC38 repeater, 0.14 W) on one meter, using the meter's energy counter. Base load stability: the amplifier alone averaged 4.99 W over 4.6 h (5-minute means 4.94-5.04 W). Relay on: 6.20 W over 10.4 h (5-minute means 6.10-6.24 W, after the ZAC38 had finished recharging its battery), so 1.08 W. Relay off (load switched off, so only the amplifier and the plug on the meter): 5.56 W over 77 minutes (15-minute blocks 5.551-5.572 W), so 0.58 W. Matter firmware 9.3.26, hardware 9.0, US plug. In Home Assistant (Matter) the device reports model \"Smart Plug Mini\" with model ID 40961.",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_method": "manual",
+  "mains_voltage": 120,
+  "name": "Smart Plug Mini (Matter)",
+  "only_self_usage": false,
+  "product_url": "https://www.meross.com/en-gc/smart_plug_and_switch/matter-smart-plug/136",
+  "standby_power": 0.58,
+  "standby_power_on": 1.08,
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}

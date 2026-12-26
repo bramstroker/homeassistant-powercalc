@@ -10,9 +10,10 @@
       "wifi"
     ]
   },
-  "measure_device": "Sonoff S31",
+  "measure_device": "SONOFF S31",
+  "measure_device_firmware": "Tasmota",
   "measure_method": "manual",
-  "measure_description": "Vital 200S-P, US 120 V, measured at the wall with a Tasmota Sonoff S31; three minute averages per state. Display draws 0.6 W and is subtracted when display_status is off. Manual speeds and sleep are measured directly. Auto changes the fan speed dynamically depending on air quality and available light. Pet cycles between speeds on a timer, also depending on available light. The profile follows the speed the fan reports. When no speed is reported, it falls back to an estimate. See the Vital 200S user manual for how these modes work. Standby is below the S31's floor and comes from corrected Shelly Plug history.",
+  "measure_description": "Vital 200S-P, US 120 V, measured at the wall with a SONOFF S31 running Tasmota; three minute averages per state. Display draws 0.6 W and is subtracted when display_status is off. Manual speeds and sleep are measured directly. Auto changes the fan speed dynamically depending on air quality and available light. Pet cycles between speeds on a timer, also depending on available light. The profile follows the speed the fan reports. When no speed is reported, it falls back to an estimate. See the Vital 200S user manual for how these modes work. Standby is below the S31's floor and comes from corrected Shelly Plug history.",
   "mains_voltage": 120,
   "name": "Smart Air Purifier",
   "aliases": [

@@ -1,0 +1,4 @@
+interface:
+  display_name: "PowerCalc Profile Review"
+  short_description: "Review power profile PRs and audit library consistency"
+  default_prompt: "Use $powercalc-profile-review to review this PowerCalc profile PR and draft feedback."

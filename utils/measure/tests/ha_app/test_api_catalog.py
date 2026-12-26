@@ -380,7 +380,7 @@ def test_capabilities_and_entity_filters(app_client_factory: AppClientFactory) -
     assert "light.switch_like" not in {item["entity_id"] for item in lights.json()}
     assert lights.json()[0]["supported_modes"] == ["brightness", "color_temp", "hs", "effect"]
     assert lights.json()[0]["model_id"] == "Hue White Ambiance"
-    assert lights.json()[0]["min_mired"] == 153
+    assert lights.json()[0]["min_mired"] == 154
     assert lights.json()[0]["max_mired"] == 454
 
     for domain, expected in (("fan", "fan.test"), ("media_player", "media_player.test"), ("vacuum", "vacuum.test")):

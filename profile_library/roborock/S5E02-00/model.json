@@ -107,7 +107,7 @@
     ]
   },
   "measure_description": "Measured with utils/measure script",
-  "measure_device": "Athom ESPHome Wifi plug",
+  "measure_device": "Athom ESPHome Wi-Fi Plug",
   "measure_method": "script",
   "mains_voltage": 230,
   "measure_settings": {

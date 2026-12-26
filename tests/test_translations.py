@@ -33,7 +33,7 @@ def test_translated_strings_keep_english_placeholders() -> None:
 
 
 def _load_translation(file_name: str) -> dict[str, object]:
-    return cast(dict[str, object], json.loads((TRANSLATIONS_DIR / file_name).read_text()))
+    return cast(dict[str, object], json.loads((TRANSLATIONS_DIR / file_name).read_text(encoding="utf-8")))
 
 
 def _flatten_strings(value: object, path: str = "") -> dict[str, str]:
