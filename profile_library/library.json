@@ -17765,16 +17765,23 @@
           "aliases": [
             "LCF12P.AATK"
           ],
+          "authors": [
+            {
+              "name": "mfguney2024",
+              "github": "mfguney2024",
+              "email": "fatihguney@gmail.com"
+            }
+          ],
           "id": "LCF12P",
           "manufacturer": "lg",
-          "updated_at": "2026-12-26T09:08:35",
+          "updated_at": "2026-12-26T09:51:53",
           "max_power": 31.9,
           "sub_profile_count": 0,
           "power_range": {
             "min": 5.0,
             "max": 31.9
           },
-          "hash": "7d97b351cbfacdf4eda7df5e345a70aa"
+          "hash": "709137eac070b341adc0bf5075a8749f"
         }
       ],
       "device_types": [
