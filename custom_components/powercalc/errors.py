@@ -1,7 +1,6 @@
 """Errors for the power component."""
 
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.entity import Entity
 
 
 class PowercalcSetupError(HomeAssistantError):
@@ -13,21 +12,13 @@ class SensorConfigurationError(PowercalcSetupError):
 
 
 class SensorAlreadyConfiguredError(SensorConfigurationError):
-    """Raised when power sensors has already been configured before for the entity."""
+    """Raised when a new sensor conflicts with an existing configuration."""
 
-    def __init__(
-        self,
-        source_entity_id: str,
-        existing_entities: list[Entity],
-    ) -> None:
-        self.existing_entities = existing_entities
+    def __init__(self, source_entity_id: str) -> None:
         super().__init__(
             f"{source_entity_id}: This entity has already configured a power sensor. "
             "When you want to configure it twice make sure to give it a unique_id",
         )
-
-    def get_existing_entities(self) -> list[Entity]:
-        return self.existing_entities
 
 
 class StrategyConfigurationError(PowercalcSetupError):

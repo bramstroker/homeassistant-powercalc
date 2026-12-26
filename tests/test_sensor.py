@@ -38,6 +38,7 @@ from custom_components.powercalc.const import (
     ATTR_SOURCE_ENTITY,
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_GROUP,
+    CONF_CREATE_STANDBY_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_INTEGRATION_METHOD,
     CONF_ENERGY_SENSOR_FRIENDLY_NAMING,
@@ -313,6 +314,50 @@ async def test_error_when_configuring_same_entity_twice(
     assert hass.states.get("sensor.test_energy")
 
 
+async def test_group_skips_conflicting_member_config(hass: HomeAssistant, caplog: pytest.LogCaptureFixture) -> None:
+    """Only a bare entity reference may reuse an existing sensor in a group."""
+    await set_states(hass, [("switch.desk", STATE_ON), ("switch.monitor", STATE_ON)])
+    await run_powercalc_setup(
+        hass,
+        [
+            get_simple_fixed_config("switch.desk", 50),
+            {
+                CONF_CREATE_GROUP: "Office",
+                CONF_ENTITIES: [
+                    get_simple_fixed_config("switch.desk", 100),
+                    get_simple_fixed_config("switch.monitor", 25),
+                ],
+            },
+        ],
+    )
+
+    assert "switch.desk: This entity has already configured a power sensor" in caplog.text
+    assert_entity_state(hass, "sensor.office_power", "25.00", attributes={ATTR_ENTITIES: {"sensor.monitor_power"}})
+
+
+async def test_only_successful_setup_reserves_unique_id(hass: HomeAssistant, caplog: pytest.LogCaptureFixture) -> None:
+    await run_powercalc_setup(
+        hass,
+        [
+            {
+                CONF_ENTITY_ID: "switch.invalid",
+                CONF_UNIQUE_ID: "shared",
+                CONF_MODE: CalculationStrategy.FIXED,
+                CONF_FIXED: {},
+            },
+            {**get_simple_fixed_config("switch.valid"), CONF_UNIQUE_ID: "shared"},
+            {**get_simple_fixed_config("switch.duplicate"), CONF_UNIQUE_ID: "shared"},
+        ],
+    )
+
+    assert "switch.invalid: Skipping sensor setup" in caplog.text
+    assert not hass.states.get("sensor.invalid_power")
+    assert hass.states.get("sensor.valid_power")
+    assert hass.states.get("sensor.valid_energy")
+    assert "switch.duplicate: This entity has already configured a power sensor" in caplog.text
+    assert not hass.states.get("sensor.duplicate_power")
+
+
 async def test_alternate_naming_strategy(hass: HomeAssistant) -> None:
     await run_powercalc_setup(
         hass,
@@ -336,18 +381,8 @@ async def test_can_create_same_entity_twice_with_unique_id(hass: HomeAssistant) 
     await run_powercalc_setup(
         hass,
         [
-            {
-                CONF_ENTITY_ID: "input_boolean.test",
-                CONF_UNIQUE_ID: "111",
-                CONF_MODE: CalculationStrategy.FIXED,
-                CONF_FIXED: {CONF_POWER: 50},
-            },
-            {
-                CONF_ENTITY_ID: "input_boolean.test",
-                CONF_UNIQUE_ID: "222",
-                CONF_MODE: CalculationStrategy.FIXED,
-                CONF_FIXED: {CONF_POWER: 100},
-            },
+            {**get_simple_fixed_config("input_boolean.test", 50), CONF_UNIQUE_ID: "111"},
+            {**get_simple_fixed_config("input_boolean.test", 100), CONF_UNIQUE_ID: "222"},
         ],
     )
 
@@ -548,14 +583,17 @@ async def test_sensors_with_errors_are_skipped_for_multiple_entity_setup(
     assert "Skipping sensor setup" in caplog.text
 
 
+@pytest.mark.parametrize("standby_energy", [False, True])
 async def test_create_config_entry_without_energy_sensor(
     hass: HomeAssistant,
+    standby_energy: bool,
 ) -> None:
     await create_mock_config_entry(
         hass,
         {
             CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
             CONF_CREATE_ENERGY_SENSOR: False,
+            CONF_CREATE_STANDBY_ENERGY_SENSOR: standby_energy,
             CONF_NAME: "testentry",
             CONF_ENTITY_ID: "light.test",
             CONF_FIXED: {CONF_POWER: 50},
@@ -564,6 +602,7 @@ async def test_create_config_entry_without_energy_sensor(
 
     assert hass.states.get("sensor.testentry_power")
     assert not hass.states.get("sensor.testentry_energy")
+    assert (hass.states.get("sensor.testentry_standby_energy") is not None) is standby_energy
 
 
 async def test_rename_source_entity_id(hass: HomeAssistant) -> None:
