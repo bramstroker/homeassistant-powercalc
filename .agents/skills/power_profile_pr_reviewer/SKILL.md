@@ -198,6 +198,28 @@ When several identical lights are measured through one Home Assistant group, ins
 
 Flag suspicious cases but avoid assuming bad intent.
 
+#### Check measurement device names across the library
+
+Check `measure_device` and `measure_device_firmware` for new profiles, new measurements and edits to either field, including explicit subprofile overrides. Subprofiles may inherit these fields. Compare against all manufacturers at the PR base so a new spelling cannot validate itself. From a clean checkout of the base revision, run both commands.
+
+```sh
+python -m utils.library.field_counts measure_device
+python -m utils.library.field_counts measure_device_firmware
+```
+
+From a PR checkout, set `base` to the PR base commit SHA and inspect the same fields directly without switching branches.
+
+```sh
+git grep -h -E '^[[:space:]]*"measure_device(_firmware)?"[[:space:]]*:' "$base" -- 'profile_library/**/model.json' | sort | uniq -c | sort -nr
+```
+
+Compare new entries within the PR with each other too. Use source profiles because the generated index can lag behind.
+
+- Check that the value identifies the meter used. Question blank values, generic labels such as `Shelly 3`, or a copied product name. An identical second plug or a meter reporting its own consumption can be valid when explained. Reserve `N/A`, `See linked profile` and `From manufacturer specifications` for profiles whose measurement source justifies them.
+- Search by model code and compare case, spacing, punctuation and missing brand prefixes. Use these similarities only to find candidates. For confirmed matches, require the established spelling and give the exact replacement in an inline suggestion, e.g. `Shelly Plus1PM` → `Shelly Plus 1PM` or `Tapo P110M` → `TP-Link Tapo P110M`. A historical typo or the most frequent spelling alone does not establish identity.
+- Preserve model, generation and regional distinctions. `Shelly PM Mini Gen3` and `Shelly 1PM Mini Gen3` are different meters. When uncertain, ask for the meter label or measurement settings before suggesting a replacement. Accept a genuinely new meter under its verified brand and model.
+- Keep firmware in `measure_device_firmware` with consistent casing such as `ESPHome` and `Tasmota`. Preserve version and build identifiers. For multiple meters, retain each name and put quantities, roles and setup details in `measure_description`.
+
 ### 8. Compare With Similar Profiles
 
 Review neighbouring profiles in the library for consistency:
@@ -206,7 +228,6 @@ Review neighbouring profiles in the library for consistency:
 - calculation strategy
 - metadata completeness
 - typical wattage ranges
-- for `measure_device` the name matches one of the existing devices
 - the manufacturer name is not repeated in the name
 
 Large deviations should be questioned.
@@ -244,6 +265,7 @@ Do not add the label for a draft response shown only in chat, an approval, or op
 - [ ] Strategy matches provided data
 - [ ] LUT data has no redundant raw/compressed duplicate
 - [ ] Measurement metadata present
+- [ ] Meter names and firmware checked against the PR base across all brands, with any new name verified or flagged for clarification
 - [ ] Standby behaviour sensible
 - [ ] `only_self_usage` matches a real built-in power meter, no sensor naming overrides
 - [ ] Naming consistent with existing profiles
