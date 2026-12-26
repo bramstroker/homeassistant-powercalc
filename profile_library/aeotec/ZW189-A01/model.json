@@ -1,0 +1,32 @@
+{
+  "aliases": [
+    "ZW189-C15",
+    "ZW189"
+  ],
+  "calculation_strategy": "fixed",
+  "created_at": "2026-12-25T18:00:00Z",
+  "device_type": "network",
+  "device_specs": {
+    "form_factor": "repeater",
+    "rated_power": 0.6,
+    "connectivity": [
+      "zwave"
+    ]
+  },
+  "discovery_by": "device",
+  "measure_description": "Measured manually by subtraction, because on its own the Range Extender 7 is close to the meter's resolution. A Sabaj A2 amplifier shared the meter as a steady base load (4.98 W measured alone). Amplifier + Range Extender 7 averaged 5.48 W from the meter's energy counter over 25.7 h in three runs (5.510 W over 4.2 h, 5.502 W over 16.2 h overnight, 5.409 W over 5.3 h), so the Range Extender 7 draws about 0.5 W (0.43-0.53 W per run). US model ZW189-A01 (908.42 MHz), firmware 1.5.0. Z-Wave JS reports it as ZW189-C15, hence the alias.",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_method": "manual",
+  "mains_voltage": 120,
+  "name": "Range Extender 7 (US, ZW189-A01)",
+  "product_url": "https://aeotec.com/products/aeotec-range-extender-7/",
+  "fixed_config": {
+    "power": 0.5
+  },
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}
