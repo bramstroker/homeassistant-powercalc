@@ -113,7 +113,6 @@ def sub_profile_name_errors(directory_name: str, has_signed_sibling: bool = Fals
     return []
 
 
-
 def _model_directories(changed_files: list[Path]) -> set[Path]:
     """Return the model directories whose sub profiles a PR touched."""
     directories: set[Path] = set()
