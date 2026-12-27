@@ -1,0 +1,28 @@
+{
+  "name": "RGBIC TV Light Bars",
+  "device_type": "light",
+  "device_specs": {
+    "form_factor": "fixture",
+    "connectivity": [
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "calculation_strategy": "lut",
+  "standby_power": 1.15,
+  "measure_method": "script",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_description": "Measured with a custom script that set each colour over the Govee LAN API and read the plug over its local API. The light's reported state was checked before and after every reading, and two samples 1 second apart had to agree. The LAN API takes brightness in whole percent, so each brightness value was rounded to the nearest percent. Colour temperature was limited to the light's 2000-9000 K range. Values are for solid colours; scenes and per-segment colours were not measured. Standby is the plug's energy counter averaged over 1.4 hours with the light off.",
+  "measure_settings": {
+    "SAMPLE_COUNT": 2,
+    "SLEEP_TIME": 2.6
+  },
+  "mains_voltage": 120,
+  "created_at": "2026-12-27T10:03:47Z",
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}
