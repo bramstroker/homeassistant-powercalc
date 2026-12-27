@@ -8,7 +8,11 @@
   "calculation_strategy": "multi_switch",
   "created_at": "2026-12-24T12:06:18Z",
   "device_specs": {
-    "power_monitoring": false
+    "form_factor": "din_rail",
+    "power_monitoring": false,
+    "connectivity": [
+      "proprietary"
+    ]
   },
   "device_type": "smart_switch",
   "discovery_by": "device",
