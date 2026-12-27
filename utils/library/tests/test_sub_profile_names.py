@@ -48,6 +48,11 @@ def test_accepts_documented_and_semantic_names(name: str) -> None:
     [
         ("wlan_bt_eco", "signed feature token"),
         ("eth+wifi_clnt+bt", "signed feature token"),
+        ("eth+wifi_clnt", "signed feature token"),
+        ("wifi_clnt+bt", "signed feature token"),
+        ("+wlan_+bt_+bt", "appear more than once"),
+        ("+wlan_+led_-led", "conflicting variants"),
+        ("+wlan_+display", "display suffix must be numeric"),
         ("+wlan_+bt_+eco", "documented order"),
         ("+wlan_+ap_+eco", "documented order"),
         ("+wlan_+led +eco_+bt", "contains a space"),
