@@ -739,7 +739,7 @@
         "string"
       ],
       "minimum": 0.05,
-      "description": "Power draw when the device is turned off, in watts, or a template evaluating to one. When you are not able to measure it, set 0.4 for lights and mark it with standby_power_estimated"
+      "description": "Power draw when the device is turned off, in watts, or a template evaluating to one. For vacuum_robot, use the measured steady draw of the fully charged robot and idle dock together. Omit it if only the empty dock or charging curve was measured. When you are not able to measure it, set 0.4 for lights and mark it with standby_power_estimated"
     },
     "standby_power_estimated": {
       "type": "boolean",

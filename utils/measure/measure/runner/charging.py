@@ -30,6 +30,9 @@ class ChargingRunner(MeasurementRunner[ChargingMeasurementRequest]):
         self.controller = controller
         self.interaction = interaction or ImmediateInteraction()
 
+    def measure_standby_power(self) -> None:
+        """A charging curve includes trickle charging but no separate idle measurement."""
+
     def run(
         self,
         request: ChargingMeasurementRequest,

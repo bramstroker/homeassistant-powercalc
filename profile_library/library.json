@@ -24341,13 +24341,12 @@
           "min_version": "v1.26.0",
           "name": "S7 Max Ultra",
           "product_url": "https://global.roborock.com/pages/roborock-s7-max-ultra",
-          "standby_power": 0.55,
           "id": "Q100TSC",
           "manufacturer": "roborock",
-          "updated_at": "2026-10-13T09:33:51",
+          "updated_at": "2026-12-27T10:38:53",
           "max_power": null,
           "sub_profile_count": 0,
-          "hash": "e4657f272f8f86ac6248c87951f18e2a"
+          "hash": "66d73ed7ee4242b42b1032244eaac2b4"
         },
         {
           "name": "Qrevo S Pro",
@@ -24359,7 +24358,7 @@
           ],
           "device_type": "vacuum_robot",
           "calculation_strategy": "composite",
-          "standby_power": 0.3,
+          "standby_power": 2.0,
           "measure_method": "manual",
           "measure_device": "Third Reality 3RSP02064Z",
           "measure_description": "Whole dock + robot measured at the wall with a ThirdReality Gen3 plug (2 s / 3 W power reporting, 1 Wh energy counter) over Oct 20-25 2026 runs; activity energies cross-checked against the plug's energy counter. Activities come from the dock's dust_emptying, mop_washing and mop_drying switches and the robot's status and battery. Sub-profiles match the dock's mop wash temperature setting: high_temperature and room_temperature. Branch values are total wall power: 0.3 W with the robot away (dock alone), 2.0 W with the robot docked at 100%, and charging is mapped from battery % using a clean charge from 14% to 100% (Oct 25 2026, washing and drying off): 18.1 W at the wall at 15% rising to 20.2 W at 99%, averaging 19.0 W, with no taper; it drops straight to the 2.0 W docked idle when full. A ~10 min ~8.5 W pause before charging from very low battery is not modelled. Robot label: model RRE0PEE, product ID QSP51-01 (US 120 V).",
@@ -24375,10 +24374,10 @@
           ],
           "id": "QSP51-01",
           "manufacturer": "roborock",
-          "updated_at": "2026-12-26T09:50:43",
+          "updated_at": "2026-12-27T10:38:53",
           "max_power": null,
           "sub_profile_count": 2,
-          "hash": "6155d2174d01068a08666c547ce7c0b7"
+          "hash": "05d80ebd3878317b9660347b79212395"
         },
         {
           "aliases": [
@@ -24412,12 +24411,13 @@
             "max": 120.16,
             "min": 112.86
           },
+          "standby_power": 3.2,
           "id": "RRE0VPC",
           "manufacturer": "roborock",
-          "updated_at": "2026-12-20T09:55:23",
+          "updated_at": "2026-12-27T10:38:53",
           "max_power": null,
           "sub_profile_count": 0,
-          "hash": "9d969a5ed22948d3a526749af052ca14"
+          "hash": "6bb3ab685761b9c378b7d6bed864e98a"
         },
         {
           "name": "Saros 10R",
@@ -24429,7 +24429,7 @@
           ],
           "device_type": "vacuum_robot",
           "calculation_strategy": "composite",
-          "standby_power": 0.3,
+          "standby_power": 3.5,
           "measure_method": "manual",
           "measure_device": "Third Reality 3RSP02064Z",
           "measure_description": "Dock and robot measured together at the wall. Charging uses battery_rate at 1.00 Wh per battery %, so it follows both slow and fast charging; over eight, charging energy came within 1% of the plug's energy counter. Mop drying adds 56.2 W to the 3.5 W docked baseline. Robot: S91COP, 20 V 2.5 A. Dock: EWFD28LRR, 120 V 60 Hz.",
@@ -24445,10 +24445,10 @@
           ],
           "id": "S10R51-01",
           "manufacturer": "roborock",
-          "updated_at": "2026-12-26T09:50:43",
+          "updated_at": "2026-12-27T10:38:53",
           "max_power": null,
           "sub_profile_count": 3,
-          "hash": "c5cad37cce36d627b92d95967371d9df"
+          "hash": "f4454eafc5ac3061610ae617d9ea3b91"
         },
         {
           "aliases": [
@@ -24510,7 +24510,7 @@
           "legacy_ids": [
             "s6_maxv"
           ],
-          "calculation_strategy": "linear",
+          "calculation_strategy": "composite",
           "created_at": "2024-11-11T17:19:55Z",
           "device_type": "vacuum_robot",
           "device_specs": {
@@ -24533,7 +24533,6 @@
           },
           "name": "S6 MaxV Robot Vacuum and Mop with ReactiveAI",
           "product_url": "https://global.roborock.com/pages/roborock-s6-maxv",
-          "standby_power": 0.1,
           "authors": [
             {
               "name": "RubenKelevra",
@@ -24543,14 +24542,14 @@
           ],
           "id": "S6V52-00",
           "manufacturer": "roborock",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-27T10:38:53",
           "max_power": 19.89,
           "sub_profile_count": 0,
           "power_range": {
-            "min": 1.66,
+            "min": 0.1,
             "max": 19.89
           },
-          "hash": "6dc3144d8c68ae282f60790b52af4bee"
+          "hash": "aacdc14a01a555895d3b512caefbf799"
         },
         {
           "aliases": [
