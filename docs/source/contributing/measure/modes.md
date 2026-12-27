@@ -156,6 +156,10 @@ Measure the entire dock at the wall outlet. Start with a low battery and record 
 idle, cleaning, mop washing, auto-emptying, and drying where supported. One complete cycle can be enough to generate
 a profile. Additional cycles allow the analyser to check repeatability.
 
+Keep recording after the battery reaches 100% until the robot and dock settle into standby.
+Use this combined reading for [vacuum standby power](../../library/device-types/index.md#vacuum-robot).
+Record the empty dock separately while the robot is away.
+
 The selected entity list is fixed for the run. `record.jsonl` includes entity roles, integration, translation keys,
 device classes, units, and device associations when available. Its device inventory also lists disabled entities
 without recording their states or enabling them. Enable any useful missing entities in Home Assistant before

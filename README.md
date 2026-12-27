@@ -1,80 +1,54 @@
+<!-- ha-marketplace:exclude-start -->
 ![Version](https://img.shields.io/github/v/release/bramstroker/homeassistant-powercalc?style=for-the-badge)
 ![Downloads](https://img.shields.io/github/downloads/bramstroker/homeassistant-powercalc/total?style=for-the-badge)
 ![Contributors](https://img.shields.io/github/contributors/bramstroker/homeassistant-powercalc?style=for-the-badge)
 [![Coverage Status](https://img.shields.io/coveralls/github/bramstroker/homeassistant-powercalc/badge.svg?branch=master&style=for-the-badge)](https://coveralls.io/github/bramstroker/homeassistant-powercalc?branch=master)
-
-# <img src="https://docs.powercalc.nl/img/logo2_light.svg" width="300">
-
-## ⚡ Turn any device into an energy monitor, no smart plug required
-
-**PowerCalc** estimates energy consumption for devices that can't measure it themselves, like lights, fans and media players, with no extra hardware. Instead of measuring power directly, it **accurately estimates consumption** using smart models based on real measurements, all inside Home Assistant.
-
-On top of power and energy sensors, PowerCalc also creates **cost sensors** to track spending, **utility meters** to break usage down by day, week or month, and **group sensors** to combine devices, rooms or your whole home into a single total.
-
----
-
-## See it in action
-
-![Preview](https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/docs/source/img/preview.gif)
-
----
-
-## Why use PowerCalc?
-
-- 💰 **Save money** - no need to buy smart plugs for every device
-- 🔍 **Full visibility** - track energy usage across your entire home
-- ⚡ **Accurate estimates** - based on real device measurements
-- 🔌 **Works out of the box** - huge built-in profile library
-- 🧠 **Advanced modeling** - brightness, color, fan speed, and more
-
----
-
-## How it works
-
-PowerCalc creates **virtual power sensors** in Home Assistant.
-
-For example:
-- 💡 Lights → power based on brightness, color, temperature
-- 🌀 Fans → power based on speed
-- 📺 Other devices → configurable strategies or measured profiles
-
-You get realistic energy data — without physically measuring every device.
-
----
-
-## Get started
-
-<!-- ha-marketplace:exclude-start -->
-[![Open PowerCalc in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&repository=homeassistant-powercalc&category=integration)
 <!-- ha-marketplace:exclude-end -->
 
-- 👉 **[Quick Start Guide](https://docs.powercalc.nl/quick-start/)**
-- 📚 [Full Documentation](https://docs.powercalc.nl)
-- 🔎 [Device Profile Library](https://library.powercalc.nl)
+# <img src="https://docs.powercalc.nl/img/logo2_light.svg" alt="Powercalc" width="300">
+
+## Track energy use without extra smart plugs
+
+Powercalc creates **virtual power and energy sensors** for devices that don't report their own consumption. See how many watts your lights use when dimmed, track your fan's daily energy use in kWh, or estimate what your speakers cost on standby.
+
+**[Find your device in the profile library](https://library.powercalc.nl)** · Browse 850+ power profiles, including Philips Hue lights, IKEA devices and Sonos speakers.
+
+<!-- ha-marketplace:exclude-start -->
+[![Open Powercalc in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&repository=homeassistant-powercalc&category=integration)
+<!-- ha-marketplace:exclude-end -->
+
+## Compare devices in the Energy Dashboard
+
+Add Powercalc's energy sensors under **Settings → Energy → Individual devices** in Home Assistant. Compare devices by hour or group them by room to see where your electricity goes.
+
+![Home Assistant Energy Dashboard showing hourly energy use by device](https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/docs/source/img/energy_dashboard_individual_devices.png)
+
+## Set up your first sensor
+
+1. **Choose a device.** Powercalc can discover supported models and suggest a profile. For other devices, you can enter a fixed wattage or configure a custom calculation.
+2. **Check the estimate.** Powercalc uses information such as brightness, color or fan speed to estimate power as the device changes state.
+3. **Track usage over time.** Add a cost sensor with your electricity tariff or a utility meter for daily, weekly or monthly totals.
+
+[Quick start guide](https://docs.powercalc.nl/quick-start/) · [Full documentation](https://docs.powercalc.nl)
+
+![Powercalc sensors in Home Assistant](https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/docs/source/img/preview.gif)
 
 ---
 
-## 🌍 Community & contributions
+## Contribute a device profile
 
-PowerCalc is powered by a growing community:
-
-- Contribute new device profiles
-- [Share measurements](https://docs.powercalc.nl/contributing/measure/)
-- Improve accuracy for everyone
+Help other users estimate their energy use by [sharing your measurements](https://docs.powercalc.nl/contributing/measure/) or contributing a new device profile.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and the [Code of Conduct](CODE_OF_CONDUCT.md) for how we work together.
 
 ---
 
-## ⭐ Support the project
+## Support the project
 
-If PowerCalc helped you:
-
-- ⭐ **Star this repository**
-- ☕ [Buy me a coffee](https://www.buymeacoffee.com/bramski)
+If Powercalc helps you track your energy use, [star Powercalc on GitHub](https://github.com/bramstroker/homeassistant-powercalc) or [buy me a coffee](https://www.buymeacoffee.com/bramski).
 
 ---
 
-## 🙌 Powered by
+## Powered by
 
 [![JetBrains logo.](https://resources.jetbrains.com/storage/products/company/brand/logos/jetbrains.svg)](https://jb.gg/OpenSource)

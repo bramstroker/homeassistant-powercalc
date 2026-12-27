@@ -106,7 +106,10 @@ powercalc:
           - 100 -> 1650
 ```
 
-You could also use this to setup a power profile for your robot vacuum cleaner, which only consumes power when it is docked into the charching port. You need to use this in conjunction with the `calculation_enabled_condition` to only activate the power calculation when the device is docked.
+For a robot vacuum with a battery-level charging curve, you can limit the linear calculation to the time spent on the dock.
+The example below assumes the empty dock draws no power. If the empty dock draws power, use a separate
+[composite](composite.md) branch for that state. Reserve [vacuum standby power](../library/device-types/index.md#vacuum-robot)
+for the fully charged robot resting on its dock.
 
 ```yaml
 powercalc:

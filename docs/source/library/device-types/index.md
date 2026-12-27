@@ -40,4 +40,14 @@ Used for smart plugs / smart switches which can toggle a connected device on or 
 
 ## :material-robot-vacuum: Vacuum robot
 
+For a `vacuum_robot` profile, `standby_power` is the steady power in watts measured at the wall with the fully charged robot resting on its dock.
+Wait for charging, emptying, washing and drying to finish and for the power reading to settle.
+If you only measured the empty dock or a charging curve, omit `standby_power`. A battery reading of 100% can still include charging.
+
+Model the empty dock as a separate branch of the [composite strategy](../../strategies/composite.md) while the robot is away.
+For example, the Roborock Qrevo S Pro draws 0.3 W with the robot away and 2 W at rest on the dock. Its `standby_power` is 2 W.
+A top-level `calculation_enabled_condition` that only enables calculation when docked would apply that 2 W while the robot is away.
+
+See [Recording a vacuum and dock](../../contributing/measure/modes.md#recording-a-vacuum-and-dock) for measurement guidance.
+
 ## :material-water-boiler: [Water heater](water-heater.md)
