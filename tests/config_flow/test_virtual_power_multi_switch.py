@@ -130,6 +130,7 @@ async def test_discovery_flow(
 @pytest.mark.parametrize("selected_entities", [["switch.test1", "switch.test2"], []])
 async def test_shelly_sub_profile_requires_switch_selection(
     hass: HomeAssistant,
+    compatible_powercalc_version: None,
     discovered: bool,
     selected_entities: list[str],
 ) -> None:
@@ -182,6 +183,7 @@ async def test_shelly_sub_profile_requires_switch_selection(
 @pytest.mark.parametrize("configured_entities", [None, ["switch.test1"]])
 async def test_shelly_sub_profile_can_configure_switches_in_options(
     hass: HomeAssistant,
+    compatible_powercalc_version: None,
     configured_entities: list[str] | None,
 ) -> None:
     """Changing a sub-profile also repairs entries created without a relay selection."""
