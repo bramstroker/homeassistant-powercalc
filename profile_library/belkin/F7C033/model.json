@@ -18,8 +18,8 @@
   "gtin": [
     "745883668373"
   ],
-  "measure_description": "Was not able to measure the standby power, the value is assumed",
-  "measure_device": "RRPM02 (Model); 4897037690801 (Barcode); Reduction Revolution Plug-in Power Meter",
+  "measure_description": "Meter barcode 4897037690801. Standby power could not be measured and is estimated.",
+  "measure_device": "Reduction Revolution Plug-in Power Meter RRPM02",
   "measure_method": "manual",
   "mains_voltage": 230,
   "name": "Wemo Smart LED Bulb",

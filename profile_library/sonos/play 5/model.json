@@ -1,6 +1,7 @@
 {
   "aliases": [
-    "Play:5"
+    "Play:5",
+    "S6"
   ],
   "calculation_enabled_condition": "{{ is_state('[[entity]]', 'playing') }}",
   "calculation_strategy": "linear",

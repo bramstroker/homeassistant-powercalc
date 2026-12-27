@@ -10,6 +10,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.const import (
     CONF_APPLY_TO_ALL,
+    CONF_CREATE_ACTIVE_GROUP,
     CONF_CREATE_COST_SENSOR,
     CONF_CREATE_COST_SENSORS,
     CONF_CREATE_ENERGY_SENSORS,
@@ -24,7 +25,6 @@ from custom_components.powercalc.const import (
     CONF_ENERGY_SENSOR_CATEGORY,
     CONF_ENERGY_SENSOR_FRIENDLY_NAMING,
     CONF_ENERGY_SENSOR_NAMING,
-    CONF_ENERGY_SENSOR_PRECISION,
     CONF_ENERGY_UPDATE_INTERVAL,
     CONF_EXCLUDE_DEVICE_TYPES,
     CONF_EXCLUDE_SELF_USAGE,
@@ -39,6 +39,7 @@ from custom_components.powercalc.const import (
     CONF_POWER_SENSOR_PRECISION,
     CONF_POWER_UPDATE_INTERVAL,
     CONF_UTILITY_METER_OFFSET,
+    DATA_YAML_CONFIG,
     DEFAULT_ENERGY_UPDATE_INTERVAL,
     DEFAULT_GROUP_ENERGY_UPDATE_INTERVAL,
     DEFAULT_GROUP_POWER_UPDATE_INTERVAL,
@@ -93,13 +94,14 @@ SCHEMA_GLOBAL_CONFIGURATION_FEATURES = vol.Schema(
         vol.Optional(CONF_CREATE_ENERGY_SENSORS, default=True): selector.BooleanSelector(),
         vol.Optional(CONF_CREATE_COST_SENSORS, default=False): selector.BooleanSelector(),
         vol.Optional(CONF_CREATE_STANDBY_GROUP, default=True): selector.BooleanSelector(),
+        vol.Optional(CONF_CREATE_ACTIVE_GROUP, default=False): selector.BooleanSelector(),
         **SCHEMA_UTILITY_METER_TOGGLE.schema,
     },
 )
 
 SCHEMA_GLOBAL_CONFIGURATION_ADVANCED = vol.Schema(
     {
-        vol.Optional(CONF_ENABLE_ANALYTICS, default=True): selector.BooleanSelector(),
+        vol.Required(CONF_ENABLE_ANALYTICS, default=False): selector.BooleanSelector(),
         vol.Optional(CONF_IGNORE_UNAVAILABLE_STATE, default=False): selector.BooleanSelector(),
         vol.Optional(CONF_INCLUDE_NON_POWERCALC_SENSORS, default=True): selector.BooleanSelector(),
         vol.Optional(CONF_DISABLE_EXTENDED_ATTRIBUTES, default=False): selector.BooleanSelector(),
@@ -164,9 +166,6 @@ SCHEMA_GLOBAL_CONFIGURATION_ENERGY_SENSOR = vol.Schema(
             ),
         ),
         **SCHEMA_ENERGY_OPTIONS.schema,
-        vol.Optional(CONF_ENERGY_SENSOR_PRECISION): selector.NumberSelector(
-            selector.NumberSelectorConfig(min=0, max=6, mode=selector.NumberSelectorMode.BOX, step=1),
-        ),
     },
 )
 
@@ -195,6 +194,10 @@ def get_global_powercalc_config(flow: PowercalcCommonFlow) -> ConfigType:
         return flow.global_config
     powercalc = flow.hass.data.get(DOMAIN) or {}
     global_config = dict.copy(powercalc.get(DOMAIN_CONFIG) or {})
+    if CONF_ENABLE_ANALYTICS in powercalc.get(DATA_YAML_CONFIG, {}):
+        # A YAML opt-in must not become a saved GUI opt-in when an unrelated option is edited.
+        entry = flow.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, ENTRY_GLOBAL_CONFIG_UNIQUE_ID)
+        global_config[CONF_ENABLE_ANALYTICS] = entry.data.get(CONF_ENABLE_ANALYTICS, False) if entry else False
     utility_meter_offset = global_config.get(CONF_UTILITY_METER_OFFSET)
     if isinstance(utility_meter_offset, timedelta):
         global_config[CONF_UTILITY_METER_OFFSET] = utility_meter_offset.days

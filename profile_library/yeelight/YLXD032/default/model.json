@@ -1,0 +1,15 @@
+{
+  "calculation_strategy": "lut",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "NUM_LIGHTS": 1,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 5,
+    "VERSION": "v0.14.3:app"
+  },
+  "voltage_range": {
+    "min": 235.1,
+    "max": 241.4
+  },
+  "standby_power": "{{ 1.07 if is_state('[[entity_by_translation_key:nightlight]]', 'off') else 0 }}"
+}

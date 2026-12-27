@@ -6,12 +6,13 @@ from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_UNIT_OF_MEASUREMENT,
     CONF_ENTITIES,
-    CONF_ENTITY_ID,
     STATE_OFF,
     STATE_ON,
     UnitOfEnergy,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.typing import ConfigType
+import pytest
 
 from custom_components.powercalc.const import (
     ATTR_ENTITIES,
@@ -20,31 +21,31 @@ from custom_components.powercalc.const import (
     CONF_CREATE_GROUP,
     CONF_CREATE_STANDBY_ENERGY_SENSOR,
     CONF_ENERGY_UPDATE_INTERVAL,
-    CONF_FIXED,
-    CONF_MODE,
-    CONF_POWER,
     CONF_STANDBY_ENERGY_SENSOR_NAMING,
-    CONF_STANDBY_POWER,
-    CalculationStrategy,
 )
-from tests.common import assert_entity_state, run_powercalc_setup, set_states
+from tests.common import assert_entity_state, get_simple_fixed_config, run_powercalc_setup, set_states
 from tests.ha_test import async_fire_time_changed
+
+
+@pytest.fixture
+async def standby_config(hass: HomeAssistant) -> ConfigType:
+    await set_states(hass, [("input_boolean.test", STATE_OFF)])
+    return {
+        **get_simple_fixed_config("input_boolean.test", power=50, standby_power=0.5),
+        CONF_CREATE_STANDBY_ENERGY_SENSOR: True,
+    }
 
 
 async def test_standby_energy_sensor_tracks_only_standby_consumption(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
+    standby_config: ConfigType,
 ) -> None:
-    await set_states(hass, [("input_boolean.test", STATE_OFF)])
     await run_powercalc_setup(
         hass,
         {
-            CONF_ENTITY_ID: "input_boolean.test",
+            **standby_config,
             CONF_CREATE_ENERGY_SENSOR: False,
-            CONF_CREATE_STANDBY_ENERGY_SENSOR: True,
-            CONF_STANDBY_POWER: 0.5,
-            CONF_MODE: CalculationStrategy.FIXED,
-            CONF_FIXED: {CONF_POWER: 50},
         },
     )
 
@@ -72,17 +73,13 @@ async def test_standby_energy_sensor_tracks_only_standby_consumption(
 async def test_standby_energy_sensor_updates_at_interval_without_source_state_change(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
+    standby_config: ConfigType,
 ) -> None:
-    await set_states(hass, [("input_boolean.test", STATE_OFF)])
     await run_powercalc_setup(
         hass,
         {
-            CONF_ENTITY_ID: "input_boolean.test",
+            **standby_config,
             CONF_CREATE_ENERGY_SENSOR: False,
-            CONF_CREATE_STANDBY_ENERGY_SENSOR: True,
-            CONF_STANDBY_POWER: 0.5,
-            CONF_MODE: CalculationStrategy.FIXED,
-            CONF_FIXED: {CONF_POWER: 50},
         },
         {CONF_ENERGY_UPDATE_INTERVAL: 20},
     )
@@ -94,17 +91,12 @@ async def test_standby_energy_sensor_updates_at_interval_without_source_state_ch
     assert_entity_state(hass, "sensor.test_standby_energy", "0.0005")
 
 
-async def test_standby_energy_sensor_custom_naming(hass: HomeAssistant) -> None:
-    await set_states(hass, [("input_boolean.test", STATE_OFF)])
+async def test_standby_energy_sensor_custom_naming(hass: HomeAssistant, standby_config: ConfigType) -> None:
     await run_powercalc_setup(
         hass,
         {
-            CONF_ENTITY_ID: "input_boolean.test",
-            CONF_CREATE_STANDBY_ENERGY_SENSOR: True,
+            **standby_config,
             CONF_STANDBY_ENERGY_SENSOR_NAMING: "{} idle consumption",
-            CONF_STANDBY_POWER: 0.5,
-            CONF_MODE: CalculationStrategy.FIXED,
-            CONF_FIXED: {CONF_POWER: 50},
         },
     )
 
@@ -114,21 +106,13 @@ async def test_standby_energy_sensor_custom_naming(hass: HomeAssistant) -> None:
 async def test_standby_energy_sensor_is_excluded_from_energy_group(
     hass: HomeAssistant,
     freezer: FrozenDateTimeFactory,
+    standby_config: ConfigType,
 ) -> None:
-    await set_states(hass, [("input_boolean.test", STATE_OFF)])
     await run_powercalc_setup(
         hass,
         {
             CONF_CREATE_GROUP: "Test group",
-            CONF_ENTITIES: [
-                {
-                    CONF_ENTITY_ID: "input_boolean.test",
-                    CONF_CREATE_STANDBY_ENERGY_SENSOR: True,
-                    CONF_STANDBY_POWER: 0.5,
-                    CONF_MODE: CalculationStrategy.FIXED,
-                    CONF_FIXED: {CONF_POWER: 50},
-                },
-            ],
+            CONF_ENTITIES: [standby_config],
         },
     )
 

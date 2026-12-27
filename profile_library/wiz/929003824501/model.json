@@ -16,7 +16,7 @@
   ],
   "mains_voltage": 230,
   "measure_description": "Measured with Powercalc Measure",
-  "measure_device": "Sonoff DualR3",
+  "measure_device": "SONOFF DUALR3",
   "measure_method": "script",
   "measure_settings": {
     "DUMMY_LOAD": true,

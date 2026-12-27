@@ -15,6 +15,7 @@ from custom_components.powercalc.const import (
     CONF_CREATE_STANDBY_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_INTEGRATION_METHOD,
+    CONF_ENERGY_SENSOR_PRECISION,
     CONF_FIXED,
     CONF_FIXED_VALUE,
     CONF_IGNORE_UNAVAILABLE_STATE,
@@ -68,6 +69,37 @@ async def test_create_fixed_sensor_entry(hass: HomeAssistant) -> None:
 
     assert hass.states.get("sensor.test_power")
     assert hass.states.get("sensor.test_energy")
+
+
+async def test_virtual_energy_precision(hass: HomeAssistant) -> None:
+    result = await goto_virtual_power_strategy_step(hass, CalculationStrategy.FIXED)
+    result = await set_virtual_power_configuration(
+        hass,
+        result,
+        fixed_value_choice(CONF_POWER, 20),
+        {CONF_ENERGY_SENSOR_PRECISION: 2},
+    )
+    entry = result["result"]
+    assert entry.data[CONF_ENERGY_SENSOR_PRECISION] == 2
+
+    await handle_options_flow_update(hass, entry, Step.ENERGY_OPTIONS, {CONF_ENERGY_SENSOR_PRECISION: 0})
+    assert entry.data[CONF_ENERGY_SENSOR_PRECISION] == 0
+    assert entry.data[CONF_FIXED] == {CONF_POWER: 20}
+
+
+async def test_no_energy_options_without_energy_sensor(hass: HomeAssistant) -> None:
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_ENTITY_ID: "light.test",
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_MODE: CalculationStrategy.FIXED,
+            CONF_FIXED: {CONF_POWER: 40},
+            CONF_CREATE_ENERGY_SENSOR: False,
+        },
+    )
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert Step.ENERGY_OPTIONS not in result["menu_options"]
 
 
 async def test_fixed_strategy_preview_websocket(hass: HomeAssistant) -> None:
@@ -387,6 +419,7 @@ async def test_global_configuration_is_applied_to_field_default(
     global_config = {
         CONF_CREATE_UTILITY_METERS: True,
         CONF_ENERGY_INTEGRATION_METHOD: ENERGY_INTEGRATION_METHOD_RIGHT,
+        CONF_ENERGY_SENSOR_PRECISION: 3,
         CONF_IGNORE_UNAVAILABLE_STATE: True,
     }
     await run_powercalc_setup(hass, {}, global_config)
@@ -415,6 +448,7 @@ async def test_global_configuration_is_applied_to_field_default(
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["step_id"] == Step.POWER_ADVANCED
     schema_keys: list[vol.Optional] = list(result["data_schema"].schema.keys())
+    assert not schema_keys[schema_keys.index(CONF_ENERGY_SENSOR_PRECISION)].description
     assert schema_keys[schema_keys.index(CONF_ENERGY_INTEGRATION_METHOD)].default() == ENERGY_INTEGRATION_METHOD_RIGHT
     assert schema_keys[schema_keys.index(CONF_IGNORE_UNAVAILABLE_STATE)].description == {"suggested_value": True}
 

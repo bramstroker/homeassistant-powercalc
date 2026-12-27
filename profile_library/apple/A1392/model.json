@@ -1,0 +1,32 @@
+{
+  "name": "AirPort Express (2nd generation)",
+  "aliases": [
+    "AirPort10,115"
+  ],
+  "device_type": "smart_speaker",
+  "device_specs": {
+    "form_factor": "streamer",
+    "connectivity": [
+      "wifi",
+      "ethernet"
+    ]
+  },
+  "calculation_strategy": "fixed",
+  "calculation_enabled_condition": "{{ is_state('[[entity]]', 'playing') }}",
+  "fixed_config": {
+    "power": 2.5
+  },
+  "standby_power": 2.3,
+  "measure_method": "manual",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_description": "Used as an AirPlay receiver with the optical (S/PDIF) output. Idle: time-weighted mean 2.29 W over 14.7 hours. Playing: 2.47 W over 31 minutes at 1% volume and 2.47 W over 24 minutes at 35% volume, so volume makes no difference on the optical output. The analogue output was not measured.",
+  "mains_voltage": 120,
+  "created_at": "2026-11-30T00:00:00Z",
+  "product_url": "https://support.apple.com/en-us/112421",
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.const import (
     CONF_CREATE_ENERGY_SENSOR,
+    CONF_CUSTOM_MODEL_DIRECTORY,
     CONF_DISCOVERY,
     CONF_DISCOVERY_EXCLUDE_DEVICE_TYPES_DEPRECATED,
     CONF_DISCOVERY_EXCLUDE_SELF_USAGE_DEPRECATED,
@@ -36,6 +37,7 @@ from custom_components.powercalc.const import (
     DOMAIN,
     ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
 )
+from custom_components.powercalc.power_profile.error import LibraryError
 from custom_components.powercalc.power_profile.library import ModelInfo, ProfileLibrary
 
 
@@ -151,7 +153,11 @@ def _migrate_invalid_power_sensor_category(data: ConfigType) -> None:
 
 
 async def async_fix_legacy_profile_config_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
-    """Always normalize legacy profile references on setup, based on library metadata."""
+    """Always normalize legacy profile references on setup, based on library metadata.
+
+    Renamed models are found through the model's `legacy_ids`, renamed sub profiles through the
+    `legacy_ids` of the sub profile that replaced them.
+    """
     manufacturer = config_entry.data.get(CONF_MANUFACTURER)
     model = config_entry.data.get(CONF_MODEL)
     if not manufacturer or not model:
@@ -163,16 +169,21 @@ async def async_fix_legacy_profile_config_entry(hass: HomeAssistant, config_entr
         model_id, sub_profile = model_id.split("/", 1)
 
     library = await ProfileLibrary.factory(hass)
+    resolved_manufacturer = str(manufacturer)
+    resolved_model = model_id
     migrated_profile = await library.find_model_migration(ModelInfo(str(manufacturer), model_id))
-    if migrated_profile is None:
+    if migrated_profile is not None:
+        resolved_manufacturer = migrated_profile.manufacturer
+        resolved_model = migrated_profile.model
+
+    resolved_sub_profile = sub_profile
+    if sub_profile and not config_entry.data.get(CONF_CUSTOM_MODEL_DIRECTORY):
+        resolved_sub_profile = await _resolve_sub_profile(library, resolved_manufacturer, resolved_model, sub_profile)
+
+    updated_model = f"{resolved_model}/{resolved_sub_profile}" if resolved_sub_profile else resolved_model
+    if updated_model == model and resolved_manufacturer.lower() == str(manufacturer).lower():
         return
 
-    resolved_manufacturer = migrated_profile.manufacturer
-    migrated_model = migrated_profile.model
-    if migrated_model == model_id and str(manufacturer).lower() == resolved_manufacturer.lower():
-        return
-
-    updated_model = f"{migrated_model}/{sub_profile}" if sub_profile else migrated_model
     hass.config_entries.async_update_entry(
         config_entry,
         data={
@@ -181,6 +192,16 @@ async def async_fix_legacy_profile_config_entry(hass: HomeAssistant, config_entr
             CONF_MODEL: updated_model,
         },
     )
+
+
+async def _resolve_sub_profile(library: ProfileLibrary, manufacturer: str, model: str, sub_profile: str) -> str:
+    """Return the current name of a sub profile, or the stored name when the library has no match for it."""
+    try:
+        profile = await library.get_profile(ModelInfo(manufacturer, model), process_variables=False)
+    except LibraryError:
+        return sub_profile
+
+    return await profile.find_sub_profile(sub_profile) or sub_profile
 
 
 def handle_legacy_discovery_config(hass: HomeAssistant, global_config: ConfigType, yaml_config: ConfigType) -> None:

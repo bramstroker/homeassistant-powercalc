@@ -2,20 +2,18 @@ from datetime import timedelta
 import logging
 from unittest.mock import PropertyMock, patch
 
-from _pytest.fixtures import SubRequest
 from freezegun import freeze_time
-from homeassistant.components.recorder import Recorder, migration
+from homeassistant.components.recorder import Recorder
 from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME, CONF_UNIQUE_ID
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import recorder as recorder_helper
 from homeassistant.helpers.device_registry import DeviceEntry, DeviceRegistry
 import homeassistant.helpers.entity_registry as er
 from homeassistant.util import dt as dt_util
 import pytest
-from sqlalchemy.orm import Session
 
 from custom_components.powercalc.common import create_source_entity
 from custom_components.powercalc.const import (
+    CONF_COST_SENSOR_FRIENDLY_NAMING,
     CONF_CREATE_COST_SENSOR,
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_STANDBY_ENERGY_SENSOR,
@@ -23,6 +21,7 @@ from custom_components.powercalc.const import (
     CONF_DAILY_FIXED_ENERGY,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_SENSOR_ID,
+    CONF_ENERGY_SENSOR_NAMING,
     CONF_FIXED,
     CONF_FOLLOW_DEVICE_NAME,
     CONF_GROUP_MEMBER_SENSORS,
@@ -33,6 +32,7 @@ from custom_components.powercalc.const import (
     CONF_POWER_SENSOR_FRIENDLY_NAMING,
     CONF_POWER_SENSOR_NAMING,
     CONF_SENSOR_TYPE,
+    CONF_STANDBY_ENERGY_SENSOR_NAMING,
     CONF_STANDBY_POWER,
     CONF_UTILITY_METER_TARIFFS,
     CONF_UTILITY_METER_TYPES,
@@ -57,15 +57,6 @@ from tests.ha_test import (
     get_start_time,
     statistics_during_period,
 )
-
-
-@pytest.fixture
-def mock_recorder_before_hass(request: SubRequest, monkeypatch: pytest.MonkeyPatch) -> None:
-    if "recorder_mock" in request.fixturenames:
-        request.getfixturevalue("recorder_db_url")
-        # Python 3.14 evaluates this TYPE_CHECKING annotation when the plugin autospecs it.
-        monkeypatch.setattr(migration, "Recorder", Recorder, raising=False)
-        monkeypatch.setattr(recorder_helper, "Session", Session, raising=False)
 
 
 @pytest.fixture
@@ -369,6 +360,9 @@ async def test_global_naming_allows_editing_unsupported_entries(hass: HomeAssist
         ({CONF_MODE: CalculationStrategy.MULTI_SWITCH}, "device_naming_ambiguous"),
         ({CONF_POWER_SENSOR_NAMING: "{} consumption"}, "device_naming_custom_pattern"),
         ({CONF_POWER_SENSOR_FRIENDLY_NAMING: "Power of {}"}, "device_naming_custom_pattern"),
+        ({CONF_ENERGY_SENSOR_NAMING: "{} consumption"}, "device_naming_custom_pattern"),
+        ({CONF_COST_SENSOR_FRIENDLY_NAMING: "Cost of {}"}, "device_naming_custom_pattern"),
+        ({CONF_STANDBY_ENERGY_SENSOR_NAMING: "{} idle consumption"}, "device_naming_custom_pattern"),
         ({CONF_POWER_SENSOR_NAMING: "{} watts", CONF_POWER_SENSOR_FRIENDLY_NAMING: "{} power"}, None),
     ],
 )

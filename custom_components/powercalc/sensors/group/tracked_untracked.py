@@ -24,12 +24,7 @@ from custom_components.powercalc.const import (
 )
 from custom_components.powercalc.group_include.filter import LambdaFilter
 from custom_components.powercalc.group_include.include import find_entities
-from custom_components.powercalc.sensors.abstract import (
-    generate_energy_sensor_entity_id,
-    generate_energy_sensor_name,
-    generate_power_sensor_entity_id,
-    generate_power_sensor_name,
-)
+from custom_components.powercalc.sensor_naming import ENERGY_NAMING, POWER_NAMING
 from custom_components.powercalc.sensors.energy import VirtualEnergySensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
 from custom_components.powercalc.sensors.group.custom import GroupedPowerSensor, GroupedSensor
@@ -72,56 +67,30 @@ class TrackedPowerSensorFactory:
     async def create_tracked_untracked_group_sensors(self) -> list[Entity]:
         """Create tracked/untracked group sensors."""
 
-        unique_id = str(self.config.get(CONF_UNIQUE_ID))
-        main_power_sensor = (
-            str(self.config.get(CONF_MAIN_POWER_SENSOR)) if self.config.get(CONF_MAIN_POWER_SENSOR) else None
-        )
-        self.config[CONF_DISABLE_EXTENDED_ATTRIBUTES] = True  # prevent adding all entities in the state attributes
-
+        main_power_id = self.config.get(CONF_MAIN_POWER_SENSOR)
+        self.config[CONF_DISABLE_EXTENDED_ATTRIBUTES] = True  # Omit group members from state attributes.
         self.tracked_entities = await self.get_tracked_power_entities()
-        if main_power_sensor and main_power_sensor in self.tracked_entities:
-            self.tracked_entities.remove(main_power_sensor)
+        if main_power_id:
+            self.tracked_entities.discard(main_power_id)
 
-        should_create_energy_sensor = bool(self.config.get(CONF_CREATE_ENERGY_SENSOR, False))
-
-        entities: list[Entity] = []
-        tracked_sensor = await self.create_tracked_power_sensor(SensorType.TRACKED, unique_id, self.tracked_entities)
-        await self._add_power_sensor_with_energy(
-            entities,
-            SensorType.TRACKED,
-            tracked_sensor,
-            should_create_energy_sensor,
-        )
-
-        if main_power_sensor:
-            untracked_sensor = await self.create_untracked_power_sensor(
-                SensorType.UNTRACKED,
-                unique_id,
-                main_power_sensor,
-                tracked_sensor.entity_id,
-            )
-            await self._add_power_sensor_with_energy(
-                entities,
-                SensorType.UNTRACKED,
-                untracked_sensor,
-                should_create_energy_sensor,
-            )
-
+        tracked = self._create_tracked_power_sensor()
+        entities = self._create_group_entities(SensorType.TRACKED, tracked)
+        if main_power_id:
+            untracked = self._create_untracked_power_sensor(main_power_id, tracked.entity_id)
+            entities.extend(self._create_group_entities(SensorType.UNTRACKED, untracked))
         return entities
 
-    async def _add_power_sensor_with_energy(
+    def _create_group_entities(
         self,
-        entities: list[Entity],
         sensor_type: SensorType,
         power_sensor: GroupedPowerSensor,
-        should_create_energy_sensor: bool,
-    ) -> None:
-        """Append the power sensor and, when enabled, its energy and energy-related sensors."""
-        entities.append(power_sensor)
-        if not should_create_energy_sensor:
-            return
+    ) -> list[Entity]:
+        """Keep each power sensor together with its optional energy, meter and cost sensors."""
+        entities: list[Entity] = [power_sensor]
+        if not self.config.get(CONF_CREATE_ENERGY_SENSOR):
+            return entities
 
-        energy_sensor = await self.create_energy_sensor(sensor_type, power_sensor)
+        energy_sensor = self._create_energy_sensor(sensor_type, power_sensor)
         entities.append(energy_sensor)
         entities.extend(
             create_energy_related_sensors(
@@ -132,12 +101,11 @@ class TrackedPowerSensorFactory:
                 cost_name=sensor_type.label,
             ),
         )
+        return entities
 
     async def get_tracked_power_entities(self) -> set[str]:
-        """
-        Get all power entities which are part of the tracked sensor group
-        """
-        if not bool(self.config.get(CONF_GROUP_TRACKED_AUTO, False)):
+        """Find the configured or automatically tracked power entities."""
+        if not self.config.get(CONF_GROUP_TRACKED_AUTO):
             tracked_entities: list[str] | None = self.config.get(CONF_GROUP_TRACKED_POWER_ENTITIES)
             if not isinstance(tracked_entities, list):
                 return set()
@@ -182,37 +150,28 @@ class TrackedPowerSensorFactory:
         """Reload the config entry."""
         await self.hass.config_entries.async_reload(self.config_entry.entry_id)
 
-    async def create_tracked_power_sensor(
-        self,
-        sensor_type: SensorType,
-        unique_id: str,
-        tracked_entities: set[str],
-    ) -> GroupedPowerSensor:
-        _LOGGER.debug("Creating tracked grouped power sensor, entities: %s", tracked_entities)
-        unique_id = f"{unique_id}_{sensor_type}_power"
-        entity_id = generate_power_sensor_entity_id(self.hass, self.config, name=sensor_type, unique_id=unique_id)
-        name = generate_power_sensor_name(self.config, name=sensor_type.label)
+    def _create_tracked_power_sensor(self) -> GroupedPowerSensor:
+        _LOGGER.debug("Creating tracked grouped power sensor, entities: %s", self.tracked_entities)
+        sensor_type = SensorType.TRACKED
+        unique_id = f"{self.config.get(CONF_UNIQUE_ID)}_{sensor_type}_power"
+        entity_id = POWER_NAMING.generate_entity_id(self.hass, self.config, object_id=sensor_type, unique_id=unique_id)
+        name = POWER_NAMING.generate_name(self.config, name=sensor_type.label)
         return GroupedPowerSensor(
             self.hass,
             sensor_config=self.config,
             group_type=GroupType.TRACKED_UNTRACKED,
-            entities=tracked_entities,
+            entities=self.tracked_entities,
             entity_id=entity_id,
             name=name,
             unique_id=unique_id,
         )
 
-    async def create_untracked_power_sensor(
-        self,
-        sensor_type: SensorType,
-        unique_id: str,
-        main_power_entity_id: str,
-        tracked_entity_id: str,
-    ) -> GroupedPowerSensor:
+    def _create_untracked_power_sensor(self, main_power_entity_id: str, tracked_entity_id: str) -> SubtractGroupSensor:
         _LOGGER.debug("Creating untracked grouped power sensor")
-        unique_id = f"{unique_id}_{sensor_type}_power"
-        entity_id = generate_power_sensor_entity_id(self.hass, self.config, name=sensor_type, unique_id=unique_id)
-        name = generate_power_sensor_name(self.config, name=sensor_type.label)
+        sensor_type = SensorType.UNTRACKED
+        unique_id = f"{self.config.get(CONF_UNIQUE_ID)}_{sensor_type}_power"
+        entity_id = POWER_NAMING.generate_entity_id(self.hass, self.config, object_id=sensor_type, unique_id=unique_id)
+        name = POWER_NAMING.generate_name(self.config, name=sensor_type.label)
         return SubtractGroupSensor(
             self.hass,
             entity_id=entity_id,
@@ -223,7 +182,7 @@ class TrackedPowerSensorFactory:
             unique_id=unique_id,
         )
 
-    async def create_energy_sensor(
+    def _create_energy_sensor(
         self,
         sensor_type: SensorType,
         power_sensor: GroupedPowerSensor,
@@ -231,8 +190,8 @@ class TrackedPowerSensorFactory:
         """Create an energy sensor for a power sensor."""
         _LOGGER.debug("Creating %s grouped energy sensor", sensor_type)
         unique_id = f"{power_sensor.unique_id}_{sensor_type}_energy"
-        name = generate_energy_sensor_name(self.config, sensor_type.label)
-        entity_id = generate_energy_sensor_entity_id(self.hass, self.config, name=sensor_type, unique_id=unique_id)
+        name = ENERGY_NAMING.generate_name(self.config, name=sensor_type.label)
+        entity_id = ENERGY_NAMING.generate_entity_id(self.hass, self.config, object_id=sensor_type, unique_id=unique_id)
         return VirtualEnergySensor(
             hass=self.hass,
             source_entity=power_sensor.entity_id,

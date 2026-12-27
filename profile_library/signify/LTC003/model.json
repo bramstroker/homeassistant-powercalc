@@ -25,7 +25,7 @@
     "8718696159248"
   ],
   "measure_description": "Measured with utils/measure script",
-  "measure_device": "Sonoff POWR2",
+  "measure_device": "SONOFF POWR2",
   "measure_method": "script",
   "mains_voltage": 230,
   "measure_settings": {

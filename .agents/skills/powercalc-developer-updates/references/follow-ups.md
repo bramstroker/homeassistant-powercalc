@@ -1,37 +1,34 @@
-# Deferred upstream improvements
+# Open Home Assistant follow-ups
 
-Last assessed: 2026-10-31. These are unresolved follow-ups, not a review cutoff.
-Reassess against the current checkout and support window; remove entries once
-implemented or no longer relevant, and add newly deferred findings here.
+Recheck these against the current checkout and supported versions on each review. When maintaining
+this list, add deferred work with its source and revisit condition, and remove resolved items.
 
-## Conditional flow fields
+## Platform constants
 
-- [Announcement, 2026-10-21](https://contributors.home-assistant.io/blog/2026/10/21/form-fields-visible/)
-- Available in HA 2026.11. Optional UI improvement; deferred to avoid adding
-  compatibility code solely for this feature.
-- First use case: show `energy_filter_outlier_max` only while
-  `energy_filter_outlier_enabled` is true in
-  `custom_components/powercalc/flow_helper/schema.py`.
-- Revisit when HA 2027.3 is stable: 2026.11 is then the oldest of the five most
-  recent monthly releases. Also check the checkout's advertised minimum.
-- Verify that schema default filling preserves visibility metadata and that
-  disabling the filter handles previously saved values correctly. HA discards
-  hidden field values, so this affects submission semantics as well as display.
+[18 December 2026](https://contributors.home-assistant.io/blog/2026/12/18/platform-constants/) · Removal in HA 2028.2
+
+- Check runtime imports in `strategy/linear.py`, `strategy/lut.py` and `sensors/cost.py` and matching test imports.
+  The `TYPE_CHECKING` branch does not protect imports at runtime. Missing constants can prevent integration setup.
+- Use the platform state attribute enums for state reads. Light, media player and sensor replacements are
+  available from 2026.7 and fan percentage from 2026.10. Revisit when 2027.2 is stable and check the advertised
+  minimum before dropping compatibility with earlier versions.
 
 ## In-place entity ID changes
 
-- [Announcement, 2026-10-12](https://contributors.home-assistant.io/blog/2026/10/12/new-entity-lifecycle-hooks/)
-- HA 2026.11 adds `async_entity_id_changed`. Custom entities with add/remove
-  hooks retain the old remove-and-add behaviour until they opt in. This fallback
-  is removed in HA 2027.11, so migration is required before that release.
-- Revisit from HA 2027.3, when the hook covers the five-release window, or earlier
-  if a rename bug makes migration urgent. Check the advertised minimum too.
-- PowerCalc's `BaseEntity` and sensor subclasses implement lifecycle hooks and
-  currently do not opt in. Audit the complete class hierarchy before adding a
-  hook; call the parent hook and update bookkeeping keyed by the entity's ID.
-- Inspect `DATA_ENTITIES` and `DATA_GROUP_ENTITIES` in `sensor.py`, standby power
-  bookkeeping in `sensors/power.py`, and `PreviousStateStore` in
-  `sensors/group/custom.py`. The latter persists member states under a group
-  entity ID. An empty opt-in hook does not migrate that data.
-- Test live power, energy, group and utility-meter renames, continued updates,
-  preserved totals, and cleanup after removal on the new HA lifecycle.
+[12 October 2026](https://contributors.home-assistant.io/blog/2026/10/12/new-entity-lifecycle-hooks/) · Fallback removed in HA 2027.11
+
+- HA 2026.11 adds `async_entity_id_changed`. Custom classes with add or remove hooks retain remove-and-add
+  behaviour until they opt in. Revisit when 2027.3 is stable or sooner for rename bugs.
+- Check every class defining lifecycle hooks, including subclasses. Call the parent hook and migrate
+  `DATA_ENTITIES` and `DATA_GROUP_ENTITIES` in `sensor.py`, standby and active power in `sensors/power.py`
+  and group member history in `PreviousStateStore` in `sensors/group/custom.py`.
+- Test live power, energy, group and utility meter renames, continued updates, preserved totals and cleanup.
+
+## Conditional flow fields
+
+[21 October 2026](https://contributors.home-assistant.io/blog/2026/10/21/form-fields-visible/) · Optional from HA 2026.11
+
+- Revisit when 2027.3 is stable and the advertised minimum permits it. In `flow_helper/schema.py`, show
+  `energy_filter_outlier_max_step` only when `energy_filter_outlier_enabled` is true.
+- Check that `fill_schema_defaults` preserves visibility metadata and test disabling and re-enabling a
+  previously configured filter. Home Assistant discards hidden values on submission.

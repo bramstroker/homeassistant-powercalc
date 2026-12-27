@@ -1,0 +1,7 @@
+{
+  "name": "WLAN, display 50 %",
+  "standby_power": 1.122,
+  "multi_switch_config": {
+    "power": 0.477
+  }
+}

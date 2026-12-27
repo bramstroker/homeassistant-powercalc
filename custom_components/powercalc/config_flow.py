@@ -32,8 +32,14 @@ from .common import SourceEntity, create_source_entity
 from .const import (
     CONF_CALIBRATE,
     CONF_CREATE_COST_SENSOR,
+    CONF_CREATE_ENERGY_SENSOR,
+    CONF_CREATE_ENERGY_SENSORS,
+    CONF_CREATE_STANDBY_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_PRICE_SENSOR,
+    CONF_ENERGY_SENSOR_PRECISION,
+    CONF_GROUP_HISTORY_BACKFILLED,
+    CONF_GROUP_HISTORY_IMPORT_ID,
     CONF_LINEAR,
     CONF_MANUFACTURER,
     CONF_MAX_POWER,
@@ -51,7 +57,12 @@ from .const import (
     CalculationStrategy,
     SensorType,
 )
-from .device_binding import resolve_source_device
+from .device_binding import (
+    get_child_devices,
+    resolve_device_discovery_source,
+    resolve_source_device,
+    resolve_structural_parent,
+)
 from .errors import ModelNotSupportedError, StrategyConfigurationError
 from .flow_helper.common import FlowType, PowercalcFormStep, Step, fill_schema_defaults, flatten_sections
 from .flow_helper.flows.cost import CostConfigFlow, CostOptionsFlow
@@ -67,6 +78,7 @@ from .flow_helper.flows.global_configuration import (
     get_global_powercalc_config,
 )
 from .flow_helper.flows.group import (
+    IMPORT_HISTORY,
     GroupConfigFlow,
     GroupOptionsFlow,
 )
@@ -249,14 +261,22 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
         self, domains: list[str], multiple: bool = False
     ) -> selector.Selector[selector.EntitySelectorConfig]:
         entity_registry = er.async_get(self.hass)
+        entities: list[str] = []
         if self.source_entity and self.source_entity.device_entry:
-            entities = [
-                entity.entity_id
-                for entity in entity_registry.entities.get_entries_for_device_id(self.source_entity.device_entry.id)
-                if entity.domain in domains
-            ]
-        else:
-            entities = []
+            # A multi-channel device is one physical device plus one structural child per channel.
+            # Resolve the selected device to the physical device first, so starting from any channel
+            # offers all sibling relays of that device. Only structural parentage counts here:
+            # following `via_device_id` like discovery does would replace a relay behind a hub by the
+            # parent's structural children and drop the relay the user selected.
+            source_device = self.source_entity.device_entry
+            physical_device = resolve_structural_parent(self.hass, source_device)
+            device_ids = [physical_device.id, *(child.id for child in get_child_devices(self.hass, physical_device.id))]
+            for device_id in device_ids:
+                entities.extend(
+                    entity.entity_id
+                    for entity in entity_registry.entities.get_entries_for_device_id(device_id)
+                    if entity.domain in domains
+                )
 
         return selector.EntitySelector(
             selector.EntitySelectorConfig(
@@ -368,20 +388,23 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
             PowercalcFormStep(
                 step=Step.UTILITY_METER_OPTIONS,
                 schema=SCHEMA_UTILITY_METER_OPTIONS,
+                next_step=Step.GROUP_HISTORY if self.sensor_config.get(IMPORT_HISTORY) else None,
             ),
             user_input,
         )
 
-    async def async_step_energy_options(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Handle the flow for utility meter options."""
-        return await self.handle_form_step(
-            PowercalcFormStep(
-                step=Step.ENERGY_OPTIONS,
-                schema=SCHEMA_SENSOR_ENERGY_OPTIONS,
-                continue_utility_meter_options_step=not self.is_options_flow,
-            ),
-            user_input,
+    def has_energy_sensor(self) -> bool:
+        default = get_global_powercalc_config(self).get(CONF_CREATE_ENERGY_SENSORS, True)
+        return bool(
+            self.sensor_config.get(CONF_CREATE_ENERGY_SENSOR, default)
+            or self.sensor_config.get(CONF_CREATE_STANDBY_ENERGY_SENSOR)
         )
+
+    def get_energy_form_data(self) -> dict[str, Any]:
+        defaults = get_global_powercalc_config(self).copy()
+        # Prefilling the global precision would save it as an explicit override on submit.
+        defaults.pop(CONF_ENERGY_SENSOR_PRECISION, None)
+        return {**defaults, **self.sensor_config}
 
 
 class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
@@ -393,6 +416,17 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
         """Initialize options flow."""
         self.discovered_profiles: dict[str, PowerProfile] = {}
         super().__init__()
+
+    async def async_step_energy_options(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        return await self.handle_form_step(
+            PowercalcFormStep(
+                step=Step.ENERGY_OPTIONS,
+                schema=SCHEMA_SENSOR_ENERGY_OPTIONS,
+                form_data=self.get_energy_form_data(),
+                continue_utility_meter_options_step=True,
+            ),
+            user_input,
+        )
 
     @staticmethod
     @callback
@@ -488,8 +522,15 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
 
         profile = self.selected_profile
         source_entity = self.source_entity
-        if profile and source_entity and profile.discovery_by == DiscoveryBy.DEVICE and source_entity.device_entry:
-            entry_data[CONF_DEVICE] = source_entity.device_entry.id
+        if profile and source_entity and source_entity.device_entry:
+            # A multi switch entry belongs to the physical device, so its sensors and the relay picker
+            # stay together even when the flow was started from one channel entity.
+            device_scoped = (
+                profile.discovery_by == DiscoveryBy.DEVICE
+                or profile.calculation_strategy == CalculationStrategy.MULTI_SWITCH
+            )
+            if device_scoped:
+                entry_data[CONF_DEVICE] = resolve_device_discovery_source(self.hass, source_entity.device_entry).id
 
         return self.async_create_entry(title=str(self.name), data=entry_data)
 
@@ -596,6 +637,8 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
         if self.should_add_select_device_to_menu():
             menu.append(Step.SELECT_DEVICE)
         menu.append(Step.ADVANCED_OPTIONS)
+        if self.has_energy_sensor():
+            menu.append(Step.ENERGY_OPTIONS)
         return menu
 
     def should_add_select_device_to_menu(self) -> bool:
@@ -642,6 +685,10 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
             Step.UTILITY_METER_OPTIONS,
         )
 
+    async def async_step_energy_options(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        schema = fill_schema_defaults(SCHEMA_SENSOR_ENERGY_OPTIONS, self.get_energy_form_data())
+        return await self.async_handle_options_step(user_input, schema, Step.ENERGY_OPTIONS)
+
     async def async_step_cost_options(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the per sensor energy price override."""
         return await self.async_handle_options_step(
@@ -682,6 +729,12 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
         data = (
             self.config_entry.unique_id == ENTRY_GLOBAL_CONFIG_UNIQUE_ID and self.global_config
         ) or self.sensor_config
+        if self.selected_sensor_type == SensorType.GROUP:
+            for key in [CONF_GROUP_HISTORY_IMPORT_ID, CONF_GROUP_HISTORY_BACKFILLED]:
+                if key in self.config_entry.data:
+                    data[key] = self.config_entry.data[key]
+                else:
+                    data.pop(key, None)
 
         self.hass.config_entries.async_update_entry(
             self.config_entry,

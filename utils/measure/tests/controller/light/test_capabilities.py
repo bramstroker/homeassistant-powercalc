@@ -1,4 +1,11 @@
-from measure.controller.light.capabilities import common_effects, merge_light_infos, supported_light_modes
+from measure.controller.light.capabilities import (
+    common_effects,
+    kelvin_to_mired,
+    light_info_from_attributes,
+    merge_light_infos,
+    mired_to_kelvin,
+    supported_light_modes,
+)
 from measure.controller.light.const import LutMode
 from measure.controller.light.controller import LightInfo
 import pytest
@@ -57,3 +64,22 @@ def test_common_effects_preserves_order_and_requires_support_from_every_light(
     expected: list[str],
 ) -> None:
     assert common_effects(effects) == expected
+
+
+def test_light_info_from_attributes_keeps_the_converted_range_within_bounds() -> None:
+    """A 6500 K light must not turn into a 6535 K command after the mired round trip."""
+
+    info = light_info_from_attributes({"min_color_temp_kelvin": 2700, "max_color_temp_kelvin": 6500})
+
+    assert 2700 <= mired_to_kelvin(info.min_mired) <= 6500
+    assert 2700 <= mired_to_kelvin(info.max_mired) <= 6500
+
+
+def test_kelvin_to_mired_rounds_the_lower_bound_up() -> None:
+    assert kelvin_to_mired(6500.0) == 153
+    assert kelvin_to_mired(6500.0, round_up=True) == 154
+
+
+def test_mired_to_kelvin_rounds_to_the_nearest_kelvin() -> None:
+    assert mired_to_kelvin(154) == 6494
+    assert mired_to_kelvin(153) == 6536

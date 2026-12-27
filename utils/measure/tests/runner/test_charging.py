@@ -121,7 +121,7 @@ def test_already_charged_device_only_measures_trickle(
     assert result.voltages == [231]
     charging_runner.sampler.take_measurement.assert_not_called()
     charging_runner.interaction.wait.assert_not_called()
-    assert charging_runner.measure_standby_power() == MeasurementResult(power=0, voltages=[])
+    assert charging_runner.measure_standby_power() is None
 
 
 def test_run_reports_battery_and_charging_operating_points() -> None:

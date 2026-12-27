@@ -15,7 +15,7 @@
     ]
   },
   "measure_description": "Measured with utils/measure script",
-  "measure_device": "Sonoff S31",
+  "measure_device": "SONOFF S31",
   "measure_method": "script",
   "mains_voltage": 120,
   "measure_settings": {

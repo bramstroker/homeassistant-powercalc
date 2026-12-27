@@ -13,7 +13,7 @@
     ]
   },
   "measure_description": "Measured with utils/measure script",
-  "measure_device": "Tapo P110M",
+  "measure_device": "TP-Link Tapo P110M",
   "measure_method": "script",
   "measure_settings": {
     "DUMMY_LOAD": true,

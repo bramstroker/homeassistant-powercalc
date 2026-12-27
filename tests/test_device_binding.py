@@ -26,6 +26,7 @@ from custom_components.powercalc.const import (
     SensorType,
 )
 from custom_components.powercalc.device_binding import (
+    get_child_devices,
     get_config_entry_ids,
     get_first_device_for_config_entry,
     get_non_composite_devices,
@@ -81,6 +82,31 @@ def test_get_related_device_ids_for_unknown_device(hass: HomeAssistant) -> None:
     mock_device_registry(hass)
 
     assert get_related_device_ids(hass, "missing-device") == {"missing-device"}
+
+
+@requires_child_devices
+def test_get_child_devices_returns_structural_children(hass: HomeAssistant, device_registry: DeviceRegistry) -> None:
+    """Structural children are linked with parent_device_id, not by convention or via_device_id."""
+    entry = MockConfigEntry(domain="shelly")
+    entry.add_to_hass(hass)
+    parent = device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("shelly", "48F6EECD97B4")},
+    )
+    channel = device_registry.async_get_or_create_child(
+        config_entry_id=entry.entry_id,
+        parent_device_id=parent.id,
+        identifiers={("shelly", "48F6EECD97B4-switch:0")},
+    )
+    unrelated = device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("zwave_js", "node5")},
+        via_device_id=parent.id,
+    )
+
+    assert get_child_devices(hass, parent.id) == [channel]
+    assert get_child_devices(hass, channel.id) == []
+    assert get_child_devices(hass, unrelated.id) == []
 
 
 @pytest.mark.parametrize(
@@ -156,6 +182,28 @@ def test_bluetooth_scanner_source_can_be_a_structural_child(
 
     expected_device = scanner if missing_parent else parent
     assert resolve_device_discovery_source(hass, scanner) == expected_device
+
+
+@requires_child_devices
+def test_child_entry_resolves_to_its_parent_device(hass: HomeAssistant, device_registry: DeviceRegistry) -> None:
+    """A structural child entry resolves to its parent device, without any identifier convention.
+
+    Child entries such as a Shelly channel relay are representations of their parent device, so
+    the flow that starts from one has to find the physical device through the structural link.
+    """
+    entry = MockConfigEntry(domain="shelly")
+    entry.add_to_hass(hass)
+    parent = device_registry.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={("shelly", "48F6EECD97B4")},
+    )
+    child = device_registry.async_get_or_create_child(
+        config_entry_id=entry.entry_id,
+        parent_device_id=parent.id,
+        identifiers={("shelly", "relay0")},
+    )
+
+    assert resolve_device_discovery_source(hass, child) == parent
 
 
 @pytest.mark.parametrize(

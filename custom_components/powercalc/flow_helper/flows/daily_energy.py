@@ -47,14 +47,19 @@ DAILY_ENERGY_CHOICE_SELECTORS: dict[str, selector.ChooseSelectorChoiceConfig] = 
     CONF_VALUE_TEMPLATE: {"selector": {"template": {}}},
 }
 
+
+def _daily_energy_selector(default_choice: str | None = None) -> selector.Selector[selector.ChooseSelectorConfig]:
+    return selector.ChooseSelector(
+        selector.ChooseSelectorConfig(
+            choices=order_choices_for_default(DAILY_ENERGY_CHOICE_SELECTORS, default_choice),
+            translation_key=CONF_DAILY_ENERGY_VALUE,
+        ),
+    )
+
+
 SCHEMA_DAILY_ENERGY_OPTIONS = vol.Schema(
     {
-        vol.Optional(CONF_DAILY_ENERGY_VALUE): selector.ChooseSelector(
-            selector.ChooseSelectorConfig(
-                choices=DAILY_ENERGY_CHOICE_SELECTORS,
-                translation_key=CONF_DAILY_ENERGY_VALUE,
-            ),
-        ),
+        vol.Optional(CONF_DAILY_ENERGY_VALUE): _daily_energy_selector(),
         vol.Optional(
             CONF_UNIT_OF_MEASUREMENT,
             default=UnitOfEnergy.KILO_WATT_HOUR,
@@ -84,31 +89,23 @@ SCHEMA_DAILY_ENERGY = vol.Schema(
 ).extend(SCHEMA_DAILY_ENERGY_OPTIONS.schema)
 
 
-def daily_energy_choice_key_from_validated_value(value: object) -> str:
-    """Infer the daily energy config key from a validated ChooseSelector value."""
-    return CONF_VALUE_TEMPLATE if isinstance(value, str) else CONF_VALUE
+def _unwrap_daily_energy_value(user_input: dict[str, Any]) -> dict[str, Any]:
+    def value_key(value: object) -> str:
+        return CONF_VALUE_TEMPLATE if isinstance(value, str) else CONF_VALUE
+
+    return unwrap_choose_selector(dict(user_input), CONF_DAILY_ENERGY_VALUE, value_key)
 
 
 def build_daily_energy_config(user_input: dict[str, Any], schema: vol.Schema) -> dict[str, Any]:
-    """Build the config under daily_energy: key."""
-    user_input = unwrap_choose_selector(
-        dict(user_input),
-        CONF_DAILY_ENERGY_VALUE,
-        daily_energy_choice_key_from_validated_value,
-    )
-    config: dict[str, Any] = {
-        CONF_DAILY_FIXED_ENERGY: {},
-    }
-    schema_keys = {key.schema if isinstance(key, vol.Marker) else key for key in schema.schema}
-    schema_keys.discard(CONF_DAILY_ENERGY_VALUE)
-    schema_keys |= {CONF_VALUE, CONF_VALUE_TEMPLATE}
-    for key, val in user_input.items():
-        if key in schema_keys and val is not None:
-            if key in {CONF_CREATE_UTILITY_METERS, CONF_GROUP, CONF_NAME, CONF_UNIQUE_ID}:
-                config[str(key)] = val
-                continue
-
-            config[CONF_DAILY_FIXED_ENERGY][str(key)] = val
+    """Split normalized form input into sensor settings and daily energy settings."""
+    config: dict[str, Any] = {CONF_DAILY_FIXED_ENERGY: {}}
+    for key, value in user_input.items():
+        if value is None or (key not in schema.schema and key not in DAILY_ENERGY_VALUE_CHOICES):
+            continue
+        if key in {CONF_CREATE_UTILITY_METERS, CONF_GROUP, CONF_NAME, CONF_UNIQUE_ID}:
+            config[key] = value
+        else:
+            config[CONF_DAILY_FIXED_ENERGY][key] = value
     return config
 
 
@@ -124,11 +121,7 @@ class DailyEnergyConfigFlow:
         self.flow.selected_sensor_type = SensorType.DAILY_ENERGY
 
         def _validate(user_input: dict[str, Any]) -> dict[str, Any]:
-            unwrapped = unwrap_choose_selector(
-                dict(user_input),
-                CONF_DAILY_ENERGY_VALUE,
-                daily_energy_choice_key_from_validated_value,
-            )
+            unwrapped = _unwrap_daily_energy_value(user_input)
             if CONF_VALUE not in unwrapped and CONF_VALUE_TEMPLATE not in unwrapped:
                 raise SchemaFlowError("daily_energy_mandatory")
             return build_daily_energy_config(unwrapped, SCHEMA_DAILY_ENERGY)
@@ -158,20 +151,9 @@ class DailyEnergyOptionsFlow:
         )
         default_choice = find_present_choice(form_data, DAILY_ENERGY_VALUE_CHOICES)
         schema = SCHEMA_DAILY_ENERGY_OPTIONS.extend(
-            {
-                vol.Optional(CONF_DAILY_ENERGY_VALUE): selector.ChooseSelector(
-                    selector.ChooseSelectorConfig(
-                        choices=order_choices_for_default(DAILY_ENERGY_CHOICE_SELECTORS, default_choice),
-                        translation_key=CONF_DAILY_ENERGY_VALUE,
-                    ),
-                ),
-            },
+            {vol.Optional(CONF_DAILY_ENERGY_VALUE): _daily_energy_selector(default_choice)},
         )
         schema = fill_schema_defaults(schema, form_data)
         if user_input is not None:
-            user_input = unwrap_choose_selector(
-                dict(user_input),
-                CONF_DAILY_ENERGY_VALUE,
-                daily_energy_choice_key_from_validated_value,
-            )
+            user_input = _unwrap_daily_energy_value(user_input)
         return await self.flow.async_handle_options_step(user_input, schema, Step.DAILY_ENERGY)

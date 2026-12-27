@@ -9,6 +9,7 @@ from homeassistant.const import (
     STATE_OPEN,
     STATE_PLAYING,
     STATE_STANDBY,
+    STATE_UNAVAILABLE,
     STATE_UNKNOWN,
     EntityCategory,
     UnitOfPower,
@@ -17,7 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_registry import EntityRegistry
 import pytest
 
-from custom_components.powercalc import CONF_CREATE_STANDBY_GROUP
+from custom_components.powercalc import CONF_CREATE_ACTIVE_GROUP, CONF_CREATE_STANDBY_GROUP
 from custom_components.powercalc.const import (
     ATTR_ENTITIES,
     ATTR_MEMBERS,
@@ -32,6 +33,7 @@ from custom_components.powercalc.const import (
     CONF_MODEL,
     CONF_POWER,
     CONF_POWER_SENSOR_CATEGORY,
+    CONF_SENSOR_TYPE,
     CONF_STANDBY_POWER,
     CONF_STANDBY_POWER_ON,
     CONF_STATES_POWER,
@@ -40,26 +42,23 @@ from custom_components.powercalc.const import (
     SERVICE_DEBUG_GROUP,
     SERVICE_GET_GROUP_ENTITIES,
     CalculationStrategy,
+    SensorType,
 )
-from tests.common import assert_entity_state, run_powercalc_setup, set_states
+from tests.common import (
+    assert_entity_state,
+    create_mock_config_entry,
+    get_simple_fixed_config,
+    run_powercalc_setup,
+    set_states,
+)
 
 
 async def test_standby_group(hass: HomeAssistant) -> None:
     await run_powercalc_setup(
         hass,
         [
-            {
-                CONF_ENTITY_ID: "input_boolean.test1",
-                CONF_STANDBY_POWER: 0.2,
-                CONF_MODE: CalculationStrategy.FIXED,
-                CONF_FIXED: {CONF_POWER: 20},
-            },
-            {
-                CONF_ENTITY_ID: "input_boolean.test2",
-                CONF_STANDBY_POWER: 0.3,
-                CONF_MODE: CalculationStrategy.FIXED,
-                CONF_FIXED: {CONF_POWER: 40},
-            },
+            get_simple_fixed_config("input_boolean.test1", power=20, standby_power=0.2),
+            get_simple_fixed_config("input_boolean.test2", power=40, standby_power=0.3),
         ],
     )
 
@@ -79,12 +78,7 @@ async def test_standby_group(hass: HomeAssistant) -> None:
 async def test_standby_group_entity_category(hass: HomeAssistant, entity_registry: EntityRegistry) -> None:
     await run_powercalc_setup(
         hass,
-        {
-            CONF_ENTITY_ID: "input_boolean.test1",
-            CONF_STANDBY_POWER: 0.2,
-            CONF_MODE: CalculationStrategy.FIXED,
-            CONF_FIXED: {CONF_POWER: 20},
-        },
+        get_simple_fixed_config("input_boolean.test1", power=20, standby_power=0.2),
         {CONF_POWER_SENSOR_CATEGORY: EntityCategory.DIAGNOSTIC},
     )
 
@@ -97,18 +91,8 @@ async def test_debug_standby_group_action(hass: HomeAssistant) -> None:
     await run_powercalc_setup(
         hass,
         [
-            {
-                CONF_ENTITY_ID: "input_boolean.test1",
-                CONF_STANDBY_POWER: 0.2,
-                CONF_MODE: CalculationStrategy.FIXED,
-                CONF_FIXED: {CONF_POWER: 20},
-            },
-            {
-                CONF_ENTITY_ID: "input_boolean.test2",
-                CONF_STANDBY_POWER: 0.3,
-                CONF_MODE: CalculationStrategy.FIXED,
-                CONF_FIXED: {CONF_POWER: 40},
-            },
+            get_simple_fixed_config("input_boolean.test1", power=20, standby_power=0.2),
+            get_simple_fixed_config("input_boolean.test2", power=40, standby_power=0.3),
         ],
     )
 
@@ -143,12 +127,7 @@ async def test_standby_group_includes_devices_already_off_at_startup(hass: HomeA
 
     await run_powercalc_setup(
         hass,
-        {
-            CONF_ENTITY_ID: "input_boolean.test",
-            CONF_STANDBY_POWER: 0.2,
-            CONF_MODE: CalculationStrategy.FIXED,
-            CONF_FIXED: {CONF_POWER: 20},
-        },
+        get_simple_fixed_config("input_boolean.test", power=20, standby_power=0.2),
     )
 
     assert_entity_state(hass, "sensor.test_power", "0.20")
@@ -158,12 +137,7 @@ async def test_standby_group_includes_devices_already_off_at_startup(hass: HomeA
 async def test_standby_group_utility_meter(hass: HomeAssistant) -> None:
     await run_powercalc_setup(
         hass,
-        {
-            CONF_ENTITY_ID: "input_boolean.test1",
-            CONF_STANDBY_POWER: 0.2,
-            CONF_MODE: CalculationStrategy.FIXED,
-            CONF_FIXED: {CONF_POWER: 20},
-        },
+        get_simple_fixed_config("input_boolean.test1", power=20, standby_power=0.2),
         {
             CONF_CREATE_UTILITY_METERS: True,
             CONF_UTILITY_METER_TYPES: [DAILY],
@@ -177,12 +151,7 @@ async def test_self_usage_sensors_included(hass: HomeAssistant) -> None:
     await run_powercalc_setup(
         hass,
         [
-            {
-                CONF_ENTITY_ID: "switch.test1",
-                CONF_STANDBY_POWER: 0.2,
-                CONF_MODE: CalculationStrategy.FIXED,
-                CONF_FIXED: {CONF_POWER: 20},
-            },
+            get_simple_fixed_config("switch.test1", power=20, standby_power=0.2),
             {
                 CONF_ENTITY_ID: "switch.test2",
                 CONF_MANUFACTURER: "test",
@@ -238,12 +207,7 @@ async def test_cover_and_media_player_entities(hass: HomeAssistant) -> None:
 async def test_disable_group_creation(hass: HomeAssistant) -> None:
     await run_powercalc_setup(
         hass,
-        {
-            CONF_ENTITY_ID: "input_boolean.test1",
-            CONF_STANDBY_POWER: 0.2,
-            CONF_MODE: CalculationStrategy.FIXED,
-            CONF_FIXED: {CONF_POWER: 20},
-        },
+        get_simple_fixed_config("input_boolean.test1", power=20, standby_power=0.2),
         {
             CONF_CREATE_STANDBY_GROUP: False,
         },
@@ -316,16 +280,140 @@ async def test_debug_standby_energy_group_action(hass: HomeAssistant) -> None:
     }
 
 
+async def test_active_group_created_when_enabled(hass: HomeAssistant) -> None:
+    """The active group is opt-in and sums the power of the devices that are switched on."""
+    await run_powercalc_setup(
+        hass,
+        [
+            get_simple_fixed_config("switch.test1", power=20, standby_power=0.2),
+            {
+                CONF_ENTITY_ID: "switch.test2",
+                CONF_MANUFACTURER: "test",
+                CONF_MODEL: "smart_switch_with_pm_new",
+            },
+        ],
+        {CONF_CREATE_ACTIVE_GROUP: True},
+    )
+
+    await set_states(hass, [("switch.test1", STATE_ON), ("switch.test2", STATE_ON)])
+    # The 0.7 W controller draw of test2 is its whole consumption here, so the same value shows up in
+    # both totals. They are not complementary: adding them would count that draw twice.
+    assert_entity_state(hass, "sensor.all_active_power", "20.70")
+    assert_entity_state(hass, "sensor.all_standby_power", "0.70")
+
+    await set_states(hass, [("switch.test1", STATE_OFF), ("switch.test2", STATE_OFF)])
+    assert_entity_state(hass, "sensor.all_active_power", STATE_UNKNOWN)
+    assert_entity_state(hass, "sensor.all_standby_power", "0.50")
+
+
+async def test_active_group_not_created_by_default(hass: HomeAssistant) -> None:
+    """Without the option no active group is created and the standby total is unchanged."""
+    await run_powercalc_setup(
+        hass,
+        get_simple_fixed_config("switch.test1", power=20, standby_power=0.2),
+    )
+
+    assert hass.states.get("sensor.all_active_power") is None
+
+    await set_states(hass, [("switch.test1", STATE_ON)])
+    assert_entity_state(hass, "sensor.all_standby_power", STATE_UNKNOWN)
+
+    await set_states(hass, [("switch.test1", STATE_OFF)])
+    assert_entity_state(hass, "sensor.all_standby_power", "0.20")
+
+
+async def test_active_group_created_without_standby_group(hass: HomeAssistant) -> None:
+    """Both switches are independent: active group on, standby group off."""
+    await run_powercalc_setup(
+        hass,
+        get_simple_fixed_config("switch.test1", power=20, standby_power=0.2),
+        {
+            CONF_CREATE_STANDBY_GROUP: False,
+            CONF_CREATE_ACTIVE_GROUP: True,
+        },
+    )
+
+    assert hass.states.get("sensor.all_standby_power") is None
+    assert hass.states.get("sensor.all_standby_energy") is None
+    assert hass.states.get("sensor.all_active_power") is not None
+
+    await set_states(hass, [("switch.test1", STATE_ON)])
+    assert_entity_state(hass, "sensor.all_active_power", "20.00")
+
+    await set_states(hass, [("switch.test1", STATE_OFF)])
+    assert_entity_state(hass, "sensor.all_active_power", STATE_UNKNOWN)
+
+
+async def test_active_group_drops_sensor_when_its_config_entry_is_unloaded(hass: HomeAssistant) -> None:
+    """Unloading the only member must not leave its last power value behind in the active group."""
+    await run_powercalc_setup(
+        hass,
+        None,
+        {CONF_CREATE_ACTIVE_GROUP: True},
+    )
+    config_entry = await create_mock_config_entry(
+        hass,
+        {
+            **get_simple_fixed_config("switch.test1", power=20, standby_power=0.2),
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+        },
+    )
+
+    await set_states(hass, [("switch.test1", STATE_ON)])
+    assert_entity_state(hass, "sensor.all_active_power", "20.00")
+
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert_entity_state(hass, "sensor.all_active_power", STATE_UNKNOWN)
+
+
+async def test_active_group_drops_sensor_when_its_source_entity_becomes_unavailable(
+    hass: HomeAssistant,
+) -> None:
+    """A source entity going unavailable must not leave its last power value behind in the active group."""
+    await run_powercalc_setup(
+        hass,
+        None,
+        {CONF_CREATE_ACTIVE_GROUP: True},
+    )
+    await create_mock_config_entry(
+        hass,
+        {
+            **get_simple_fixed_config("switch.test1", power=20, standby_power=0.2),
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+        },
+    )
+
+    await set_states(hass, [("switch.test1", STATE_ON)])
+    assert_entity_state(hass, "sensor.all_active_power", "20.00")
+
+    await set_states(hass, [("switch.test1", STATE_UNAVAILABLE)])
+    assert_entity_state(hass, "sensor.all_active_power", STATE_UNKNOWN)
+
+
+async def test_no_group_created_when_both_switches_disabled(hass: HomeAssistant) -> None:
+    """With both switches off no group sensors are created at all."""
+    await run_powercalc_setup(
+        hass,
+        get_simple_fixed_config("switch.test1", power=20, standby_power=0.2),
+        {
+            CONF_CREATE_STANDBY_GROUP: False,
+            CONF_CREATE_ACTIVE_GROUP: False,
+        },
+    )
+
+    assert hass.states.get("sensor.all_standby_power") is None
+    assert hass.states.get("sensor.all_active_power") is None
+
+
 async def test_standby_power_on_option(hass: HomeAssistant) -> None:
     """A manually configured sensor can declare the power it draws while it is switched on."""
     await run_powercalc_setup(
         hass,
         {
-            CONF_ENTITY_ID: "input_boolean.test1",
-            CONF_STANDBY_POWER: 0.5,
+            **get_simple_fixed_config("input_boolean.test1", power=10, standby_power=0.5),
             CONF_STANDBY_POWER_ON: 0.5,
-            CONF_MODE: CalculationStrategy.FIXED,
-            CONF_FIXED: {CONF_POWER: 10},
         },
     )
 
@@ -342,12 +430,7 @@ async def test_standby_energy_sensor_keeps_group_name(hass: HomeAssistant) -> No
     """A global energy naming pattern must not rename the standby group energy sensor."""
     await run_powercalc_setup(
         hass,
-        {
-            CONF_ENTITY_ID: "input_boolean.test1",
-            CONF_STANDBY_POWER: 0.2,
-            CONF_MODE: CalculationStrategy.FIXED,
-            CONF_FIXED: {CONF_POWER: 20},
-        },
+        get_simple_fixed_config("input_boolean.test1", power=20, standby_power=0.2),
         {
             CONF_ENERGY_SENSOR_NAMING: "{} my energy",
             CONF_ENERGY_SENSOR_FRIENDLY_NAMING: "{} my energy",

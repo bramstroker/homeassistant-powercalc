@@ -43,6 +43,7 @@ from .configuration.sensor_config import SENSOR_CONFIG
 from .const import (
     CONF_COST_SENSOR_FRIENDLY_NAMING,
     CONF_COST_SENSOR_NAMING,
+    CONF_CREATE_ACTIVE_GROUP,
     CONF_CREATE_COST_SENSORS,
     CONF_CREATE_DOMAIN_GROUPS,
     CONF_CREATE_ENERGY_SENSORS,
@@ -70,6 +71,7 @@ from .const import (
     CONF_EXCLUDE_SELF_USAGE,
     CONF_FORCE_UPDATE_FREQUENCY_DEPRECATED,
     CONF_GROUP_ENERGY_UPDATE_INTERVAL,
+    CONF_GROUP_HISTORY_IMPORT_ID,
     CONF_GROUP_POWER_UPDATE_INTERVAL,
     CONF_GROUP_UPDATE_INTERVAL_DEPRECATED,
     CONF_IGNORE_UNAVAILABLE_STATE,
@@ -86,6 +88,7 @@ from .const import (
     CONF_UTILITY_METER_OFFSET,
     CONF_UTILITY_METER_TARIFFS,
     CONF_UTILITY_METER_TYPES,
+    DATA_ACTIVE_POWER_SENSORS,
     DATA_ANALYTICS,
     DATA_CONFIGURED_ENTITIES,
     DATA_DISCOVERY_MANAGER,
@@ -95,6 +98,7 @@ from .const import (
     DATA_MEASURE_APP_COORDINATOR,
     DATA_STANDBY_POWER_SENSORS,
     DATA_USED_UNIQUE_IDS,
+    DATA_YAML_CONFIG,
     DISCOVERY_TYPE,
     DOMAIN,
     DOMAIN_CONFIG,
@@ -116,6 +120,7 @@ from .issues import async_create_config_entry_issue
 from .measure import MeasureAppCoordinator
 from .migrate import async_fix_legacy_profile_config_entry, async_migrate_config_entry
 from .power_profile.power_profile import DeviceType
+from .sensors.group import history
 from .sensors.group.config_entry_utils import (
     get_entries_excluding_global_config,
     get_entries_having_subgroup,
@@ -194,6 +199,7 @@ CONFIG_SCHEMA = vol.Schema(
                     vol.Optional(CONF_SENSORS): vol.All(cv.ensure_list, [SENSOR_CONFIG]),
                     vol.Optional(CONF_INCLUDE_NON_POWERCALC_SENSORS): cv.boolean,
                     vol.Optional(CONF_CREATE_STANDBY_GROUP): cv.boolean,
+                    vol.Optional(CONF_CREATE_ACTIVE_GROUP): cv.boolean,
                 },
             ),
         ),
@@ -223,12 +229,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         DATA_DISCOVERY_MANAGER: discovery_manager,
         DATA_MEASURE_APP_COORDINATOR: measure_app_coordinator,
         DOMAIN_CONFIG: global_config,
+        DATA_YAML_CONFIG: config.get(DOMAIN, {}),
         DATA_CONFIGURED_ENTITIES: {},
         DATA_DOMAIN_ENTITIES: {},
         DATA_GROUP_ENTITIES: {},
         DATA_ENTITIES: {},
         DATA_USED_UNIQUE_IDS: [],
         DATA_STANDBY_POWER_SENSORS: {},
+        DATA_ACTIVE_POWER_SENSORS: {},
         DATA_ANALYTICS: {},
     }
 
@@ -341,6 +349,7 @@ def register_services(hass: HomeAssistant) -> None:
         hass.data[DOMAIN][DATA_USED_UNIQUE_IDS] = []
         hass.data[DOMAIN][DATA_CONFIGURED_ENTITIES] = {}
         hass.data[DOMAIN][DATA_ANALYTICS] = {}
+        hass.data[DOMAIN][DATA_YAML_CONFIG] = reload_config.get(DOMAIN, {})
         hass.data[DOMAIN][DOMAIN_CONFIG] = get_global_configuration(hass, reload_config)
 
         # Reload YAML sensors if any
@@ -354,7 +363,7 @@ def register_services(hass: HomeAssistant) -> None:
             _LOGGER.debug("Reloading config entry %s", entry.entry_id)
             await hass.config_entries.async_reload(entry.entry_id)
 
-        global_config = get_global_configuration(hass, reload_config)
+        global_config = hass.data[DOMAIN][DOMAIN_CONFIG]
         setup_domain_groups(hass, global_config)
         await create_standby_group(hass, global_config)
 
@@ -371,14 +380,20 @@ async def create_standby_group(
     domain_config: ConfigType,
     event: Event[Any] | None = None,
 ) -> None:
-    if not bool(domain_config.get(CONF_CREATE_STANDBY_GROUP, True)):
+    create_standby_group_enabled = bool(domain_config.get(CONF_CREATE_STANDBY_GROUP, True))
+    create_active_group_enabled = bool(domain_config.get(CONF_CREATE_ACTIVE_GROUP, False))
+    if not create_standby_group_enabled and not create_active_group_enabled:
         return
     hass.async_create_task(
         async_load_platform(
             hass,
             SENSOR_DOMAIN,
             DOMAIN,
-            {DISCOVERY_TYPE: PowercalcDiscoveryType.STANDBY_GROUP},
+            {
+                DISCOVERY_TYPE: PowercalcDiscoveryType.STANDBY_GROUP,
+                CONF_CREATE_STANDBY_GROUP: create_standby_group_enabled,
+                CONF_CREATE_ACTIVE_GROUP: create_active_group_enabled,
+            },
             domain_config,
         ),
     )
@@ -497,9 +512,11 @@ async def async_update_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def apply_global_gui_configuration_changes(hass: HomeAssistant) -> None:
     """Apply global configuration changes to all entities."""
+    yaml_config = hass.data[DOMAIN][DATA_YAML_CONFIG]
+    updated_config = get_global_configuration(hass, {DOMAIN: yaml_config})
     global_config = hass.data[DOMAIN][DOMAIN_CONFIG]
     global_config.clear()
-    global_config.update(get_global_configuration(hass, {}))
+    global_config.update(updated_config)
     for entry in get_entries_excluding_global_config(hass):
         if entry.state != ConfigEntryState.LOADED:  # pragma: no cover
             continue
@@ -529,6 +546,9 @@ async def async_remove_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
     # Older HA releases and issues created before ownership was set need explicit cleanup.
     ir.async_delete_issue(hass, DOMAIN, _composite_device_issue_id(config_entry.entry_id))
     ir.async_delete_issue(hass, DOMAIN, f"sub_profile_{config_entry.entry_id}")
+
+    if import_id := config_entry.data.get(CONF_GROUP_HISTORY_IMPORT_ID):
+        await history.async_remove_history(hass, import_id)
 
     discovery_manager = get_discovery_manager(hass)
     discovery_manager.remove_initialized_flow(config_entry)

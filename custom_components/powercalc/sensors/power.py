@@ -13,7 +13,6 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
-    CONF_NAME,
     CONF_UNIQUE_ID,
     MATCH_ALL,
     STATE_ON,
@@ -77,6 +76,7 @@ from custom_components.powercalc.const import (
     CONF_STANDBY_POWER,
     CONF_STANDBY_POWER_ON,
     CONF_UNAVAILABLE_POWER,
+    DATA_ACTIVE_POWER_SENSORS,
     DATA_POWER_PROFILE_SOURCES,
     DATA_POWER_PROFILES,
     DATA_STANDBY_POWER_SENSORS,
@@ -96,12 +96,14 @@ from custom_components.powercalc.discovery import get_discovery_manager
 from custom_components.powercalc.errors import (
     ModelNotSupportedError,
     StrategyConfigurationError,
+    SubProfileNotFoundError,
     UnsupportedStrategyError,
 )
 from custom_components.powercalc.issues import async_create_config_entry_issue
 from custom_components.powercalc.power_profile.factory import get_power_profile
 from custom_components.powercalc.power_profile.power_profile import PowerProfile
-from custom_components.powercalc.power_profile.sub_profile_selector import SubProfileSelectConfig, SubProfileSelector
+from custom_components.powercalc.power_profile.sub_profile_selector import SubProfileSelector
+from custom_components.powercalc.sensor_naming import POWER_NAMING
 from custom_components.powercalc.strategy.factory import PowerCalculatorStrategyFactory
 from custom_components.powercalc.strategy.playbook import PlaybookStrategy
 from custom_components.powercalc.strategy.selector import detect_calculation_strategy
@@ -110,11 +112,7 @@ from custom_components.powercalc.strategy.strategy_interface import (
 )
 from custom_components.powercalc.unit import evaluate_to_decimal
 
-from .abstract import (
-    BaseEntity,
-    generate_power_sensor_entity_id,
-    generate_power_sensor_name,
-)
+from .abstract import BaseEntity
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -147,47 +145,17 @@ async def create_virtual_power_sensor(
     """Create the power sensor entity."""
     try:
         power_profile = await _get_power_profile(hass, sensor_config, source_entity)
-        if power_profile:
-            if power_profile.sensor_config != {}:
-                sensor_config.update(power_profile.sensor_config)
-            if CONF_CALCULATION_ENABLED_CONDITION not in sensor_config and power_profile.calculation_enabled_condition:
-                sensor_config[CONF_CALCULATION_ENABLED_CONDITION] = power_profile.calculation_enabled_condition
+        strategy = await _configure_calculation_strategy(hass, sensor_config, power_profile, config_entry)
 
-        strategy = detect_calculation_strategy(sensor_config, power_profile)
-        if power_profile and config_entry and await _needs_sub_profile_repair(power_profile, sensor_config, strategy):
-            async_create_config_entry_issue(
-                hass,
-                config_entry,
-                f"sub_profile_{config_entry.entry_id}",
-                translation_key="sub_profile",
-                translation_placeholders={"entry": config_entry.title},
-            )
-
-        name = generate_power_sensor_name(
-            sensor_config,
-            sensor_config.get(CONF_NAME),
-            source_entity,
-        )
+        name = POWER_NAMING.generate_name(sensor_config, source_entity)
         unique_id = sensor_config.get(CONF_UNIQUE_ID) or source_entity.unique_id
-        entity_id = generate_power_sensor_entity_id(
-            hass,
-            sensor_config,
-            source_entity,
-            unique_id=unique_id,
-        )
+        entity_id = POWER_NAMING.generate_entity_id(hass, sensor_config, source_entity, unique_id=unique_id)
         entity_category: str | None = sensor_config.get(CONF_POWER_SENSOR_CATEGORY) or None
         calculation_strategy_factory = PowerCalculatorStrategyFactory.get_instance(hass)
 
         standby_power, standby_power_on = _get_standby_power(hass, sensor_config, power_profile)
 
-        # Collect runtime statistics, which we can publish daily
-        a = collect_analytics(hass, config_entry)
-        a.inc(DATA_STRATEGIES, strategy)
-        a.add(DATA_POWER_PROFILES, power_profile)
-        a.inc(
-            DATA_POWER_PROFILE_SOURCES,
-            power_profile.configuration_source if power_profile else PowerProfileSource.MANUAL,
-        )
+        _collect_power_sensor_analytics(hass, config_entry, strategy, power_profile)
 
         _LOGGER.debug(
             "Creating power sensor (entity_id=%s entity_category=%s, sensor_name=%s strategy=%s "
@@ -225,7 +193,46 @@ async def create_virtual_power_sensor(
             source_entity.entity_id,
             err,
         )
-        raise err
+        raise
+
+
+async def _configure_calculation_strategy(
+    hass: HomeAssistant,
+    sensor_config: ConfigType,
+    power_profile: PowerProfile | None,
+    config_entry: ConfigEntry | None,
+) -> CalculationStrategy:
+    """Apply profile settings before selecting a strategy and checking for missing sub profiles."""
+    if power_profile:
+        sensor_config.update(power_profile.sensor_config)
+        if CONF_CALCULATION_ENABLED_CONDITION not in sensor_config and power_profile.calculation_enabled_condition:
+            sensor_config[CONF_CALCULATION_ENABLED_CONDITION] = power_profile.calculation_enabled_condition
+
+    strategy = detect_calculation_strategy(sensor_config, power_profile)
+    if power_profile and config_entry and await _needs_sub_profile_repair(power_profile, sensor_config, strategy):
+        async_create_config_entry_issue(
+            hass,
+            config_entry,
+            f"sub_profile_{config_entry.entry_id}",
+            translation_key="sub_profile",
+            translation_placeholders={"entry": config_entry.title},
+        )
+    return strategy
+
+
+def _collect_power_sensor_analytics(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry | None,
+    strategy: CalculationStrategy,
+    power_profile: PowerProfile | None,
+) -> None:
+    analytics = collect_analytics(hass, config_entry)
+    analytics.inc(DATA_STRATEGIES, strategy)
+    analytics.add(DATA_POWER_PROFILES, power_profile)
+    analytics.inc(
+        DATA_POWER_PROFILE_SOURCES,
+        power_profile.configuration_source if power_profile else PowerProfileSource.MANUAL,
+    )
 
 
 async def _needs_sub_profile_repair(
@@ -234,7 +241,10 @@ async def _needs_sub_profile_repair(
     strategy: CalculationStrategy,
 ) -> bool:
     """Check whether a config entry still needs a sub profile choice."""
-    if "/" in sensor_config.get(CONF_MODEL, ""):
+    # A stored sub profile only counts when the library still has it. When it does not, _get_power_profile
+    # falls back to the main profile, which may select `sub_profile_select.default`, so check the stored name.
+    model = str(sensor_config.get(CONF_MODEL, ""))
+    if "/" in model and await power_profile.find_sub_profile(model.split("/", 1)[1]):
         return False
 
     if strategy == CalculationStrategy.LINEAR and CONF_LINEAR in sensor_config and power_profile.allows_manual_power:
@@ -256,14 +266,19 @@ async def _get_power_profile(
     power_profile = None
     try:
         model_info = discovery_manager.extract_model_info(source_entity)
-        power_profile = await get_power_profile(
-            hass,
-            sensor_config,
-            source_entity,
-            model_info=model_info,
-        )
-        if power_profile and power_profile.has_sub_profile_select_matchers:
-            await _select_sub_profile(hass, power_profile, power_profile.sub_profile_select, source_entity)  # type: ignore
+        try:
+            power_profile = await get_power_profile(
+                hass,
+                sensor_config,
+                source_entity,
+                model_info=model_info,
+            )
+        except SubProfileNotFoundError as err:
+            power_profile = await _get_power_profile_without_sub_profile(hass, sensor_config, source_entity, err)
+        if power_profile and (selection := power_profile.sub_profile_select_with_matchers):
+            selector = SubProfileSelector(hass, selection, source_entity)
+            initial_state = State(source_entity.entity_id, STATE_UNKNOWN)
+            await power_profile.select_sub_profile(selector.select_sub_profile(initial_state))
     except ModelNotSupportedError as err:
         if not is_fully_configured(sensor_config):
             _LOGGER.error(
@@ -271,27 +286,32 @@ async def _get_power_profile(
                 source_entity.entity_id,
                 err,
             )
-            raise err
+            raise
     return power_profile
 
 
-async def _select_sub_profile(
+async def _get_power_profile_without_sub_profile(
     hass: HomeAssistant,
-    power_profile: PowerProfile,
-    sub_profile: SubProfileSelectConfig,
+    sensor_config: ConfigType,
     source_entity: SourceEntity,
-) -> None:
-    """Select the appropriate sub-profile based on the source entity's state."""
-    sub_profile_selector = SubProfileSelector(
-        hass,
-        sub_profile,
-        source_entity,
+    err: SubProfileNotFoundError,
+) -> PowerProfile | None:
+    """Fall back to the main profile when the stored sub profile no longer exists.
+
+    The sensor keeps working on the main profile's values, and the sub profile repair lets the user
+    choose again.
+    """
+    model = str(sensor_config.get(CONF_MODEL, ""))
+    if "/" not in model:
+        raise err
+
+    _LOGGER.warning(
+        "%s: %s. Using the main profile until a sub profile is chosen",
+        source_entity.entity_id,
+        err,
     )
-    await power_profile.select_sub_profile(
-        sub_profile_selector.select_sub_profile(
-            State(source_entity.entity_id, STATE_UNKNOWN),
-        ),
-    )
+    main_model = model.split("/", 1)[0]
+    return await get_power_profile(hass, {**sensor_config, CONF_MODEL: main_model}, source_entity)
 
 
 def _resolve_standby_power_value(
@@ -456,6 +476,7 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         if not self._ignore_unavailable_state and self._sensor_config.get(CONF_UNAVAILABLE_POWER) is not None:
             self._ignore_unavailable_state = True
         self._standby_sensors: ConfigType = hass.data[DOMAIN][DATA_STANDBY_POWER_SENSORS]
+        self._active_sensors: ConfigType = hass.data[DOMAIN][DATA_ACTIVE_POWER_SENSORS]
         self.calculation_strategy_factory = calculation_strategy_factory
         self._strategy_instance: PowerCalculationStrategyInterface | None = None
         self._availability_entity: str | None = sensor_config.get(CONF_AVAILABILITY_ENTITY)
@@ -613,12 +634,8 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         """Return entities and templates that should be tracked."""
         entities_to_track = copy(self._strategy_instance.get_entities_to_track()) if self._strategy_instance else []
 
-        if self._power_profile and self._power_profile.has_sub_profile_select_matchers:
-            self._sub_profile_selector = SubProfileSelector(
-                self.hass,
-                self._power_profile.sub_profile_select,  # type: ignore
-                self._source_entity,
-            )
+        if self._power_profile and (selection := self._power_profile.sub_profile_select_with_matchers):
+            self._sub_profile_selector = SubProfileSelector(self.hass, selection, self._source_entity)
             entities_to_track.extend(self._sub_profile_selector.get_tracking_entities())
 
         if not self._source_entity.is_dummy:
@@ -663,8 +680,12 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         ):
             state = self._get_source_state()
             refresh = True
+        # Capture before the silent clears below: an invalid state drops the last
+        # contribution and the group totals still have to recalculate without it.
+        contributed = self._has_group_contribution()
         if not refresh:
             self._clear_standby_power()
+            self._clear_active_power()
             if self._sleep_power_timer:
                 self._sleep_power_timer()
                 self._sleep_power_timer = None
@@ -677,6 +698,7 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
                 "%s: Source entity has an invalid state, setting power sensor to unavailable",
                 trigger_entity_id,
             )
+            self._forget_group_contributions(contributed=contributed)
             self._update_power_and_write_state(None)
             return
 
@@ -799,6 +821,9 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
             self._track_standby_power(standby_power_on)
             power += standby_power_on
 
+        # The device is switched on, expose its current power in the active group.
+        self._track_active_power(power)
+
         return power
 
     def _apply_multiply_factor(self, power: Decimal) -> Decimal:
@@ -876,6 +901,31 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         """Forget the standby portion, the device is no longer known to be in standby."""
         self._standby_sensors.pop(self.entity_id, None)
 
+    def _track_active_power(self, power: Decimal) -> None:
+        """Record the current power while the device is ON, read by the active group."""
+        self._active_sensors[self.entity_id] = power
+
+    def _clear_active_power(self) -> None:
+        """Forget the current power, the device is no longer known to be running."""
+        self._active_sensors.pop(self.entity_id, None)
+
+    def _forget_group_contributions(self, *, contributed: bool | None = None) -> None:
+        """Drop this sensor from the group totals and let them recalculate without it.
+
+        Pass `contributed` when the values were already dropped earlier in the same
+        call, so the group totals still learn that they have to recalculate.
+        """
+        if contributed is None:
+            contributed = self._has_group_contribution()
+        self._clear_standby_power()
+        self._clear_active_power()
+        if contributed:
+            async_dispatcher_send(self.hass, SIGNAL_POWER_SENSOR_STATE_CHANGE)
+
+    def _has_group_contribution(self) -> bool:
+        """Return whether this sensor currently contributes to a group total."""
+        return self.entity_id in self._standby_sensors or self.entity_id in self._active_sensors
+
     async def is_calculation_enabled(self, entity_state: State) -> bool:
         """Check if calculation is enabled based on the condition template."""
         template = self._calculation_enabled_condition
@@ -933,6 +983,8 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
 
     async def async_will_remove_from_hass(self) -> None:
         """Cancel outstanding timers when the entity is removed."""
+        # Unloading a config entry does not run a state update, so the group totals would keep the last value.
+        self._forget_group_contributions()
         if self._strategy_expiry_timer is not None:
             self._strategy_expiry_timer()
             self._strategy_expiry_timer = None
