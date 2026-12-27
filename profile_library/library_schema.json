@@ -54,15 +54,6 @@
         "device_type",
         "updated_at"
       ],
-      "dependentSchemas": {
-        "docked_idle_power": {
-          "properties": {
-            "device_type": {
-              "const": "vacuum_robot"
-            }
-          }
-        }
-      },
       "properties": {
         "id": {
           "type": "string",
@@ -77,11 +68,6 @@
           "items": {
             "type": "string"
           }
-        },
-        "docked_idle_power": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "description": "Measured steady power in watts at the wall for a fully charged robot vacuum and its dock together. Exclude active charging, cleaning, emptying, washing and drying. Omit when only the empty dock was measured."
         },
         "max_power": {
           "type": [

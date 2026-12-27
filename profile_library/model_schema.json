@@ -194,15 +194,6 @@
     }
   ],
   "additionalProperties": false,
-  "dependentSchemas": {
-    "docked_idle_power": {
-      "properties": {
-        "device_type": {
-          "const": "vacuum_robot"
-        }
-      }
-    }
-  },
   "properties": {
     "aliases": {
       "type": "array",
@@ -390,11 +381,6 @@
     },
     "device_specs": {
       "$ref": "#/definitions/generic_specs"
-    },
-    "docked_idle_power": {
-      "type": "number",
-      "exclusiveMinimum": 0,
-      "description": "Measured steady power in watts at the wall for a fully charged robot vacuum and its dock together. Exclude active charging, cleaning, emptying, washing and drying. Omit when only the empty dock was measured."
     },
     "discovery_by": {
       "type": "string",
@@ -753,7 +739,7 @@
         "string"
       ],
       "minimum": 0.05,
-      "description": "Power draw when the device is turned off, in watts, or a template evaluating to one. When you are not able to measure it, set 0.4 for lights and mark it with standby_power_estimated"
+      "description": "Power draw when the device is turned off, in watts, or a template evaluating to one. For vacuum_robot, use the measured steady draw of the fully charged robot and idle dock together. Omit it if only the empty dock or charging curve was measured. When you are not able to measure it, set 0.4 for lights and mark it with standby_power_estimated"
     },
     "standby_power_estimated": {
       "type": "boolean",

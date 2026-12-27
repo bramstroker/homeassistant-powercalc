@@ -173,6 +173,5 @@
   "min_version": "v1.25.5",
   "name": "E30 Ultra Robot Vacuum Cleaner",
   "product_url": "https://mova.tech/products/mova-e30-ultra-robot-vacuum",
-  "docked_idle_power": 2.8,
   "standby_power": 2.8
 }
