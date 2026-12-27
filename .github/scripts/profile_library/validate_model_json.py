@@ -46,29 +46,36 @@ SUB_PROFILE_FEATURE_ORDER = {
 SUB_PROFILE_DIRECTORY_DOC = "docs/source/library/sub-profiles.md"
 
 
-def _feature_tokens(directory_name: str) -> list[str]:
-    """Split a signed sub profile directory name into feature tokens."""
-    tokens: list[str] = []
-    for chunk in directory_name.split("_+"):
-        body = chunk.removeprefix("+")
-        if "_display_" in body:
-            base, _, value = body.partition("_display_")
-            tokens.extend((base, "display" if value.isdigit() else f"display_{value}"))
-        elif body.endswith("_-led"):
-            tokens.extend((body[: -len("_-led")], "led"))
-        else:
-            tokens.append(body)
-    return tokens
+def _feature_tokens(directory_name: str) -> tuple[list[str], str | None, bool]:
+    """Split a signed sub profile directory name into feature tokens and suffixes."""
+    display: str | None = None
+    display_marker = "_display_"
+    if display_marker in directory_name:
+        base, _, value = directory_name.rpartition(display_marker)
+        if not value.isdigit():
+            return [], value, True
+        directory_name = base
+        display = value
+
+    led_off = directory_name.endswith("_-led")
+    if led_off:
+        directory_name = directory_name[: -len("_-led")]
+
+    chunks = directory_name.split("_+")
+    if not chunks[0].startswith("+"):
+        return [], chunks[0], led_off
+    tokens = [chunks[0][1:], *chunks[1:]]
+    return tokens, display, led_off
 
 
-def sub_profile_name_errors(directory_name: str, has_signed_sibling: bool = False) -> list[str]:
+def sub_profile_name_errors(directory_name: str, has_signed_sibling: bool = False) -> list[str]:  # noqa: C901
     """Return the naming scheme violations of a sub profile directory name.
 
     Unsigned names are only reported when they clearly describe a feature combination, so semantic
     names such as `nightlight`, `top` or Sagemcom's `eco` mode are left alone.
     """
     if not directory_name.startswith("+"):
-        words = [word for word in re.split(r"[^A-Za-z0-9]+", directory_name) if word]
+        words = [word.lower() for word in re.split(r"[^a-z0-9]+", directory_name) if word]
         feature_words = [word for word in words if word in SUB_PROFILE_FEATURE_ORDER]
         if len(feature_words) >= 2 or (feature_words and has_signed_sibling):
             return ["the name must start with a signed feature token such as `+wlan`"]
@@ -77,21 +84,34 @@ def sub_profile_name_errors(directory_name: str, has_signed_sibling: bool = Fals
     if " " in directory_name:
         return ["the directory name contains a space"]
 
-    tokens = _feature_tokens(directory_name)
+    tokens, display, led_off = _feature_tokens(directory_name)
+    if display is not None and not display.isdigit():
+        return ["the display suffix must be numeric"]
+    if not tokens and display is None:
+        return ["the directory name must contain signed feature tokens"]
+
+    if "display" in tokens:
+        return ["the display suffix must be numeric"]
+
     unknown = sorted({feature for feature in tokens if feature not in SUB_PROFILE_FEATURE_ORDER})
     if unknown:
         return [f"unknown feature token(s): {', '.join(unknown)}"]
 
-    display_positions = [index for index, feature in enumerate(tokens) if feature == "display"]
-    if display_positions and display_positions != [len(tokens) - 1]:
-        return ["the display suffix must be the last token"]
+    duplicates = sorted({feature for feature in tokens if tokens.count(feature) > 1})
+    if duplicates:
+        return [f"feature token(s) appear more than once: {', '.join(duplicates)}"]
+    if led_off and "led" in tokens:
+        return ["`led` and `-led` are conflicting variants"]
 
-    ranks = [SUB_PROFILE_FEATURE_ORDER[feature] for feature in tokens if feature != "display"]
+    ranks = [SUB_PROFILE_FEATURE_ORDER[feature] for feature in tokens]
     if ranks != sorted(ranks):
         ordered = ", ".join(name for name, _ in sorted(SUB_PROFILE_FEATURE_ORDER.items(), key=lambda item: item[1]))
         return [f"the feature tokens are not in the documented order ({ordered})"]
 
+    if display is None and "display" in directory_name:
+        return ["the display suffix must be numeric"]
     return []
+
 
 
 def _model_directories(changed_files: list[Path]) -> set[Path]:

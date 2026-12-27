@@ -52,7 +52,8 @@ def test_accepts_documented_and_semantic_names(name: str) -> None:
         ("+wlan_+ap_+eco", "documented order"),
         ("+wlan_+led +eco_+bt", "contains a space"),
         ("+wlan_bt", "unknown feature token"),
-        ("+wlan_+bt_display_50_extra", "unknown feature token"),
+        ("+wlan_+bt_display_50_extra", "display suffix must be numeric"),
+        ("+wlan_+display_50_+led", "unknown feature token"),
     ],
 )
 def test_reports_scheme_violations(name: str, message: str) -> None:
