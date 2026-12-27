@@ -25,7 +25,7 @@
   "only_self_usage": true,
   "standby_power": 0.721,
   "standby_power_on": 0.985,
-  "config_flow_sub_profile_remarks": "Select the profile that matches the plug's ECO setting (`Sys` `device.eco_mode`, \"ECO mode\" in the device's settings). ECO mode is off by factory default.\n\nBluetooth made no measurable difference (about 0.02 W, within the measurement uncertainty), so both profiles apply with Bluetooth on or off. The US plug has no LED indicator setting, unlike the Plus Plug S.",
+  "config_flow_sub_profile_remarks": "You need to select the profile that matches your device settings.\nThe measured values only apply to the configuration named in the profile; enabling any other setting changes the power draw.\n\nChoose WLAN for ECO off or WLAN + ECO for ECO on (`Sys` `device.eco_mode`, \"ECO mode\" in the device's settings). ECO mode is off by factory default.\n\nBluetooth made no measurable difference (about 0.02 W, within the measurement uncertainty), so both profiles apply with Bluetooth on or off. The US plug has no LED indicator setting, unlike the Plus Plug S.",
   "measure_method": "manual",
   "measure_device": "Shelly Plus Plug US",
   "measure_device_firmware": "1.7.6",
