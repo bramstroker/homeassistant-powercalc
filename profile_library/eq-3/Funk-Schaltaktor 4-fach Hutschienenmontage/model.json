@@ -32,7 +32,7 @@
   "multi_switch_config": {
     "power": 0.589
   },
-  "name": "HM-LC-Sw4-DR",
+  "name": "Wireless Switch Actuator, 4-channel, DIN Rail Mount",
   "only_self_usage": true,
   "standby_power": 0.491,
   "voltage_range": {
