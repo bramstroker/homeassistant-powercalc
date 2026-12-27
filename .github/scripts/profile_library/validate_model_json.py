@@ -75,7 +75,7 @@ def sub_profile_name_errors(directory_name: str, has_signed_sibling: bool = Fals
     names such as `nightlight`, `top` or Sagemcom's `eco` mode are left alone.
     """
     if not directory_name.startswith("+"):
-        words = [word.lower() for word in re.split(r"[^a-z0-9]+", directory_name) if word]
+        words = re.findall(r"wifi_(?:ap|clnt)(?![a-z0-9])|[a-z0-9]+", directory_name.lower())
         feature_words = [word for word in words if word in SUB_PROFILE_FEATURE_ORDER]
         if len(feature_words) >= 2 or (feature_words and has_signed_sibling):
             return ["the name must start with a signed feature token such as `+wlan`"]
