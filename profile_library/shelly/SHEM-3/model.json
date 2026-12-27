@@ -14,7 +14,7 @@
     }
   ],
   "calculation_strategy": "fixed",
-  "config_flow_sub_profile_remarks": "The profile only covers the meter's own consumption. The loads on the three current transformer inputs are measured by the device itself and are not part of this profile.\n\nThe potential-free contact output is a dry contact, so it does not pass a load through the meter. Closing it adds about 0.32 W to the meter's own consumption; the device switched by the contact (for example a contactor) is not part of this profile. Enter its power in the config flow when it should be included.\n\nYou need to select the profile depending on your device settings.\nWi-Fi is always enabled in these sub profiles. The sub profile names list every additional option that is enabled: ECO mode and the LED indication. Any option not named is turned off.\n\nSub-profile configurations:\n\"+WLAN\": Only Wi-Fi enabled. ECO mode and the LED indication are off.\n\"+WLAN +LED\": LED indication additionally enabled.\n\"+WLAN +ECO\": ECO mode additionally enabled, LED indication off.\n\"+WLAN +ECO +LED\": Both additionally enabled.\n\nActivating any setting that is not listed in the profile name changes the power draw.",
+  "config_flow_sub_profile_remarks": "The profile only covers the meter's own consumption. The loads on the three current transformer inputs are measured by the device itself and are not part of this profile.\n\nThe potential-free contact output is a dry contact, so it does not pass a load through the meter. It is rated for 10 A (2300 W at 230 V) and closing it adds about 0.32 W to the meter's own consumption; the device switched by the contact (for example a contactor) is not part of this profile. Enter its power in the config flow when it should be included.\n\nYou need to select the profile depending on your device settings.\nWi-Fi is always enabled in these sub profiles. The sub profile names list every additional option that is enabled: ECO mode and the LED indication. Any option not named is turned off.\n\nSub-profile configurations:\n\"+WLAN\": Only Wi-Fi enabled. ECO mode and the LED indication are off.\n\"+WLAN +LED\": LED indication additionally enabled.\n\"+WLAN +ECO\": ECO mode additionally enabled, LED indication off.\n\"+WLAN +ECO +LED\": Both additionally enabled.\n\nActivating any setting that is not listed in the profile name changes the power draw.",
   "created_at": "2024-12-01T18:27:00Z",
   "description": "Smart Wi-Fi Three-Phase Energy Meter",
   "device_specs": {
@@ -22,6 +22,7 @@
       "wifi"
     ],
     "form_factor": "din_rail",
+    "max_load_watts": 2300,
     "power_monitoring": true,
     "rated_power": 1.0
   },
