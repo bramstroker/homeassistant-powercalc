@@ -29,6 +29,7 @@
   "mains_voltage": 230,
   "measure_device": "Athom ESPHome Wi-Fi Plug",
   "measure_description": "Measured dynamically with a calibrated smart plug during multiple full cycles including washing (all water temperatures tested), drying (all durations tested), auto-emptying, charging, and station cleaning.",
+  "docked_idle_power": 5.47,
   "standby_power": 5.47,
   "calculation_strategy": "composite",
   "composite_config": [

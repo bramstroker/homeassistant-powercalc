@@ -84,6 +84,30 @@ def complete_model(device_type: str, **extra: object) -> dict[str, object]:
     }
 
 
+@pytest.mark.parametrize(
+    "device_type,fields,valid",
+    [
+        ("vacuum_robot", {}, True),
+        ("vacuum_robot", {"docked_idle_power": 3.2}, True),
+        ("vacuum_robot", {"docked_idle_power": 2, "standby_power": 0.3}, True),
+        ("vacuum_robot", {"docked_idle_power": 0}, False),
+        ("vacuum_robot", {"docked_idle_power": -1}, False),
+        ("vacuum_robot", {"docked_idle_power": "2.5"}, False),
+        ("vacuum_robot", {"docked_idle_power": None}, False),
+        ("smart_switch", {"docked_idle_power": 1.4}, False),
+    ],
+)
+def test_docked_idle_power_schema(tmp_path: Path, device_type: str, fields: dict[str, object], valid: bool) -> None:
+    model = complete_model(device_type, **fields)
+    path = write_json(tmp_path / "model.json", model)
+    assert validate_file(str(path), load_json(str(MODEL_SCHEMA))) is valid
+
+    entry = {"id": "Robot", "device_type": device_type, "updated_at": "2026-12-01T12:00:00", **fields}
+    library = {"manufacturers": [{"name": "Example", "models": [entry]}]}
+    path = write_json(tmp_path / "library.json", library)
+    assert validate_file(str(path), load_json(str(MODEL_SCHEMA.with_name("library_schema.json")))) is valid
+
+
 def test_load_json(tmp_path: Path) -> None:
     path = write_json(tmp_path / "model.json", {"name": "LCT010"})
 

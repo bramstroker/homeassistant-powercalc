@@ -268,6 +268,7 @@
   },
   "name": "X50 Ultra Complete",
   "product_url": "https://global.dreametech.com/products/dreame-x50-ultra-complete",
+  "docked_idle_power": 5.55,
   "standby_power": 5.55,
   "voltage_range": {
     "min": 225.9,

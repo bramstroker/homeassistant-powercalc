@@ -192,6 +192,7 @@
     "d10-plus"
   ],
   "min_version": "v1.25.5",
+  "docked_idle_power": 2.36,
   "standby_power": 2.36,
   "voltage_range": {
     "min": 227.5,
