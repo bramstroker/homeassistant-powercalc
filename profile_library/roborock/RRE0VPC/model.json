@@ -306,6 +306,7 @@
               "condition": "state",
               "entity_id": "[[entity_by_translation_key:status]]",
               "state": [
+                "cleaning",
                 "segment_cleaning",
                 "paused",
                 "returning_home",
@@ -339,5 +340,6 @@
   "voltage_range": {
     "max": 120.16,
     "min": 112.86
-  }
+  },
+  "standby_power": 3.2
 }

@@ -456,6 +456,25 @@ async def get_power_range(model_directory: str, model_data: dict[str, Any]) -> t
         return _get_linear_power_range(model_data)
     if calculation_strategy == "fixed":
         return _get_fixed_power_range(model_data)
+    if calculation_strategy == "composite" and model_data.get("device_type") == "vacuum_robot":
+        return _get_charging_dock_power_range(model_data.get("composite_config"))
+    return None, None
+
+
+def _get_charging_dock_power_range(
+    config: list[dict[str, Any]] | dict[str, Any] | None,
+) -> tuple[float | None, float | None]:
+    """Preserve the charging curve range when an empty dock is modelled separately."""
+    if isinstance(config, dict):
+        if config.get("mode") == "sum_all":
+            return None, None
+        config = config.get("strategies")
+
+    match config:
+        case [{"fixed": {"power": int() | float() as empty_dock}}, {"linear": {"calibrate": points}}]:
+            low, high = _get_linear_power_range({"linear_config": {"calibrate": points}})
+            if low is not None:
+                return min(empty_dock, low), max(empty_dock, high)
     return None, None
 
 
