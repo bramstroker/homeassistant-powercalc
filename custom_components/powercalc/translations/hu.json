@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Az érzékelő már be van állítva, adjon meg egy egyedi azonosítót (unique_id)",
+      "already_configured": "Ez az érzékelő már be van állítva. Ugyanahhoz a forráshoz válassz másik nevet.",
       "global_options": "A globális beállításokat a beállítások menüben módosíthatod.",
       "model_not_supported": "A modell nem támogatott",
       "reconfigure_successful": "A beállítások frissítése sikerült."

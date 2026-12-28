@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Sensor är redan konfigurerad, specificera ett unikt ID",
+      "already_configured": "Sensorn är redan konfigurerad. Välj ett annat namn för att använda samma källa.",
       "global_options": "Ändra de globala inställningarna under Alternativ.",
       "model_not_supported": "Modellen stöds inte",
       "reconfigure_successful": "Konfigurationen har uppdaterats."

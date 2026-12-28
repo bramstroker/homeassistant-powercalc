@@ -48,6 +48,25 @@ async def start(hass: HomeAssistant, entry: ConfigEntry) -> ConfigFlowResult:
     )
 
 
+async def test_reconfigure_cannot_duplicate_another_virtual_sensor(hass: HomeAssistant) -> None:
+    hass.states.async_set("switch.desk", "on")
+    settings = {
+        CONF_ENTITY_ID: "switch.desk",
+        CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+        CONF_MODE: CalculationStrategy.FIXED,
+        CONF_FIXED: {CONF_POWER: 42},
+    }
+    await create_mock_config_entry(hass, {**settings, CONF_NAME: "Lamp"})
+    fan = await create_mock_config_entry(hass, {**settings, CONF_NAME: "Fan"})
+    form = await start(hass, fan)
+    result = await hass.config_entries.flow.async_configure(
+        form["flow_id"], {CONF_NAME: "Lamp", CONF_ENTITY_ID: "switch.desk"}
+    )
+    assert result["type"] == FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert fan.data[CONF_NAME] == "Fan"
+
+
 async def test_reconfigure_changes_source_in_place(hass: HomeAssistant) -> None:
     hass.states.async_set("switch.old", "off")
     hass.states.async_set("switch.new", "on")

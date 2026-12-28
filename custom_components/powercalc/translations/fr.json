@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Le capteur est déjà configuré, spécifiez un identifiant unique",
+      "already_configured": "Ce capteur est déjà configuré. Choisissez un autre nom pour utiliser la même source.",
       "global_options": "Utilisez les options pour modifier les paramètres globaux.",
       "model_not_supported": "Modèle non pris en charge",
       "reconfigure_successful": "La configuration a été mise à jour avec succès."

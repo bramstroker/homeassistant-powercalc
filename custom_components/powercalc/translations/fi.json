@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Anturi on jo määritetty, anna yksilöllinen tunniste (unique_id)",
+      "already_configured": "Tämä anturi on jo määritetty. Valitse toinen nimi, jos haluat käyttää samaa lähdettä.",
       "global_options": "Muuta yleisiä asetuksia valinnoissa.",
       "model_not_supported": "Mallia ei tueta",
       "reconfigure_successful": "Määritykset päivitettiin onnistuneesti."
