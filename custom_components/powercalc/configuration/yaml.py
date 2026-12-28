@@ -19,6 +19,7 @@ from custom_components.powercalc.const import (
     CONF_INCLUDE,
     CONF_SENSORS,
     DATA_ANALYTICS,
+    DATA_MISSING_ENTITY_REPAIRS,
     DATA_YAML_CONFIG,
     DATA_YAML_RUNTIME,
     DISCOVERY_TYPE,
@@ -39,6 +40,7 @@ async def async_reload_config(hass: HomeAssistant) -> None:
     reset_platforms = async_get_platforms(hass, DOMAIN)
     for reset_platform in reset_platforms:
         await reset_platform.async_reset()
+    hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].track_yaml((reload_config or {}).get(DOMAIN, {}))
     hass.data[DOMAIN][DATA_YAML_RUNTIME].clear_meters(hass)
     get_sensor_registry(hass).clear()
     if not reload_config:
