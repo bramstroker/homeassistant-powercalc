@@ -146,7 +146,7 @@
               "power_sensor_friendly_naming": "Kildenavnet erstatter plassholderen i visningsnavnet.",
               "power_sensor_category": "Slik grupperer Home Assistant sensoren på enhetssiden.",
               "power_sensor_precision": "Antall desimaler i sensorverdien.",
-              "follow_device_name": "Bruk navnet på den tilordnede enheten for genererte entiteter til støttede virtuelle effektsensorer konfigurert i brukergrensesnittet. Entitets-ID-er og egendefinerte entitetsnavn forblir uendret. Når innstillingen slås av, gjenopprettes de konfigurerte navnene. Egendefinerte mønstre for visningsnavn, inkludert globale mønstre, har forrang: berørte oppføringer beholder de konfigurerte navnene."
+              "follow_device_name": "Bruk navnet på den tilknyttede enheten for støttede sensorer og grupper. Entitets-ID-er, egendefinerte navn og navnemønstre beholdes. Slå av dette for å gjenopprette de konfigurerte navnene."
             }
           },
           "features": {
@@ -834,6 +834,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Samlet standbyeffekt"
+      },
+      "all_standby_energy": {
+        "name": "Samlet standbyforbruk"
+      },
+      "all_active_power": {
+        "name": "Samlet effekt for enheter som er på"
+      },
+      "all_active_energy": {
+        "name": "Samlet forbruk for enheter som er på"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -1083,7 +1095,7 @@
               "power_sensor_friendly_naming": "Kildenavnet erstatter plassholderen i visningsnavnet.",
               "power_sensor_category": "Slik grupperer Home Assistant sensoren på enhetssiden.",
               "power_sensor_precision": "Antall desimaler i sensorverdien.",
-              "follow_device_name": "Bruk navnet på den tilordnede enheten for genererte entiteter til støttede virtuelle effektsensorer konfigurert i brukergrensesnittet. Entitets-ID-er og egendefinerte entitetsnavn forblir uendret. Når innstillingen slås av, gjenopprettes de konfigurerte navnene. Egendefinerte mønstre for visningsnavn, inkludert globale mønstre, har forrang: berørte oppføringer beholder de konfigurerte navnene."
+              "follow_device_name": "Bruk navnet på den tilknyttede enheten for støttede sensorer og grupper. Entitets-ID-er, egendefinerte navn og navnemønstre beholdes. Slå av dette for å gjenopprette de konfigurerte navnene."
             }
           },
           "features": {

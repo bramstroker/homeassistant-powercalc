@@ -146,7 +146,7 @@
               "power_sensor_friendly_naming": "Der Platzhalter steht für den Quellnamen im Anzeigenamen.",
               "power_sensor_category": "Gruppierung des Sensors auf der Geräteseite in Home Assistant.",
               "power_sensor_precision": "Anzahl der Nachkommastellen des Sensorwerts.",
-              "follow_device_name": "Den Namen des zugewiesenen Geräts für erzeugte Entitäten unterstützter virtueller Leistungssensoren verwenden, die über die Benutzeroberfläche konfiguriert wurden. Entitäts-IDs und benutzerdefinierte Entitätsnamen bleiben unverändert. Beim Ausschalten werden die konfigurierten Namen wiederhergestellt. Benutzerdefinierte Muster für Anzeigenamen, einschließlich globaler Muster, haben Vorrang: Betroffene Einträge behalten ihre konfigurierten Namen."
+              "follow_device_name": "Den Namen des zugewiesenen Geräts für unterstützte Sensoren und Gruppen verwenden. Entitäts-IDs, eigene Namen und Namensmuster bleiben erhalten. Deaktiviere diese Option, um die konfigurierten Namen wiederherzustellen."
             }
           },
           "features": {
@@ -834,6 +834,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Gesamte Standby-Leistung"
+      },
+      "all_standby_energy": {
+        "name": "Gesamter Standby-Verbrauch"
+      },
+      "all_active_power": {
+        "name": "Gesamtleistung eingeschalteter Geräte"
+      },
+      "all_active_energy": {
+        "name": "Gesamtverbrauch eingeschalteter Geräte"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -1083,7 +1095,7 @@
               "power_sensor_friendly_naming": "Der Platzhalter steht für den Quellnamen im Anzeigenamen.",
               "power_sensor_category": "Gruppierung des Sensors auf der Geräteseite in Home Assistant.",
               "power_sensor_precision": "Anzahl der Nachkommastellen des Sensorwerts.",
-              "follow_device_name": "Den Namen des zugewiesenen Geräts für erzeugte Entitäten unterstützter virtueller Leistungssensoren verwenden, die über die Benutzeroberfläche konfiguriert wurden. Entitäts-IDs und benutzerdefinierte Entitätsnamen bleiben unverändert. Beim Ausschalten werden die konfigurierten Namen wiederhergestellt. Benutzerdefinierte Muster für Anzeigenamen, einschließlich globaler Muster, haben Vorrang: Betroffene Einträge behalten ihre konfigurierten Namen."
+              "follow_device_name": "Den Namen des zugewiesenen Geräts für unterstützte Sensoren und Gruppen verwenden. Entitäts-IDs, eigene Namen und Namensmuster bleiben erhalten. Deaktiviere diese Option, um die konfigurierten Namen wiederherzustellen."
             }
           },
           "features": {

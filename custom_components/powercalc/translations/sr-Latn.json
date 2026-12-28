@@ -146,7 +146,7 @@
               "power_sensor_friendly_naming": "Naziv izvora zamenjuje oznaku u prikazanom nazivu.",
               "power_sensor_category": "Kako Home Assistant grupiše senzor na stranici uređaja.",
               "power_sensor_precision": "Broj decimala u vrednosti senzora.",
-              "follow_device_name": "Koristi dodeljeni naziv uređaja za generisane entitete podržanih virtuelnih senzora snage konfigurisanih u korisničkom interfejsu. ID-ovi entiteta i prilagođeni nazivi entiteta ostaju nepromenjeni. Isključivanje ove opcije vraća konfigurisane nazive. Prilagođeni šabloni prikaznog naziva, uključujući globalne šablone, imaju prednost: pogođene stavke zadržavaju svoje konfigurisane nazive."
+              "follow_device_name": "Koristi naziv povezanog uređaja za podržane senzore i grupe. ID-jevi entiteta, prilagođeni nazivi i obrasci naziva ostaju sačuvani. Isključi ovu opciju da vratiš podešene nazive."
             }
           },
           "features": {
@@ -834,6 +834,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Ukupna snaga u stanju pripravnosti"
+      },
+      "all_standby_energy": {
+        "name": "Ukupna potrošnja u stanju pripravnosti"
+      },
+      "all_active_power": {
+        "name": "Ukupna snaga uključenih uređaja"
+      },
+      "all_active_energy": {
+        "name": "Ukupna potrošnja uključenih uređaja"
+      },
       "measure_session_status": {
         "name": "Status sesije merenja",
         "state": {
@@ -1083,7 +1095,7 @@
               "power_sensor_friendly_naming": "Naziv izvora zamenjuje oznaku u prikazanom nazivu.",
               "power_sensor_category": "Kako Home Assistant grupiše senzor na stranici uređaja.",
               "power_sensor_precision": "Broj decimala u vrednosti senzora.",
-              "follow_device_name": "Koristi dodeljeni naziv uređaja za generisane entitete podržanih virtuelnih senzora snage konfigurisanih u korisničkom interfejsu. ID-ovi entiteta i prilagođeni nazivi entiteta ostaju nepromenjeni. Isključivanje ove opcije vraća konfigurisane nazive. Prilagođeni šabloni prikaznog naziva, uključujući globalne šablone, imaju prednost: pogođene stavke zadržavaju svoje konfigurisane nazive."
+              "follow_device_name": "Koristi naziv povezanog uređaja za podržane senzore i grupe. ID-jevi entiteta, prilagođeni nazivi i obrasci naziva ostaju sačuvani. Isključi ovu opciju da vratiš podešene nazive."
             }
           },
           "features": {

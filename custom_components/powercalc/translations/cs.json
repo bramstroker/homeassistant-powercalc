@@ -146,7 +146,7 @@
               "power_sensor_friendly_naming": "Název zdroje nahradí zástupný znak v zobrazovaném názvu.",
               "power_sensor_category": "Jak Home Assistant seskupí senzor na stránce zařízení.",
               "power_sensor_precision": "Počet desetinných míst hodnoty senzoru.",
-              "follow_device_name": "Použít název přiřazeného zařízení pro generované entity podporovaných virtuálních senzorů výkonu nakonfigurovaných v uživatelském rozhraní. ID entit a vlastní názvy entit se nezmění. Vypnutím se obnoví nakonfigurované názvy. Vlastní vzory zobrazovaných názvů, včetně globálních vzorů, mají přednost: dotčené položky si ponechají nakonfigurované názvy."
+              "follow_device_name": "Použít název přiřazeného zařízení pro podporované senzory a skupiny. ID entit, vlastní názvy a vzory názvů zůstanou zachovány. Vypnutím obnovíte nastavené názvy."
             }
           },
           "features": {
@@ -834,6 +834,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Celkový příkon v pohotovostním režimu"
+      },
+      "all_standby_energy": {
+        "name": "Celková spotřeba v pohotovostním režimu"
+      },
+      "all_active_power": {
+        "name": "Celkový příkon zapnutých zařízení"
+      },
+      "all_active_energy": {
+        "name": "Celková spotřeba zapnutých zařízení"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -1083,7 +1095,7 @@
               "power_sensor_friendly_naming": "Název zdroje nahradí zástupný znak v zobrazovaném názvu.",
               "power_sensor_category": "Jak Home Assistant seskupí senzor na stránce zařízení.",
               "power_sensor_precision": "Počet desetinných míst hodnoty senzoru.",
-              "follow_device_name": "Použít název přiřazeného zařízení pro generované entity podporovaných virtuálních senzorů výkonu nakonfigurovaných v uživatelském rozhraní. ID entit a vlastní názvy entit se nezmění. Vypnutím se obnoví nakonfigurované názvy. Vlastní vzory zobrazovaných názvů, včetně globálních vzorů, mají přednost: dotčené položky si ponechají nakonfigurované názvy."
+              "follow_device_name": "Použít název přiřazeného zařízení pro podporované senzory a skupiny. ID entit, vlastní názvy a vzory názvů zůstanou zachovány. Vypnutím obnovíte nastavené názvy."
             }
           },
           "features": {

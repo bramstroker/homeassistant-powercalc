@@ -146,7 +146,7 @@
               "power_sensor_friendly_naming": "Kildens navn erstatter pladsholderen i visningsnavnet.",
               "power_sensor_category": "Sådan grupperer Home Assistant sensoren på enhedssiden.",
               "power_sensor_precision": "Antal decimaler i sensorværdien.",
-              "follow_device_name": "Brug navnet på den tilknyttede enhed til genererede entiteter for understøttede virtuelle effektsensorer konfigureret i brugergrænsefladen. Entitets-id’er og brugerdefinerede entitetsnavne ændres ikke. De konfigurerede navne gendannes, når indstillingen slås fra. Brugerdefinerede mønstre for visningsnavne, herunder globale mønstre, har forrang: berørte poster beholder deres konfigurerede navne."
+              "follow_device_name": "Brug navnet på den tilknyttede enhed til understøttede sensorer og grupper. Entitets-id’er, egne navne og navnemønstre bevares. Slå dette fra for at gendanne de konfigurerede navne."
             }
           },
           "features": {
@@ -834,6 +834,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Samlet standbyeffekt"
+      },
+      "all_standby_energy": {
+        "name": "Samlet standbyforbrug"
+      },
+      "all_active_power": {
+        "name": "Samlet effekt for tændte enheder"
+      },
+      "all_active_energy": {
+        "name": "Samlet forbrug for tændte enheder"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -1083,7 +1095,7 @@
               "power_sensor_friendly_naming": "Kildens navn erstatter pladsholderen i visningsnavnet.",
               "power_sensor_category": "Sådan grupperer Home Assistant sensoren på enhedssiden.",
               "power_sensor_precision": "Antal decimaler i sensorværdien.",
-              "follow_device_name": "Brug navnet på den tilknyttede enhed til genererede entiteter for understøttede virtuelle effektsensorer konfigureret i brugergrænsefladen. Entitets-id’er og brugerdefinerede entitetsnavne ændres ikke. De konfigurerede navne gendannes, når indstillingen slås fra. Brugerdefinerede mønstre for visningsnavne, herunder globale mønstre, har forrang: berørte poster beholder deres konfigurerede navne."
+              "follow_device_name": "Brug navnet på den tilknyttede enhed til understøttede sensorer og grupper. Entitets-id’er, egne navne og navnemønstre bevares. Slå dette fra for at gendanne de konfigurerede navne."
             }
           },
           "features": {

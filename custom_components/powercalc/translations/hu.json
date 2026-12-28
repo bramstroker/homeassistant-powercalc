@@ -146,7 +146,7 @@
               "power_sensor_friendly_naming": "A megjelenített névben a helyőrző helyére a forrás neve kerül.",
               "power_sensor_category": "Az érzékelő csoportosítása a Home Assistant eszközoldalán.",
               "power_sensor_precision": "Az érzékelőérték tizedesjegyeinek száma.",
-              "follow_device_name": "A hozzárendelt eszköz nevének használata a felületen beállított, támogatott virtuális teljesítményérzékelők létrehozott entitásaihoz. Az entitásazonosítók és az egyéni entitásnevek változatlanok maradnak. Kikapcsoláskor visszaállnak a beállított nevek. Az egyéni megjelenítési névminták, beleértve a globális mintákat is, elsőbbséget élveznek: az érintett bejegyzések megtartják a beállított neveiket."
+              "follow_device_name": "A kapcsolt eszköz nevének használata a támogatott érzékelőkhöz és csoportokhoz. Az entitásazonosítók, az egyéni nevek és a névminták megmaradnak. A beállított nevek visszaállításához kapcsolja ki ezt a funkciót."
             }
           },
           "features": {
@@ -834,6 +834,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Összes készenléti teljesítmény"
+      },
+      "all_standby_energy": {
+        "name": "Összes készenléti fogyasztás"
+      },
+      "all_active_power": {
+        "name": "Bekapcsolt eszközök összteljesítménye"
+      },
+      "all_active_energy": {
+        "name": "Bekapcsolt eszközök összfogyasztása"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -1083,7 +1095,7 @@
               "power_sensor_friendly_naming": "A megjelenített névben a helyőrző helyére a forrás neve kerül.",
               "power_sensor_category": "Az érzékelő csoportosítása a Home Assistant eszközoldalán.",
               "power_sensor_precision": "Az érzékelőérték tizedesjegyeinek száma.",
-              "follow_device_name": "A hozzárendelt eszköz nevének használata a felületen beállított, támogatott virtuális teljesítményérzékelők létrehozott entitásaihoz. Az entitásazonosítók és az egyéni entitásnevek változatlanok maradnak. Kikapcsoláskor visszaállnak a beállított nevek. Az egyéni megjelenítési névminták, beleértve a globális mintákat is, elsőbbséget élveznek: az érintett bejegyzések megtartják a beállított neveiket."
+              "follow_device_name": "A kapcsolt eszköz nevének használata a támogatott érzékelőkhöz és csoportokhoz. Az entitásazonosítók, az egyéni nevek és a névminták megmaradnak. A beállított nevek visszaállításához kapcsolja ki ezt a funkciót."
             }
           },
           "features": {

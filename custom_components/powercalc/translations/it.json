@@ -146,7 +146,7 @@
               "power_sensor_friendly_naming": "Il nome dell’origine sostituisce il segnaposto nel nome visualizzato.",
               "power_sensor_category": "Come Home Assistant raggruppa il sensore nella pagina del dispositivo.",
               "power_sensor_precision": "Numero di decimali del valore del sensore.",
-              "follow_device_name": "Usa il nome del dispositivo assegnato per le entità generate dei sensori di potenza virtuali supportati configurati tramite l’interfaccia. Gli ID delle entità e i nomi personalizzati rimangono invariati. Disattivando questa opzione vengono ripristinati i nomi configurati. I modelli personalizzati dei nomi visualizzati, inclusi quelli globali, hanno la precedenza: le voci interessate mantengono i nomi configurati."
+              "follow_device_name": "Usa il nome del dispositivo associato per i sensori e i gruppi supportati. Gli ID delle entità, i nomi personalizzati e i modelli di denominazione vengono mantenuti. Disattiva questa opzione per ripristinare i nomi configurati."
             }
           },
           "features": {
@@ -834,6 +834,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Potenza totale in standby"
+      },
+      "all_standby_energy": {
+        "name": "Energia totale in standby"
+      },
+      "all_active_power": {
+        "name": "Potenza totale dei dispositivi accesi"
+      },
+      "all_active_energy": {
+        "name": "Energia totale dei dispositivi accesi"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -1083,7 +1095,7 @@
               "power_sensor_friendly_naming": "Il nome dell’origine sostituisce il segnaposto nel nome visualizzato.",
               "power_sensor_category": "Come Home Assistant raggruppa il sensore nella pagina del dispositivo.",
               "power_sensor_precision": "Numero di decimali del valore del sensore.",
-              "follow_device_name": "Usa il nome del dispositivo assegnato per le entità generate dei sensori di potenza virtuali supportati configurati tramite l’interfaccia. Gli ID delle entità e i nomi personalizzati rimangono invariati. Disattivando questa opzione vengono ripristinati i nomi configurati. I modelli personalizzati dei nomi visualizzati, inclusi quelli globali, hanno la precedenza: le voci interessate mantengono i nomi configurati."
+              "follow_device_name": "Usa il nome del dispositivo associato per i sensori e i gruppi supportati. Gli ID delle entità, i nomi personalizzati e i modelli di denominazione vengono mantenuti. Disattiva questa opzione per ripristinare i nomi configurati."
             }
           },
           "features": {

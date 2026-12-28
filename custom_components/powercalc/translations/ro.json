@@ -146,7 +146,7 @@
               "power_sensor_friendly_naming": "Numele sursei înlocuiește marcajul din numele afișat.",
               "power_sensor_category": "Cum grupează Home Assistant senzorul pe pagina dispozitivului.",
               "power_sensor_precision": "Numărul de zecimale ale valorii senzorului.",
-              "follow_device_name": "Folosește numele dispozitivului asociat pentru entitățile generate ale senzorilor virtuali de putere acceptați, configurați în interfață. ID-urile entităților și numele personalizate rămân neschimbate. Dezactivarea restabilește numele configurate. Modelele personalizate pentru numele afișate, inclusiv cele globale, au prioritate: intrările afectate își păstrează numele configurate."
+              "follow_device_name": "Folosește numele dispozitivului asociat pentru senzorii și grupurile acceptate. ID-urile entităților, numele personalizate și modelele de denumire se păstrează. Dezactivează această opțiune pentru a restabili numele configurate."
             }
           },
           "features": {
@@ -834,6 +834,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Putere totală în standby"
+      },
+      "all_standby_energy": {
+        "name": "Energie totală în standby"
+      },
+      "all_active_power": {
+        "name": "Puterea totală a dispozitivelor pornite"
+      },
+      "all_active_energy": {
+        "name": "Energia totală a dispozitivelor pornite"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -1083,7 +1095,7 @@
               "power_sensor_friendly_naming": "Numele sursei înlocuiește marcajul din numele afișat.",
               "power_sensor_category": "Cum grupează Home Assistant senzorul pe pagina dispozitivului.",
               "power_sensor_precision": "Numărul de zecimale ale valorii senzorului.",
-              "follow_device_name": "Folosește numele dispozitivului asociat pentru entitățile generate ale senzorilor virtuali de putere acceptați, configurați în interfață. ID-urile entităților și numele personalizate rămân neschimbate. Dezactivarea restabilește numele configurate. Modelele personalizate pentru numele afișate, inclusiv cele globale, au prioritate: intrările afectate își păstrează numele configurate."
+              "follow_device_name": "Folosește numele dispozitivului asociat pentru senzorii și grupurile acceptate. ID-urile entităților, numele personalizate și modelele de denumire se păstrează. Dezactivează această opțiune pentru a restabili numele configurate."
             }
           },
           "features": {

@@ -36,7 +36,7 @@ This option allows you to separately change only the name (shown in GUI), it wil
 ```yaml
 powercalc:
   energy_sensor_naming: "{} kwh"
-  energy_sensor_friendly_naming: "{} Energy consumed
+  energy_sensor_friendly_naming: "{} Energy consumed"
 ```
 
 will create following sensors:
@@ -61,39 +61,50 @@ will create:
 
 ## Follow device name
 
-Open the **Global configuration → Power sensor** section and enable **Follow device name**
-to use device naming for supported virtual power sensors configured through the UI.
-This option is off by default, including for existing entries. Changing the global setting
-reloads existing entries to apply it.
+When you rename a device from **Patio** to **Terrace**, Home Assistant can update **Patio Power**
+to **Terrace Power** while keeping the entity ID `sensor.patio_power`. Renaming only the source
+entity does not trigger this change.
 
-This setting applies globally; there is no per-entry toggle. Unsupported configurations
-keep their configured names.
+Enable **Follow device name** under **Global configuration → Power sensor** or set it in YAML.
 
-Powercalc uses Home Assistant's device naming for the generated power, energy, standby energy,
-utility meter, cost, and tariff selection entities. For example, an entity named **Patio Power**
-will become **Terrace Power** when you rename its assigned device from **Patio** to **Terrace**.
-Renaming the source entity alone does not rename these entities.
+```yaml
+powercalc:
+  follow_device_name: true
+```
 
-Entity IDs, unique IDs, energy totals, and statistics remain unchanged. Custom names set in the
-entity settings are preserved and follow Home Assistant's normal naming rules.
-The Powercalc configuration title and stored name remain unchanged; turning the option off
-returns to the configured naming behavior. Home Assistant may still format names using its own
-device naming settings.
+This global option is off by default. A value in YAML takes precedence over the UI setting.
+Changes in the UI reload Powercalc config entries automatically. To apply changes to YAML
+sensors, run the `powercalc.reload` action or restart Home Assistant.
 
-The first version supports virtual power entries associated with a named device and using the
-standard display-name patterns. It does not support YAML entries, groups, standalone cost entries,
-named source channels, multi-switch configurations, or multiple virtual power entries assigned to
-the same device. These configurations retain their existing naming behavior.
+| Configuration | Device used for naming |
+| --- | --- |
+| Virtual power sensor (UI or YAML) | The assigned device or the source entity's device |
+| Daily fixed energy sensor | The assigned device or the source entity's device |
+| Custom group (UI) | The device you explicitly assign to the group. Powercalc never picks a group member's device automatically. |
+| Standalone cost sensor (UI or YAML) | The tracked energy sensor's device |
 
-The shared-device check considers UI entries only, not YAML sensors. Eligibility is checked
-on entry setup: after adding or removing another entry on the same device, reload existing
-entries or restart Home Assistant to update their naming behavior.
+Home Assistant translates the names of the generated power, energy, standby energy, utility meter,
+cost and tariff selection entities. Powercalc keeps their entity IDs, unique IDs, totals and statistics.
+It also preserves custom names saved in the entity settings. If Home Assistant saved a previous
+device name as a custom entity name, clear that override to follow the device again.
+Turning the option off restores Powercalc's configured names. Home Assistant may still display
+the device name as a prefix.
 
-Custom display-name patterns, including inherited global patterns, take precedence over this option.
-Custom entity-ID patterns can be used if their corresponding friendly-name patterns explicitly
-retain the standard display names, such as `power_sensor_friendly_naming: "{} power"`.
+### When Powercalc keeps the configured name
 
-If an explicitly configured device cannot be found at startup, Powercalc logs a warning and uses
-the configured names for that load. Sources without a device, unnamed devices, and other unsupported
-configurations are logged at debug level. The option remains enabled
-and is tried again on the next reload or restart.
+- The device is missing or unnamed. If an explicitly assigned device is missing, Powercalc logs a warning and tries again on the next reload.
+- The entity has no unique ID. Home Assistant needs one to link it to a device. For example, give a YAML `daily_fixed_energy` sensor a `unique_id` so its energy sensor and utility meters can follow a device rename.
+- A virtual sensor has an explicit YAML `name`, a named source channel or a multi-switch configuration.
+- Multiple virtual sensors, multiple groups or multiple standalone cost sensors share the same device. If a group shares a device with a virtual sensor, the group keeps its own name.
+- A custom display-name pattern applies, including one inherited from the global configuration. You can customize the entity ID independently by keeping the standard display pattern, for example `power_sensor_friendly_naming: "{} power"`.
+- A standalone cost sensor shares a device with a virtual sensor or group that also calculates costs. If the standalone sensor already uses the device name when you add a second cost sensor, the new sensor keeps its configured name until the next reload.
+
+Powercalc checks for shared devices at setup. It counts sensors discovered together through
+`include` and counts a sensor only once when a YAML group refers to its existing configuration.
+After adding or removing a sensor on a shared device, run `powercalc.reload` or restart Home Assistant.
+
+## Automatic group names
+
+Home Assistant translates the power and energy totals for the automatic standby and active groups
+even when **Follow device name** is off. Their default IDs remain `sensor.all_standby_power`,
+`sensor.all_standby_energy`, `sensor.all_active_power` and `sensor.all_active_energy`.
