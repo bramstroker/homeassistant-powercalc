@@ -15,6 +15,7 @@ from custom_components.powercalc.const import (
     CONF_GROUP_POWER_ENTITIES,
     CONF_POWER,
     CONF_SENSOR_TYPE,
+    DATA_MISSING_ENTITY_REPAIRS,
     DOMAIN,
     DUMMY_ENTITY_ID,
     SERVICE_RELOAD,
@@ -169,6 +170,18 @@ async def test_source_rename_follows_current_reference(
     entity_registry.async_update_entity("switch.fan", new_entity_id="switch.bedroom_fan")
     await hass.async_block_till_done()
     assert entry.data[CONF_ENTITY_ID] == "switch.kitchen_fan"
+    assert not missing_issues(issue_registry)
+
+
+async def test_unload_after_tracking_entry_twice(hass: HomeAssistant, issue_registry: ir.IssueRegistry) -> None:
+    """Repeated registration must leave no active references after unload."""
+    hass.states.async_set("sensor.meter", "1")
+    entry = await create_mock_group_entry(hass, "Kitchen", {CONF_GROUP_ENERGY_ENTITIES: ["sensor.meter"]})
+    hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].track_entry(entry)
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    hass.states.async_remove("sensor.meter")
+    await hass.async_block_till_done()
     assert not missing_issues(issue_registry)
 
 
