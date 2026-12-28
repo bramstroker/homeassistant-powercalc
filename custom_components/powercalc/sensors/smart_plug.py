@@ -81,7 +81,7 @@ def find_appliance_energy_sensor(hass: HomeAssistant, meter_id: str) -> str | No
 class PlugPowerSensor(GroupedPowerSensor):
     """Require both the measured load and the plug's own draw."""
 
-    fixed_plug: VirtualPowerSensor | None = None
+    self_usage_fallback: VirtualPowerSensor | None = None
 
     def get_summed_state(self) -> Decimal | str:
         if len(self._member_states) != len(self.entities):
@@ -89,8 +89,8 @@ class PlugPowerSensor(GroupedPowerSensor):
         return super().get_summed_state()
 
     def _get_state_value_in_native_unit(self, state: State) -> Decimal:
-        if self.fixed_plug and state.entity_id == self.fixed_plug.source_entity:
-            return self.fixed_plug.fixed_self_usage(state)
+        if self.self_usage_fallback and state.entity_id == self.self_usage_fallback.source_entity:
+            return self.self_usage_fallback.fixed_self_usage(state)
         return super()._get_state_value_in_native_unit(state)
 
 
@@ -134,7 +134,7 @@ def create_plug_totals(
         group_type=GroupType.CUSTOM,
     )
     if use_fixed_draw:
-        power.fixed_plug = self_power
+        power.self_usage_fallback = self_power
 
     energy_id = f"{power_id}_energy"
     energy_entity_id = ENERGY_NAMING.generate_entity_id(hass, config, object_id=name, unique_id=energy_id)
