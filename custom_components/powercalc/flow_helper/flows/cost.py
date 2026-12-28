@@ -3,7 +3,7 @@
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.config_entries import ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
 from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import section
@@ -19,20 +19,31 @@ from custom_components.powercalc.const import (
     SensorType,
 )
 from custom_components.powercalc.flow_helper.common import PowercalcFormStep, Step, flatten_sections
-from custom_components.powercalc.flow_helper.schema import SECTION_COST_PRICING, build_cost_pricing_schema
+from custom_components.powercalc.flow_helper.schema import (
+    SCHEMA_RECONFIGURE_NAME,
+    SECTION_COST_PRICING,
+    build_cost_pricing_schema,
+)
 from custom_components.powercalc.validation import vol
 
 if TYPE_CHECKING:
     from custom_components.powercalc.config_flow import PowercalcConfigFlow, PowercalcOptionsFlow
 
 
+SCHEMA_COST_SOURCE = vol.Schema(
+    {
+        vol.Required(CONF_ENERGY_SENSOR_ID): selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="sensor", device_class=SensorDeviceClass.ENERGY),
+        ),
+    }
+)
+
+
 def build_cost_options_schema(hass: HomeAssistant, current_price_entity_id: str | None = None) -> vol.Schema:
     """Return the schema for the options of a standalone cost sensor."""
     return vol.Schema(
         {
-            vol.Required(CONF_ENERGY_SENSOR_ID): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="sensor", device_class=SensorDeviceClass.ENERGY),
-            ),
+            **SCHEMA_COST_SOURCE.schema,
             vol.Optional(SECTION_COST_PRICING): section(
                 build_cost_pricing_schema(hass, current_price_entity_id),
                 {"collapsed": True},
@@ -69,6 +80,14 @@ def validate_price_configured(hass: HomeAssistant, user_input: dict[str, Any]) -
 class CostConfigFlow:
     def __init__(self, flow: PowercalcConfigFlow) -> None:
         self.flow: PowercalcConfigFlow = flow
+
+    async def async_step_reconfigure(
+        self, entry: ConfigEntry, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        schema = SCHEMA_RECONFIGURE_NAME.extend(SCHEMA_COST_SOURCE.schema)
+        return await self.flow.async_handle_reconfigure_step(
+            entry, PowercalcFormStep(step=Step.RECONFIGURE, schema=schema), user_input
+        )
 
     async def async_step_cost(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the flow for a standalone cost sensor."""

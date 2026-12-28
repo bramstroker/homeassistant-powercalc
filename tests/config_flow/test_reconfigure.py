@@ -20,11 +20,13 @@ from custom_components.powercalc.const import (
     CONF_ENERGY_SENSOR_ID,
     CONF_FIXED,
     CONF_GROUP_POWER_ENTITIES,
+    CONF_GROUP_TRACKED_AUTO,
     CONF_GROUP_TYPE,
     CONF_MAIN_POWER_SENSOR,
     CONF_MODE,
     CONF_POWER,
     CONF_SENSOR_TYPE,
+    CONF_START_TIME,
     CONF_SUB_GROUPS,
     CONF_SUBTRACT_ENTITIES,
     CONF_VALUE,
@@ -215,3 +217,61 @@ async def test_global_config_uses_options(hass: HomeAssistant) -> None:
     entry = await create_mock_config_entry(hass, {}, unique_id=ENTRY_GLOBAL_CONFIG_UNIQUE_ID, setup=False)
     result = await start(hass, entry)
     assert result["reason"] == "global_options"
+
+
+async def test_reconfigure_daily_energy_preserves_start_time(hass: HomeAssistant) -> None:
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_NAME: "Pump",
+            CONF_SENSOR_TYPE: SensorType.DAILY_ENERGY,
+            CONF_DAILY_FIXED_ENERGY: {CONF_VALUE: 1, CONF_START_TIME: "08:00:00"},
+        },
+        setup=False,
+    )
+    form = await start(hass, entry)
+    result = await hass.config_entries.flow.async_configure(
+        form["flow_id"], {CONF_DAILY_ENERGY_VALUE: {"active_choice": CONF_VALUE, CONF_VALUE: 2}}
+    )
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_DAILY_FIXED_ENERGY][CONF_START_TIME] == "08:00:00"
+    assert entry.data[CONF_DAILY_FIXED_ENERGY][CONF_VALUE] == 2
+
+
+async def test_reconfigure_tracked_group_clears_main_sensor(hass: HomeAssistant) -> None:
+    entry = await create_mock_group_entry(
+        hass,
+        "Tracked / Untracked",
+        {
+            CONF_GROUP_TYPE: GroupType.TRACKED_UNTRACKED,
+            CONF_GROUP_TRACKED_AUTO: True,
+            CONF_MAIN_POWER_SENSOR: "sensor.mains",
+        },
+        setup=False,
+    )
+    form = await start(hass, entry)
+    result = await hass.config_entries.flow.async_configure(form["flow_id"], {})
+    assert result["reason"] == "reconfigure_successful"
+    assert CONF_MAIN_POWER_SENSOR not in entry.data
+    assert entry.data[CONF_GROUP_TRACKED_AUTO] is True
+    assert entry.data[CONF_NAME] == entry.title == "Tracked / Untracked"
+
+
+async def test_reconfigure_device_profile_keeps_source(hass: HomeAssistant) -> None:
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_NAME: "Desk",
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_ENTITY_ID: "switch.channel_1",
+            CONF_DEVICE: "switch_bank",
+        },
+        setup=False,
+    )
+    form = await start(hass, entry)
+    assert CONF_ENTITY_ID not in form["data_schema"].schema
+    result = await hass.config_entries.flow.async_configure(form["flow_id"], {CONF_NAME: "Workstation"})
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.data[CONF_ENTITY_ID] == "switch.channel_1"
+    assert entry.data[CONF_DEVICE] == "switch_bank"
+    assert entry.title == "Workstation"
