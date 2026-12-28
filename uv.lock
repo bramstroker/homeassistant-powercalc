@@ -11,7 +11,7 @@ prerelease-mode = "allow"
 
 [manifest]
 overrides = [
-    { name = "habluetooth", specifier = ">=6.8.1" },
+    { name = "habluetooth", specifier = ">=6.8.1,<10" },
     { name = "mashumaro", extras = ["msgpack"], specifier = "==3.17" },
 ]
 
