@@ -73,10 +73,16 @@ Powercalc pairs the power sensor with a cumulative energy meter only when the de
 Otherwise it integrates total power. To use a meter added later, select the power sensor again in the plug options.
 
 The initial total includes readings available at setup. A meter that first reports later contributes only increases after its first reading.
-Resetting **Total energy** leaves the individual readings untouched.
+Resetting **Total energy** leaves the individual readings untouched. If a meter is offline during the reset, its first reading when it comes back becomes the new starting point.
 
-You can disable either or both of the plug's own consumption sensors. Powercalc then integrates total power, using the profile's on and off values if the plug's own power sensor is disabled.
-The total carries over when you disable or re-enable these sensors.
+Powercalc ignores counter drops of up to 10%. A larger drop may indicate a reset. Powercalc counts from zero once the counter rises again and is still more than 10% below its pre-drop value.
+This prevents a brief zero reading from doubling the total.
+
+You can disable either or both of the plug's own consumption sensors. Powercalc then integrates **Total power** and applies your energy outlier filter settings.
+If the plug's own power sensor is disabled, Powercalc uses the profile's on and off values. Plugs without a relay entity use the on value.
+Powercalc follows sensor renames and keeps the accumulated total when you disable or re-enable the plug's own sensors.
+
+Keep **Total power** enabled whenever Powercalc uses it to calculate **Total energy**. You can hide **Total power** in Home Assistant if you only want to see the energy sensor.
 
 Use **Total energy** alone for this plug in the Energy dashboard. Adding the individual energy sensors as well would count consumption twice.
 Powercalc skips the totals when selecting group members automatically. You can still add them explicitly to a [custom group](../../sensor-types/group/custom.md).
