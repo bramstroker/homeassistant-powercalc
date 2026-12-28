@@ -563,7 +563,7 @@ async def _create_source_sensors(
     collect_sensor_analytics(hass, sensor_type, context.discovery_type, config_entry)
 
     entities: list[Entity] = []
-    totals: list[Entity] = []
+    power_sensor: PowerSensor | None = None
     energy_sensor: EnergySensor | None
     if CONF_DAILY_FIXED_ENERGY in sensor_config:
         energy_sensor = await _create_daily_fixed_energy_sensors(hass, sensor_config, source_entity, entities)
@@ -576,13 +576,6 @@ async def _create_source_sensors(
             _LOGGER.error("%s: Skipping sensor setup: %s", source_entity.entity_id, err)
             return EntitiesBucket()
         energy_sensor = _add_power_sensors(hass, sensor_config, source_entity, power_sensor, entities)
-
-        if (
-            config_entry
-            and CONF_APPLIANCE_POWER_SENSOR in sensor_config
-            and isinstance(power_sensor, VirtualPowerSensor)
-        ):
-            totals = create_plug_totals(hass, config_entry, sensor_config, power_sensor, energy_sensor)
 
     follow_device_name = should_follow_device_name(hass, sensor_config, config_entry, source_entity)
 
@@ -599,20 +592,23 @@ async def _create_source_sensors(
             ),
         )
 
-    all_entities = entities + totals if totals else entities
-    assign_device_to_entities(hass, config_entry, all_entities, source_entity, sensor_config)
     if follow_device_name:
         _enable_device_naming(entities)
 
-    # Automatic groups must only see the original sensors, even when total energy integrates power.
+    # Keep plug totals out of automatic groups and the registry's list for unloading.
     registry.register_source(
         config_entry.entry_id if config_entry else None,
         source_entity.entity_id,
         sensor_config.get(CONF_UNIQUE_ID) or source_entity.unique_id,
-        entities,
+        entities.copy(),
     )
+
+    if config_entry and CONF_APPLIANCE_POWER_SENSOR in sensor_config and isinstance(power_sensor, VirtualPowerSensor):
+        entities.extend(create_plug_totals(hass, config_entry, sensor_config, power_sensor, energy_sensor))
+
+    assign_device_to_entities(hass, config_entry, entities, source_entity, sensor_config)
     collect_analytics(hass, config_entry).inc(DATA_SOURCE_DOMAINS, source_entity.domain)
-    return EntitiesBucket(new=all_entities)
+    return EntitiesBucket(new=entities)
 
 
 def _enable_device_naming(entities: list[Entity]) -> None:
