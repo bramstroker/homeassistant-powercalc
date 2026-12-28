@@ -631,6 +631,16 @@ async def test_standby_power_template(hass: HomeAssistant) -> None:
     assert_entity_state(hass, "sensor.test_power", "60.00")
 
 
+async def test_log_power_availability_transitions(hass: HomeAssistant, caplog: pytest.LogCaptureFixture) -> None:
+    await set_states(hass, [("light.desk", STATE_ON)])
+    await run_powercalc_setup(hass, get_simple_fixed_config("light.desk", 40))
+    caplog.clear()
+    for state in [STATE_UNAVAILABLE, STATE_UNKNOWN, STATE_ON, STATE_OFF]:
+        await set_states(hass, [("light.desk", state)])
+    assert caplog.text.count("sensor.desk_power: Power sensor is unavailable") == 1
+    assert caplog.text.count("sensor.desk_power: Power sensor is available again") == 1
+
+
 async def test_power_state_unavailable_when_source_entity_has_no_state(
     hass: HomeAssistant,
 ) -> None:
