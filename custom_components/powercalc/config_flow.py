@@ -27,6 +27,7 @@ from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
+from custom_components.powercalc.configuration.entry import get_entry_config, split_entry_config
 from custom_components.powercalc.validation import vol
 
 from .common import SourceEntity, create_source_entity
@@ -411,7 +412,7 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
 class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
     """Handle a config flow for PowerCalc."""
 
-    VERSION = 9
+    VERSION = 10
 
     def __init__(self) -> None:
         """Initialize options flow."""
@@ -512,6 +513,9 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
     @callback
     def persist_config_entry(self) -> ConfigFlowResult:
         """Create the config entry."""
+        if self.unique_id == ENTRY_GLOBAL_CONFIG_UNIQUE_ID:
+            return self.async_create_entry(title="Global Configuration", data={}, options=self.global_config)
+
         entry_data: ConfigType = {
             **self.sensor_config,
             CONF_SENSOR_TYPE: self.selected_sensor_type,
@@ -533,7 +537,8 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
             if device_scoped:
                 entry_data[CONF_DEVICE] = resolve_device_discovery_source(self.hass, source_entity.device_entry).id
 
-        return self.async_create_entry(title=str(self.name), data=entry_data)
+        settings = split_entry_config(entry_data)
+        return self.async_create_entry(title=str(self.name), data=settings.data, options=settings.options)
 
 
 class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
@@ -542,7 +547,7 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
     def __init__(self, config_entry: ConfigEntry) -> None:
         """Initialize options flow."""
         super().__init__()
-        self.sensor_config = dict(config_entry.data)
+        self.sensor_config = get_entry_config(config_entry)
         self.strategy = self.sensor_config.get(CONF_MODE)
 
     @callback
@@ -569,7 +574,6 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
                 menu_options=self.flow_handlers[FlowType.GLOBAL_CONFIGURATION].build_global_config_menu(),
             )
 
-        self.sensor_config = dict(self.config_entry.data)
         if self.source_entity_id:
             self.source_entity = resolve_source_device(
                 self.hass,
@@ -737,14 +741,15 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
                 else:
                     data.pop(key, None)
 
-        self.hass.config_entries.async_update_entry(
-            self.config_entry,
-            data=data,
-        )
+        settings = split_entry_config(data, self.config_entry)
+        # Home Assistant saves the returned options. Commit mixed changes together
+        # so the update listener never reloads a half-updated sensor.
+        if settings.data != self.config_entry.data:
+            self.hass.config_entries.async_update_entry(self.config_entry, data=settings.data, options=settings.options)
         # Failed entries have no update listener to reload the corrected settings.
         if self.config_entry.state in {ConfigEntryState.SETUP_ERROR, ConfigEntryState.SETUP_RETRY}:
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
-        return self.async_create_entry(title="", data={})
+        return self.async_create_entry(title="", data=settings.options)
 
     async def process_all_options(self, user_input: dict[str, Any], schema: vol.Schema) -> dict[str, str] | None:
         """

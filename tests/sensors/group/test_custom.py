@@ -1919,7 +1919,9 @@ async def test_force_calculate_energy(hass: HomeAssistant) -> None:
         },
     )
 
-    hass.config_entries.async_update_entry(member_entry, data={**member_entry.data, CONF_CREATE_ENERGY_SENSOR: False})
+    hass.config_entries.async_update_entry(
+        member_entry, options={**member_entry.options, CONF_CREATE_ENERGY_SENSOR: False}
+    )
     await hass.config_entries.async_reload(group_entry.entry_id)
 
     group_state = hass.states.get("sensor.testgroup_energy")
@@ -1944,7 +1946,9 @@ async def test_energy_entity_attribute_is_unset_correctly(hass: HomeAssistant) -
         unique_id="1234",
     )
 
-    hass.config_entries.async_update_entry(member_entry, data={**member_entry.data, CONF_CREATE_ENERGY_SENSOR: False})
+    hass.config_entries.async_update_entry(
+        member_entry, options={**member_entry.options, CONF_CREATE_ENERGY_SENSOR: False}
+    )
 
     member_entry = hass.config_entries.async_get_entry(member_entry.entry_id)
     assert ENTRY_DATA_ENERGY_ENTITY not in member_entry.data

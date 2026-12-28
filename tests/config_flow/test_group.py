@@ -90,7 +90,7 @@ async def test_create_group_entry(hass: HomeAssistant) -> None:
         },
     )
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_SENSOR_TYPE: SensorType.GROUP,
         CONF_NAME: "My group sensor",
         CONF_HIDE_MEMBERS: False,
@@ -117,7 +117,7 @@ async def test_create_group_entry_without_unique_id(hass: HomeAssistant) -> None
         },
     )
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_SENSOR_TYPE: SensorType.GROUP,
         CONF_NAME: "My group sensor",
         CONF_HIDE_MEMBERS: False,
@@ -179,7 +179,7 @@ async def test_add_device_members_to_group(hass: HomeAssistant) -> None:
         },
     )
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_SENSOR_TYPE: SensorType.GROUP,
         CONF_NAME: "My group sensor",
         CONF_HIDE_MEMBERS: False,
@@ -238,7 +238,7 @@ async def test_group_include_area(
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_SENSOR_TYPE: SensorType.GROUP,
         CONF_GROUP_TYPE: GroupType.CUSTOM,
         CONF_NAME: "My group sensor",
@@ -324,6 +324,8 @@ async def test_can_unset_area(hass: HomeAssistant, area_registry: AreaRegistry) 
         ENTRY_DATA_ENERGY_ENTITY: "sensor.testarea_energy",
         CONF_SENSOR_TYPE: SensorType.GROUP,
         CONF_NAME: "TestArea",
+    }
+    assert updated_entry.options == {
         CONF_FORCE_CALCULATE_GROUP_ENERGY: False,
         CONF_CREATE_ENERGY_SENSOR: True,
         CONF_INCLUDE_NON_POWERCALC_SENSORS: True,
@@ -361,7 +363,7 @@ async def test_include_area_powercalc_only(
         },
     )
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert not result["data"][CONF_INCLUDE_NON_POWERCALC_SENSORS]
+    assert not result["options"][CONF_INCLUDE_NON_POWERCALC_SENSORS]
 
     await set_states(hass, [("sensor.test_power", 5)])
     assert_entity_state(hass, "sensor.my_group_sensor_power", attributes={CONF_ENTITIES: {"sensor.test_power"}})
@@ -410,7 +412,7 @@ async def test_can_select_existing_powercalc_entry_as_group_member(
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_SENSOR_TYPE: SensorType.GROUP,
         CONF_GROUP_TYPE: GroupType.CUSTOM,
         CONF_NAME: "My group sensor",
@@ -568,7 +570,7 @@ async def test_group_options_flow(hass: HomeAssistant) -> None:
     await handle_options_flow_update(hass, entry, Step.GROUP_CUSTOM, {CONF_GROUP_POWER_ENTITIES: new_entities})
 
     assert entry.data[CONF_GROUP_POWER_ENTITIES] == new_entities
-    assert entry.data[CONF_CREATE_UTILITY_METERS]
+    assert entry.options[CONF_CREATE_UTILITY_METERS]
 
 
 async def test_field_defaults_from_global_powercalc_config(hass: HomeAssistant) -> None:
@@ -586,7 +588,7 @@ async def test_field_defaults_from_global_powercalc_config(hass: HomeAssistant) 
 async def test_migrate_config_entry_from_version_2(hass: HomeAssistant) -> None:
     """Test migration of a group sensor entry to version 3. Should add `create_energy_sensor` field."""
     mock_entry = await migrate_legacy_entry(hass, {CONF_SENSOR_TYPE: SensorType.GROUP}, version=2)
-    assert mock_entry.data.get(CONF_CREATE_ENERGY_SENSOR)
+    assert mock_entry.options.get(CONF_CREATE_ENERGY_SENSOR)
 
 
 async def test_create_group_on_demand_from_virtual_power_flow(hass: HomeAssistant) -> None:
@@ -664,7 +666,7 @@ async def test_domain_group_flow(hass: HomeAssistant) -> None:
         user_input,
     )
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_SENSOR_TYPE: SensorType.GROUP,
         CONF_GROUP_TYPE: GroupType.DOMAIN,
         CONF_NAME: "My group sensor",

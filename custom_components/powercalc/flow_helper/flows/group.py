@@ -26,6 +26,7 @@ from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 from homeassistant.helpers.selector import TextSelector
 from homeassistant.util import dt as dt_util
 
+from custom_components.powercalc.configuration.entry import get_entry_config
 from custom_components.powercalc.const import (
     CONF_AREA,
     CONF_CREATE_ENERGY_SENSOR,
@@ -589,7 +590,7 @@ class GroupOptionsFlow(GroupFlow):
 
     def _can_backfill_history(self) -> bool:
         entry = self.flow.config_entry
-        data = entry.data
+        data = get_entry_config(entry)
         return (
             entry.state == ConfigEntryState.LOADED
             and data.get(CONF_GROUP_TYPE, GroupType.CUSTOM) == GroupType.CUSTOM
@@ -603,7 +604,7 @@ class GroupOptionsFlow(GroupFlow):
         if not self._can_backfill_history():
             raise HistoryPlanError("This group no longer supports backfill", "history_group_changed")
         hass, entry = self.flow.hass, self.flow.config_entry
-        self.flow.sensor_config = dict(entry.data)
+        self.flow.sensor_config = get_entry_config(entry)
         registry = er.async_get(hass)
         group_unique_id = str(entry.data.get(CONF_UNIQUE_ID, entry.unique_id) or entry.entry_id)
         targets = {}
@@ -626,10 +627,10 @@ class GroupOptionsFlow(GroupFlow):
 
     async def _async_confirm_history(self, import_id: str, plan: HistoryPlan) -> ConfigFlowResult:
         hass, entry = self.flow.hass, self.flow.config_entry
-        if self.flow.sensor_config != entry.data or not self._can_backfill_history():
+        if self.flow.sensor_config != get_entry_config(entry) or not self._can_backfill_history():
             raise HistoryPlanError("The group changed after the preview", "history_group_changed")
         await async_save_plan(hass, import_id, plan)
-        if self.flow.sensor_config != entry.data or not self._can_backfill_history():
+        if self.flow.sensor_config != get_entry_config(entry) or not self._can_backfill_history():
             await async_remove_history(hass, import_id)
             raise HistoryPlanError("The group changed while the plan was saved", "history_group_changed")
         hass.config_entries.async_update_entry(
@@ -638,7 +639,7 @@ class GroupOptionsFlow(GroupFlow):
         return self._finish_history()
 
     def _finish_history(self) -> ConfigFlowResult:
-        return self.flow.async_create_entry(title="", data={})
+        return self.flow.async_create_entry(title="", data=dict(self.flow.config_entry.options))
 
     async def async_step_group_domain(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the group options flow."""

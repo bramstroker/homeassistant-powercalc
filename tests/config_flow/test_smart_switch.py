@@ -115,7 +115,7 @@ async def test_smart_switch_options(hass: HomeAssistant) -> None:
 
     await handle_options_flow_update(hass, entry, Step.FIXED, {CONF_SELF_USAGE_INCLUDED: True})
 
-    assert entry.data[CONF_SELF_USAGE_INCLUDED] is True
+    assert entry.options[CONF_SELF_USAGE_INCLUDED] is True
 
 
 async def test_smart_switch_options_correctly_loaded(hass: HomeAssistant) -> None:

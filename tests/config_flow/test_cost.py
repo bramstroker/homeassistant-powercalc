@@ -108,7 +108,7 @@ async def test_cost_flow_creates_sensor_with_own_price(hass: HomeAssistant) -> N
     await hass.async_block_till_done()
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"][CONF_ENERGY_PRICE] == 0.4
+    assert result["options"][CONF_ENERGY_PRICE] == 0.4
 
     await set_states(hass, [("sensor.existing_energy", "10", _KWH)])  # baseline
     await set_states(hass, [("sensor.existing_energy", "20", _KWH)])  # +10 kWh * 0.40
@@ -140,7 +140,7 @@ async def test_cost_options_flow_price_override(hass: HomeAssistant) -> None:
         },
     )
 
-    assert entry.data[CONF_ENERGY_PRICE] == 0.5
+    assert entry.options[CONF_ENERGY_PRICE] == 0.5
 
     await set_states(hass, [("sensor.existing_energy", "10", _KWH)])  # baseline
     await set_states(hass, [("sensor.existing_energy", "20", _KWH)])  # +10 kWh * 0.50
@@ -171,7 +171,7 @@ async def test_virtual_power_cost_options_flow(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert entry.data[CONF_ENERGY_PRICE] == 0.75
+    assert entry.options[CONF_ENERGY_PRICE] == 0.75
 
 
 async def test_cost_flow_creates_sensor(hass: HomeAssistant) -> None:

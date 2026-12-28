@@ -38,7 +38,7 @@ async def test_create_linear_sensor_entry(hass: HomeAssistant) -> None:
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert_default_virtual_power_entry_data(
         CalculationStrategy.LINEAR,
-        result["data"],
+        {**result["data"], **result["options"]},
         {CONF_LINEAR: {CONF_MIN_POWER: 1, CONF_MAX_POWER: 40}},
     )
 

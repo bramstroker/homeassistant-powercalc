@@ -365,7 +365,7 @@ async def test_global_naming_allows_editing_unsupported_entries(hass: HomeAssist
     assert hass.states.get("sensor.patio_power").name == "Patio power"
     await handle_options_flow_update(hass, entry, Step.BASIC_OPTIONS, {CONF_STANDBY_POWER: 2})
     await hass.async_block_till_done()
-    assert entry.data[CONF_STANDBY_POWER] == 2
+    assert entry.options[CONF_STANDBY_POWER] == 2
     assert CONF_FOLLOW_DEVICE_NAME not in entry.data
     assert hass.states.get("sensor.patio_power").name == "Patio power"
 

@@ -81,7 +81,7 @@ async def test_create_daily_energy_entry(hass: HomeAssistant, choice: str, value
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_SENSOR_TYPE: SensorType.DAILY_ENERGY,
         CONF_NAME: "My daily energy sensor",
         CONF_DAILY_FIXED_ENERGY: {
@@ -216,7 +216,7 @@ async def test_utility_meter_options(hass: HomeAssistant) -> None:
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert config_entry.data[CONF_UTILITY_METER_TARIFFS] == ["peak"]
+    assert config_entry.options[CONF_UTILITY_METER_TARIFFS] == ["peak"]
     assert config_entry.data[CONF_DAILY_FIXED_ENERGY][CONF_VALUE] == 10
 
 
@@ -266,7 +266,7 @@ async def test_add_to_group(hass: HomeAssistant) -> None:
         )
         assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
         assert group_entry.data[CONF_GROUP_MEMBER_SENSORS] == [config_entry.entry_id]
-        assert group_entry.data[CONF_HIDE_MEMBERS] is hide_members
+        assert group_entry.options[CONF_HIDE_MEMBERS] is hide_members
 
 
 async def test_can_set_basic_options(hass: HomeAssistant) -> None:
@@ -281,8 +281,8 @@ async def test_can_set_basic_options(hass: HomeAssistant) -> None:
     )
 
     await handle_options_flow_update(hass, entry, Step.BASIC_OPTIONS, {CONF_CREATE_UTILITY_METERS: True})
-    assert entry.data[CONF_CREATE_UTILITY_METERS]
+    assert entry.options[CONF_CREATE_UTILITY_METERS]
 
     # Make sure the value is not overwritten when using other option dialog
     await handle_options_flow_update(hass, entry, Step.DAILY_ENERGY, _daily_energy_value_choice(CONF_VALUE, 75))
-    assert entry.data[CONF_CREATE_UTILITY_METERS]
+    assert entry.options[CONF_CREATE_UTILITY_METERS]

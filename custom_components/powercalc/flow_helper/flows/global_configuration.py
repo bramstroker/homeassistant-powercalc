@@ -8,6 +8,7 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 from homeassistant.helpers.typing import ConfigType
 
+from custom_components.powercalc.configuration.entry import get_entry_config
 from custom_components.powercalc.const import (
     CONF_APPLY_TO_ALL,
     CONF_CREATE_ACTIVE_GROUP,
@@ -197,7 +198,9 @@ def get_global_powercalc_config(flow: PowercalcCommonFlow) -> ConfigType:
     if CONF_ENABLE_ANALYTICS in powercalc.get(DATA_YAML_CONFIG, {}):
         # A YAML opt-in must not become a saved GUI opt-in when an unrelated option is edited.
         entry = flow.hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, ENTRY_GLOBAL_CONFIG_UNIQUE_ID)
-        global_config[CONF_ENABLE_ANALYTICS] = entry.data.get(CONF_ENABLE_ANALYTICS, False) if entry else False
+        global_config[CONF_ENABLE_ANALYTICS] = (
+            get_entry_config(entry).get(CONF_ENABLE_ANALYTICS, False) if entry else False
+        )
     utility_meter_offset = global_config.get(CONF_UTILITY_METER_OFFSET)
     if isinstance(utility_meter_offset, timedelta):
         global_config[CONF_UTILITY_METER_OFFSET] = utility_meter_offset.days
@@ -347,10 +350,7 @@ class GlobalConfigurationFlow:
             self.flow.global_config.update(user_input)
 
         if not bool(self.flow.global_config.get(CONF_CREATE_COST_SENSORS)) or user_input is not None:
-            return self.flow.async_create_entry(
-                title="Global Configuration",
-                data=self.flow.global_config,
-            )
+            return self.flow.persist_config_entry()
 
         return await self.flow.handle_form_step(form_step)
 
