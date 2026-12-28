@@ -76,6 +76,15 @@ COST_NAMING = SensorNaming(CONF_COST_SENSOR_NAMING, DEFAULT_COST_NAME_PATTERN, C
 STANDBY_ENERGY_NAMING = SensorNaming(CONF_STANDBY_ENERGY_SENSOR_NAMING, DEFAULT_STANDBY_ENERGY_NAME_PATTERN)
 
 
+def plug_total_unique_id(entry_id: str) -> str:
+    return f"{entry_id}_total"
+
+
+def is_plug_total(entry_id: str, unique_id: str | None) -> bool:
+    power_id = plug_total_unique_id(entry_id)
+    return unique_id in {power_id, f"{power_id}_energy"}
+
+
 def get_entity_id_by_unique_id(
     hass: HomeAssistant,
     unique_id: str | None,

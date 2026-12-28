@@ -332,6 +332,14 @@ class PowerProfile:
         return mode == self.calculation_strategy
 
     @property
+    def supports_plug_totals(self) -> bool:
+        return (
+            self.device_type == DeviceType.SMART_SWITCH
+            and self.only_self_usage
+            and self.calculation_strategy == CalculationStrategy.FIXED
+        )
+
+    @property
     def needs_fixed_config(self) -> bool:
         """Used for smart switches which only provides standby power values.
         This indicates the user must supply the power values in the config flow.

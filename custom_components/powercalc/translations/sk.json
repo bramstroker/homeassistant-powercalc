@@ -32,7 +32,8 @@
       "history_save_failed": "Plán importu sa nepodarilo uložiť. Skúste to znova alebo pokračujte bez importu histórie.",
       "history_preview_updated": "Ukážka teraz obsahuje novšie štatistiky. Skontrolujte ju a znova potvrďte.",
       "invalid_name": "Zadajte názov.",
-      "invalid_source": "Vyberte platný zdroj mimo tejto konfigurácie."
+      "invalid_source": "Vyberte platný zdroj mimo tejto konfigurácie.",
+      "no_appliance_power_sensor": "Táto zásuvka nemá vhodný senzor príkonu."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -761,6 +762,24 @@
           "area": "Pridá všetky senzory powercalc zo špecifikovanej oblasti",
           "floor": "Pridá všetky snímače výkonu zo zadanej podlahy"
         }
+      },
+      "plug_totals": {
+        "title": "Celková spotreba zásuvky a spotrebiča",
+        "data": {
+          "include_appliance_power": "Zahrnúť nameraný príkon spotrebiča"
+        },
+        "data_description": {
+          "include_appliance_power": "Zapnite iba vtedy, ak merač nezahŕňa vlastnú spotrebu zásuvky. Powercalc pridá dva senzory pre celkový príkon a celkovú spotrebu energie."
+        }
+      },
+      "appliance_power": {
+        "title": "Celková spotreba zásuvky a spotrebiča",
+        "data": {
+          "appliance_power_sensor": "Senzor príkonu spotrebiča"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Vyberte senzor, ktorý meria príkon pripojeného spotrebiča."
+        }
       }
     }
   },
@@ -953,7 +972,8 @@
       "history_read_failed": "Recorder nedokázal načítať históriu skupiny. Skúste to znova alebo pokračujte bez importu histórie.",
       "history_save_failed": "Plán importu sa nepodarilo uložiť. Skúste to znova alebo pokračujte bez importu histórie.",
       "history_no_existing_statistics": "Recorder zatiaľ nemá štatistiky pre túto skupinu. Skúste to znova po zaznamenaní údajov.",
-      "history_group_changed": "Skupina alebo stav jej importu sa zmenili. Znova otvorte možnosti skupiny a skúste to znova."
+      "history_group_changed": "Skupina alebo stav jej importu sa zmenili. Znova otvorte možnosti skupiny a skúste to znova.",
+      "no_appliance_power_sensor": "Táto zásuvka nemá vhodný senzor príkonu."
     },
     "step": {
       "group_history": {
@@ -1334,7 +1354,8 @@
           "select_device": "Zariadenie",
           "utility_meter_options": "Možnosti elektromera",
           "wled": "WLED možnosti",
-          "cost_options": "Možnosti nákladov"
+          "cost_options": "Možnosti nákladov",
+          "plug_totals": "Celková spotreba zásuvky a spotrebiča"
         }
       },
       "library_options": {
@@ -1484,6 +1505,24 @@
         "data_description": {
           "domain": "Zahrnúť do skupiny entity z tejto domény.",
           "exclude_entities": "Vynechať tieto entity zo súčtu skupiny."
+        }
+      },
+      "plug_totals": {
+        "title": "Celková spotreba zásuvky a spotrebiča",
+        "data": {
+          "include_appliance_power": "Zahrnúť nameraný príkon spotrebiča"
+        },
+        "data_description": {
+          "include_appliance_power": "Zapnite iba vtedy, ak merač nezahŕňa vlastnú spotrebu zásuvky. Powercalc pridá dva senzory pre celkový príkon a celkovú spotrebu energie."
+        }
+      },
+      "appliance_power": {
+        "title": "Celková spotreba zásuvky a spotrebiča",
+        "data": {
+          "appliance_power_sensor": "Senzor príkonu spotrebiča"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Vyberte senzor, ktorý meria príkon pripojeného spotrebiča."
         }
       }
     }

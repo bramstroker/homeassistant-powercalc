@@ -32,6 +32,7 @@ from custom_components.powercalc.validation import vol
 
 from .common import SourceEntity, create_source_entity
 from .const import (
+    CONF_APPLIANCE_POWER_SENSOR,
     CONF_CALIBRATE,
     CONF_CREATE_COST_SENSOR,
     CONF_CREATE_ENERGY_SENSOR,
@@ -165,6 +166,14 @@ FLOW_HANDLERS: dict[FlowType, dict[str, type[Any]]] = {
         "options": CostOptionsFlow,
     },
 }
+
+
+def _clear_previous_plug_meter(entry: ConfigEntry, config: ConfigType) -> None:
+    """A replacement plug must not keep adding the old plug's measured load."""
+    if CONF_APPLIANCE_POWER_SENSOR not in config:
+        return
+    if any(config.get(key) != entry.data.get(key) for key in [CONF_ENTITY_ID, CONF_DEVICE]):
+        config.pop(CONF_APPLIANCE_POWER_SENSOR)
 
 
 # noinspection PyTypeChecker
@@ -539,6 +548,7 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
         # Remove omitted optional fields while retaining settings outside this form.
         data = {key: value for key, value in entry.data.items() if key not in schema.schema}
         data.update(values)
+        _clear_previous_plug_meter(entry, data)
         title = entry.title
         if CONF_NAME in values:
             data[CONF_NAME] = values[CONF_NAME].strip()
@@ -704,6 +714,8 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
             menu.append(STRATEGY_STEP_MAPPING[self.strategy])
         if self.selected_profile:
             menu.append(Step.LIBRARY_OPTIONS)
+            if self.flow_handlers[FlowType.LIBRARY].can_configure_plug_totals():
+                menu.append(Step.PLUG_TOTALS)
         if self.should_add_select_device_to_menu():
             menu.append(Step.SELECT_DEVICE)
         menu.append(Step.ADVANCED_OPTIONS)
@@ -806,6 +818,7 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
                 else:
                     data.pop(key, None)
 
+        _clear_previous_plug_meter(self.config_entry, data)
         settings = split_entry_config(data, self.config_entry)
         # Home Assistant saves the returned options. Commit mixed changes together
         # so the update listener never reloads a half-updated sensor.

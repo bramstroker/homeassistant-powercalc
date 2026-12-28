@@ -32,7 +32,8 @@
       "history_save_failed": "Tuontisuunnitelmaa ei voitu tallentaa. Yritä uudelleen tai jatka tuomatta historiaa.",
       "history_preview_updated": "Esikatselu sisältää nyt uudempia tilastoja. Tarkista se ja vahvista uudelleen.",
       "invalid_name": "Anna nimi.",
-      "invalid_source": "Valitse kelvollinen lähde tämän määrityksen ulkopuolelta."
+      "invalid_source": "Valitse kelvollinen lähde tämän määrityksen ulkopuolelta.",
+      "no_appliance_power_sensor": "Tällä pistorasialla ei ole sopivaa tehoanturia."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -761,6 +762,24 @@
           "area": "Lisää kaikki tehoanturit määritetyltä alueelta",
           "floor": "Lisää kaikki tehoanturit määritetystä kerroksesta"
         }
+      },
+      "plug_totals": {
+        "title": "Pistorasian ja laitteen kokonaiskulutus",
+        "data": {
+          "include_appliance_power": "Sisällytä laitteen mitattu teho"
+        },
+        "data_description": {
+          "include_appliance_power": "Ota tämä käyttöön vain, jos mittari ei huomioi pistorasian omaa kulutusta. Powercalc lisää kaksi anturia kokonaisteholle ja kokonaisenergiankulutukselle."
+        }
+      },
+      "appliance_power": {
+        "title": "Pistorasian ja laitteen kokonaiskulutus",
+        "data": {
+          "appliance_power_sensor": "Laitteen tehoanturi"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Valitse anturi, joka mittaa kytketyn laitteen tehoa."
+        }
       }
     }
   },
@@ -953,7 +972,8 @@
       "history_read_failed": "Recorder ei voinut lukea ryhmän historiaa. Yritä uudelleen tai jatka tuomatta historiaa.",
       "history_save_failed": "Tuontisuunnitelmaa ei voitu tallentaa. Yritä uudelleen tai jatka tuomatta historiaa.",
       "history_no_existing_statistics": "Recorderissa ei vielä ole tämän ryhmän tilastoja. Yritä uudelleen, kun tietoja on tallennettu.",
-      "history_group_changed": "Ryhmä tai sen tuonnin tila on muuttunut. Avaa ryhmän asetukset uudelleen ja yritä uudelleen."
+      "history_group_changed": "Ryhmä tai sen tuonnin tila on muuttunut. Avaa ryhmän asetukset uudelleen ja yritä uudelleen.",
+      "no_appliance_power_sensor": "Tällä pistorasialla ei ole sopivaa tehoanturia."
     },
     "step": {
       "group_history": {
@@ -1334,7 +1354,8 @@
           "select_device": "Laite",
           "utility_meter_options": "Kulutusmittarin asetukset",
           "wled": "WLED vaihtoehdot",
-          "cost_options": "Kustannusvaihtoehdot"
+          "cost_options": "Kustannusvaihtoehdot",
+          "plug_totals": "Pistorasian ja laitteen kokonaiskulutus"
         }
       },
       "library_options": {
@@ -1484,6 +1505,24 @@
         "data_description": {
           "domain": "Sisällytä ryhmään tämän toimialueen entiteetit.",
           "exclude_entities": "Jätä nämä entiteetit pois ryhmän summasta."
+        }
+      },
+      "plug_totals": {
+        "title": "Pistorasian ja laitteen kokonaiskulutus",
+        "data": {
+          "include_appliance_power": "Sisällytä laitteen mitattu teho"
+        },
+        "data_description": {
+          "include_appliance_power": "Ota tämä käyttöön vain, jos mittari ei huomioi pistorasian omaa kulutusta. Powercalc lisää kaksi anturia kokonaisteholle ja kokonaisenergiankulutukselle."
+        }
+      },
+      "appliance_power": {
+        "title": "Pistorasian ja laitteen kokonaiskulutus",
+        "data": {
+          "appliance_power_sensor": "Laitteen tehoanturi"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Valitse anturi, joka mittaa kytketyn laitteen tehoa."
         }
       }
     }

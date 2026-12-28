@@ -35,10 +35,7 @@ Assuming the user provides a value of 50W the following power values will be cal
 
 ## Smart switch with built-in powermeter
 
-!!! note
-
-    In this scenario Powercalc will only provide the self-usage measurements for the smart switch itself.
-    As the smart switch itself already measures the connected appliance.
+The built-in meter measures the connected appliance. By default, Powercalc estimates the switch's own consumption separately.
 
 ```json
 {
@@ -57,6 +54,25 @@ a profile must never set `power_sensor_naming` or `energy_sensor_naming`.
 Following the example above, the following power values will be calculated:
 - ON: 0.7W
 - OFF: 0.3W
+
+### Include measured appliance power
+
+If the meter excludes the plug's own consumption, enable **Include measured appliance power** during setup.
+For an existing plug, open its Powercalc options and choose **Plug and appliance totals**.
+This option is off by default. It appears for single-relay `only_self_usage` profiles with a power sensor on the same Home Assistant device.
+Powercalc preselects the sensor if there is only one. If there are several, choose the one that measures the connected appliance.
+
+For a plug named `plug_pow_pc`, Powercalc adds two sensors to the device.
+
+| Sensor | Calculation |
+| --- | --- |
+| `sensor.plug_pow_pc_total_power` | With the appliance drawing 100 W, the total is 100.7 W. With the relay off and the meter reading 0 W, the total is 0.3 W. |
+| `sensor.plug_pow_pc_total_energy` | Powercalc adds the plug's estimated energy to the appliance's measured energy. If there is no single suitable cumulative meter or the plug's own energy sensor is disabled, Powercalc integrates total power. At 100.7 W for one hour, this adds 0.1007 kWh. |
+
+Use **Total energy** alone for this plug in the Energy dashboard. Adding the individual energy sensors as well would count consumption twice.
+Powercalc skips the totals when selecting group members automatically. You can still add them explicitly to a [custom group](../../sensor-types/group/custom.md).
+
+Changing the selected meter or turning off the option leaves the original sensors and their history intact.
 
 ## Smart switch with multiple relays
 

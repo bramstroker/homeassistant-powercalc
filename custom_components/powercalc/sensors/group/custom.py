@@ -115,7 +115,7 @@ from custom_components.powercalc.group_include.filter import (
 )
 from custom_components.powercalc.group_include.include import find_entities
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry
-from custom_components.powercalc.sensor_naming import ENERGY_NAMING, POWER_NAMING
+from custom_components.powercalc.sensor_naming import ENERGY_NAMING, POWER_NAMING, is_plug_total
 from custom_components.powercalc.sensor_registry import get_sensor_registry
 from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEnergySensor, VirtualStandbyEnergySensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
@@ -598,7 +598,9 @@ class GroupedSensor(BaseEntity, SensorEntity):
         if entity.config_entry_id is None:
             return get_sensor_registry(self.hass).get_by_entity_id(entity.entity_id) is None
         entry = self.hass.config_entries.async_get_entry(entity.config_entry_id)
-        return bool(entry and entry.data.get(CONF_SENSOR_TYPE) == SensorType.GROUP)
+        return is_plug_total(entity.config_entry_id, entity.unique_id) or bool(
+            entry and entry.data.get(CONF_SENSOR_TYPE) == SensorType.GROUP
+        )
 
     async def init_domain_group(self) -> None:
         if self._group_type == GroupType.DOMAIN:
@@ -841,6 +843,7 @@ class GroupedPowerSensor(GroupedSensor, PowerSensor):
 
     _attr_device_class = SensorDeviceClass.POWER
     _attr_state_class = SensorStateClass.MEASUREMENT
+    require_all_members = False
     _attr_native_unit_of_measurement = UnitOfPower.WATT
     _is_energy_sensor = False
 
@@ -863,6 +866,8 @@ class GroupedPowerSensor(GroupedSensor, PowerSensor):
         return self.get_summed_state()
 
     def get_summed_state(self) -> Decimal | str:
+        if self.require_all_members and len(self._member_states) != len(self._entities):
+            return STATE_UNAVAILABLE
         if not self._member_states:
             return Decimal(0) if self._ignore_unavailable_state else STATE_UNAVAILABLE
 

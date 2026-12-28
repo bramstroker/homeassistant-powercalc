@@ -32,7 +32,8 @@
       "history_save_failed": "Impossible d’enregistrer le plan d’importation. Réessayez ou continuez sans importer l’historique.",
       "history_preview_updated": "L’aperçu inclut désormais des statistiques plus récentes. Vérifiez-le, puis confirmez à nouveau.",
       "invalid_name": "Saisissez un nom.",
-      "invalid_source": "Sélectionnez une source valide en dehors de cette configuration."
+      "invalid_source": "Sélectionnez une source valide en dehors de cette configuration.",
+      "no_appliance_power_sensor": "Aucun capteur de puissance adapté n’est disponible sur cette prise."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -761,6 +762,24 @@
           "area": "Ajoute tous les capteurs powercalc de la zone spécifiée",
           "floor": "Ajoute tous les capteurs powercalc de l'étage spécifié"
         }
+      },
+      "plug_totals": {
+        "title": "Consommation totale de la prise et de l’appareil",
+        "data": {
+          "include_appliance_power": "Inclure la puissance mesurée de l’appareil"
+        },
+        "data_description": {
+          "include_appliance_power": "Activez cette option uniquement si le compteur exclut la consommation propre de la prise. Powercalc ajoute deux capteurs pour la puissance totale et l’énergie totale."
+        }
+      },
+      "appliance_power": {
+        "title": "Consommation totale de la prise et de l’appareil",
+        "data": {
+          "appliance_power_sensor": "Capteur de puissance de l’appareil"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Sélectionnez le capteur qui mesure la puissance de l’appareil branché."
+        }
       }
     }
   },
@@ -953,7 +972,8 @@
       "history_read_failed": "Recorder n’a pas pu lire l’historique du groupe. Réessayez ou continuez sans importer l’historique.",
       "history_save_failed": "Impossible d’enregistrer le plan d’importation. Réessayez ou continuez sans importer l’historique.",
       "history_no_existing_statistics": "Recorder ne dispose pas encore de statistiques pour ce groupe. Réessayez après l’enregistrement de données.",
-      "history_group_changed": "Le groupe ou l’état de son importation a changé. Rouvrez les options du groupe, puis réessayez."
+      "history_group_changed": "Le groupe ou l’état de son importation a changé. Rouvrez les options du groupe, puis réessayez.",
+      "no_appliance_power_sensor": "Aucun capteur de puissance adapté n’est disponible sur cette prise."
     },
     "step": {
       "group_history": {
@@ -1334,7 +1354,8 @@
           "select_device": "Appareil",
           "utility_meter_options": "Options des compteurs de services publics",
           "wled": "Options WLED",
-          "cost_options": "Options de coût"
+          "cost_options": "Options de coût",
+          "plug_totals": "Consommation totale de la prise et de l’appareil"
         }
       },
       "library_options": {
@@ -1484,6 +1505,24 @@
         "data_description": {
           "domain": "Incluez les entités de ce domaine dans le groupe.",
           "exclude_entities": "Excluez ces entités du total du groupe."
+        }
+      },
+      "plug_totals": {
+        "title": "Consommation totale de la prise et de l’appareil",
+        "data": {
+          "include_appliance_power": "Inclure la puissance mesurée de l’appareil"
+        },
+        "data_description": {
+          "include_appliance_power": "Activez cette option uniquement si le compteur exclut la consommation propre de la prise. Powercalc ajoute deux capteurs pour la puissance totale et l’énergie totale."
+        }
+      },
+      "appliance_power": {
+        "title": "Consommation totale de la prise et de l’appareil",
+        "data": {
+          "appliance_power_sensor": "Capteur de puissance de l’appareil"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Sélectionnez le capteur qui mesure la puissance de l’appareil branché."
         }
       }
     }

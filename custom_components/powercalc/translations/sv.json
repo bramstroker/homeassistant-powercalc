@@ -32,7 +32,8 @@
       "history_save_failed": "Importplanen kunde inte sparas. Försök igen eller fortsätt utan att importera historiken.",
       "history_preview_updated": "Förhandsvisningen innehåller nu nyare statistik. Granska den och bekräfta igen.",
       "invalid_name": "Ange ett namn.",
-      "invalid_source": "Välj en giltig källa utanför den här konfigurationen."
+      "invalid_source": "Välj en giltig källa utanför den här konfigurationen.",
+      "no_appliance_power_sensor": "Den här kontakten saknar en lämplig effektsensor."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -761,6 +762,24 @@
           "area": "Lägg till alla powercalc sensorer från det specifierade området",
           "floor": "Lägger till alla effektsensorer från angivet golv"
         }
+      },
+      "plug_totals": {
+        "title": "Total förbrukning för kontakt och apparat",
+        "data": {
+          "include_appliance_power": "Inkludera apparatens uppmätta effekt"
+        },
+        "data_description": {
+          "include_appliance_power": "Aktivera bara detta om mätaren inte räknar med kontaktens egen förbrukning. Powercalc lägger till två sensorer för total effekt och total energiförbrukning."
+        }
+      },
+      "appliance_power": {
+        "title": "Total förbrukning för kontakt och apparat",
+        "data": {
+          "appliance_power_sensor": "Apparatens effektsensor"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Välj sensorn som mäter den anslutna apparatens effekt."
+        }
       }
     }
   },
@@ -953,7 +972,8 @@
       "history_read_failed": "Recorder kunde inte läsa gruppens historik. Försök igen eller fortsätt utan att importera historiken.",
       "history_save_failed": "Importplanen kunde inte sparas. Försök igen eller fortsätt utan att importera historiken.",
       "history_no_existing_statistics": "Recorder har ännu ingen statistik för gruppen. Försök igen när data har registrerats.",
-      "history_group_changed": "Gruppen eller importstatusen har ändrats. Öppna gruppinställningarna igen och försök på nytt."
+      "history_group_changed": "Gruppen eller importstatusen har ändrats. Öppna gruppinställningarna igen och försök på nytt.",
+      "no_appliance_power_sensor": "Den här kontakten saknar en lämplig effektsensor."
     },
     "step": {
       "group_history": {
@@ -1334,7 +1354,8 @@
           "select_device": "Enhet",
           "utility_meter_options": "Alternativ för verktygsmätare",
           "wled": "WLED alternativ",
-          "cost_options": "Kostnadsalternativ"
+          "cost_options": "Kostnadsalternativ",
+          "plug_totals": "Total förbrukning för kontakt och apparat"
         }
       },
       "library_options": {
@@ -1484,6 +1505,24 @@
         "data_description": {
           "domain": "Ta med entiteter från denna domän i gruppen.",
           "exclude_entities": "Uteslut dessa entiteter från gruppens totalsumma."
+        }
+      },
+      "plug_totals": {
+        "title": "Total förbrukning för kontakt och apparat",
+        "data": {
+          "include_appliance_power": "Inkludera apparatens uppmätta effekt"
+        },
+        "data_description": {
+          "include_appliance_power": "Aktivera bara detta om mätaren inte räknar med kontaktens egen förbrukning. Powercalc lägger till två sensorer för total effekt och total energiförbrukning."
+        }
+      },
+      "appliance_power": {
+        "title": "Total förbrukning för kontakt och apparat",
+        "data": {
+          "appliance_power_sensor": "Apparatens effektsensor"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Välj sensorn som mäter den anslutna apparatens effekt."
         }
       }
     }

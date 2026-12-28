@@ -32,7 +32,8 @@
       "history_save_failed": "Der Importplan konnte nicht gespeichert werden. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
       "history_preview_updated": "Die Vorschau enthält jetzt neuere Statistiken. Prüfe sie und bestätige erneut.",
       "invalid_name": "Gib einen Namen ein.",
-      "invalid_source": "Wähle eine gültige Quelle außerhalb dieser Konfiguration."
+      "invalid_source": "Wähle eine gültige Quelle außerhalb dieser Konfiguration.",
+      "no_appliance_power_sensor": "Für diese Steckdose ist kein geeigneter Leistungssensor verfügbar."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -761,6 +762,24 @@
           "area": "Fügt alle Leistungssensoren aus dem angegebenen Bereich hinzu",
           "floor": "Fügt alle Leistungssensoren aus der angegebenen Etage hinzu"
         }
+      },
+      "plug_totals": {
+        "title": "Gesamtverbrauch von Steckdose und Gerät",
+        "data": {
+          "include_appliance_power": "Gemessene Geräteleistung einbeziehen"
+        },
+        "data_description": {
+          "include_appliance_power": "Nur aktivieren, wenn der Zähler den Eigenverbrauch der Steckdose nicht erfasst. Powercalc fügt zwei Sensoren für Gesamtleistung und Gesamtenergie hinzu."
+        }
+      },
+      "appliance_power": {
+        "title": "Gesamtverbrauch von Steckdose und Gerät",
+        "data": {
+          "appliance_power_sensor": "Leistungssensor des Geräts"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Wähle den Sensor aus, der die Leistung des angeschlossenen Geräts misst."
+        }
       }
     }
   },
@@ -953,7 +972,8 @@
       "history_read_failed": "Recorder konnte den Verlauf der Gruppe nicht lesen. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
       "history_save_failed": "Der Importplan konnte nicht gespeichert werden. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
       "history_no_existing_statistics": "Recorder hat noch keine Statistiken für diese Gruppe. Versuche es erneut, sobald Daten aufgezeichnet wurden.",
-      "history_group_changed": "Die Gruppe oder ihr Importstatus hat sich geändert. Öffne die Gruppenoptionen erneut und versuche es noch einmal."
+      "history_group_changed": "Die Gruppe oder ihr Importstatus hat sich geändert. Öffne die Gruppenoptionen erneut und versuche es noch einmal.",
+      "no_appliance_power_sensor": "Für diese Steckdose ist kein geeigneter Leistungssensor verfügbar."
     },
     "step": {
       "group_history": {
@@ -1334,7 +1354,8 @@
           "select_device": "Gerät",
           "utility_meter_options": "Verbrauchszähler-Optionen",
           "wled": "WLED Einstellung",
-          "cost_options": "Kostenoptionen"
+          "cost_options": "Kostenoptionen",
+          "plug_totals": "Gesamtverbrauch von Steckdose und Gerät"
         }
       },
       "library_options": {
@@ -1484,6 +1505,24 @@
         "data_description": {
           "domain": "Nimm Entitäten dieser Domäne in die Gruppe auf.",
           "exclude_entities": "Diese Entitäten bei der Gruppenberechnung auslassen."
+        }
+      },
+      "plug_totals": {
+        "title": "Gesamtverbrauch von Steckdose und Gerät",
+        "data": {
+          "include_appliance_power": "Gemessene Geräteleistung einbeziehen"
+        },
+        "data_description": {
+          "include_appliance_power": "Nur aktivieren, wenn der Zähler den Eigenverbrauch der Steckdose nicht erfasst. Powercalc fügt zwei Sensoren für Gesamtleistung und Gesamtenergie hinzu."
+        }
+      },
+      "appliance_power": {
+        "title": "Gesamtverbrauch von Steckdose und Gerät",
+        "data": {
+          "appliance_power_sensor": "Leistungssensor des Geräts"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Wähle den Sensor aus, der die Leistung des angeschlossenen Geräts misst."
         }
       }
     }

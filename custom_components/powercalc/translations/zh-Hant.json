@@ -32,7 +32,8 @@
       "history_save_failed": "無法儲存匯入計畫。請重試，或略過歷史記錄匯入並繼續。",
       "history_preview_updated": "預覽現已包含較新的統計資料。請檢查後再次確認。",
       "invalid_name": "請輸入名稱。",
-      "invalid_source": "請選擇此設定以外的有效來源。"
+      "invalid_source": "請選擇此設定以外的有效來源。",
+      "no_appliance_power_sensor": "此插座沒有合適的功率感測器。"
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -761,6 +762,24 @@
           "area": "加入指定分區中的所有功率感測器",
           "floor": "加入指定樓層中的所有功率感測器"
         }
+      },
+      "plug_totals": {
+        "title": "插座與電器的總用電量",
+        "data": {
+          "include_appliance_power": "計入電器的實測功率"
+        },
+        "data_description": {
+          "include_appliance_power": "僅在電表未計入插座本身的耗電量時啟用此選項。Powercalc 會新增兩個感測器，分別顯示總功率和總用電量。"
+        }
+      },
+      "appliance_power": {
+        "title": "插座與電器的總用電量",
+        "data": {
+          "appliance_power_sensor": "電器功率感測器"
+        },
+        "data_description": {
+          "appliance_power_sensor": "選擇測量所連接電器功率的感測器。"
+        }
       }
     }
   },
@@ -953,7 +972,8 @@
       "history_read_failed": "Recorder 無法讀取群組的歷史記錄。請重試，或略過匯入歷史記錄並繼續。",
       "history_save_failed": "無法儲存匯入計畫。請重試，或略過歷史記錄匯入並繼續。",
       "history_no_existing_statistics": "Recorder 尚無此群組的統計資料。請在記錄資料後重試。",
-      "history_group_changed": "群組或其匯入狀態已變更。請重新開啟群組選項後再試。"
+      "history_group_changed": "群組或其匯入狀態已變更。請重新開啟群組選項後再試。",
+      "no_appliance_power_sensor": "此插座沒有合適的功率感測器。"
     },
     "step": {
       "group_history": {
@@ -1334,7 +1354,8 @@
           "select_device": "裝置",
           "utility_meter_options": "功耗表選項",
           "wled": "WLED 選項",
-          "cost_options": "費用選項"
+          "cost_options": "費用選項",
+          "plug_totals": "插座與電器的總用電量"
         }
       },
       "library_options": {
@@ -1484,6 +1505,24 @@
         "data_description": {
           "domain": "將此網域的實體加入群組。",
           "exclude_entities": "計算群組總量時排除這些實體。"
+        }
+      },
+      "plug_totals": {
+        "title": "插座與電器的總用電量",
+        "data": {
+          "include_appliance_power": "計入電器的實測功率"
+        },
+        "data_description": {
+          "include_appliance_power": "僅在電表未計入插座本身的耗電量時啟用此選項。Powercalc 會新增兩個感測器，分別顯示總功率和總用電量。"
+        }
+      },
+      "appliance_power": {
+        "title": "插座與電器的總用電量",
+        "data": {
+          "appliance_power_sensor": "電器功率感測器"
+        },
+        "data_description": {
+          "appliance_power_sensor": "選擇測量所連接電器功率的感測器。"
         }
       }
     }

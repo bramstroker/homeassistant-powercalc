@@ -32,7 +32,8 @@
       "history_save_failed": "Planul de import nu a putut fi salvat. Încercați din nou sau continuați fără a importa istoricul.",
       "history_preview_updated": "Previzualizarea include acum statistici mai recente. Verificați-o și confirmați din nou.",
       "invalid_name": "Introdu un nume.",
-      "invalid_source": "Selectează o sursă validă din afara acestei configurații."
+      "invalid_source": "Selectează o sursă validă din afara acestei configurații.",
+      "no_appliance_power_sensor": "Această priză nu are un senzor de putere adecvat."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -761,6 +762,24 @@
           "area": "Adaugă toți senzorii de putere din zona specificată",
           "floor": "Adaugă toți senzorii de putere de la etajul specificat"
         }
+      },
+      "plug_totals": {
+        "title": "Consumul total al prizei și al aparatului",
+        "data": {
+          "include_appliance_power": "Include puterea măsurată a aparatului"
+        },
+        "data_description": {
+          "include_appliance_power": "Activează opțiunea doar dacă contorul exclude consumul propriu al prizei. Powercalc adaugă doi senzori pentru puterea totală și energia totală."
+        }
+      },
+      "appliance_power": {
+        "title": "Consumul total al prizei și al aparatului",
+        "data": {
+          "appliance_power_sensor": "Senzorul de putere al aparatului"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Selectează senzorul care măsoară puterea aparatului conectat."
+        }
       }
     }
   },
@@ -953,7 +972,8 @@
       "history_read_failed": "Recorder nu a putut citi istoricul grupului. Încearcă din nou sau continuă fără a importa istoricul.",
       "history_save_failed": "Planul de import nu a putut fi salvat. Încercați din nou sau continuați fără a importa istoricul.",
       "history_no_existing_statistics": "Recorder nu are încă statistici pentru acest grup. Încearcă din nou după ce sunt înregistrate date.",
-      "history_group_changed": "Grupul sau starea importului s-a schimbat. Redeschide opțiunile grupului și încearcă din nou."
+      "history_group_changed": "Grupul sau starea importului s-a schimbat. Redeschide opțiunile grupului și încearcă din nou.",
+      "no_appliance_power_sensor": "Această priză nu are un senzor de putere adecvat."
     },
     "step": {
       "group_history": {
@@ -1334,7 +1354,8 @@
           "select_device": "Dispozitiv",
           "utility_meter_options": "Opțiuni de contor de utilitate",
           "wled": "Opțiuni WLED",
-          "cost_options": "Opțiuni de cost"
+          "cost_options": "Opțiuni de cost",
+          "plug_totals": "Consumul total al prizei și al aparatului"
         }
       },
       "library_options": {
@@ -1484,6 +1505,24 @@
         "data_description": {
           "domain": "Include în grup entitățile din acest domeniu.",
           "exclude_entities": "Exclude aceste entități din totalul grupului."
+        }
+      },
+      "plug_totals": {
+        "title": "Consumul total al prizei și al aparatului",
+        "data": {
+          "include_appliance_power": "Include puterea măsurată a aparatului"
+        },
+        "data_description": {
+          "include_appliance_power": "Activează opțiunea doar dacă contorul exclude consumul propriu al prizei. Powercalc adaugă doi senzori pentru puterea totală și energia totală."
+        }
+      },
+      "appliance_power": {
+        "title": "Consumul total al prizei și al aparatului",
+        "data": {
+          "appliance_power_sensor": "Senzorul de putere al aparatului"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Selectează senzorul care măsoară puterea aparatului conectat."
         }
       }
     }
