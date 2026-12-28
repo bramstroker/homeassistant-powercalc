@@ -38,7 +38,7 @@ from custom_components.powercalc.sensors.plug_energy import PlugEnergySensor
 from custom_components.powercalc.sensors.power import VirtualPowerSensor
 
 
-def _device_meters(hass: HomeAssistant, device_id: str, device_class: SensorDeviceClass) -> list[er.RegistryEntry]:
+def _find_device_meters(hass: HomeAssistant, device_id: str, device_class: SensorDeviceClass) -> list[er.RegistryEntry]:
     return [
         entity
         for entity in er.async_entries_for_device(er.async_get(hass), device_id)
@@ -53,7 +53,7 @@ def find_appliance_power_sensors(hass: HomeAssistant, device_id: str | None) -> 
         return []
     return [
         entity.entity_id
-        for entity in _device_meters(hass, device_id, SensorDeviceClass.POWER)
+        for entity in _find_device_meters(hass, device_id, SensorDeviceClass.POWER)
         if not entity.unit_of_measurement or entity.unit_of_measurement in PowerConverter.VALID_UNITS
     ]
 
@@ -65,7 +65,7 @@ def find_appliance_energy_sensor(hass: HomeAssistant, meter_id: str) -> str | No
         return None
 
     counters = []
-    for entity in _device_meters(hass, meter.device_id, SensorDeviceClass.ENERGY):
+    for entity in _find_device_meters(hass, meter.device_id, SensorDeviceClass.ENERGY):
         if entity.unit_of_measurement not in EnergyConverter.VALID_UNITS:
             continue
         if entity.platform == "tasmota" and entity.entity_id.endswith(("_today", "_yesterday")):
