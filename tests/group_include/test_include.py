@@ -13,6 +13,7 @@ from homeassistant.const import (
     CONF_UNIQUE_ID,
     STATE_OFF,
     STATE_ON,
+    STATE_UNAVAILABLE,
 )
 from homeassistant.core import HomeAssistant, split_entity_id
 from homeassistant.helpers.area_registry import AreaRegistry
@@ -743,7 +744,7 @@ async def test_group_setup_continues_when_subgroup_has_no_include_entities(
     )
 
     assert hass.states.get("sensor.groupa_power")
-    assert not hass.states.get("sensor.groupb_power")
+    assert_entity_state(hass, "sensor.groupb_power", STATE_UNAVAILABLE)
     assert hass.states.get("sensor.groupc_power")
 
 

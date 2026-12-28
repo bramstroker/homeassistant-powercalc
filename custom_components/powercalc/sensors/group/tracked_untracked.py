@@ -1,12 +1,9 @@
 from enum import StrEnum
 import logging
 
-from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.const import CONF_UNIQUE_ID, EVENT_HOMEASSISTANT_STARTED
-from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.const import CONF_UNIQUE_ID
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
-import homeassistant.helpers.entity_registry as er
-from homeassistant.helpers.entity_registry import EVENT_ENTITY_REGISTRY_UPDATED, EventEntityRegistryUpdatedData
 from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.const import (
@@ -49,7 +46,7 @@ async def find_auto_tracked_power_entities(hass: HomeAssistant, exclude_entities
     entity_filter = None
     if exclude_entities:
         entity_filter = LambdaFilter(lambda entity: entity.entity_id not in exclude_entities)
-    result = await find_entities(hass, entity_filter)
+    result = await find_entities(hass, entity_filter, discover=False)
     return {
         entity.entity_id
         for entity in result.resolved
@@ -74,6 +71,8 @@ class TrackedPowerSensorFactory:
             self.tracked_entities.discard(main_power_id)
 
         tracked = self._create_tracked_power_sensor()
+        if self.config.get(CONF_GROUP_TRACKED_AUTO):
+            tracked.member_resolver = self.get_tracked_power_entities
         entities = self._create_group_entities(SensorType.TRACKED, tracked)
         if main_power_id:
             untracked = self._create_untracked_power_sensor(main_power_id, tracked.entity_id)
@@ -112,44 +111,10 @@ class TrackedPowerSensorFactory:
                 return set()
             return set(tracked_entities)
 
-        # For auto mode, we also want to listen for any changes in the entity registry
-        # Dynamically add/remove power sensors from the tracked group
-        @callback
-        def _start_entity_registry_listener(_: Event) -> None:
-            self.hass.bus.async_listen(EVENT_ENTITY_REGISTRY_UPDATED, self._handle_entity_registry_updated)
-
-        self.hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _start_entity_registry_listener)
-
-        exclude_entities = self.config.get(CONF_EXCLUDE_ENTITIES)
-        return await find_auto_tracked_power_entities(self.hass, set(exclude_entities) if exclude_entities else None)
-
-    async def _handle_entity_registry_updated(
-        self,
-        event: Event[EventEntityRegistryUpdatedData],
-    ) -> None:
-        """Listen to all entity registry updates and reload the config entry if a power sensor is added/removed."""
-        entity_id = event.data["entity_id"]
-        action = event.data["action"]
-
-        old_entity_id = event.data.get("old_entity_id")
-        if action == "update" and old_entity_id is not None:
-            if old_entity_id in self.tracked_entities:
-                return await self.reload()
-            return None  # pragma: no cover
-
-        if action == "remove" and entity_id in self.tracked_entities:
-            return await self.reload()
-
-        if action == "create":
-            registry = er.async_get(self.hass)
-            entity_entry = registry.async_get(entity_id)
-            if entity_entry and entity_entry.original_device_class == SensorDeviceClass.POWER:
-                return await self.reload()
-        return None
-
-    async def reload(self) -> None:
-        """Reload the config entry."""
-        await self.hass.config_entries.async_reload(self.config_entry.entry_id)
+        excluded = set(self.config.get(CONF_EXCLUDE_ENTITIES) or [])
+        if main_power_id := self.config.get(CONF_MAIN_POWER_SENSOR):
+            excluded.add(main_power_id)
+        return await find_auto_tracked_power_entities(self.hass, excluded)
 
     def _create_tracked_power_sensor(self) -> GroupedPowerSensor:
         _LOGGER.debug("Creating tracked grouped power sensor, entities: %s", self.tracked_entities)
