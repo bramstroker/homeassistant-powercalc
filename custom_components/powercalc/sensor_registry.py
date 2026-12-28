@@ -108,5 +108,6 @@ class SensorRegistry:
 
 
 def get_sensor_registry(hass: HomeAssistant) -> SensorRegistry:
-    registry: SensorRegistry = hass.data[DOMAIN][DATA_SENSOR_REGISTRY]
-    return registry
+    """Use an empty registry for discovery before Powercalc is set up."""
+    registry: SensorRegistry | None = hass.data.get(DOMAIN, {}).get(DATA_SENSOR_REGISTRY)
+    return registry if registry is not None else SensorRegistry()

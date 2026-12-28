@@ -10,7 +10,6 @@ from homeassistant.helpers.entity_registry import RegistryEntry
 from custom_components.powercalc.common import create_source_entity
 from custom_components.powercalc.const import (
     CONF_SENSOR_TYPE,
-    DATA_SENSOR_REGISTRY,
     DOMAIN,
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
@@ -18,7 +17,7 @@ from custom_components.powercalc.const import (
 )
 from custom_components.powercalc.discovery import get_power_profile_by_source_entity
 from custom_components.powercalc.power_profile.power_profile import SUPPORTED_DOMAINS
-from custom_components.powercalc.sensor_registry import SensorRegistry
+from custom_components.powercalc.sensor_registry import get_sensor_registry
 from custom_components.powercalc.sensors.energy import RealEnergySensor
 from custom_components.powercalc.sensors.power import RealPowerSensor
 from custom_components.powercalc.sensors.utility_meter import VirtualUtilityMeter
@@ -43,8 +42,7 @@ async def find_entities(
     """
     Based on the given entity filter, fetch all power and energy sensors from the HA instance.
     """
-    # Discovery can run before Powercalc is set up.
-    registry: SensorRegistry | None = hass.data.get(DOMAIN, {}).get(DATA_SENSOR_REGISTRY)
+    registry = get_sensor_registry(hass)
 
     resolved_entities: list[Entity] = []
     discoverable_entities: list[str] = []
@@ -57,13 +55,13 @@ async def find_entities(
     for entity_entry in source_entities:
         entity_id = entity_entry.entity_id
 
-        if registry:
-            if mapped := registry.get_by_source_entity(entity_id):
-                resolved_entities.extend(mapped)
-                continue
-            if existing := registry.get_by_entity_id(entity_id):
-                resolved_entities.append(existing)
-                continue
+        if mapped := registry.get_by_source_entity(entity_id):
+            resolved_entities.extend(mapped)
+            continue
+
+        if existing := registry.get_by_entity_id(entity_id):
+            resolved_entities.append(existing)
+            continue
 
         real_sensor = _create_real_sensor(entity_entry)
         if real_sensor:
