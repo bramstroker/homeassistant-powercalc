@@ -151,6 +151,8 @@ def mock_remote_loader(request: SubRequest) -> Generator:
     with (
         patch(f"{remote_loader_class}.download_profile") as mock_download,
         patch(f"{remote_loader_class}.load_library_json") as mock_load_lib,
+        # Avoid scanning every cached profile when the remote library is mocked.
+        patch(f"{remote_loader_class}._load_installed_profiles", side_effect=dict),
     ):
         mock_download.side_effect = side_effect
 
