@@ -1,7 +1,7 @@
 {
   "authors": [
     {
-      "github": "sletterly@gmail.com",
+      "github": "TDIspeed",
       "name": "Seth Letterly"
     }
   ],
@@ -26,8 +26,8 @@
     "SLEEP_TIME": 2.0,
     "VERSION": "v0.14.1:app"
   },
-  "name": "RGBIC Outdoor LED Strip lights",
-  "product_url": "https://us.govee.com",
+  "name": "RGBIC Outdoor LED Strip Lights 32.8 ft (10 m)",
+  "product_url": "https://us.govee.com/products/govee-wi-fi-rgbic-outdoor-strip-lights",
   "standby_power": 1.0,
   "voltage_range": {
     "max": 125.4,
