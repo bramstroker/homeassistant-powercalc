@@ -399,7 +399,7 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: PowercalcConfigE
     return await hass.config_entries.async_unload_platforms(config_entry, PLATFORMS)
 
 
-async def async_remove_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
+async def async_remove_entry(hass: HomeAssistant, config_entry: PowercalcConfigEntry) -> None:
     """Called after a config entry is removed."""
     hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].clear_stale_issues(config_entry.entry_id, set())
     # Older HA releases and issues created before ownership was set need explicit cleanup.
@@ -448,7 +448,7 @@ def _async_handle_composite_device_issue(hass: HomeAssistant, entry: ConfigEntry
     )
 
 
-async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
+async def async_migrate_entry(hass: HomeAssistant, config_entry: PowercalcConfigEntry) -> bool:
     """Migrate old entry."""
     await async_migrate_config_entry(hass, config_entry)
     return True
