@@ -69,6 +69,7 @@ from .device_binding import (
     resolve_source_device,
 )
 from .device_naming import should_follow_device_name
+from .entity import BaseEntity
 from .errors import (
     PowercalcSetupError,
     SensorAlreadyConfiguredError,
@@ -79,7 +80,6 @@ from .group_include.include import find_entities
 from .measure import MeasureAppCoordinator
 from .runtime_data import PowercalcConfigEntry
 from .sensor_registry import SensorRegistry, get_sensor_registry
-from .sensors.abstract import BaseEntity
 from .sensors.cost import CostSensor, create_cost_sensor_for_energy_entity
 from .sensors.daily_energy import (
     create_daily_fixed_energy_power_sensor,

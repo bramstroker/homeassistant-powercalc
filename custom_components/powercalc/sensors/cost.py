@@ -37,10 +37,10 @@ from custom_components.powercalc.const import (
     DOMAIN_CONFIG,
 )
 from custom_components.powercalc.device_naming import DeviceName
+from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.sensor_naming import COST_NAMING
 from custom_components.powercalc.unit import convert_to_decimal, parse_decimal
 
-from .abstract import BaseEntity
 from .energy import EnergySensor, resolve_existing_energy_sensor
 from .utility_meter import VirtualUtilityMeter
 

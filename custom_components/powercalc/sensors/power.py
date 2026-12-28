@@ -93,6 +93,7 @@ from custom_components.powercalc.const import (
 )
 from custom_components.powercalc.device_naming import DeviceName
 from custom_components.powercalc.discovery import get_discovery_manager
+from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.errors import (
     ModelNotSupportedError,
     SubProfileNotFoundError,
@@ -109,8 +110,6 @@ from custom_components.powercalc.strategy.strategy_interface import (
     PowerCalculationStrategyInterface,
 )
 from custom_components.powercalc.unit import evaluate_to_decimal
-
-from .abstract import BaseEntity
 
 _LOGGER = logging.getLogger(__name__)
 

@@ -35,10 +35,10 @@ from custom_components.powercalc.const import (
     EntityType,
 )
 from custom_components.powercalc.device_naming import DeviceName
+from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry, get_runtime_data
 from custom_components.powercalc.sensor_naming import get_entity_id_by_unique_id
 
-from .abstract import BaseEntity
 from .energy import EnergySensor, RealEnergySensor
 
 _LOGGER = logging.getLogger(__name__)
