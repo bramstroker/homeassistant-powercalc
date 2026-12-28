@@ -84,7 +84,6 @@ from custom_components.powercalc.const import (
     CONF_SENSOR_TYPE,
     CONF_SUB_GROUPS,
     CONF_UTILITY_METER_NET_CONSUMPTION,
-    DATA_DOMAIN_ENTITIES,
     DATA_GROUP_SIZES,
     DEFAULT_ENERGY_SENSOR_PRECISION,
     DEFAULT_GROUP_ENERGY_UPDATE_INTERVAL,
@@ -110,6 +109,7 @@ from custom_components.powercalc.group_include.filter import (
 from custom_components.powercalc.group_include.include import find_entities
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry
 from custom_components.powercalc.sensor_naming import ENERGY_NAMING, POWER_NAMING
+from custom_components.powercalc.sensor_registry import get_sensor_registry
 from custom_components.powercalc.sensors.abstract import BaseEntity
 from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEnergySensor, VirtualStandbyEnergySensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
@@ -546,22 +546,21 @@ class GroupedSensor(BaseEntity, SensorEntity):
     async def init_domain_group(self) -> None:
         if self._group_type != GroupType.DOMAIN:
             return
-        domain = self._sensor_config.get(CONF_DOMAIN)
+        domain = self._sensor_config[CONF_DOMAIN]
         if domain == CONF_ALL:
             entity_registry = er.async_get(self.hass)
-            entities = {
+            entity_ids = {
                 entity.entity_id
                 for entity in entity_registry.entities.values()
                 if entity.device_class == self.device_class
             }
         else:
-            entities = self.hass.data[DOMAIN].get(DATA_DOMAIN_ENTITIES).get(domain, [])
-            entities = filter_entity_list_by_class(
-                entities,
+            entity_ids = filter_entity_list_by_class(
+                get_sensor_registry(self.hass).get_by_domain(domain),
                 SensorDeviceClass.ENERGY if self._is_energy_sensor else SensorDeviceClass.POWER,
             )
         excluded_entities = self._sensor_config.get(CONF_EXCLUDE_ENTITIES) or []
-        self._entities = {entity for entity in entities if entity not in excluded_entities}
+        self._entities = entity_ids.difference(excluded_entities)
 
     async def on_start(self, _: HomeAssistant, /) -> None:
         """Initialize group sensor when HA is starting."""

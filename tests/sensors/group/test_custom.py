@@ -78,7 +78,6 @@ from custom_components.powercalc.const import (
     CONF_SUB_GROUPS,
     CONF_UNAVAILABLE_POWER,
     CONF_UTILITY_METER_TYPES,
-    DATA_GROUP_ENTITIES,
     DEFAULT_ENERGY_UPDATE_INTERVAL,
     DEFAULT_UTILITY_METER_TYPES,
     DOMAIN,
@@ -2294,7 +2293,7 @@ async def test_power_throttle(
         {CONF_GROUP_POWER_UPDATE_INTERVAL: 2},
     )
 
-    group_entity_obj = hass.data[DOMAIN][DATA_GROUP_ENTITIES][group_entity]
+    group_entity_obj = hass.data["sensor"].get_entity(group_entity)
 
     # Set initial member states with a gap so their throttle windows don't overlap.
     await set_states(hass, [(member1, "1.00")])

@@ -53,6 +53,7 @@ from custom_components.powercalc.const import (
     GroupType,
     SensorType,
 )
+from custom_components.powercalc.sensor_registry import get_sensor_registry
 from tests.common import create_mock_group_entry, mock_device_with_entities, set_states
 
 from .common import (
@@ -137,6 +138,34 @@ async def test_unload_entry(hass: HomeAssistant, entity_registry: EntityRegistry
 
     await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_sensor_registry_survives_global_entry_reload(hass: HomeAssistant) -> None:
+    """Global configuration is optional and does not own the other entries' sensors."""
+    await run_powercalc_setup(hass, get_simple_fixed_config("light.desk"))
+    entry = await create_mock_config_entry(hass, get_simple_fixed_config("light.ceiling"))
+    registry = get_sensor_registry(hass)
+    expected = {"sensor.desk_power", "sensor.desk_energy", "sensor.ceiling_power", "sensor.ceiling_energy"}
+    assert {sensor.entity_id for sensor in registry.get_by_domain("light")} == expected
+
+    global_entry = await create_mock_config_entry(
+        hass,
+        {CONF_DISCOVERY: {CONF_ENABLED: False}},
+        unique_id=ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
+    )
+    assert await hass.config_entries.async_reload(global_entry.entry_id)
+    assert await hass.config_entries.async_unload(global_entry.entry_id)
+    assert get_sensor_registry(hass) is registry
+    assert {sensor.entity_id for sensor in registry.get_by_domain("light")} == expected
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    assert not registry.get_by_source_entity("light.ceiling")
+    assert not registry.has_unique_id(entry.unique_id)
+    assert registry.get_by_entity_id("sensor.ceiling_power") is None
+    assert {sensor.entity_id for sensor in registry.get_by_domain("light")} == {
+        "sensor.desk_power",
+        "sensor.desk_energy",
+    }
 
 
 async def test_domain_group_after_reload_and_removal(hass: HomeAssistant) -> None:

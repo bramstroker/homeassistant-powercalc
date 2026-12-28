@@ -90,14 +90,10 @@ from .const import (
     CONF_UTILITY_METER_TYPES,
     DATA_ACTIVE_POWER_SENSORS,
     DATA_ANALYTICS,
-    DATA_CONFIGURED_ENTITIES,
     DATA_DISCOVERY_MANAGER,
-    DATA_DOMAIN_ENTITIES,
-    DATA_ENTITIES,
-    DATA_GROUP_ENTITIES,
     DATA_MEASURE_APP_COORDINATOR,
+    DATA_SENSOR_REGISTRY,
     DATA_STANDBY_POWER_SENSORS,
-    DATA_USED_UNIQUE_IDS,
     DATA_YAML_CONFIG,
     DATA_YAML_RUNTIME,
     DISCOVERY_TYPE,
@@ -122,6 +118,7 @@ from .measure import MeasureAppCoordinator
 from .migrate import async_fix_legacy_profile_config_entry, async_migrate_config_entry
 from .power_profile.power_profile import DeviceType
 from .runtime_data import PowercalcConfigEntry, PowercalcRuntimeData
+from .sensor_registry import SensorRegistry, get_sensor_registry
 from .sensors.group import history
 from .sensors.group.config_entry_utils import (
     get_entries_excluding_global_config,
@@ -233,11 +230,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         DOMAIN_CONFIG: global_config,
         DATA_YAML_CONFIG: config.get(DOMAIN, {}),
         DATA_YAML_RUNTIME: PowercalcRuntimeData(),
-        DATA_CONFIGURED_ENTITIES: {},
-        DATA_DOMAIN_ENTITIES: {},
-        DATA_GROUP_ENTITIES: {},
-        DATA_ENTITIES: {},
-        DATA_USED_UNIQUE_IDS: {},
+        DATA_SENSOR_REGISTRY: SensorRegistry(),
         DATA_STANDBY_POWER_SENSORS: {},
         DATA_ACTIVE_POWER_SENSORS: {},
         DATA_ANALYTICS: {},
@@ -347,15 +340,7 @@ def register_services(hass: HomeAssistant) -> None:
         for reset_platform in reset_platforms:
             await reset_platform.async_reset()
         hass.data[DOMAIN][DATA_YAML_RUNTIME].clear_meters(hass)
-        # All platforms have been reset, including sensors without a config entry.
-        for key in [
-            DATA_CONFIGURED_ENTITIES,
-            DATA_DOMAIN_ENTITIES,
-            DATA_ENTITIES,
-            DATA_GROUP_ENTITIES,
-            DATA_USED_UNIQUE_IDS,
-        ]:
-            hass.data[DOMAIN][key].clear()
+        get_sensor_registry(hass).clear()
         if not reload_config:
             return  # pragma: nocover
 
@@ -484,7 +469,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) ->
     await async_fix_legacy_profile_config_entry(hass, entry)
     _async_handle_composite_device_issue(hass, entry)
     entry.runtime_data = PowercalcRuntimeData()
-    entry.async_on_unload(partial(entry.runtime_data.unload, hass))
+    entry.async_on_unload(partial(entry.runtime_data.clear_meters, hass))
+    entry.async_on_unload(partial(get_sensor_registry(hass).unregister, entry.entry_id))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     entry.async_on_unload(entry.add_update_listener(async_update_entry))

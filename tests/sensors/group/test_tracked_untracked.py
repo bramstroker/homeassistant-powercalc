@@ -18,7 +18,6 @@ from custom_components.powercalc.const import (
     CONF_POWER,
     CONF_SENSOR_TYPE,
     CONF_UTILITY_METER_TYPES,
-    DATA_GROUP_ENTITIES,
     DOMAIN,
     DOMAIN_CONFIG,
     DUMMY_ENTITY_ID,
@@ -195,7 +194,7 @@ async def test_entity_registry_updates(hass: HomeAssistant) -> None:
     await run_powercalc_setup(hass)
 
     await set_states(hass, [("sensor.test1_power", "10"), ("sensor.test2_power", "5"), ("sensor.test3_power", "10")])
-    tracked_power_sensor = hass.data[DOMAIN][DATA_GROUP_ENTITIES]["sensor.tracked_power"]
+    tracked_power_sensor = hass.data["sensor"].get_entity("sensor.tracked_power")
     assert tracked_power_sensor.entities == {"sensor.test1_power", "sensor.test2_power", "sensor.test3_power"}
     assert_entity_state(hass, "sensor.tracked_power", "25.00")
 
@@ -206,7 +205,7 @@ async def test_entity_registry_updates(hass: HomeAssistant) -> None:
     entity_registry.async_update_entity("sensor.test1_power", new_entity_id="sensor.test1_power_new")
     entity_registry.async_update_entity("sensor.test3_power", icon="mdi:power")  # irrelevant change for coverage
 
-    tracked_power_sensor = hass.data[DOMAIN][DATA_GROUP_ENTITIES]["sensor.tracked_power"]
+    tracked_power_sensor = hass.data["sensor"].get_entity("sensor.tracked_power")
     assert tracked_power_sensor.entities == {"sensor.test1_power_new", "sensor.test3_power"}
     assert_entity_state(hass, "sensor.tracked_power", "10.00")
 
@@ -219,7 +218,7 @@ async def test_entity_registry_updates(hass: HomeAssistant) -> None:
         original_device_class=SensorDeviceClass.POWER,
     )
 
-    tracked_power_sensor = hass.data[DOMAIN][DATA_GROUP_ENTITIES]["sensor.tracked_power"]
+    tracked_power_sensor = hass.data["sensor"].get_entity("sensor.tracked_power")
     assert tracked_power_sensor.entities == {"sensor.test1_power_new", "sensor.test3_power", "sensor.test4_power"}
     assert_entity_state(hass, "sensor.tracked_power", "10.00")
 
