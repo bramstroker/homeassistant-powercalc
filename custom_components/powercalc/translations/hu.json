@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Az érzékelő már be van állítva, adjon meg egy egyedi azonosítót (unique_id)"
+      "already_configured": "Az érzékelő már be van állítva, adjon meg egy egyedi azonosítót (unique_id)",
+      "global_options": "A globális beállításokat a beállítások menüben módosíthatod."
     },
     "error": {
       "cost_price_mandatory": "Adjon meg egy energiaárat vagy energiaár-érzékelőt",
@@ -29,7 +30,9 @@
       "history_read_timeout": "A csoport előzményeinek beolvasása túllépte az időkorlátot. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
       "history_read_failed": "A Recorder nem tudta beolvasni a csoport előzményeit. Próbálkozzon újra, vagy folytassa az előzmények importálása nélkül.",
       "history_save_failed": "Az importálási tervet nem sikerült menteni. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
-      "history_preview_updated": "Az előnézet már frissebb statisztikákat tartalmaz. Ellenőrizze, majd erősítse meg újra."
+      "history_preview_updated": "Az előnézet már frissebb statisztikákat tartalmaz. Ellenőrizze, majd erősítse meg újra.",
+      "invalid_name": "Adj meg egy nevet.",
+      "invalid_source": "Válassz érvényes forrást ezen a konfiguráción kívül."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "A csoport előzményeit a tagok korábbi statisztikáival egészítheti ki."
+        }
+      },
+      "reconfigure": {
+        "title": "Érzékelő újrakonfigurálása",
+        "data": {
+          "name": "Név",
+          "daily_energy_value": "Napi energiaérték",
+          "unit_of_measurement": "Mértékegység",
+          "on_time": "Bekapcsolási idő",
+          "update_frequency": "Frissítési gyakoriság",
+          "device": "Eszköz",
+          "energy_sensor_id": "Energiaérzékelő",
+          "domain": "Entitástartomány",
+          "exclude_entities": "Entitások kizárása",
+          "subtract_entities": "Entitások kivonása",
+          "main_power_sensor": "Hálózati teljesítményérzékelő",
+          "entity_id": "Forrásentitás",
+          "group_member_sensors": "Tag Powercalc-érzékelők",
+          "group_member_devices": "Tageszközök",
+          "group_power_entities": "További teljesítményentitások",
+          "group_energy_entities": "További energiaentitások",
+          "sub_groups": "Alcsoportok",
+          "area": "Terület",
+          "floor": "Emelet"
+        },
+        "data_description": {
+          "name": "A létrehozott érzékelők alapneve.",
+          "daily_energy_value": "Válasszon rögzített értéket vagy sablont.",
+          "unit_of_measurement": "Napi fogyasztáshoz kWh, üzemi teljesítményhez W egységet használjon.",
+          "on_time": "Üresen hagyva az alapértelmezés 1 nap, vagyis mindig bekapcsolva",
+          "update_frequency": "Az érzékelő állapotfrissítései közötti idő másodpercben",
+          "device": "Adja hozzá a létrehozott energiaérzékelőt egy adott eszközhöz",
+          "energy_sensor_id": "A meglévő energiaérzékelő (kWh) a költségek kiszámításához. Ez lehet bármilyen integráció érzékelője, nem csak a Powercalc",
+          "domain": "A tartomány entitásainak felvétele a csoportba.",
+          "exclude_entities": "Ezek az entitások ne számítsanak bele a csoport összegébe.",
+          "subtract_entities": "Válassza ki az összes entitást, amelyet ki szeretne vonni az alapentitásból",
+          "main_power_sensor": "Válassza ki a teljes teljesítményfelvételt tartalmazó teljesítményérzékelőt. Ha üresen hagyja, csak a követett teljesítmény érzékelője jön létre",
+          "entity_id": "Válaszd ki az entitást, amelyből az érzékelő az értékeket olvassa.",
+          "group_member_sensors": "A csoportba felveendő Powercalc-érzékelők",
+          "group_member_devices": "Adja hozzá a kiválasztott eszközök teljesítmény- és energiaentitásait a csoporthoz",
+          "group_power_entities": "További teljesítményérzékelők (W) a Home Assistant-telepítésből",
+          "group_energy_entities": "További energiaérzékelők (kWh) a Home Assistant-telepítésből",
+          "sub_groups": "A kiválasztott alcsoportokban található összes érzékelő szintén hozzáadódik ehhez a csoporthoz",
+          "area": "Hozzáadja az összes teljesítményérzékelőt a megadott területről",
+          "floor": "Hozzáadja az összes teljesítményérzékelőt a megadott emeletről"
         }
       }
     }

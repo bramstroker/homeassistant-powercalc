@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "El sensor ya está configurado, especifique un identificador único"
+      "already_configured": "El sensor ya está configurado, especifique un identificador único",
+      "global_options": "Usa las opciones para cambiar la configuración global."
     },
     "error": {
       "cost_price_mandatory": "Debe proporcionar un precio de energía o un sensor de precio de energía.",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Se agotó el tiempo de espera al leer el historial del grupo. Inténtalo de nuevo o continúa sin importar el historial.",
       "history_read_failed": "Recorder no pudo leer el historial del grupo. Inténtalo de nuevo o continúa sin importar el historial.",
       "history_save_failed": "No se pudo guardar el plan de importación. Inténtalo de nuevo o continúa sin importar el historial.",
-      "history_preview_updated": "La vista previa ahora incluye estadísticas más recientes. Revísala y vuelve a confirmar."
+      "history_preview_updated": "La vista previa ahora incluye estadísticas más recientes. Revísala y vuelve a confirmar.",
+      "invalid_name": "Introduce un nombre.",
+      "invalid_source": "Selecciona una fuente válida fuera de esta configuración."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Usa las estadísticas anteriores de los miembros del grupo para completar su historial."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurar sensor",
+        "data": {
+          "name": "Nombre",
+          "daily_energy_value": "Valor diario de energía",
+          "unit_of_measurement": "Unidad de medida",
+          "on_time": "Tiempo encendido",
+          "update_frequency": "Frecuencia de actualización",
+          "device": "Dispositivo",
+          "energy_sensor_id": "Sensor de energía",
+          "domain": "Dominio de entidad",
+          "exclude_entities": "Excluir entidades",
+          "subtract_entities": "Restar entidades",
+          "main_power_sensor": "Sensor de potencia general",
+          "entity_id": "Entidad de origen",
+          "group_member_sensors": "Sensores de powercalc miembros",
+          "group_member_devices": "Dispositivos miembros",
+          "group_power_entities": "Entidades de potencia adicionales",
+          "group_energy_entities": "Entidades de energía adicionales",
+          "sub_groups": "Subgrupos",
+          "area": "Área",
+          "floor": "Planta"
+        },
+        "data_description": {
+          "name": "Nombre base de los sensores creados.",
+          "daily_energy_value": "Elige un valor fijo o una plantilla.",
+          "unit_of_measurement": "Usa kWh para la energía diaria o W para la potencia en funcionamiento.",
+          "on_time": "Cuando se deja vacío es 1 día por defecto. Siempre encendido",
+          "update_frequency": "Tiempo en segundos entre actualizaciones del estado del sensor",
+          "device": "Agrega el sensor de energía creado a un dispositivo específico",
+          "energy_sensor_id": "El sensor de energía existente (kWh) para el que se calculará el coste. Puede ser un sensor de cualquier integración, no solo de Powercalc",
+          "domain": "Incluye las entidades de este dominio en el grupo.",
+          "exclude_entities": "Excluye estas entidades del total del grupo.",
+          "subtract_entities": "Seleccione todas las entidades que desea restar de la entidad base",
+          "main_power_sensor": "Selecciona el sensor de potencia que contiene su consumo total de potencia. Cuando se deja vacío, sólo se creará un sensor de potencia rastreado",
+          "entity_id": "Selecciona la entidad de la que el sensor debe leer los valores.",
+          "group_member_sensors": "Sensores de Powercalc a incluir en el grupo",
+          "group_member_devices": "Añade entidades de potencia y energía de los dispositivos seleccionados al grupo",
+          "group_power_entities": "Sensores de potencia adicionales (W) de tu HA para incluir",
+          "group_energy_entities": "Sensores de energía adicionales (kWh) de la instalación de HA para incluir",
+          "sub_groups": "Todos los sensores de los subgrupos seleccionados serán añadidos también a este grupo",
+          "area": "Añade todos los sensores de potencia del área especificada",
+          "floor": "Añade todos los sensores de potencia de la planta especificada"
         }
       }
     }

@@ -3,13 +3,13 @@
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.config_entries import ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
 from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME
 from homeassistant.helpers import selector
 
 from custom_components.powercalc.const import SensorType
 from custom_components.powercalc.flow_helper.common import PowercalcFormStep, Step
-from custom_components.powercalc.flow_helper.schema import SCHEMA_UTILITY_METER_TOGGLE
+from custom_components.powercalc.flow_helper.schema import SCHEMA_RECONFIGURE_NAME, SCHEMA_UTILITY_METER_TOGGLE
 from custom_components.powercalc.validation import vol
 
 if TYPE_CHECKING:
@@ -36,6 +36,14 @@ SCHEMA_REAL_POWER = vol.Schema(
 class RealPowerConfigFlow:
     def __init__(self, flow: PowercalcConfigFlow) -> None:
         self.flow: PowercalcConfigFlow = flow
+
+    async def async_step_reconfigure(
+        self, entry: ConfigEntry, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        schema = SCHEMA_RECONFIGURE_NAME.extend(SCHEMA_REAL_POWER_OPTIONS.schema)
+        return await self.flow.async_handle_reconfigure_step(
+            entry, PowercalcFormStep(step=Step.RECONFIGURE, schema=schema), user_input
+        )
 
     async def async_step_real_power(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the flow for real power sensor"""

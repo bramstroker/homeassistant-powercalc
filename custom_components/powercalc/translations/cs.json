@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Senzor je již nastaven, zadejte unikátní ID"
+      "already_configured": "Senzor je již nastaven, zadejte unikátní ID",
+      "global_options": "Globální nastavení změňte v možnostech."
     },
     "error": {
       "cost_price_mandatory": "Musíte zadat buď cenu energie, nebo senzor ceny energie",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Vypršel časový limit pro načtení historie skupiny. Zkuste to znovu nebo pokračujte bez importu historie.",
       "history_read_failed": "Recorder nemohl načíst historii skupiny. Zkuste to znovu nebo pokračujte bez importu historie.",
       "history_save_failed": "Plán importu se nepodařilo uložit. Zkuste to znovu nebo pokračujte bez importu historie.",
-      "history_preview_updated": "Náhled nyní obsahuje novější statistiky. Zkontrolujte jej a znovu potvrďte."
+      "history_preview_updated": "Náhled nyní obsahuje novější statistiky. Zkontrolujte jej a znovu potvrďte.",
+      "invalid_name": "Zadejte název.",
+      "invalid_source": "Vyberte platný zdroj mimo tuto konfiguraci."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Doplňte historii skupiny pomocí dřívějších statistik jejích členů."
+        }
+      },
+      "reconfigure": {
+        "title": "Znovu nastavit senzor",
+        "data": {
+          "name": "Název",
+          "daily_energy_value": "Denní hodnota energie",
+          "unit_of_measurement": "Jednotka měření",
+          "on_time": "V čase",
+          "update_frequency": "Frekvence aktualizace",
+          "device": "Zařízení",
+          "energy_sensor_id": "Energetický senzor",
+          "domain": "Doména entity",
+          "exclude_entities": "Vyloučit entity",
+          "subtract_entities": "Odečíst entity",
+          "main_power_sensor": "Senzor síťového napájení",
+          "entity_id": "Zdrojová entita",
+          "group_member_sensors": "Členské senzory Powercalc",
+          "group_member_devices": "Členská zařízení",
+          "group_power_entities": "Další entity výkonu",
+          "group_energy_entities": "Další entity energie",
+          "sub_groups": "Podskupiny",
+          "area": "Oblast",
+          "floor": "Podlaží"
+        },
+        "data_description": {
+          "name": "Základ názvu vytvořených senzorů.",
+          "daily_energy_value": "Zvolte pevnou hodnotu nebo šablonu.",
+          "unit_of_measurement": "Použijte kWh pro denní spotřebu nebo W pro příkon za provozu.",
+          "on_time": "Pokud ponecháte prázdné, výchozí hodnota je 1 den. Vždy zapnuto",
+          "update_frequency": "čas v sekundách mezi aktualizacemi stavu senzoru",
+          "device": "Přidat vytvořený senzor energie ke konkrétnímu zařízení",
+          "energy_sensor_id": "Existující energetický senzor (kWh), pro který se má vypočítat cena. Může to být senzor z libovolné integrace, nejen z Powercalc",
+          "domain": "Zahrnout do skupiny entity z této domény.",
+          "exclude_entities": "Vynechat tyto entity ze součtu skupiny.",
+          "subtract_entities": "Vyberte všechny entity které chcete odečíst od základní entity",
+          "main_power_sensor": "Vyberte senzor výkonu obsahující vaši celkovou spotřebu. Pokud zůstane prázdné, vytvoří se pouze senzor sledovaného výkonu",
+          "entity_id": "Vyberte entitu, ze které má senzor získávat hodnoty.",
+          "group_member_sensors": "Senzory Powercalc, které se mají zahrnout do skupiny",
+          "group_member_devices": "Přidat do skupiny entity výkonu a energie z vybraných zařízení",
+          "group_power_entities": "Další senzory energie (W) z vaší instalace HA k přidání",
+          "group_energy_entities": "Další senzory energie (kWh) z vaší instalace HA k přidání",
+          "sub_groups": "Do této skupiny budou přidány také všechny obsažené senzory z vybraných podskupin",
+          "area": "Přidá všechny energetické senzory z určené oblasti",
+          "floor": "Přidá všechny senzory výkonu ze zadaného podlaží"
         }
       }
     }

@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Sensoren er allerede konfigurert. Angi en unik ID (unique_id)"
+      "already_configured": "Sensoren er allerede konfigurert. Angi en unik ID (unique_id)",
+      "global_options": "Bruk alternativene for å endre de globale innstillingene."
     },
     "error": {
       "cost_price_mandatory": "Du må oppgi enten en energipris eller en energipris-sensor",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Det tok for lang tid å lese gruppens historikk. Prøv igjen, eller fortsett uten å importere historikken.",
       "history_read_failed": "Recorder kunne ikke lese gruppens historikk. Prøv på nytt, eller fortsett uten å importere historikken.",
       "history_save_failed": "Importplanen kunne ikke lagres. Prøv igjen, eller fortsett uten å importere historikken.",
-      "history_preview_updated": "Forhåndsvisningen inneholder nå nyere statistikk. Se gjennom den og bekreft på nytt."
+      "history_preview_updated": "Forhåndsvisningen inneholder nå nyere statistikk. Se gjennom den og bekreft på nytt.",
+      "invalid_name": "Skriv inn et navn.",
+      "invalid_source": "Velg en gyldig kilde utenfor denne konfigurasjonen."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Bruk tidligere statistikk fra gruppens medlemmer til å fylle ut gruppens historikk."
+        }
+      },
+      "reconfigure": {
+        "title": "Konfigurer sensoren på nytt",
+        "data": {
+          "name": "Navn",
+          "daily_energy_value": "Daglig energiverdi",
+          "unit_of_measurement": "Måleenhet",
+          "on_time": "På-tid",
+          "update_frequency": "Oppdateringsfrekvens",
+          "device": "Enhet",
+          "energy_sensor_id": "Energisensor",
+          "domain": "Entitetsdomene",
+          "exclude_entities": "Ekskluder entiteter",
+          "subtract_entities": "Trekk fra entiteter",
+          "main_power_sensor": "Strømsensor",
+          "entity_id": "Kildeentitet",
+          "group_member_sensors": "Powercalc-medlemssensorer",
+          "group_member_devices": "Medlemsenheter",
+          "group_power_entities": "Ytterligere effektentiteter",
+          "group_energy_entities": "Ytterligere energientiteter",
+          "sub_groups": "Undergrupper",
+          "area": "Område",
+          "floor": "Etasje"
+        },
+        "data_description": {
+          "name": "Grunnnavn for sensorene som opprettes.",
+          "daily_energy_value": "Velg en fast verdi eller en mal.",
+          "unit_of_measurement": "Bruk kWh for daglig energiforbruk eller W for effekt under drift.",
+          "on_time": "Hvis feltet er tomt, er standarden én dag, altså alltid på",
+          "update_frequency": "Tid i sekunder mellom tilstandsoppdateringer av sensoren",
+          "device": "Legg til den opprettede energisensoren til en bestemt enhet",
+          "energy_sensor_id": "Den eksisterende energisensoren (kWh) som kostnaden skal beregnes for. Dette kan være en sensor fra hvilken som helst integrasjon, ikke bare Powercalc",
+          "domain": "Ta med entiteter fra dette domenet i gruppen.",
+          "exclude_entities": "Utelat disse entitetene fra gruppens total.",
+          "subtract_entities": "Velg alle entitetene du vil trekke fra basisentiteten",
+          "main_power_sensor": "Velg effektsensoren som inneholder ditt totale effektforbruk. Når den står tom, vil bare en sporet effektsensor opprettes",
+          "entity_id": "Velg entiteten sensoren skal lese verdier fra.",
+          "group_member_sensors": "Powercalc-sensorer som skal inkluderes i gruppen",
+          "group_member_devices": "Legg til effekt- og energientiteter fra de valgte enhetene i gruppen",
+          "group_power_entities": "Ekstra effektsensorer (W) fra din HA-installasjon inkludert",
+          "group_energy_entities": "Ekstra energisensorer (kWh) fra din HA-installasjon for å inkludere",
+          "sub_groups": "Alle sensorene i de valgte undergruppene blir også lagt til i denne gruppen",
+          "area": "Legger til alle effektsensorer fra det angitte området",
+          "floor": "Legger til alle effektsensorer fra spesifisert etasje"
         }
       }
     }

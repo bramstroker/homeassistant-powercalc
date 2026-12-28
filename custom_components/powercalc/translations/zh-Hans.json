@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "传感器已配置，请指定唯一 ID（unique_id）"
+      "already_configured": "传感器已配置，请指定唯一 ID（unique_id）",
+      "global_options": "请通过选项更改全局设置。"
     },
     "error": {
       "cost_price_mandatory": "必须提供能源价格或能源价格传感器",
@@ -29,7 +30,9 @@
       "history_read_timeout": "读取群组历史记录超时。请重试，或跳过历史记录导入并继续。",
       "history_read_failed": "Recorder 无法读取分组历史记录。请重试，或继续操作且跳过历史记录导入。",
       "history_save_failed": "无法保存导入计划。请重试，或跳过历史记录导入并继续。",
-      "history_preview_updated": "预览现已包含更新的统计数据。请查看并再次确认。"
+      "history_preview_updated": "预览现已包含更新的统计数据。请查看并再次确认。",
+      "invalid_name": "请输入名称。",
+      "invalid_source": "请选择此配置之外的有效来源。"
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "使用分组成员以往的统计数据补录分组历史记录。"
+        }
+      },
+      "reconfigure": {
+        "title": "重新配置传感器",
+        "data": {
+          "name": "名称",
+          "daily_energy_value": "每日能源值",
+          "unit_of_measurement": "测量单位",
+          "on_time": "开启时间",
+          "update_frequency": "更新频率",
+          "device": "设备",
+          "energy_sensor_id": "能源传感器",
+          "domain": "实体域",
+          "exclude_entities": "排除实体",
+          "subtract_entities": "减去实体",
+          "main_power_sensor": "总电源功率传感器",
+          "entity_id": "源实体",
+          "group_member_sensors": "成员 Powercalc 传感器",
+          "group_member_devices": "成员设备",
+          "group_power_entities": "其他功率实体",
+          "group_energy_entities": "其他能源实体",
+          "sub_groups": "子组",
+          "area": "区域",
+          "floor": "楼层"
+        },
+        "data_description": {
+          "name": "用于生成传感器名称的基础名称。",
+          "daily_energy_value": "选择固定值或模板。",
+          "unit_of_measurement": "每日用电量用 kWh 表示，运行功率用 W 表示。",
+          "on_time": "留空时默认为 1 天，即始终开启",
+          "update_frequency": "传感器状态更新之间的时间（秒）",
+          "device": "将创建的能源传感器添加到指定设备",
+          "energy_sensor_id": "要据其计算费用的现有能源传感器 (kWh)。可以是来自任何集成的传感器，不限于 Powercalc",
+          "domain": "将此域的实体加入组。",
+          "exclude_entities": "计算组总量时排除这些实体。",
+          "subtract_entities": "选择要从基础实体中减去的所有实体",
+          "main_power_sensor": "选择包含总功耗的功率传感器。留空时只会创建已跟踪功率传感器",
+          "entity_id": "选择传感器要从中读取数值的实体。",
+          "group_member_sensors": "要包括在组中的 Powercalc 传感器",
+          "group_member_devices": "将所选设备中的功率和能源实体添加到组",
+          "group_power_entities": "要包括的 Home Assistant 中的其他功率传感器 (W)",
+          "group_energy_entities": "要包括的 Home Assistant 中的其他能源传感器 (kWh)",
+          "sub_groups": "所选子组中包含的所有传感器也会添加到此组",
+          "area": "添加指定区域中的所有功率传感器",
+          "floor": "添加指定楼层中的所有功率传感器"
         }
       }
     }

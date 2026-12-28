@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Sensor is already configured, specify a unique_id"
+      "already_configured": "Sensor is already configured, specify a unique_id",
+      "global_options": "Use Options to change the global settings."
     },
     "error": {
       "cost_price_mandatory": "You must supply either an energy price or an energy price sensor",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Reading the group history timed out. Try again or continue without importing history.",
       "history_read_failed": "Recorder could not read the group history. Try again or continue without importing history.",
       "history_save_failed": "Could not save the import plan. Try again or continue without importing history.",
-      "history_preview_updated": "The preview now includes newer statistics. Review it and confirm again."
+      "history_preview_updated": "The preview now includes newer statistics. Review it and confirm again.",
+      "invalid_name": "Enter a name.",
+      "invalid_source": "Select a valid source outside this configuration."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Use earlier statistics from the group members to fill in this group's history."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure sensor",
+        "data": {
+          "name": "Name",
+          "daily_energy_value": "Daily energy value",
+          "unit_of_measurement": "Unit of measurement",
+          "on_time": "On time",
+          "update_frequency": "Update frequency",
+          "device": "Device",
+          "energy_sensor_id": "Energy sensor",
+          "domain": "Entity domain",
+          "exclude_entities": "Exclude entities",
+          "subtract_entities": "Subtract entities",
+          "main_power_sensor": "Mains power sensor",
+          "entity_id": "Source entity",
+          "group_member_sensors": "Powercalc sensors",
+          "group_member_devices": "Devices",
+          "group_power_entities": "Additional power sensors",
+          "group_energy_entities": "Additional energy sensors",
+          "sub_groups": "Subgroups",
+          "area": "Area",
+          "floor": "Floor"
+        },
+        "data_description": {
+          "name": "Base name for the generated sensors.",
+          "daily_energy_value": "Choose a fixed value or a template.",
+          "unit_of_measurement": "Use kWh for daily energy or W for power while on.",
+          "on_time": "Leave this blank if the device is always on.",
+          "update_frequency": "Time in seconds between sensor updates.",
+          "device": "Assign the energy sensor to a device.",
+          "energy_sensor_id": "Select the energy sensor (kWh) to use for cost calculations.",
+          "domain": "Include entities from this domain in the group.",
+          "exclude_entities": "Leave these entities out of the group total.",
+          "subtract_entities": "Select the sensors to subtract from the source.",
+          "main_power_sensor": "Select the sensor that measures total power. Leave this blank to track only the selected appliances.",
+          "entity_id": "Select the entity the sensor should read from.",
+          "group_member_sensors": "Select the Powercalc sensors to include in the group.",
+          "group_member_devices": "Include power and energy sensors from these devices.",
+          "group_power_entities": "Include additional power sensors (W).",
+          "group_energy_entities": "Include additional energy sensors (kWh).",
+          "sub_groups": "Include the sensors in these subgroups.",
+          "area": "Include sensors from this area.",
+          "floor": "Include sensors from this floor."
         }
       }
     }

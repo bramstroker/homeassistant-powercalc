@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Der Sensor ist bereits konfiguriert, bitte gib eine einzigartige ID an"
+      "already_configured": "Der Sensor ist bereits konfiguriert, bitte gib eine einzigartige ID an",
+      "global_options": "Ändere die globalen Einstellungen über die Optionen."
     },
     "error": {
       "cost_price_mandatory": "Du musst entweder einen Energiepreis oder einen Energiepreissensor angeben",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Beim Lesen des Gruppenverlaufs wurde das Zeitlimit überschritten. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
       "history_read_failed": "Recorder konnte den Verlauf der Gruppe nicht lesen. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
       "history_save_failed": "Der Importplan konnte nicht gespeichert werden. Versuche es erneut oder fahre ohne Verlaufsimport fort.",
-      "history_preview_updated": "Die Vorschau enthält jetzt neuere Statistiken. Prüfe sie und bestätige erneut."
+      "history_preview_updated": "Die Vorschau enthält jetzt neuere Statistiken. Prüfe sie und bestätige erneut.",
+      "invalid_name": "Gib einen Namen ein.",
+      "invalid_source": "Wähle eine gültige Quelle außerhalb dieser Konfiguration."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Ergänze den Gruppenverlauf mit früheren Statistiken der Gruppenmitglieder."
+        }
+      },
+      "reconfigure": {
+        "title": "Sensor neu konfigurieren",
+        "data": {
+          "name": "Name",
+          "daily_energy_value": "Täglicher Energiewert",
+          "unit_of_measurement": "Maßeinheit (kWh oder W)",
+          "on_time": "Dauer",
+          "update_frequency": "Aktualisierungsfrequenz",
+          "device": "Gerät",
+          "energy_sensor_id": "Energie-Sensor",
+          "domain": "Entitäten-Domäne",
+          "exclude_entities": "Ausgeschlossene Entitäten",
+          "subtract_entities": "Abzuziehende Entitäten",
+          "main_power_sensor": "Netzleistungssensor",
+          "entity_id": "Quell-Entität",
+          "group_member_sensors": "Mitglied powercalc sensors",
+          "group_member_devices": "Mitglieder-Geräte",
+          "group_power_entities": "Leistungs-Entitäten der Gruppe",
+          "group_energy_entities": "Energie-Entitäten der Gruppe",
+          "sub_groups": "Untergruppen",
+          "area": "Bereich",
+          "floor": "Etage"
+        },
+        "data_description": {
+          "name": "Basisname für die erzeugten Sensoren.",
+          "daily_energy_value": "Wähle einen festen Wert oder eine Vorlage.",
+          "unit_of_measurement": "kWh für den Tagesverbrauch oder W für die Leistung im Betrieb.",
+          "on_time": "Wenn leer, ist der Standardwert 1 Tag, d.h. immer an",
+          "update_frequency": "Zeit in Sekunden zwischen den Zustandsaktualisierungen des Sensors",
+          "device": "Fügen Sie den erzeugten Energiesensor zu einem bestimmten Gerät hinzu",
+          "energy_sensor_id": "Der vorhandene Energie-Sensor (kWh), für den die Kosten berechnet werden sollen. Das kann ein Sensor aus einer beliebigen Integration sein, nicht nur aus Powercalc",
+          "domain": "Nimm Entitäten dieser Domäne in die Gruppe auf.",
+          "exclude_entities": "Diese Entitäten bei der Gruppenberechnung auslassen.",
+          "subtract_entities": "Wählen Sie alle Entitäten aus, die Sie von der Basiseinheit abziehen möchten",
+          "main_power_sensor": "Wählen Sie den Stromsensor aus, der Ihren gesamten Stromverbrauch erfasst. Wenn das Feld leer bleibt, wird nur ein verfolgter Leistungssensor erzeugt",
+          "entity_id": "Wähle die Entität, deren Werte der Sensor verwenden soll.",
+          "group_member_sensors": "Powercalc-Sensoren zur Aufnahme in die Gruppe",
+          "group_member_devices": "Füge Verbrauchs- und Energie-Entitäten von den ausgewählten Geräten zur Gruppe hinzu",
+          "group_power_entities": "Weitere Leistungssensoren (W) von Ihrer HA-Installation zum Einbeziehen",
+          "group_energy_entities": "Weitere Energiesensoren (kWh) aus Ihrer HA-Installation zum Einbeziehen",
+          "sub_groups": "Alle Sensoren aus den ausgewählten Untergruppen werden ebenfalls zu dieser Gruppe hinzugefügt",
+          "area": "Fügt alle Leistungssensoren aus dem angegebenen Bereich hinzu",
+          "floor": "Fügt alle Leistungssensoren aus der angegebenen Etage hinzu"
         }
       }
     }

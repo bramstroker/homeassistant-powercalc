@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "感測器已設定過，請指定一個 unique_id"
+      "already_configured": "感測器已設定過，請指定一個 unique_id",
+      "global_options": "請透過選項變更全域設定。"
     },
     "error": {
       "cost_price_mandatory": "您必須提供電價或電價感測器",
@@ -29,7 +30,9 @@
       "history_read_timeout": "讀取群組歷史記錄逾時。請重試，或略過歷史記錄匯入並繼續。",
       "history_read_failed": "Recorder 無法讀取群組的歷史記錄。請重試，或略過匯入歷史記錄並繼續。",
       "history_save_failed": "無法儲存匯入計畫。請重試，或略過歷史記錄匯入並繼續。",
-      "history_preview_updated": "預覽現已包含較新的統計資料。請檢查後再次確認。"
+      "history_preview_updated": "預覽現已包含較新的統計資料。請檢查後再次確認。",
+      "invalid_name": "請輸入名稱。",
+      "invalid_source": "請選擇此設定以外的有效來源。"
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "使用群組成員先前的統計資料補錄群組歷史記錄。"
+        }
+      },
+      "reconfigure": {
+        "title": "重新設定感測器",
+        "data": {
+          "name": "名稱",
+          "daily_energy_value": "每日能源值",
+          "unit_of_measurement": "測量單位",
+          "on_time": "開啟時長",
+          "update_frequency": "更新頻率",
+          "device": "裝置",
+          "energy_sensor_id": "能源感測器",
+          "domain": "實體網域",
+          "exclude_entities": "排除實體",
+          "subtract_entities": "要減去的實體",
+          "main_power_sensor": "總電源功率感測器",
+          "entity_id": "來源實體",
+          "group_member_sensors": "成員 powercalc 感測器",
+          "group_member_devices": "成員裝置",
+          "group_power_entities": "其他功率實體",
+          "group_energy_entities": "其他能源實體",
+          "sub_groups": "子群組",
+          "area": "分區",
+          "floor": "樓層"
+        },
+        "data_description": {
+          "name": "用於產生感測器名稱的基本名稱。",
+          "daily_energy_value": "選擇固定值或範本。",
+          "unit_of_measurement": "每日用電量使用 kWh，運作功率使用 W。",
+          "on_time": "留空時預設為 1 天，即全天開啟",
+          "update_frequency": "感測器狀態更新之間的間隔秒數",
+          "device": "將建立的能源感測器加入特定裝置",
+          "energy_sensor_id": "要計算費用的現有能源感測器（kWh）。可以是來自任何整合的感測器，不限於 Powercalc",
+          "domain": "將此網域的實體加入群組。",
+          "exclude_entities": "計算群組總量時排除這些實體。",
+          "subtract_entities": "選擇所有要從基準實體中減去的實體",
+          "main_power_sensor": "選擇記錄您總用電功率的功率感測器。若留空，則只會建立已追蹤功率感測器",
+          "entity_id": "選擇感測器要從中讀取數值的實體。",
+          "group_member_sensors": "要納入群組的 Powercalc 感測器",
+          "group_member_devices": "將所選裝置的功率與能源實體加入群組",
+          "group_power_entities": "要納入的其他功率感測器（W），來自您的 HA 系統",
+          "group_energy_entities": "要納入的其他能源感測器（kWh），來自您的 HA 系統",
+          "sub_groups": "所選子群組內的所有感測器也會一併加入此群組",
+          "area": "加入指定分區中的所有功率感測器",
+          "floor": "加入指定樓層中的所有功率感測器"
         }
       }
     }
