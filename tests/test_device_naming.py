@@ -685,6 +685,8 @@ async def test_corrected_energy_survives_naming_reload(
         assert float(hass.states.get(energy_id).state) == float(value)
 
 
+# Only energy history is queried. Batch writes across reloads until async_wait_recording_done flushes them.
+@pytest.mark.parametrize("recorder_config", [{"include": {"entities": ["sensor.patio_energy"]}, "commit_interval": 5}])
 @pytest.mark.parametrize("yaml", [False, True])
 async def test_totals_and_statistics_survive_naming_changes(
     hass: HomeAssistant,
