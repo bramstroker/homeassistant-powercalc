@@ -1,6 +1,5 @@
 import asyncio
 from collections.abc import AsyncIterator
-import contextlib
 from functools import partial
 import gzip
 import json
@@ -24,6 +23,7 @@ from homeassistant.helpers.storage import STORAGE_DIR
 import pytest
 
 from custom_components.powercalc.const import (
+    BUILT_IN_LIBRARY_DIR,
     CONF_MANUFACTURER,
     CONF_MODEL,
     DOMAIN,
@@ -62,24 +62,28 @@ def mock_aioresponse() -> aioresponses:
 
 
 @pytest.fixture
-def mock_library_json_response(mock_aioresponse: aioresponses) -> None:
-    local_library_path = get_library_json_path()
-    with open(local_library_path) as f:
-        library_json = json.load(f)
-
-    mock_aioresponse.get(
-        ENDPOINT_LIBRARY,
-        status=200,
-        payload=library_json,
-    )
+def powercalc_config_dir(tmp_path: Path) -> str:
+    """Start each real loader with empty storage so it only sees profiles installed by this test."""
+    (tmp_path / STORAGE_DIR / BUILT_IN_LIBRARY_DIR).mkdir(parents=True)
+    return str(tmp_path)
 
 
 @pytest.fixture
-async def remote_loader(hass: HomeAssistant, mock_library_json_response: None) -> RemoteLoader:
+def mock_library_json_response(mock_aioresponse: aioresponses) -> None:
+    mock_aioresponse.get(ENDPOINT_LIBRARY, body=Path(get_library_json_path()).read_bytes())
+
+
+@pytest.fixture
+def remote_loader(hass: HomeAssistant) -> RemoteLoader:
     loader = RemoteLoader(hass)
     loader.retry_timeout = 0
-    await loader.initialize()
     return loader
+
+
+@pytest.fixture
+async def initialized_loader(remote_loader: RemoteLoader, mock_library_json_response: None) -> RemoteLoader:
+    await remote_loader.initialize()
+    return remote_loader
 
 
 @pytest.fixture
@@ -636,11 +640,11 @@ def test_validate_library_contents_rejects_invalid_structure(contents: object) -
         _validate_library_contents(contents)
 
 
-async def test_get_manufacturer_listing(remote_loader: RemoteLoader) -> None:
-    manufacturers = await remote_loader.get_manufacturer_listing({DeviceType.LIGHT})
+async def test_get_manufacturer_listing(initialized_loader: RemoteLoader) -> None:
+    manufacturers = await initialized_loader.get_manufacturer_listing({DeviceType.LIGHT})
     assert ("signify", "Signify") in manufacturers
     assert len(manufacturers) > 40
-    assert ("signify", "Signify") in await remote_loader.get_manufacturer_listing(None, DiscoveryBy.DEVICE)
+    assert ("signify", "Signify") in await initialized_loader.get_manufacturer_listing(None, DiscoveryBy.DEVICE)
 
 
 async def test_get_discovery_low_priority_domains(remote_loader: RemoteLoader) -> None:
@@ -649,19 +653,19 @@ async def test_get_discovery_low_priority_domains(remote_loader: RemoteLoader) -
     assert remote_loader.get_discovery_low_priority_domains() == {"low_priority", "other"}
 
 
-async def test_get_model_listing(remote_loader: RemoteLoader) -> None:
-    models = await remote_loader.get_model_listing("signify", {DeviceType.LIGHT})
+async def test_get_model_listing(initialized_loader: RemoteLoader) -> None:
+    models = await initialized_loader.get_model_listing("signify", {DeviceType.LIGHT})
     assert ("LCT010", "Hue White and Color Ambiance A19 E26 (Gen 3)") in models
     assert len(models) > 40
-    device_models = await remote_loader.get_model_listing("signify", None, DiscoveryBy.DEVICE)
+    device_models = await initialized_loader.get_model_listing("signify", None, DiscoveryBy.DEVICE)
     assert ("BSB002", "Hue Bridge V2") in device_models
     assert ("LCT010", "Hue White and Color Ambiance A19 E26 (Gen 3)") not in device_models
 
 
-async def test_get_model_listing_manual_profile(remote_loader: RemoteLoader) -> None:
+async def test_get_model_listing_manual_profile(initialized_loader: RemoteLoader) -> None:
     """Manual profiles are listed only when explicitly requested."""
-    manual_models = await remote_loader.get_model_listing("netgear", None, DiscoveryBy.MANUAL)
-    entity_models = await remote_loader.get_model_listing("netgear", None, DiscoveryBy.ENTITY)
+    manual_models = await initialized_loader.get_model_listing("netgear", None, DiscoveryBy.MANUAL)
+    entity_models = await initialized_loader.get_model_listing("netgear", None, DiscoveryBy.ENTITY)
 
     # Matched on the model id alone: the display name beside it is profile metadata, and gets
     # rewritten whenever a manufacturer's profiles are normalized.
@@ -794,9 +798,9 @@ async def test_find_model_migration(hass: HomeAssistant, mock_aioresponse: aiore
     )
 
 
-async def test_load_model_raises_library_exception_on_non_existing_model(remote_loader: RemoteLoader) -> None:
+async def test_load_model_raises_library_exception_on_non_existing_model(initialized_loader: RemoteLoader) -> None:
     with pytest.raises(LibraryLoadingError):
-        await remote_loader.load_model("signify", "NON_EXISTING_MODEL")
+        await initialized_loader.load_model("signify", "NON_EXISTING_MODEL")
 
 
 @pytest.mark.parametrize(
@@ -810,19 +814,18 @@ async def test_load_model_raises_library_exception_on_non_existing_model(remote_
 async def test_config_entry_profile_download_failure(
     hass: HomeAssistant,
     mock_aioresponse: aioresponses,
-    remote_loader: RemoteLoader,
+    initialized_loader: RemoteLoader,
     response: dict,
     expected_state: ConfigEntryState,
 ) -> None:
     """Only temporary failures without a usable local copy should trigger a retry."""
-    clear_storage_dir(remote_loader.get_storage_path("signify", "LCA001"))
     mock_aioresponse.get(re.compile(rf"{ENDPOINT_DOWNLOAD}/signify/LCA001.*"), repeat=True, **response)
     entry = await create_mock_config_entry(
         hass,
         {CONF_ENTITY_ID: "light.desk", CONF_MANUFACTURER: "signify", CONF_MODEL: "LCA001"},
         setup=False,
     )
-    with patch.object(ProfileLibrary, "factory", return_value=ProfileLibrary(hass, remote_loader)):
+    with patch.object(ProfileLibrary, "factory", return_value=ProfileLibrary(hass, initialized_loader)):
         assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is expected_state
     if expected_state is ConfigEntryState.SETUP_RETRY:
@@ -859,13 +862,10 @@ async def test_exception_is_raised_on_connection_error(
 
 async def test_exception_is_raised_on_github_resource_unavailable(
     mock_aioresponse: aioresponses,
-    remote_loader: RemoteLoader,
+    initialized_loader: RemoteLoader,
 ) -> None:
     manufacturer = "signify"
     model = "LCA001"
-    storage_path = remote_loader.get_storage_path(manufacturer, model)
-    clear_storage_dir(storage_path)
-
     remote_file = {
         "path": "color_temp.csv.gz",
         "url": "https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/profile_library/signify/LCA001/color_temp.csv.gz",
@@ -884,9 +884,8 @@ async def test_exception_is_raised_on_github_resource_unavailable(
         repeat=True,
     )
 
-    remote_loader.retry_timeout = 0
     with pytest.raises(ProfileDownloadError):
-        await remote_loader.load_model(manufacturer, model)
+        await initialized_loader.load_model(manufacturer, model)
 
 
 async def test_eventual_success_after_download_retry(
@@ -896,7 +895,6 @@ async def test_eventual_success_after_download_retry(
     manufacturer = "signify"
     model = "LCA001"
     storage_path = remote_loader.get_storage_path(manufacturer, model)
-    clear_storage_dir(storage_path)
 
     remote_file = {
         "path": "color_temp.csv.gz",
@@ -969,13 +967,8 @@ async def test_profile_redownloaded_when_newer_version_available(
 
     loader = RemoteLoader(hass)
 
-    # Clean local directory first so we have consistent test results
     # When scenario exists_locally=True, we download the profile first, to fake the local existence
     local_storage_path = loader.get_storage_path("signify", "LCA001")
-    clear_storage_dir(local_storage_path)
-    hash_file = hass.config.path(STORAGE_DIR, "powercalc_profiles", ".profile_hashes")
-    if await hass.async_add_executor_job(os.path.exists, hash_file):
-        await hass.async_add_executor_job(os.remove, hash_file)
 
     if local_hash:
         loader._write_profile_hashes({"signify/LCA001": local_hash})  # noqa: SLF001
@@ -1057,9 +1050,6 @@ async def test_fallback_to_local_library_fails(
 ) -> None:
     """After 3 retries with no prior library.json in .storage, it should raise ProfileDownloadError."""
 
-    with contextlib.suppress(FileNotFoundError):
-        os.remove(hass.config.path(STORAGE_DIR, "powercalc_profiles", "library.json"))
-
     caplog.set_level(logging.WARNING)
     mock_aioresponse.get(
         ENDPOINT_LIBRARY,
@@ -1095,9 +1085,6 @@ async def test_prefer_cached_downloads_when_no_local_copy(
     mock_library_json_response: None,
 ) -> None:
     """On a fresh install there is nothing cached yet, so it must still download."""
-    with contextlib.suppress(FileNotFoundError):
-        os.remove(hass.config.path(STORAGE_DIR, "powercalc_profiles", "library.json"))
-
     loader = RemoteLoader(hass)
     loader.retry_timeout = 0
     await loader.initialize(prefer_cached=True)
@@ -1317,12 +1304,11 @@ async def test_library_update_refreshes_from_remote(
 
 async def test_fallback_to_local_profile(
     mock_aioresponse: aioresponses,
-    remote_loader: RemoteLoader,
+    initialized_loader: RemoteLoader,
 ) -> None:
     manufacturer = "signify"
     model = "LCA001"
-    local_storage_path = remote_loader.get_storage_path(manufacturer, model)
-    clear_storage_dir(local_storage_path)
+    local_storage_path = initialized_loader.get_storage_path(manufacturer, model)
     shutil.copytree(get_library_path(f"{manufacturer}/{model}"), local_storage_path)
 
     mock_aioresponse.get(
@@ -1331,18 +1317,17 @@ async def test_fallback_to_local_profile(
         repeat=True,
     )
 
-    assert await remote_loader.load_model(manufacturer, model, force_update=True)
+    assert await initialized_loader.load_model(manufacturer, model, force_update=True)
 
 
 async def test_fallback_to_local_profile_on_timeout(
     hass: HomeAssistant,
     mock_aioresponse: aioresponses,
-    remote_loader: RemoteLoader,
+    initialized_loader: RemoteLoader,
 ) -> None:
     manufacturer = "signify"
     model = "LCA001"
-    local_storage_path = remote_loader.get_storage_path(manufacturer, model)
-    clear_storage_dir(local_storage_path)
+    local_storage_path = initialized_loader.get_storage_path(manufacturer, model)
     shutil.copytree(get_library_path(f"{manufacturer}/{model}"), local_storage_path)
 
     mock_aioresponse.get(
@@ -1352,30 +1337,26 @@ async def test_fallback_to_local_profile_on_timeout(
         exception=TimeoutError("test"),
     )
 
-    assert await remote_loader.load_model(manufacturer, model, force_update=True)
+    assert await initialized_loader.load_model(manufacturer, model, force_update=True)
 
 
 @pytest.mark.usefixtures("mock_download_profile_endpoints")
 async def test_profile_redownloaded_when_model_json_missing(
     hass: HomeAssistant,
-    remote_loader: RemoteLoader,
+    initialized_loader: RemoteLoader,
 ) -> None:
     """Test profile is redownloaded when model.json is missing."""
-    local_storage_path = remote_loader.get_storage_path("signify", "LCA001")
-    shutil.rmtree(local_storage_path, ignore_errors=True)
+    local_storage_path = initialized_loader.get_storage_path("signify", "LCA001")
     os.makedirs(local_storage_path)
 
-    (__, storage_path) = await remote_loader.load_model("signify", "LCA001")
+    (__, storage_path) = await initialized_loader.load_model("signify", "LCA001")
     assert Path(storage_path) == Path(local_storage_path) / ".powercalc" / "current"
 
 
-async def test_concurrent_model_loads_only_download_profile_once(remote_loader: RemoteLoader) -> None:
+async def test_concurrent_model_loads_only_download_profile_once(initialized_loader: RemoteLoader) -> None:
     """Concurrent entities using the same profile must not write the cached files concurrently."""
     manufacturer = "signify"
     model = "LCA001"
-    local_storage_path = remote_loader.get_storage_path(manufacturer, model)
-    clear_storage_dir(local_storage_path)
-    remote_loader.profile_hashes.pop(f"{manufacturer}/{model}", None)
     download_started = asyncio.Event()
     release_download = asyncio.Event()
 
@@ -1389,15 +1370,15 @@ async def test_concurrent_model_loads_only_download_profile_once(remote_loader: 
         assert (requested_manufacturer, requested_model, model_hash) == (
             manufacturer,
             model,
-            remote_loader.model_infos[f"{manufacturer}/{model}"]["hash"],
+            initialized_loader.model_infos[f"{manufacturer}/{model}"]["hash"],
         )
         await release_download.wait()
         shutil.copytree(get_test_profile_dir("signify_LCA001"), storage_path, dirs_exist_ok=True)
 
-    with patch.object(remote_loader, "download_profile", side_effect=_download_profile) as mock_download:
-        first_load = asyncio.create_task(remote_loader.load_model(manufacturer, model))
+    with patch.object(initialized_loader, "download_profile", side_effect=_download_profile) as mock_download:
+        first_load = asyncio.create_task(initialized_loader.load_model(manufacturer, model))
         await download_started.wait()
-        second_load = asyncio.create_task(remote_loader.load_model(manufacturer, model))
+        second_load = asyncio.create_task(initialized_loader.load_model(manufacturer, model))
         await asyncio.sleep(0)
 
         assert mock_download.await_count == 1
@@ -1409,13 +1390,12 @@ async def test_concurrent_model_loads_only_download_profile_once(remote_loader: 
 
 
 async def test_profile_redownloaded_when_model_json_corrupt(
-    remote_loader: RemoteLoader,
+    initialized_loader: RemoteLoader,
     mock_aioresponse: aioresponses,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Corrupt the model.json file and check if it is redownloaded."""
-    local_storage_path = remote_loader.get_storage_path("apple", "A2374")
-    shutil.rmtree(local_storage_path, ignore_errors=True)
+    local_storage_path = initialized_loader.get_storage_path("apple", "A2374")
     os.makedirs(local_storage_path)
 
     remote_files = [
@@ -1444,7 +1424,7 @@ async def test_profile_redownloaded_when_model_json_corrupt(
             body=f.read(),
         )
 
-    await remote_loader.load_model("apple", "A2374")
+    await initialized_loader.load_model("apple", "A2374")
 
     recovery_records = [record for record in caplog.records if "Failed to download, retrying" in record.message]
     assert len(recovery_records) == 1
@@ -1453,7 +1433,7 @@ async def test_profile_redownloaded_when_model_json_corrupt(
 
 
 async def test_profile_redownloaded_when_model_json_corrupt_retry_limit(
-    remote_loader: RemoteLoader,
+    initialized_loader: RemoteLoader,
     mock_aioresponse: aioresponses,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -1461,8 +1441,7 @@ async def test_profile_redownloaded_when_model_json_corrupt_retry_limit(
     When model.json is corrupt, retry 3 times before giving up.
     After 3 attempts it should raise a ProfileDownloadError without installing corrupt files.
     """
-    local_storage_path = remote_loader.get_storage_path("apple", "A2374")
-    shutil.rmtree(local_storage_path, ignore_errors=True)
+    local_storage_path = initialized_loader.get_storage_path("apple", "A2374")
     os.makedirs(local_storage_path)
 
     remote_files = [
@@ -1487,12 +1466,12 @@ async def test_profile_redownloaded_when_model_json_corrupt_retry_limit(
     )
 
     with pytest.raises(ProfileDownloadError):
-        await remote_loader.load_model("apple", "A2374")
+        await initialized_loader.load_model("apple", "A2374")
 
     recovery_records = [record for record in caplog.records if "Failed to download, retrying" in record.message]
     assert len(recovery_records) == 2
     assert all(record.levelno == logging.WARNING for record in recovery_records)
-    assert not await remote_loader.hass.async_add_executor_job(
+    assert not await initialized_loader.hass.async_add_executor_job(
         Path(local_storage_path, ".powercalc", "current").exists,
     )
 
@@ -1597,21 +1576,19 @@ async def test_initialize_clears_cached_library_lookups(hass: HomeAssistant) -> 
         side_effect=[first_library, second_library],
     ):
         loader = RemoteLoader(hass)
+        cached_model = loader.get_storage_path("test", "old_model")
+        await hass.async_add_executor_job(shutil.copytree, get_test_profile_dir("fixed"), cached_model)
 
         await loader.initialize()
+        assert "test/old_model" in loader.installed_profiles
         assert await loader.find_model("test", {"old_model"}) == ["old_model"]
         assert await loader.get_model_listing("test", {DeviceType.LIGHT}) == {("old_model", "Old Model")}
 
         await loader.initialize()
+        assert "test/old_model" not in loader.installed_profiles
         assert await loader.find_model("test", {"old_model"}) == []
         assert await loader.find_model("test", {"new_model"}) == ["new_model"]
         assert await loader.get_model_listing("test", {DeviceType.LIGHT}) == {("new_model", "New Model")}
-
-
-def clear_storage_dir(storage_path: str) -> None:
-    if not os.path.exists(storage_path):
-        return
-    shutil.rmtree(storage_path, ignore_errors=True)
 
 
 async def test_multiple_manufacturer_aliases(hass: HomeAssistant, mock_aioresponse: aioresponses) -> None:
