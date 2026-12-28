@@ -32,6 +32,7 @@ from custom_components.powercalc.validation import vol
 
 from .common import SourceEntity, create_source_entity
 from .const import (
+    CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
     CONF_CALIBRATE,
     CONF_CREATE_COST_SENSOR,
@@ -168,12 +169,20 @@ FLOW_HANDLERS: dict[FlowType, dict[str, type[Any]]] = {
 }
 
 
-def _clear_previous_plug_meter(entry: ConfigEntry, config: ConfigType) -> None:
-    """A replacement plug must not keep adding the old plug's measured load."""
+def _clear_previous_plug_meter(hass: HomeAssistant, entry: ConfigEntry, config: ConfigType) -> None:
+    """Keep the selected meters only while the source stays on the same plug."""
     if CONF_APPLIANCE_POWER_SENSOR not in config:
+        config.pop(CONF_APPLIANCE_ENERGY_SENSOR, None)
         return
-    if any(config.get(key) != entry.data.get(key) for key in [CONF_ENTITY_ID, CONF_DEVICE]):
+    if all(config.get(key) == entry.data.get(key) for key in [CONF_ENTITY_ID, CONF_DEVICE]):
+        return
+    registry = er.async_get(hass)
+    meter = registry.async_get(config[CONF_APPLIANCE_POWER_SENSOR])
+    source = registry.async_get(config.get(CONF_ENTITY_ID, DUMMY_ENTITY_ID))
+    device_id = source.device_id if source else config.get(CONF_DEVICE)
+    if not meter or not device_id or meter.device_id != device_id:
         config.pop(CONF_APPLIANCE_POWER_SENSOR)
+        config.pop(CONF_APPLIANCE_ENERGY_SENSOR, None)
 
 
 # noinspection PyTypeChecker
@@ -548,7 +557,7 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
         # Remove omitted optional fields while retaining settings outside this form.
         data = {key: value for key, value in entry.data.items() if key not in schema.schema}
         data.update(values)
-        _clear_previous_plug_meter(entry, data)
+        _clear_previous_plug_meter(self.hass, entry, data)
         title = entry.title
         if CONF_NAME in values:
             data[CONF_NAME] = values[CONF_NAME].strip()
@@ -818,7 +827,7 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
                 else:
                     data.pop(key, None)
 
-        _clear_previous_plug_meter(self.config_entry, data)
+        _clear_previous_plug_meter(self.hass, self.config_entry, data)
         settings = split_entry_config(data, self.config_entry)
         # Home Assistant saves the returned options. Commit mixed changes together
         # so the update listener never reloads a half-updated sensor.

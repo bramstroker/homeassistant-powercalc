@@ -1,5 +1,7 @@
 """Combine a smart plug's self-consumption with its appliance meter."""
 
+from decimal import Decimal
+
 from homeassistant.components.sensor import (
     ATTR_STATE_CLASS,
     DOMAIN as SENSOR_DOMAIN,
@@ -7,23 +9,21 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_NAME, CONF_UNIQUE_ID
-from homeassistant.core import HomeAssistant
+from homeassistant.const import CONF_NAME, STATE_UNAVAILABLE
+from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_conversion import EnergyConverter, PowerConverter
 
 from custom_components.powercalc.const import (
+    CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
     CONF_DISABLE_EXTENDED_ATTRIBUTES,
     CONF_ENERGY_INTEGRATION_METHOD,
     CONF_ENERGY_SENSOR_NAMING,
     CONF_ENERGY_SENSOR_PRECISION,
-    CONF_ENERGY_SENSOR_UNIT_PREFIX,
     CONF_ENERGY_UPDATE_INTERVAL,
-    CONF_GROUP_ENERGY_START_AT_ZERO,
-    CONF_GROUP_ENERGY_UPDATE_INTERVAL,
     CONF_GROUP_POWER_UPDATE_INTERVAL,
     CONF_POWER_SENSOR_NAMING,
     CONF_POWER_SENSOR_PRECISION,
@@ -31,9 +31,10 @@ from custom_components.powercalc.const import (
     GroupType,
     UnitPrefix,
 )
-from custom_components.powercalc.sensor_naming import is_plug_total, plug_total_unique_id
-from custom_components.powercalc.sensors.energy import EnergySensor
-from custom_components.powercalc.sensors.group.custom import create_grouped_energy_sensor, create_grouped_power_sensor
+from custom_components.powercalc.sensor_naming import ENERGY_NAMING, POWER_NAMING, is_plug_total, plug_total_unique_id
+from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEnergySensor
+from custom_components.powercalc.sensors.group.custom import GroupedPowerSensor
+from custom_components.powercalc.sensors.plug_energy import PlugEnergySensor
 from custom_components.powercalc.sensors.power import VirtualPowerSensor
 
 
@@ -57,17 +58,11 @@ def find_appliance_power_sensors(hass: HomeAssistant, device_id: str | None) -> 
     ]
 
 
-def _energy_members(hass: HomeAssistant, meter_id: str, self_energy: EnergySensor | None) -> set[str]:
-    """Only use a hardware counter when both cumulative readings are available."""
-    registry = er.async_get(hass)
-    if not self_energy:
-        return set()
-    own = registry.async_get(self_energy.entity_id)
-    if own and own.disabled:
-        return set()
-    meter = registry.async_get(meter_id)
-    if not meter or not meter.device_id:
-        return set()
+def find_appliance_energy_sensor(hass: HomeAssistant, meter_id: str) -> str | None:
+    """Pair meters only when there is exactly one possible pair on the plug."""
+    meter = er.async_get(hass).async_get(meter_id)
+    if not meter or not meter.device_id or find_appliance_power_sensors(hass, meter.device_id) != [meter_id]:
+        return None
 
     counters = []
     for entity in _device_meters(hass, meter.device_id, SensorDeviceClass.ENERGY):
@@ -80,7 +75,23 @@ def _energy_members(hass: HomeAssistant, meter_id: str, self_energy: EnergySenso
             state_class = state.attributes.get(ATTR_STATE_CLASS)
         if state_class in {SensorStateClass.TOTAL, SensorStateClass.TOTAL_INCREASING}:
             counters.append(entity.entity_id)
-    return {self_energy.entity_id, counters[0]} if len(counters) == 1 else set()
+    return counters[0] if len(counters) == 1 else None
+
+
+class PlugPowerSensor(GroupedPowerSensor):
+    """Require both the measured load and the plug's own draw."""
+
+    fixed_plug: VirtualPowerSensor | None = None
+
+    def get_summed_state(self) -> Decimal | str:
+        if len(self._member_states) != len(self.entities):
+            return STATE_UNAVAILABLE
+        return super().get_summed_state()
+
+    def _get_state_value_in_native_unit(self, state: State) -> Decimal:
+        if self.fixed_plug and state.entity_id == self.fixed_plug.source_entity:
+            return self.fixed_plug.fixed_self_usage(state)
+        return super()._get_state_value_in_native_unit(state)
 
 
 def create_plug_totals(
@@ -90,17 +101,13 @@ def create_plug_totals(
     self_power: VirtualPowerSensor,
     self_energy: EnergySensor | None,
 ) -> list[Entity]:
-    """Reuse group calculations without applying group visibility or creating extra utility meters."""
+    """Create stable totals without changing the original sensors or their visibility."""
     meter_id = sensor_config[CONF_APPLIANCE_POWER_SENSOR]
     name = sensor_config.get(CONF_NAME) or entry.title
     config: ConfigType = {
-        CONF_UNIQUE_ID: plug_total_unique_id(entry.entry_id),
         CONF_POWER_SENSOR_NAMING: "{} Total power",
         CONF_ENERGY_SENSOR_NAMING: "{} Total energy",
-        CONF_ENERGY_SENSOR_UNIT_PREFIX: UnitPrefix.KILO,
-        CONF_GROUP_ENERGY_START_AT_ZERO: False,
         CONF_GROUP_POWER_UPDATE_INTERVAL: 0,
-        CONF_GROUP_ENERGY_UPDATE_INTERVAL: 0,
     }
     for key in [
         CONF_DISABLE_EXTENDED_ATTRIBUTES,
@@ -112,11 +119,56 @@ def create_plug_totals(
         if key in sensor_config:
             config[key] = sensor_config[key]
 
-    power = create_grouped_power_sensor(hass, name, GroupType.CUSTOM, config, {self_power.entity_id, meter_id})
-    power.require_all_members = True
-    energy = create_grouped_energy_sensor(
-        hass, name, GroupType.CUSTOM, config, _energy_members(hass, meter_id, self_energy), power
+    registry = er.async_get(hass)
+    own_power = registry.async_get(self_power.entity_id)
+    own_energy = registry.async_get(self_energy.entity_id) if self_energy else None
+    use_fixed_draw = bool(own_power and own_power.disabled)
+    power_id = plug_total_unique_id(entry.entry_id)
+    power = PlugPowerSensor(
+        hass=hass,
+        name=POWER_NAMING.generate_name(config, name=name),
+        entities={meter_id, self_power.source_entity if use_fixed_draw else self_power.entity_id},
+        entity_id=POWER_NAMING.generate_entity_id(hass, config, object_id=name, unique_id=power_id),
+        unique_id=power_id,
+        sensor_config=config,
+        group_type=GroupType.CUSTOM,
     )
+    if use_fixed_draw:
+        power.fixed_plug = self_power
+
+    energy_id = f"{power_id}_energy"
+    energy_entity_id = ENERGY_NAMING.generate_entity_id(hass, config, object_id=name, unique_id=energy_id)
+    energy_name = ENERGY_NAMING.generate_name(config, name=name)
+    counter_id = sensor_config.get(CONF_APPLIANCE_ENERGY_SENSOR)
+    counter = registry.async_get(counter_id) if counter_id else None
+    energy: EnergySensor
+    if (
+        counter
+        and not counter.disabled
+        and self_energy
+        and not use_fixed_draw
+        and not (own_energy and own_energy.disabled)
+        and find_appliance_power_sensors(hass, counter.device_id) == [meter_id]
+    ):
+        energy = PlugEnergySensor(
+            name=energy_name,
+            entity_id=energy_entity_id,
+            unique_id=energy_id,
+            sensor_config=config,
+            counter=counter,
+            self_energy=self_energy.entity_id,
+            total_power=power.entity_id,
+        )
+    else:
+        energy = VirtualEnergySensor(
+            hass=hass,
+            source_entity=power.entity_id,
+            entity_id=energy_entity_id,
+            name=energy_name,
+            unique_id=energy_id,
+            sensor_config=config,
+            unit_prefix=UnitPrefix.KILO,
+        )
     return [power, energy]
 
 

@@ -8,6 +8,7 @@ from homeassistant.helpers.template import Template, is_template_string
 from jinja2 import Environment, TemplateSyntaxError, nodes
 
 from .const import (
+    CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
     CONF_AVAILABILITY_ENTITY,
     CONF_CALCULATION_ENABLED_CONDITION,
@@ -34,6 +35,7 @@ from .const import (
 
 # Group members selected by config entry or device use registry IDs, not entity IDs.
 _ENTITY_FIELDS = {
+    CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
     CONF_ENTITY_ID,
     CONF_POWER_SENSOR_ID,

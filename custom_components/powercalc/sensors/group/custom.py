@@ -843,7 +843,6 @@ class GroupedPowerSensor(GroupedSensor, PowerSensor):
 
     _attr_device_class = SensorDeviceClass.POWER
     _attr_state_class = SensorStateClass.MEASUREMENT
-    require_all_members = False
     _attr_native_unit_of_measurement = UnitOfPower.WATT
     _is_energy_sensor = False
 
@@ -866,8 +865,6 @@ class GroupedPowerSensor(GroupedSensor, PowerSensor):
         return self.get_summed_state()
 
     def get_summed_state(self) -> Decimal | str:
-        if self.require_all_members and len(self._member_states) != len(self._entities):
-            return STATE_UNAVAILABLE
         if not self._member_states:
             return Decimal(0) if self._ignore_unavailable_state else STATE_UNAVAILABLE
 

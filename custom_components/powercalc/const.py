@@ -60,6 +60,7 @@ DUMMY_ENTITY_ID = "sensor.dummy"
 
 CONF_ALL = "all"
 CONF_AND = "and"
+CONF_APPLIANCE_ENERGY_SENSOR = "appliance_energy_sensor"
 CONF_APPLIANCE_POWER_SENSOR = "appliance_power_sensor"
 CONF_APPLY_TO_ALL = "apply_to_all"
 CONF_ENABLE_ANALYTICS = "enable_analytics"

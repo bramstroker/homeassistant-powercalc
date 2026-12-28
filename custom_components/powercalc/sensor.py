@@ -38,6 +38,7 @@ from .configuration.config_entry_conversion import convert_config_entry_to_senso
 from .configuration.discovery_info import convert_discovery_info_to_sensor_config
 from .configuration.sensor_config import PLATFORM_SCHEMA as PLATFORM_SCHEMA
 from .const import (
+    CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
     CONF_COST,
     CONF_CREATE_ENERGY_SENSOR,
@@ -164,7 +165,7 @@ async def async_prepare_entry_sensors(hass: HomeAssistant, entry: PowercalcConfi
 
     if CONF_MODEL in sensor_config and CONF_APPLIANCE_POWER_SENSOR not in sensor_config:
         remove_plug_totals(hass, entry)
-    for key in [CONF_ENTITY_ID, CONF_APPLIANCE_POWER_SENSOR]:
+    for key in [CONF_ENTITY_ID, CONF_APPLIANCE_POWER_SENSOR, CONF_APPLIANCE_ENERGY_SENSOR]:
         if key in sensor_config:
             _register_entity_id_change_listener(hass, entry, str(sensor_config[key]), key)
     return sensors

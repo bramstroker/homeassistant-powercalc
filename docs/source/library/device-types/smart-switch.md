@@ -67,7 +67,16 @@ For a plug named `plug_pow_pc`, Powercalc adds two sensors to the device.
 | Sensor | Calculation |
 | --- | --- |
 | `sensor.plug_pow_pc_total_power` | With the appliance drawing 100 W, the total is 100.7 W. With the relay off and the meter reading 0 W, the total is 0.3 W. |
-| `sensor.plug_pow_pc_total_energy` | Powercalc adds the plug's estimated energy to the appliance's measured energy. If there is no single suitable cumulative meter or the plug's own energy sensor is disabled, Powercalc integrates total power. At 100.7 W for one hour, this adds 0.1007 kWh. |
+| `sensor.plug_pow_pc_total_energy` | Powercalc adds the plug's estimated energy to the appliance's measured energy, or integrates total power. At 100.7 W for one hour, this adds 0.1007 kWh. |
+
+Powercalc pairs the power sensor with a cumulative energy meter only when the device has one suitable sensor of each kind.
+Otherwise it integrates total power. To use a meter added later, select the power sensor again in the plug options.
+
+The initial total includes readings available at setup. A meter that first reports later contributes only increases after its first reading.
+Resetting **Total energy** leaves the individual readings untouched.
+
+You can disable either or both of the plug's own consumption sensors. Powercalc then integrates total power, using the profile's on and off values if the plug's own power sensor is disabled.
+The total carries over when you disable or re-enable these sensors.
 
 Use **Total energy** alone for this plug in the Energy dashboard. Adding the individual energy sensors as well would count consumption twice.
 Powercalc skips the totals when selecting group members automatically. You can still add them explicitly to a [custom group](../../sensor-types/group/custom.md).
