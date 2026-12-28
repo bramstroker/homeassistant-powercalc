@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "Debe proporcionar un precio de energía o un sensor de precio de energía.",
+      "daily_energy_mandatory": "Debes proveer al menos un valor o valor en plantilla",
       "fixed_mandatory": "Debe suministrar al menos uno de: potencia, plantilla de potencia o estados de potencia",
       "group_mandatory": "Debes definir como mínimo subgrupos o potencia y entidades de energía",
       "linear_mandatory": "Debes proveer al menos potencia máxima (max_power) o calibrar",

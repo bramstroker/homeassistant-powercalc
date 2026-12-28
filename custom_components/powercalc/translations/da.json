@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "Du skal angive enten en energipris eller en energiprissensor",
+      "daily_energy_mandatory": "Du skal angive mindst én af Værdi eller Værdiskabelon",
       "fixed_mandatory": "Du skal angive mindst én af Effekt, Effektskabelon eller Effekt efter tilstand",
       "group_mandatory": "Du skal som minimum definere undergrupper eller effekt- og energientiteter",
       "linear_mandatory": "Du skal angive mindst én af max_power eller calibrate",

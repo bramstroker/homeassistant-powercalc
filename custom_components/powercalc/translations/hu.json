@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "Adja meg az energiaárat vagy az energiaár-érzékelőt",
+      "daily_energy_mandatory": "Adja meg legalább a value vagy value_template egyikét",
       "fixed_mandatory": "Adja meg legalább a power, power_template vagy states_power egyikét",
       "group_mandatory": "Meg kell határoznia legalább alcsoportokat vagy teljesítmény- és energia-entitásokat",
       "linear_mandatory": "A max_power vagy a calibrate közül legalább egyet meg kell adnia",

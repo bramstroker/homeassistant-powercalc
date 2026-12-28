@@ -76,10 +76,8 @@ from .flow_helper.common import (
 )
 from .flow_helper.flows.cost import CostConfigFlow, CostOptionsFlow
 from .flow_helper.flows.daily_energy import (
-    SCHEMA_DAILY_ENERGY_OPTIONS,
     DailyEnergyConfigFlow,
     DailyEnergyOptionsFlow,
-    build_daily_energy_config,
 )
 from .flow_helper.flows.global_configuration import (
     GlobalConfigurationConfigFlow,
@@ -846,9 +844,6 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
                 return {"base": str(exc)}
 
         self._process_user_input(user_input, schema)
-
-        if self.selected_sensor_type == SensorType.DAILY_ENERGY and current_step == Step.DAILY_ENERGY:
-            self.sensor_config.update(build_daily_energy_config(user_input, SCHEMA_DAILY_ENERGY_OPTIONS))
 
         if CONF_ENTITY_ID in user_input:
             self.sensor_config[CONF_ENTITY_ID] = user_input[CONF_ENTITY_ID]

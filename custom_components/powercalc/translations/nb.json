@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "Du må oppgi enten en energipris eller en energiprissensor",
+      "daily_energy_mandatory": "Du må oppgi minst én av value eller value_template",
       "fixed_mandatory": "Du må oppgi minst én av power, power_template eller states_power",
       "group_mandatory": "Du må definere minst undergrupper eller effekt- og energientiteter",
       "linear_mandatory": "Du må oppgi minst én av max_power eller calibrate",

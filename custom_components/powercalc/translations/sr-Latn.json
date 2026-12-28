@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "Morate navesti ili cenu energije ili senzor cene energije",
+      "daily_energy_mandatory": "Morate navesti bar jedno od polja: Vrednost ili Šablon vrednosti",
       "fixed_mandatory": "Morate navesti bar jedno od polja: Snaga, Šablon snage ili Snaga po stanjima",
       "group_mandatory": "Morate definisati bar podgrupe ili entitete snage i energije",
       "linear_mandatory": "Morate navesti bar jedno od polja: max_power ili calibrate",
