@@ -98,6 +98,7 @@ from custom_components.powercalc.const import (
     SensorType,
     UnitPrefix,
 )
+from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.group_include.filter import (
     AreaFilter,
     CompositeFilter,
@@ -110,7 +111,6 @@ from custom_components.powercalc.group_include.include import find_entities
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry
 from custom_components.powercalc.sensor_naming import ENERGY_NAMING, POWER_NAMING
 from custom_components.powercalc.sensor_registry import get_sensor_registry
-from custom_components.powercalc.sensors.abstract import BaseEntity
 from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEnergySensor, VirtualStandbyEnergySensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
 from custom_components.powercalc.sensors.group.history import HistoryImporter

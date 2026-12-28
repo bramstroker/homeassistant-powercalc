@@ -39,11 +39,11 @@ from custom_components.powercalc.const import (
     UnitPrefix,
 )
 from custom_components.powercalc.device_naming import DeviceName
+from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.errors import SensorConfigurationError
 from custom_components.powercalc.filter.outlier import OutlierFilter
 from custom_components.powercalc.sensor_naming import ENERGY_NAMING, STANDBY_ENERGY_NAMING
 
-from .abstract import BaseEntity
 from .power import PowerSensor, RealPowerSensor, VirtualPowerSensor
 
 ENERGY_ICON = "mdi:lightning-bolt"
