@@ -33,6 +33,7 @@ from custom_components.powercalc.const import (
     CONF_POWER_SENSOR_NAMING,
     CONF_POWER_SENSOR_PRECISION,
     DEFAULT_ENERGY_SENSOR_PRECISION,
+    DUMMY_ENTITY_ID,
     GroupType,
     UnitPrefix,
 )
@@ -127,7 +128,7 @@ def _create_total_power_sensor(
     total_power = PlugTotalPowerSensor(
         hass=hass,
         name=POWER_NAMING.generate_name(config),
-        entities={config[CONF_APPLIANCE_POWER_SENSOR], source_id},
+        entities={config[CONF_APPLIANCE_POWER_SENSOR], source_id} - {DUMMY_ENTITY_ID},
         entity_id=POWER_NAMING.generate_entity_id(hass, config, unique_id=power_unique_id),
         unique_id=power_unique_id,
         sensor_config=config,
@@ -198,7 +199,11 @@ class PlugTotalPowerSensor(GroupedPowerSensor):
     def get_summed_state(self) -> Decimal | str:
         if len(self._member_states) != len(self.entities):
             return STATE_UNAVAILABLE
-        return super().get_summed_state()
+        total = sum(self._member_states.values(), Decimal(0))
+        if self.self_usage_fallback and self.self_usage_fallback.source_entity == DUMMY_ENTITY_ID:
+            # Device-only plugs have no relay state to subscribe to.
+            total += self.self_usage_fallback.calculate_fixed_self_usage()
+        return total
 
     def _get_state_value_in_native_unit(self, state: State) -> Decimal:
         if self.self_usage_fallback and state.entity_id == self.self_usage_fallback.source_entity:

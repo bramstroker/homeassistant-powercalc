@@ -843,9 +843,11 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         )
         await self.ensure_strategy_instance(True)
 
-    def calculate_fixed_self_usage(self, state: State) -> Decimal:
+    def calculate_fixed_self_usage(self, state: State | None = None) -> Decimal:
         """Estimate a fixed plug's own draw when its virtual power entity is disabled."""
-        power = self._standby_power if state.state in self._off_states else self._standby_power_on
+        if state is None:
+            state = self._get_source_state()
+        power = self._standby_power if state and state.state in self._off_states else self._standby_power_on
         draw = self._apply_standby_multiply_factor(evaluate_to_decimal(power) or Decimal(0))
         return round(draw, self._rounding_digits)
 

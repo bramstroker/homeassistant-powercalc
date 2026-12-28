@@ -1,24 +1,48 @@
 from datetime import timedelta
 
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT, CONF_DOMAIN, STATE_OFF, STATE_UNAVAILABLE
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    ATTR_UNIT_OF_MEASUREMENT,
+    CONF_DEVICE,
+    CONF_DOMAIN,
+    CONF_ENTITY_ID,
+    CONF_NAME,
+    STATE_OFF,
+    STATE_UNAVAILABLE,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 import pytest
 
 from custom_components.powercalc.const import (
     ATTR_ENTITIES,
+    CONF_APPLIANCE_POWER_SENSOR,
     CONF_GROUP_ENERGY_ENTITIES,
     CONF_GROUP_MEMBER_DEVICES,
     CONF_GROUP_POWER_ENTITIES,
     CONF_GROUP_TYPE,
     CONF_INCLUDE_NON_POWERCALC_SENSORS,
+    CONF_MANUFACTURER,
+    CONF_MODEL,
+    CONF_SENSOR_TYPE,
     DOMAIN,
+    DUMMY_ENTITY_ID,
     SERVICE_CALIBRATE_ENERGY,
     SERVICE_RESET_ENERGY,
     GroupType,
+    SensorType,
 )
-from tests.common import assert_entity_state, async_advance_time, create_mock_group_entry, set_states
+from tests.common import (
+    assert_entity_state,
+    async_advance_time,
+    create_mock_config_entry,
+    create_mock_group_entry,
+    mock_device,
+    mock_entities_in_registry,
+    run_powercalc_setup,
+    set_states,
+)
 from tests.plug_totals import (
     COUNTER,
     ENERGY,
@@ -293,3 +317,33 @@ async def test_saved_pair_must_still_be_usable(
     freezer.tick(timedelta(hours=1))
     await set_states(hass, [(METER, 0), (COUNTER, 2510, KWH)], block_count=3)
     assert_entity_state(hass, TOTAL_ENERGY, "2500.1007")
+
+
+async def test_device_discovered_plug_uses_on_power_without_relay(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    mock_device(hass, "plug", "laundrify", "M01", name="Washer")
+    mock_entities_in_registry(hass, {METER: POWER})
+    await set_states(hass, [(METER, 100, {ATTR_UNIT_OF_MEASUREMENT: "W"})])
+    await run_powercalc_setup(hass)
+    await create_mock_config_entry(
+        hass,
+        {
+            CONF_NAME: "Washer",
+            CONF_ENTITY_ID: DUMMY_ENTITY_ID,
+            CONF_DEVICE: "plug",
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_MANUFACTURER: "laundrify",
+            CONF_MODEL: "M01",
+            CONF_APPLIANCE_POWER_SENSOR: METER,
+        },
+    )
+    assert_entity_state(hass, "sensor.washer_total_power", "100.98")
+    er.async_get(hass).async_update_entity("sensor.washer_device_power", disabled_by=er.RegistryEntryDisabler.USER)
+    await hass.async_block_till_done()
+    await async_advance_time(hass, 2)
+    assert_entity_state(hass, "sensor.washer_total_power", "100.98", {ATTR_ENTITIES: {METER}})
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 0)], block_count=3)
+    assert_entity_state(hass, "sensor.washer_total_power", "0.98")
+    assert_entity_state(hass, "sensor.washer_total_energy", "0.1010")
