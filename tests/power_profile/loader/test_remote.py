@@ -1469,6 +1469,7 @@ async def test_profile_redownloaded_when_model_json_corrupt_retry_limit(
 @pytest.mark.skip_remote_loader_mocking
 async def test_find_model(
     hass: HomeAssistant,
+    compatible_powercalc_version: None,
     manufacturer: str,
     phrases: set[str],
     expected_models: list[str],

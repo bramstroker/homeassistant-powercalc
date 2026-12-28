@@ -1,5 +1,5 @@
 {
-  "name": "+WLAN +ECO -led",
+  "name": "WLAN + ECO, LED off",
   "standby_power": 0.133,
   "standby_power_on": 0.451
 }

@@ -1,0 +1,9 @@
+{
+  "created_at": "2024-01-03T19:07:00Z",
+  "measure_description": "The device measured  with all interfaces enabled: Ethernet, Wifi AP, Wifi Client, BlueTooth",
+  "name": "Eth + WiFi AP + WiFi Client + BT",
+  "legacy_ids": [
+    "eth+wifi_ap+wifi_clnt+bt"
+  ],
+  "standby_power": 1.379
+}

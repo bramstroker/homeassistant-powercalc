@@ -1,5 +1,5 @@
 {
-  "name": "+WLAN",
+  "name": "WLAN",
   "standby_power": 0.643,
   "multi_switch_config": {
     "power": 0.494

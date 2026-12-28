@@ -9,6 +9,7 @@ import logging
 import os
 from pathlib import Path
 import shutil
+from types import SimpleNamespace
 from typing import Any, cast
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -155,4 +156,14 @@ def mock_remote_loader(request: SubRequest) -> Generator:
 
         # Swallow the prefer_cached argument, the test library is always served from disk.
         mock_load_lib.side_effect = lambda *_args, **_kwargs: _load_test_library_json()
+        yield
+
+
+@pytest.fixture
+def compatible_powercalc_version() -> Generator[None]:
+    """Expose profiles that require a newer Powercalc version in this test."""
+    with patch(
+        "custom_components.powercalc.power_profile.loader.remote.async_get_integration",
+        new=AsyncMock(return_value=SimpleNamespace(version="1.28.0")),
+    ):
         yield

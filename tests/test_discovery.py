@@ -922,6 +922,7 @@ def _mock_shelly_discovery_devices(hass: HomeAssistant, reverse_order: bool = Fa
 async def test_shelly_channels_and_scanner_discover_the_physical_device_once(
     hass: HomeAssistant,
     mock_flow_init: AsyncMock,
+    compatible_powercalc_version: None,
     reverse_order: bool,
 ) -> None:
     devices = _mock_shelly_discovery_devices(hass, reverse_order)
@@ -939,6 +940,7 @@ async def test_shelly_channels_and_scanner_discover_the_physical_device_once(
 async def test_configured_shelly_representation_prevents_duplicate_discovery(
     hass: HomeAssistant,
     mock_flow_init: AsyncMock,
+    compatible_powercalc_version: None,
     configured_device_id: str,
 ) -> None:
     _mock_shelly_discovery_devices(hass)
