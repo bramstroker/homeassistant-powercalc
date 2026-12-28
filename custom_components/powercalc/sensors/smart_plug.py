@@ -7,7 +7,7 @@ from typing import Any, override
 
 from homeassistant.components.sensor import RestoreSensor, SensorDeviceClass, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, CONF_NAME, STATE_UNAVAILABLE, UnitOfEnergy
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, CONF_NAME, STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfEnergy
 from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.debounce import Debouncer
@@ -216,10 +216,11 @@ class PlugTotalEnergyExtraStoredData(VirtualEnergyExtraStoredData):
     """The integration fallback can restore this total, but writes no counter baselines."""
 
     readings: dict[str, str]
+    pending_resets: dict[str, str]
 
     @override
     def as_dict(self) -> dict[str, Any]:
-        return {**super().as_dict(), "readings": self.readings}
+        return {**super().as_dict(), "readings": self.readings, "pending_resets": self.pending_resets}
 
 
 class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
@@ -250,6 +251,7 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         self._counter_device_id = counter.device_id
         self._reading_keys = {counter.entity_id: counter.id, plug_energy_entity_id: _SELF_USAGE_KEY}
         self._previous_readings: dict[str, Decimal] = {}
+        self._pending_resets: dict[str, Decimal] = {}
         if not sensor_config.get(CONF_DISABLE_EXTENDED_ATTRIBUTES):
             self._attr_extra_state_attributes = {ATTR_ENTITIES: set(self._reading_keys)}
 
@@ -261,6 +263,7 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
             source_entity=self._total_power_entity_id,
             last_valid_state=self._total,
             readings={key: str(value) for key, value in self._previous_readings.items()},
+            pending_resets={key: str(value) for key, value in self._pending_resets.items()},
         )
 
     async def async_added_to_hass(self) -> None:
@@ -270,14 +273,17 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
             data = previous.as_dict()
             self._total = parse_decimal(data.get("last_valid_state")) or Decimal(0)
             self._previous_readings = {key: Decimal(value) for key, value in data.get("readings", {}).items()}
+            self._pending_resets = {key: Decimal(value) for key, value in data.get("pending_resets", {}).items()}
         self._read_meters(initial=previous is None)
         self.async_on_remove(async_track_state_change_event(self.hass, list(self._reading_keys), self._on_state_change))
 
     def _read_meters(self, *, initial: bool = False) -> None:
-        for entity_id in self._reading_keys:
-            self._update_reading(self.hass.states.get(entity_id), initial=initial)
-        # A new virtual energy sensor starts at zero and stays unknown until its first interval.
-        self._previous_readings.setdefault(_SELF_USAGE_KEY, Decimal(0))
+        for entity_id, key in self._reading_keys.items():
+            state = self.hass.states.get(entity_id)
+            # A new virtual sensor is unknown until its first interval. An offline one may already have a reading.
+            if key == _SELF_USAGE_KEY and state is not None and state.state == STATE_UNKNOWN:
+                self._previous_readings.setdefault(key, Decimal(0))
+            self._update_reading(state, initial=initial)
         self._attr_native_value = round(self._total, self._precision)
 
     @callback
@@ -290,7 +296,7 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         if state is None:
             return
         reading = convert_to_decimal(state, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), UnitOfEnergy.KILO_WATT_HOUR)
-        if reading is None:
+        if reading is None or not reading.is_finite() or reading < 0:
             return
         key = self._reading_keys[state.entity_id]
         if key != _SELF_USAGE_KEY:
@@ -300,14 +306,30 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
             if counter.id != key:
                 # A replacement can reuse the entity ID, but has its own lifetime reading.
                 self._previous_readings.pop(key, None)
+                self._pending_resets.pop(key, None)
                 key = counter.id
                 self._reading_keys[state.entity_id] = key
 
+        self._apply_reading(key, reading, initial=initial)
+
+    def _apply_reading(self, key: str, reading: Decimal, *, initial: bool) -> None:
         previous = self._previous_readings.get(key)
         if previous is None:
             # Only include lifetime readings when the total is first created.
             previous = Decimal(0) if initial else reading
-        self._total += max(Decimal(0), reading - previous)
+
+        pending = self._pending_resets.pop(key, None)
+        if reading < previous:
+            # Keep the last trusted reading across small dips, as for cost sensors.
+            if reading >= previous * Decimal("0.9"):
+                return
+            # A single zero can be transient. Confirm a reset only once the lower counter advances.
+            if pending is None or reading <= pending:
+                self._pending_resets[key] = reading
+                return
+            previous = Decimal(0)
+
+        self._total += reading - previous
         self._previous_readings[key] = reading
 
     async def async_reset(self) -> None:
@@ -317,5 +339,6 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         # A missing meter must establish a new baseline when it comes back.
         self._total = Decimal(value)
         self._previous_readings.clear()
+        self._pending_resets.clear()
         self._read_meters()
         self.async_write_ha_state()

@@ -9,6 +9,7 @@ from homeassistant.const import (
     CONF_ENTITY_ID,
     CONF_NAME,
     STATE_OFF,
+    STATE_ON,
     STATE_UNAVAILABLE,
 )
 from homeassistant.core import HomeAssistant
@@ -232,6 +233,52 @@ async def test_reset_only_resets_total(hass: HomeAssistant, freezer: FrozenDateT
     await reload_totals(hass, entry)
     await set_states(hass, [(COUNTER, 2500.1, KWH)], block_count=3)
     assert_entity_state(hass, TOTAL_ENERGY, "0.1000")
+
+
+async def test_reset_offline_uses_first_readings_as_baselines(hass: HomeAssistant) -> None:
+    await setup_metered_plug(hass)
+    await hass.services.async_call(
+        DOMAIN, SERVICE_CALIBRATE_ENERGY, {ATTR_ENTITY_ID: SELF_ENERGY, "value": "5"}, blocking=True
+    )
+    await hass.async_block_till_done()
+    assert_entity_state(hass, TOTAL_ENERGY, "2505.0000")
+    await set_states(
+        hass,
+        [(SWITCH, STATE_UNAVAILABLE), (METER, STATE_UNAVAILABLE), (COUNTER, STATE_UNAVAILABLE, KWH)],
+        block_count=3,
+    )
+    assert_entity_state(hass, SELF_ENERGY, STATE_UNAVAILABLE)
+    await hass.services.async_call(DOMAIN, SERVICE_RESET_ENERGY, {ATTR_ENTITY_ID: TOTAL_ENERGY}, blocking=True)
+    await hass.async_block_till_done()
+    assert_entity_state(hass, TOTAL_ENERGY, "0.0000")
+
+    await set_states(hass, [(SWITCH, STATE_ON), (METER, 100), (COUNTER, 2500, KWH)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "0.0000")
+    await set_states(hass, [(COUNTER, 2500.1, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "0.1000")
+
+
+@pytest.mark.parametrize("dip", [2499.9, 2250, 0])
+async def test_temporary_counter_dips_do_not_add_energy(hass: HomeAssistant, dip: float) -> None:
+    entry = await setup_metered_plug(hass)
+    await set_states(hass, [(COUNTER, dip, KWH)])
+    await reload_totals(hass, entry)
+    for reading in [2500, dip, 2500, 2500.1]:
+        await set_states(hass, [(COUNTER, reading, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.1000")
+
+
+@pytest.mark.parametrize("first_reading", [0, 0.1])
+async def test_counter_reset_needs_a_second_increasing_reading(hass: HomeAssistant, first_reading: float) -> None:
+    entry = await setup_metered_plug(hass)
+    await set_states(hass, [(COUNTER, first_reading, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0000")
+    await set_states(hass, [(COUNTER, STATE_UNAVAILABLE)])
+    await reload_totals(hass, entry)
+    await set_states(hass, [(COUNTER, 0.2, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.2000")
+    await set_states(hass, [(COUNTER, 0.3, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.3000")
 
 
 async def test_new_counter_does_not_replace_power_integration(
