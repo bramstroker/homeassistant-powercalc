@@ -21,11 +21,12 @@
   },
   "device_type": "light",
   "gtin": [
-    "4099854461804"
+    "4099854461804",
+    "4099854461811"
   ],
   "mains_voltage": 230,
-  "measure_description": "Measured with Powercalc Measure",
-  "measure_device": "Homewizard Energy socket",
+  "measure_description": "Measured brightness with Powercalc Measure. The 0.38 W standby estimate from the original OSRAM submission (#5287) matches the rounded median of eight OSRAM Zigbee light profiles with measured standby power (0.375 W).",
+  "measure_device": "HomeWizard Energy Socket",
   "measure_device_firmware": "4.08",
   "measure_method": "script",
   "measure_settings": {
