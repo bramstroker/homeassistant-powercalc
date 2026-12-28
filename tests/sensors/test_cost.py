@@ -398,6 +398,8 @@ async def test_cost_sensor_continues_statistics(
         )
         _assert_cost(hass, 7.0)
         assert_entity_state(hass, cost_id, attributes={ATTR_UNIT_OF_MEASUREMENT: expected_unit})
+        # Let Recorder finish registering platforms before iterating over them.
+        await async_wait_recording_done(hass)
         assert not await hass.async_add_executor_job(validate_statistics, hass)
 
         freezer.move_to(start + timedelta(minutes=6))
@@ -432,6 +434,8 @@ async def test_restored_cost_sensor_without_unit_adopts_first_usable_price(
     await set_states(hass, [(price_id, STATE_UNAVAILABLE, price_attributes)])
     _assert_cost(hass, 42)
     assert_entity_state(hass, cost_id, attributes={ATTR_UNIT_OF_MEASUREMENT: None, ATTR_STATE_CLASS: None})
+    # Let Recorder finish registering platforms before iterating over them.
+    await async_wait_recording_done(hass)
     assert not await hass.async_add_executor_job(validate_statistics, hass)
 
     await set_states(hass, [(price_id, "0.20", price_attributes), ("sensor.existing_energy", "110", _KWH)])
