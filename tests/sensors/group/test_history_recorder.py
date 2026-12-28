@@ -3,13 +3,12 @@
 from asyncio import Event, Future
 from collections.abc import Callable
 from datetime import datetime, timedelta
-import logging
 from typing import cast
 from unittest.mock import AsyncMock, Mock
 
 from freezegun import freeze_time
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.components.recorder import Recorder, migration, statistics
+from homeassistant.components.recorder import Recorder, statistics
 from homeassistant.components.recorder.models import StatisticData, StatisticMeanType, StatisticMetaData
 from homeassistant.components.recorder.tasks import RecorderTask
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
@@ -25,12 +24,11 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult, FlowResultType
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er, recorder as recorder_helper
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 import pytest
 from sqlalchemy.exc import OperationalError
-from sqlalchemy.orm import Session
 
 from custom_components.powercalc.config_flow import Step
 from custom_components.powercalc.const import (
@@ -68,19 +66,6 @@ KWH = UnitOfEnergy.KILO_WATT_HOUR
 COMPILE_GRACE = history_plan.STATISTICS_COMPILE_GRACE
 
 type Rows = list[tuple[float | None, float | None]]
-
-
-@pytest.fixture
-def mock_recorder_before_hass(
-    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-) -> None:
-    if "recorder_mock" in request.fixturenames:
-        # The legacy test plugin logs every SQL statement, including the full history payload.
-        caplog.set_level(logging.WARNING, logger="sqlalchemy.engine")
-        request.getfixturevalue("recorder_db_url")
-        # The plugin autospecs these annotations, which Python 3.14 evaluates at runtime.
-        monkeypatch.setattr(migration, "Recorder", Recorder, raising=False)
-        monkeypatch.setattr(recorder_helper, "Session", Session, raising=False)
 
 
 @pytest.fixture(autouse=True)
