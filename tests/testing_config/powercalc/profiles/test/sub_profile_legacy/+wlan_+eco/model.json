@@ -1,0 +1,9 @@
+{
+  "legacy_ids": [
+    "+wlan_+eco_+bt",
+    "+wlan_+eco_+led"
+  ],
+  "name": "ECO on",
+  "standby_power": 0.24,
+  "standby_power_on": 0.51
+}

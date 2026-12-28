@@ -13,6 +13,7 @@ import pytest
 
 from custom_components.powercalc.common import create_source_entity
 from custom_components.powercalc.const import (
+    CONF_COST_SENSOR_FRIENDLY_NAMING,
     CONF_CREATE_COST_SENSOR,
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_STANDBY_ENERGY_SENSOR,
@@ -20,6 +21,7 @@ from custom_components.powercalc.const import (
     CONF_DAILY_FIXED_ENERGY,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_SENSOR_ID,
+    CONF_ENERGY_SENSOR_NAMING,
     CONF_FIXED,
     CONF_FOLLOW_DEVICE_NAME,
     CONF_GROUP_MEMBER_SENSORS,
@@ -30,6 +32,7 @@ from custom_components.powercalc.const import (
     CONF_POWER_SENSOR_FRIENDLY_NAMING,
     CONF_POWER_SENSOR_NAMING,
     CONF_SENSOR_TYPE,
+    CONF_STANDBY_ENERGY_SENSOR_NAMING,
     CONF_STANDBY_POWER,
     CONF_UTILITY_METER_TARIFFS,
     CONF_UTILITY_METER_TYPES,
@@ -245,7 +248,7 @@ async def test_platform_tariff_select_with_device(
     }
     if use_group:
         member = await create_mock_config_entry(hass, {**entry_config(), CONF_CREATE_UTILITY_METERS: False})
-        await create_mock_group_entry(
+        group = await create_mock_group_entry(
             hass,
             "Patio group",
             {
@@ -269,7 +272,7 @@ async def test_platform_tariff_select_with_device(
 
     select_id = f"select.{base_id}"
     assert hass.states.get(select_id).state == "peak"
-    assert entity_registry.async_get(select_id).config_entry_id is None
+    assert entity_registry.async_get(select_id).config_entry_id == (group.entry_id if use_group else None)
     assert entity_registry.async_get(select_id).device_id == source_device.id
     assert entity_registry.async_get(f"sensor.{base_id}_peak").device_id == source_device.id
     assert "attempts to attach a device to an entity without a config entry" not in caplog.text
@@ -279,6 +282,11 @@ async def test_platform_tariff_select_with_device(
     await hass.async_block_till_done()
     assert hass.states.get(f"sensor.{base_id}_offpeak").attributes["status"] == "collecting"
     assert hass.states.get(f"sensor.{base_id}_peak").attributes["status"] == "paused"
+
+    if use_group:
+        await hass.config_entries.async_remove(group.entry_id)
+        assert not hass.states.get(select_id)
+        assert not entity_registry.async_get(select_id)
 
 
 async def test_expected_ineligible_entry_does_not_log_warning(
@@ -357,6 +365,9 @@ async def test_global_naming_allows_editing_unsupported_entries(hass: HomeAssist
         ({CONF_MODE: CalculationStrategy.MULTI_SWITCH}, "device_naming_ambiguous"),
         ({CONF_POWER_SENSOR_NAMING: "{} consumption"}, "device_naming_custom_pattern"),
         ({CONF_POWER_SENSOR_FRIENDLY_NAMING: "Power of {}"}, "device_naming_custom_pattern"),
+        ({CONF_ENERGY_SENSOR_NAMING: "{} consumption"}, "device_naming_custom_pattern"),
+        ({CONF_COST_SENSOR_FRIENDLY_NAMING: "Cost of {}"}, "device_naming_custom_pattern"),
+        ({CONF_STANDBY_ENERGY_SENSOR_NAMING: "{} idle consumption"}, "device_naming_custom_pattern"),
         ({CONF_POWER_SENSOR_NAMING: "{} watts", CONF_POWER_SENSOR_FRIENDLY_NAMING: "{} power"}, None),
     ],
 )

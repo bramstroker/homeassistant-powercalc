@@ -1,0 +1,38 @@
+{
+  "authors": [
+    {
+      "github": "mfguney2024",
+      "name": "M. Fatih Güney"
+    }
+  ],
+  "aliases": [
+    "A2001C450",
+    "ceila"
+  ],
+  "calculation_strategy": "lut",
+  "created_at": "2026-12-19T21:49:53Z",
+  "device_type": "light",
+  "mains_voltage": 230,
+  "measure_description": "1196 main light readings and 52 nightlight readings using Shelly Plus 2PM. Estimated fixture standby 1.07 W, determined by differential plug-in wattmeter readings (the difference can include relay overhead). Eco mode excluded.",
+  "measure_device": "Shelly Plus 2PM",
+  "measure_device_firmware": "1.3.3",
+  "measure_method": "script",
+  "name": "A2001C450",
+  "standby_power": 1.07,
+  "standby_power_estimated": true,
+  "sub_profile_select": {
+    "matchers": [
+      {
+        "type": "entity_registry",
+        "property": "translation_key",
+        "value": "nightlight",
+        "profile": "nightlight"
+      }
+    ],
+    "default": "default"
+  },
+  "compatible_integrations": [
+    "yeelight"
+  ],
+  "min_version": "v1.20.14"
+}

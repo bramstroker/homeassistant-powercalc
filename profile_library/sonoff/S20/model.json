@@ -13,7 +13,7 @@
     "6920075701234"
   ],
   "measure_description": "Measured with utils/measure script (5min average)",
-  "measure_device": "Nous A1T",
+  "measure_device": "NOUS A1T",
   "measure_device_firmware": "ESPHome 2023.10.3",
   "measure_method": "script",
   "mains_voltage": 230,

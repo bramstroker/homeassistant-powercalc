@@ -1,4 +1,5 @@
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
@@ -172,7 +173,7 @@ async def test_get_model_directory_root_only_ignores_selected_sub_profile(hass: 
     )
 
     assert power_profile.get_model_directory(root_only=True) == get_test_profile_dir("sub_profile2")
-    assert power_profile.get_model_directory() == get_test_profile_dir("sub_profile2/a")
+    assert Path(power_profile.get_model_directory()) == Path(get_test_profile_dir("sub_profile2/a"))
 
 
 def test_default_calculation_strategy_lut(hass: HomeAssistant) -> None:

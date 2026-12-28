@@ -47,14 +47,17 @@ from custom_components.powercalc.const import (
     CONF_IGNORE_UNAVAILABLE_STATE,
     CONF_POWER,
     CONF_POWER_SENSOR_ID,
+    CONF_SENSOR_TYPE,
     DOMAIN,
     SERVICE_CALIBRATE_ENERGY,
+    SensorType,
     UnitPrefix,
 )
 from custom_components.powercalc.sensors.energy import VirtualEnergyExtraStoredData, VirtualEnergySensor
 from tests.common import (
     assert_entity_state,
     async_advance_time,
+    create_mock_config_entry,
     get_simple_fixed_config,
     mock_device,
     mock_entities_in_registry,
@@ -220,6 +223,64 @@ async def test_rounding_precision(hass: HomeAssistant) -> None:
     energy_entry = entity_registry.async_get("sensor.test_energy")
     assert energy_entry
     assert energy_entry.options == {"sensor": {"suggested_display_precision": 2}}
+
+
+@pytest.mark.parametrize(
+    "precision, power, before, after",
+    [
+        (2, "120", "0.01", "0.02"),  # 0.014 -> 0.018 kWh
+        (0, "4200", "0", "1"),  # 0.49 -> 0.63 kWh
+    ],
+)
+async def test_precision_only_rounds_published_energy(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    precision: int,
+    power: str,
+    before: str,
+    after: str,
+) -> None:
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_NAME: "Oven",
+            CONF_ENTITY_ID: "sensor.meter_power",
+            CONF_SENSOR_TYPE: SensorType.REAL_POWER,
+            CONF_ENERGY_SENSOR_PRECISION: precision,
+        },
+    )
+    reading = ("sensor.meter_power", power, {ATTR_UNIT_OF_MEASUREMENT: UnitOfPower.WATT})
+    await set_states(hass, [reading])
+    freezer.tick(timedelta(minutes=7))
+    await set_states(hass, [reading])
+    assert_entity_state(hass, "sensor.oven_energy", before)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=2))
+    await set_states(hass, [reading])
+    assert_entity_state(hass, "sensor.oven_energy", after)
+
+
+async def test_yaml_energy_precision_is_local_to_each_sensor(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    await run_powercalc_setup(
+        hass,
+        [
+            {CONF_POWER_SENSOR_ID: "sensor.oven_power", CONF_NAME: "Oven", CONF_ENERGY_SENSOR_PRECISION: 2},
+            {CONF_POWER_SENSOR_ID: "sensor.dryer_power", CONF_NAME: "Dryer"},
+        ],
+        {CONF_ENERGY_SENSOR_PRECISION: 3},
+    )
+    readings = [
+        (entity_id, "120", {ATTR_UNIT_OF_MEASUREMENT: UnitOfPower.WATT})
+        for entity_id in ["sensor.oven_power", "sensor.dryer_power"]
+    ]
+    await set_states(hass, readings)
+    freezer.tick(timedelta(minutes=7))
+    await set_states(hass, readings)
+    assert_entity_state(hass, "sensor.oven_energy", "0.01")
+    assert_entity_state(hass, "sensor.dryer_energy", "0.014")
 
 
 async def test_real_energy_sensor(hass: HomeAssistant) -> None:

@@ -7,7 +7,6 @@ import uuid
 
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorEntity
 from homeassistant.components.utility_meter.sensor import UtilityMeterSensor
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_UNIT_OF_MEASUREMENT,
@@ -60,16 +59,11 @@ from .const import (
     CONF_SENSOR_TYPE,
     CONF_VALUE,
     DATA_CONFIG_TYPES,
-    DATA_CONFIGURED_ENTITIES,
-    DATA_DOMAIN_ENTITIES,
-    DATA_ENTITIES,
     DATA_ENTITY_TYPES,
-    DATA_GROUP_ENTITIES,
     DATA_HAS_GROUP_INCLUDE,
     DATA_MEASURE_APP_COORDINATOR,
     DATA_SENSOR_TYPES,
     DATA_SOURCE_DOMAINS,
-    DATA_USED_UNIQUE_IDS,
     DISCOVERY_TYPE,
     DOMAIN,
     DOMAIN_CONFIG,
@@ -106,6 +100,8 @@ from .errors import (
 from .group_include.filter import FilterOperator, create_composite_filter
 from .group_include.include import find_entities
 from .measure import MeasureAppCoordinator
+from .runtime_data import PowercalcConfigEntry
+from .sensor_registry import SensorRegistry, get_sensor_registry
 from .sensors.abstract import BaseEntity
 from .sensors.cost import CostSensor, create_cost_sensor_for_energy_entity
 from .sensors.daily_energy import (
@@ -123,7 +119,6 @@ from .sensors.power import PowerSensor, VirtualPowerSensor, create_power_sensor
 
 _LOGGER = logging.getLogger(__name__)
 
-ENTITY_ID_FORMAT = SENSOR_DOMAIN + ".{}"
 
 # Powercalc sensors are calculated from state changes and never poll, so updates
 # don't have to be serialized.
@@ -177,7 +172,7 @@ async def async_setup_platform(
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: PowercalcConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Setup sensors from config entry (GUI config flow)."""
@@ -212,7 +207,7 @@ async def _async_setup_entities(
     hass: HomeAssistant,
     config: dict[str, Any],
     async_add_entities: AddEntitiesCallback,
-    config_entry: ConfigEntry | None = None,
+    config_entry: PowercalcConfigEntry | None = None,
     is_yaml: bool = False,
     discovery_type: PowercalcDiscoveryType | None = None,
 ) -> None:
@@ -237,12 +232,12 @@ async def _async_setup_entities(
     assign_device_to_entities(hass, config_entry, entities.new, None, config)
 
     entities_to_add = [entity for entity in entities.new if isinstance(entity, SensorEntity)]
+    registry = get_sensor_registry(hass)
     for entity in entities_to_add:
         if isinstance(entity, GroupedSensor | SumPowerSensor):
-            hass.data[DOMAIN][DATA_GROUP_ENTITIES][entity.entity_id] = entity
-        else:
-            hass.data[DOMAIN][DATA_ENTITIES][entity.entity_id] = entity
-            collect_analytics(hass, config_entry).inc(DATA_ENTITY_TYPES, _resolve_entity_type(entity))
+            continue
+        registry.register_sensor(config_entry.entry_id if config_entry else None, entity)
+        collect_analytics(hass, config_entry).inc(DATA_ENTITY_TYPES, _resolve_entity_type(entity))
 
     # See: https://github.com/bramstroker/homeassistant-powercalc/issues/1454
     # Remove entities which are disabled because of a disabled device from the list of entities to add
@@ -264,7 +259,7 @@ async def _async_setup_entities(
 
 def _register_entity_id_change_listener(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: PowercalcConfigEntry,
     source_entity_id: str,
 ) -> None:
     """
@@ -297,13 +292,12 @@ def _register_entity_id_change_listener(
             and event_data["old_entity_id"] == source_entity_id
         )
 
-    entry.async_on_unload(
-        hass.bus.async_listen(
-            EVENT_ENTITY_REGISTRY_UPDATED,
-            _entity_rename_listener,
-            event_filter=_filter_entity_id,
-        ),
+    unsubscribe = hass.bus.async_listen(
+        EVENT_ENTITY_REGISTRY_UPDATED,
+        _entity_rename_listener,
+        event_filter=_filter_entity_id,
     )
+    entry.async_on_unload(unsubscribe)
 
 
 def _resolve_entity_type(entity: Entity) -> EntityType:
@@ -321,7 +315,7 @@ def _resolve_entity_type(entity: Entity) -> EntityType:
 @callback
 def save_entity_ids_on_config_entry(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
+    config_entry: PowercalcConfigEntry,
     entities: EntitiesBucket,
 ) -> None:
     """Save the power and energy sensor entity_id's on the config entry
@@ -475,13 +469,13 @@ async def create_sensors(
     hass: HomeAssistant,
     config: ConfigType,
     context: CreationContext,
-    config_entry: ConfigEntry | None = None,
+    config_entry: PowercalcConfigEntry | None = None,
 ) -> EntitiesBucket:
     """Main routine to create all sensors (power, energy, utility, group) for a given entity."""
     global_config = hass.data[DOMAIN][DOMAIN_CONFIG]
 
-    if is_individual_sensor_setup(config):
-        return await setup_individual_sensors(hass, config, global_config, config_entry, context)
+    if CONF_ENTITIES not in config and CONF_INCLUDE not in config:
+        return await _create_sensors_for_single_config(hass, config, global_config, config_entry, context)
 
     sensor_configs: dict[str, ConfigType] = {}
     entities_to_add = EntitiesBucket()
@@ -490,7 +484,15 @@ async def create_sensors(
 
     await add_discovered_entities(hass, config, entities_to_add, sensor_configs)
 
-    await create_entities_sensors(hass, config, global_config, context, config_entry, sensor_configs, entities_to_add)
+    await _create_sensors_for_entities(
+        hass,
+        config,
+        global_config,
+        context,
+        config_entry,
+        sensor_configs,
+        entities_to_add,
+    )
 
     if not entities_to_add.has_entities():
         log_missing_entities_warning(config)
@@ -501,57 +503,44 @@ async def create_sensors(
     return entities_to_add
 
 
-def is_individual_sensor_setup(config: ConfigType) -> bool:
-    """Check if the setup is for an individual sensor."""
-    return CONF_ENTITIES not in config and CONF_INCLUDE not in config
-
-
-async def setup_individual_sensors(
+async def _create_sensors_for_single_config(
     hass: HomeAssistant,
     config: ConfigType,
     global_config: ConfigType,
-    config_entry: ConfigEntry | None,
+    config_entry: PowercalcConfigEntry | None,
     context: CreationContext,
 ) -> EntitiesBucket:
-    """Set up an individual sensor."""
+    """Create sensors for a single group, standalone cost sensor or source entity."""
     if CONF_COST in config:
         config[CONF_SENSOR_TYPE] = SensorType.COST
 
-    sensor_type = resolve_sensor_type(config)
+    sensor_type = SensorType(config.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER))
     merged_sensor_config = get_merged_sensor_configuration(global_config, config)
 
+    if sensor_type not in [SensorType.GROUP, SensorType.COST]:
+        return await _create_source_sensors(hass, merged_sensor_config, context, sensor_type, config_entry)
+
+    collect_sensor_analytics(hass, sensor_type, context.discovery_type, config_entry)
     if sensor_type == SensorType.GROUP:
-        collect_sensor_analytics(hass, sensor_type, context.discovery_type, config_entry)
         return EntitiesBucket(new=await create_group_sensors(hass, merged_sensor_config, config_entry))
 
-    if sensor_type == SensorType.COST:
-        collect_sensor_analytics(hass, sensor_type, context.discovery_type, config_entry)
-        cost_sensor = create_cost_sensor_for_energy_entity(hass, merged_sensor_config)
-        return EntitiesBucket(new=[cost_sensor] if cost_sensor else [])
-
-    return await create_individual_sensors(hass, merged_sensor_config, context, sensor_type, config_entry)
-
-
-def resolve_sensor_type(config: ConfigType) -> SensorType:
-    """Resolve the sensor type based on the configuration."""
-    if CONF_COST in config:
-        return SensorType.COST
-    return SensorType(str(config.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER)))
+    cost_sensor = create_cost_sensor_for_energy_entity(hass, merged_sensor_config)
+    return EntitiesBucket(new=[cost_sensor] if cost_sensor else [])
 
 
 def collect_sensor_analytics(
     hass: HomeAssistant,
     sensor_type: SensorType,
     discovery_type: PowercalcDiscoveryType | None,
-    config_entry: ConfigEntry | None = None,
+    config_entry: PowercalcConfigEntry | None = None,
 ) -> None:
     """Collect sensor analytics data."""
-    a = collect_analytics(hass, config_entry)
-    a.inc(DATA_SENSOR_TYPES, sensor_type)
-    if discovery_type and discovery_type == PowercalcDiscoveryType.USER_YAML:
-        a.inc(DATA_CONFIG_TYPES, "yaml")
+    analytics = collect_analytics(hass, config_entry)
+    analytics.inc(DATA_SENSOR_TYPES, sensor_type)
+    if discovery_type == PowercalcDiscoveryType.USER_YAML:
+        analytics.inc(DATA_CONFIG_TYPES, "yaml")
     if config_entry:
-        a.inc(DATA_CONFIG_TYPES, "gui")
+        analytics.inc(DATA_CONFIG_TYPES, "gui")
 
 
 async def setup_nested_or_group_sensors(
@@ -607,12 +596,12 @@ async def add_discovered_entities(
             sensor_configs[entity_id] = {CONF_ENTITY_ID: entity_id}
 
 
-async def create_entities_sensors(
+async def _create_sensors_for_entities(
     hass: HomeAssistant,
     config: ConfigType,
     global_config: ConfigType,
     context: CreationContext,
-    config_entry: ConfigEntry | None,
+    config_entry: PowercalcConfigEntry | None,
     sensor_configs: ConfigType,
     entities_to_add: EntitiesBucket,
 ) -> None:
@@ -625,7 +614,7 @@ async def create_entities_sensors(
                 sensor_config,
             )
             entities_to_add.extend_items(
-                await create_individual_sensors(
+                await _create_source_sensors(
                     hass,
                     merged_sensor_config,
                     config_entry=config_entry,
@@ -667,78 +656,63 @@ async def create_group_if_needed(
     )
 
 
-def _add_power_and_energy_sensor(
+def _add_power_sensors(
     hass: HomeAssistant,
     sensor_config: ConfigType,
     source_entity: SourceEntity,
     power_sensor: PowerSensor,
     entities_to_add: list[Entity],
 ) -> EnergySensor | None:
-    """Add the power sensor and, when configured, the energy sensor tracking it."""
+    """Standby energy can be enabled even when the main energy sensor is disabled."""
     entities_to_add.append(power_sensor)
-
-    if not (
+    energy_sensor = None
+    if (
         sensor_config.get(CONF_CREATE_ENERGY_SENSOR)
         or sensor_config.get(CONF_FORCE_ENERGY_SENSOR_CREATION)
         or CONF_ENERGY_SENSOR_ID in sensor_config
     ):
-        return None
+        energy_sensor = create_energy_sensor(hass, sensor_config, power_sensor, source_entity)
+        entities_to_add.append(energy_sensor)
+        if isinstance(power_sensor, VirtualPowerSensor):
+            power_sensor.set_energy_sensor_attribute(energy_sensor.entity_id)
 
-    energy_sensor = create_energy_sensor(hass, sensor_config, power_sensor, source_entity)
-    entities_to_add.append(energy_sensor)
-    if isinstance(power_sensor, VirtualPowerSensor):
-        power_sensor.set_energy_sensor_attribute(energy_sensor.entity_id)
+    if sensor_config.get(CONF_CREATE_STANDBY_ENERGY_SENSOR) and isinstance(power_sensor, VirtualPowerSensor):
+        entities_to_add.append(create_standby_energy_sensor(hass, sensor_config, power_sensor, source_entity))
     return energy_sensor
 
 
-async def create_individual_sensors(
+async def _create_source_sensors(
     hass: HomeAssistant,
     sensor_config: ConfigType,
     context: CreationContext,
     sensor_type: SensorType,
-    config_entry: ConfigEntry | None = None,
+    config_entry: PowercalcConfigEntry | None = None,
 ) -> EntitiesBucket:
-    """Create entities (power, energy, utility meters) which track the appliance."""
-
+    """Reuse a group member or create and register sensors for one source."""
     source_entity = create_source_entity(sensor_config[CONF_ENTITY_ID], hass)
-
-    # For device-based profiles, attach the device entry to the source entity
     source_entity = resolve_source_device(hass, sensor_config, source_entity)
-
-    used_unique_ids = hass.data[DOMAIN].get(DATA_USED_UNIQUE_IDS, [])
-
-    try:
-        check_entity_not_already_configured(
-            sensor_config,
-            source_entity,
-            hass,
-            used_unique_ids,
-            context,
-        )
-    except SensorAlreadyConfiguredError as error:
-        # Include previously discovered/configured entities in group when no specific configuration
-        if context.group and list(context.entity_config.keys()) == [CONF_ENTITY_ID]:
-            return EntitiesBucket([], error.get_existing_entities())
-        raise error
+    registry = get_sensor_registry(hass)
+    existing = _resolve_existing_entities(registry, source_entity, sensor_config, context)
+    if existing is not None:
+        return EntitiesBucket(existing=existing)
 
     collect_sensor_analytics(hass, sensor_type, context.discovery_type, config_entry)
 
-    entities_to_add: list[Entity] = []
-    energy_sensor = await _create_daily_fixed_energy_sensors(hass, sensor_config, source_entity, entities_to_add)
-
-    if not energy_sensor:
+    entities: list[Entity] = []
+    energy_sensor: EnergySensor | None
+    if CONF_DAILY_FIXED_ENERGY in sensor_config:
+        energy_sensor = await _create_daily_fixed_energy_sensors(hass, sensor_config, source_entity, entities)
+    else:
         try:
             power_sensor = await create_power_sensor(hass, sensor_config, source_entity, config_entry)
         except PowercalcSetupError:
             return EntitiesBucket()
-        energy_sensor = _add_power_and_energy_sensor(hass, sensor_config, source_entity, power_sensor, entities_to_add)
-        if sensor_config.get(CONF_CREATE_STANDBY_ENERGY_SENSOR) and isinstance(power_sensor, VirtualPowerSensor):
-            entities_to_add.append(create_standby_energy_sensor(hass, sensor_config, power_sensor, source_entity))
+        energy_sensor = _add_power_sensors(hass, sensor_config, source_entity, power_sensor, entities)
 
     follow_device_name = should_follow_device_name(hass, sensor_config, config_entry, source_entity)
 
     if energy_sensor:
-        entities_to_add.extend(
+        entities.extend(
             create_energy_related_sensors(
                 hass,
                 sensor_config,
@@ -750,21 +724,18 @@ async def create_individual_sensors(
             ),
         )
 
-    assign_device_to_entities(hass, config_entry, entities_to_add, source_entity, sensor_config)
+    assign_device_to_entities(hass, config_entry, entities, source_entity, sensor_config)
     if follow_device_name:
-        _enable_device_naming(entities_to_add)
-    hass.data[DOMAIN][DATA_CONFIGURED_ENTITIES].update(
-        {source_entity.entity_id: [(entity, context.is_yaml) for entity in entities_to_add]},
+        _enable_device_naming(entities)
+
+    registry.register_source(
+        config_entry.entry_id if config_entry else None,
+        source_entity.entity_id,
+        sensor_config.get(CONF_UNIQUE_ID) or source_entity.unique_id,
+        entities,
     )
-    hass.data[DOMAIN][DATA_DOMAIN_ENTITIES].setdefault(source_entity.domain, []).extend(entities_to_add)
-
-    unique_id = sensor_config.get(CONF_UNIQUE_ID) or source_entity.unique_id
-    if unique_id:
-        used_unique_ids.append(unique_id)
-
     collect_analytics(hass, config_entry).inc(DATA_SOURCE_DOMAINS, source_entity.domain)
-
-    return EntitiesBucket(new=entities_to_add, existing=[])
+    return EntitiesBucket(new=entities)
 
 
 def _enable_device_naming(entities: list[Entity]) -> None:
@@ -778,10 +749,7 @@ async def _create_daily_fixed_energy_sensors(
     sensor_config: ConfigType,
     source_entity: SourceEntity,
     entities_to_add: list[Entity],
-) -> EnergySensor | None:
-    if CONF_DAILY_FIXED_ENERGY not in sensor_config:
-        return None
-
+) -> EnergySensor:
     energy_sensor = create_daily_fixed_energy_sensor(hass, sensor_config, source_entity)
     entities_to_add.append(energy_sensor)
     power_sensor = await create_daily_fixed_energy_power_sensor(hass, sensor_config, source_entity)
@@ -790,33 +758,26 @@ async def _create_daily_fixed_energy_sensors(
     return energy_sensor
 
 
-def check_entity_not_already_configured(
-    sensor_config: ConfigType,
+def _resolve_existing_entities(
+    registry: SensorRegistry,
     source_entity: SourceEntity,
-    hass: HomeAssistant,
-    used_unique_ids: list[str],
+    sensor_config: ConfigType,
     context: CreationContext,
-) -> None:
+) -> list[Entity] | None:
+    """Return sensors for a bare group reference, reject conflicts or allow creation."""
     if source_entity.is_dummy:
-        return
+        return None
 
-    entity_id = source_entity.entity_id
-    configured_entities: dict[str, list[tuple[Entity, bool]]] = hass.data[DOMAIN][DATA_CONFIGURED_ENTITIES]
-    entities = configured_entities.get(entity_id, [])
-    existing_entities = [e for e, _ in entities]
-    unique_id = sensor_config.get(CONF_UNIQUE_ID) or source_entity.unique_id
+    configured_id = sensor_config.get(CONF_UNIQUE_ID)
+    duplicate_id = registry.has_unique_id(configured_id or source_entity.unique_id)
+    gui_over_yaml = not context.is_yaml and registry.has_yaml_source(source_entity.entity_id)
+    repeated_yaml_without_id = context.is_yaml and not configured_id and registry.has_source(source_entity.entity_id)
+    if not (duplicate_id or gui_over_yaml or repeated_yaml_without_id):
+        return None
 
-    # Prevent duplicate unique_id within this creation run
-    if unique_id in used_unique_ids:
-        raise SensorAlreadyConfiguredError(entity_id, existing_entities)
-
-    # UI flow cannot add when a YAML-defined entity already exists
-    if not context.is_yaml and any(is_yaml for _, is_yaml in entities):
-        raise SensorAlreadyConfiguredError(entity_id, existing_entities)
-
-    # YAML flow without unique_id cannot add when any entity already exists
-    if context.is_yaml and not sensor_config.get(CONF_UNIQUE_ID) and existing_entities:
-        raise SensorAlreadyConfiguredError(entity_id, existing_entities)
+    if context.group and context.entity_config.keys() == {CONF_ENTITY_ID}:
+        return registry.get_by_source_entity(source_entity.entity_id)
+    raise SensorAlreadyConfiguredError(source_entity.entity_id)
 
 
 @dataclass

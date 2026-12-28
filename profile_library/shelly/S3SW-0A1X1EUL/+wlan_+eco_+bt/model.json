@@ -1,0 +1,9 @@
+{
+  "name": "WLAN + ECO + Bluetooth",
+  "legacy_ids": [
+    "+wlan_+bt_+eco"
+  ],
+  "standby_power": 0.1,
+  "standby_power_estimated": true,
+  "standby_power_on": 2.167
+}

@@ -71,6 +71,7 @@ from .const import (
     CONF_EXCLUDE_SELF_USAGE,
     CONF_FORCE_UPDATE_FREQUENCY_DEPRECATED,
     CONF_GROUP_ENERGY_UPDATE_INTERVAL,
+    CONF_GROUP_HISTORY_IMPORT_ID,
     CONF_GROUP_POWER_UPDATE_INTERVAL,
     CONF_GROUP_UPDATE_INTERVAL_DEPRECATED,
     CONF_IGNORE_UNAVAILABLE_STATE,
@@ -89,15 +90,13 @@ from .const import (
     CONF_UTILITY_METER_TYPES,
     DATA_ACTIVE_POWER_SENSORS,
     DATA_ANALYTICS,
-    DATA_CONFIGURED_ENTITIES,
     DATA_DISCOVERY_MANAGER,
-    DATA_DOMAIN_ENTITIES,
-    DATA_ENTITIES,
-    DATA_GROUP_ENTITIES,
     DATA_MEASURE_APP_COORDINATOR,
     DATA_MISSING_ENTITY_REPAIRS,
+    DATA_SENSOR_REGISTRY,
     DATA_STANDBY_POWER_SENSORS,
-    DATA_USED_UNIQUE_IDS,
+    DATA_YAML_CONFIG,
+    DATA_YAML_RUNTIME,
     DISCOVERY_TYPE,
     DOMAIN,
     DOMAIN_CONFIG,
@@ -120,6 +119,9 @@ from .measure import MeasureAppCoordinator
 from .migrate import async_fix_legacy_profile_config_entry, async_migrate_config_entry
 from .missing_entities import MissingEntityRepairs
 from .power_profile.power_profile import DeviceType
+from .runtime_data import PowercalcConfigEntry, PowercalcRuntimeData
+from .sensor_registry import SensorRegistry, get_sensor_registry
+from .sensors.group import history
 from .sensors.group.config_entry_utils import (
     get_entries_excluding_global_config,
     get_entries_having_subgroup,
@@ -229,11 +231,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         DATA_MEASURE_APP_COORDINATOR: measure_app_coordinator,
         DATA_MISSING_ENTITY_REPAIRS: MissingEntityRepairs(hass),
         DOMAIN_CONFIG: global_config,
-        DATA_CONFIGURED_ENTITIES: {},
-        DATA_DOMAIN_ENTITIES: {},
-        DATA_GROUP_ENTITIES: {},
-        DATA_ENTITIES: {},
-        DATA_USED_UNIQUE_IDS: [],
+        DATA_YAML_CONFIG: config.get(DOMAIN, {}),
+        DATA_YAML_RUNTIME: PowercalcRuntimeData(),
+        DATA_SENSOR_REGISTRY: SensorRegistry(),
         DATA_STANDBY_POWER_SENSORS: {},
         DATA_ACTIVE_POWER_SENSORS: {},
         DATA_ANALYTICS: {},
@@ -344,12 +344,13 @@ def register_services(hass: HomeAssistant) -> None:
         for reset_platform in reset_platforms:
             await reset_platform.async_reset()
         hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].track_yaml((reload_config or {}).get(DOMAIN, {}))
+        hass.data[DOMAIN][DATA_YAML_RUNTIME].clear_meters(hass)
+        get_sensor_registry(hass).clear()
         if not reload_config:
             return  # pragma: nocover
 
-        hass.data[DOMAIN][DATA_USED_UNIQUE_IDS] = []
-        hass.data[DOMAIN][DATA_CONFIGURED_ENTITIES] = {}
         hass.data[DOMAIN][DATA_ANALYTICS] = {}
+        hass.data[DOMAIN][DATA_YAML_CONFIG] = reload_config.get(DOMAIN, {})
         hass.data[DOMAIN][DOMAIN_CONFIG] = get_global_configuration(hass, reload_config)
 
         # Reload YAML sensors if any
@@ -363,7 +364,7 @@ def register_services(hass: HomeAssistant) -> None:
             _LOGGER.debug("Reloading config entry %s", entry.entry_id)
             await hass.config_entries.async_reload(entry.entry_id)
 
-        global_config = get_global_configuration(hass, reload_config)
+        global_config = hass.data[DOMAIN][DOMAIN_CONFIG]
         setup_domain_groups(hass, global_config)
         await create_standby_group(hass, global_config)
 
@@ -467,12 +468,15 @@ async def _async_load_yaml_sensor(hass: HomeAssistant, sensor_config: ConfigType
     await async_load_platform(hass, Platform.SENSOR, DOMAIN, sensor_config, config)
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) -> bool:
     """Set up Powercalc integration from a config entry."""
 
     await async_fix_legacy_profile_config_entry(hass, entry)
     _async_handle_composite_device_issue(hass, entry)
-    await hass.config_entries.async_forward_entry_setups(entry, [Platform.SENSOR, Platform.SELECT])
+    entry.runtime_data = PowercalcRuntimeData()
+    entry.async_on_unload(partial(entry.runtime_data.clear_meters, hass))
+    entry.async_on_unload(partial(get_sensor_registry(hass).unregister, entry.entry_id))
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].track_entry(entry)
     entry.async_on_unload(entry.add_update_listener(async_update_entry))
@@ -498,7 +502,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-async def async_update_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+async def async_update_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) -> None:
     """Update a given config entry."""
 
     if entry.unique_id == ENTRY_GLOBAL_CONFIG_UNIQUE_ID:
@@ -513,31 +517,20 @@ async def async_update_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 async def apply_global_gui_configuration_changes(hass: HomeAssistant) -> None:
     """Apply global configuration changes to all entities."""
+    yaml_config = hass.data[DOMAIN][DATA_YAML_CONFIG]
+    updated_config = get_global_configuration(hass, {DOMAIN: yaml_config})
     global_config = hass.data[DOMAIN][DOMAIN_CONFIG]
     global_config.clear()
-    global_config.update(get_global_configuration(hass, {}))
+    global_config.update(updated_config)
     for entry in get_entries_excluding_global_config(hass):
         if entry.state != ConfigEntryState.LOADED:  # pragma: no cover
             continue
         await hass.config_entries.async_reload(entry.entry_id)
 
 
-async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, config_entry: PowercalcConfigEntry) -> bool:
     """Unload a config entry."""
-    unload_ok = await hass.config_entries.async_unload_platforms(
-        config_entry,
-        PLATFORMS,
-    )
-
-    if unload_ok:
-        used_unique_ids: list[str] = hass.data[DOMAIN][DATA_USED_UNIQUE_IDS]
-        try:
-            if config_entry.unique_id:
-                used_unique_ids.remove(config_entry.unique_id)
-        except ValueError:
-            return True
-
-    return unload_ok
+    return await hass.config_entries.async_unload_platforms(config_entry, PLATFORMS)
 
 
 async def async_remove_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
@@ -546,6 +539,9 @@ async def async_remove_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
     # Older HA releases and issues created before ownership was set need explicit cleanup.
     ir.async_delete_issue(hass, DOMAIN, _composite_device_issue_id(config_entry.entry_id))
     ir.async_delete_issue(hass, DOMAIN, f"sub_profile_{config_entry.entry_id}")
+
+    if import_id := config_entry.data.get(CONF_GROUP_HISTORY_IMPORT_ID):
+        await history.async_remove_history(hass, import_id)
 
     discovery_manager = get_discovery_manager(hass)
     discovery_manager.remove_initialized_flow(config_entry)

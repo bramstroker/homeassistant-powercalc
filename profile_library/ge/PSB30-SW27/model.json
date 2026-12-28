@@ -18,7 +18,7 @@
     "840410102877"
   ],
   "measure_description": "Measured with utils/measure script",
-  "measure_device": "Shelly 2 PM",
+  "measure_device": "Shelly 2PM",
   "measure_method": "script",
   "mains_voltage": 120,
   "measure_settings": {

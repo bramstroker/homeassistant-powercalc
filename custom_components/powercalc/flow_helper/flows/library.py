@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+from functools import partial
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -31,9 +33,7 @@ from custom_components.powercalc.flow_helper.common import FlowType, PowercalcFo
 from custom_components.powercalc.flow_helper.dynamic_field_builder import build_dynamic_field_schema
 from custom_components.powercalc.flow_helper.schema import (
     MANUAL_POWER_OPTION,
-    SCHEMA_ENERGY_SENSOR_TOGGLE,
-    SCHEMA_STANDBY_ENERGY_SENSOR_TOGGLE,
-    SCHEMA_UTILITY_METER_TOGGLE,
+    build_dropdown_schema,
     build_sub_profile_schema,
 )
 from custom_components.powercalc.helpers import (
@@ -63,14 +63,6 @@ SCHEMA_POWER_AUTODISCOVERED = vol.Schema(
     {vol.Optional(CONF_CONFIRM_AUTODISCOVERED_MODEL, default=True): bool},
 )
 
-SCHEMA_POWER_OPTIONS_LIBRARY = vol.Schema(
-    {
-        **SCHEMA_ENERGY_SENSOR_TOGGLE.schema,
-        **SCHEMA_STANDBY_ENERGY_SENSOR_TOGGLE.schema,
-        **SCHEMA_UTILITY_METER_TOGGLE.schema,
-    },
-)
-
 SCHEMA_POWER_SMART_SWITCH = vol.Schema(
     {
         vol.Optional(CONF_POWER): vol.Coerce(float),
@@ -88,142 +80,94 @@ class LibraryFlow:
         user_input: dict[str, Any] | None = None,
     ) -> ConfigFlowResult:
         """Ask the user to select the manufacturer."""
-
-        async def _create_schema() -> vol.Schema:
-            """Create manufacturer schema."""
-            library = await ProfileLibrary.factory(self.flow.hass)
-            manufacturers = [
-                selector.SelectOptionDict(value=manufacturer[0], label=manufacturer[1])
-                for manufacturer in await library.get_manufacturer_listing(
-                    self._get_library_device_types(),
-                    self._get_library_discovery_by(),
-                )
-            ]
-            return vol.Schema(
-                {
-                    vol.Required(
-                        CONF_MANUFACTURER,
-                        default=self.flow.sensor_config.get(CONF_MANUFACTURER),
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=manufacturers,
-                            mode=selector.SelectSelectorMode.DROPDOWN,
-                        ),
-                    ),
-                },
-            )
-
-        # noinspection PyTypeChecker
         return await self.flow.handle_form_step(
             PowercalcFormStep(
                 step=Step.MANUFACTURER,
-                schema=_create_schema,
+                schema=self._build_manufacturer_schema,
                 next_step=Step.MODEL,
             ),
             user_input,
+        )
+
+    async def _build_manufacturer_schema(self) -> vol.Schema:
+        library = await ProfileLibrary.factory(self.flow.hass)
+        discovery_by = self._get_library_discovery_by()
+        device_types = self._get_library_device_types(discovery_by)
+        manufacturers = await library.get_manufacturer_listing(device_types, discovery_by)
+        return build_dropdown_schema(
+            vol.Required(CONF_MANUFACTURER, default=self.flow.sensor_config.get(CONF_MANUFACTURER)),
+            [selector.SelectOptionDict(value=manufacturer, label=name) for manufacturer, name in manufacturers],
         )
 
     async def async_step_model(
         self,
         user_input: dict[str, Any] | None = None,
     ) -> ConfigFlowResult:
-        """Ask the user to select the model."""
-
-        def _build_model_label(model_id: str, model_name: str) -> str:
-            if not model_name or model_name == model_id:
-                return model_id
-            return f"{model_id} ({model_name})"
-
-        async def _validate(user_input: dict[str, Any]) -> dict[str, str]:
-            library = await ProfileLibrary.factory(self.flow.hass)
-            profile = await library.get_profile(
-                ModelInfo(
-                    str(self.flow.sensor_config.get(CONF_MANUFACTURER)),
-                    str(user_input.get(CONF_MODEL)),
-                ),
-                self.flow.source_entity,
-                process_variables=False,
-            )
-            previous_profile = self.flow.selected_profile
-            if (
-                previous_profile
-                and previous_profile.allows_manual_power
-                and previous_profile.unique_id != profile.unique_id
-            ):
-                self.flow.sensor_config.pop(CONF_LINEAR, None)
-                self.flow.sensor_config.pop(CONF_MODE, None)
-                self.flow.strategy = profile.calculation_strategy
-                self.flow.selected_sub_profile = None
-            self.flow.selected_profile = profile
-            if self.flow.selected_profile and not await self.flow.selected_profile.needs_user_configuration:
-                try:
-                    resolved_profile = await library.get_profile(
-                        ModelInfo(str(self.flow.sensor_config.get(CONF_MANUFACTURER)), str(user_input.get(CONF_MODEL))),
-                        self.flow.source_entity,
-                    )
-                except LibraryError as error:
-                    _LOGGER.exception("Problem loading model")
-                    raise SchemaFlowError("unknown") from error
-                await self.flow.validate_strategy_config(power_profile=resolved_profile)
-            return user_input
-
-        model = (
-            self.flow.selected_profile.model if self.flow.selected_profile else self.flow.sensor_config.get(CONF_MODEL)
-        )
-
-        async def _create_schema() -> vol.Schema:
-            """Create model schema."""
-            manufacturer = str(self.flow.sensor_config.get(CONF_MANUFACTURER))
-            library = await ProfileLibrary.factory(self.flow.hass)
-            models = [
-                selector.SelectOptionDict(value=model_id, label=_build_model_label(model_id, model_name))
-                for model_id, model_name in await library.get_model_listing(
-                    manufacturer,
-                    self._get_library_device_types(),
-                    self._get_library_discovery_by(),
-                )
-            ]
-            return vol.Schema(
-                {
-                    vol.Required(
-                        CONF_MODEL,
-                        description={"suggested_value": model},
-                        default=model,
-                    ): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=models,
-                            mode=selector.SelectSelectorMode.DROPDOWN,
-                        ),
-                    ),
-                },
-            )
-
+        """Suggest the base model because the saved model may include a subprofile suffix."""
+        profile = self.flow.selected_profile
+        model = profile.model if profile else self.flow.sensor_config.get(CONF_MODEL)
         return await self.flow.handle_form_step(
             PowercalcFormStep(
                 step=Step.MODEL,
-                schema=_create_schema,
+                schema=self._build_model_schema,
                 next_step=Step.POST_LIBRARY,
-                validate_user_input=_validate,
+                validate_user_input=self._validate_model,
                 form_kwarg={"description_placeholders": {"supported_models_link": LIBRARY_URL}},
-                # The saved model may include a subprofile suffix, which the model selector cannot accept.
                 form_data={CONF_MODEL: model},
             ),
             user_input,
         )
 
+    async def _build_model_schema(self) -> vol.Schema:
+        library = await ProfileLibrary.factory(self.flow.hass)
+        discovery_by = self._get_library_discovery_by()
+        models = await library.get_model_listing(
+            str(self.flow.sensor_config.get(CONF_MANUFACTURER)),
+            self._get_library_device_types(discovery_by),
+            discovery_by,
+        )
+        options = []
+        for model_id, name in models:
+            label = f"{model_id} ({name})" if name and name != model_id else model_id
+            options.append(selector.SelectOptionDict(value=model_id, label=label))
+        return build_dropdown_schema(vol.Required(CONF_MODEL), options)
+
+    async def _validate_model(self, user_input: dict[str, Any]) -> dict[str, Any]:
+        """Resolve profile variables for validation only after all required input is available."""
+        library = await ProfileLibrary.factory(self.flow.hass)
+        model = ModelInfo(str(self.flow.sensor_config.get(CONF_MANUFACTURER)), str(user_input.get(CONF_MODEL)))
+        profile = await library.get_profile(model, self.flow.source_entity, process_variables=False)
+
+        previous = self.flow.selected_profile
+        if previous and previous.allows_manual_power and previous.unique_id != profile.unique_id:
+            self.flow.sensor_config.pop(CONF_LINEAR, None)
+            self.flow.sensor_config.pop(CONF_MODE, None)
+            self.flow.strategy = profile.calculation_strategy
+            self.flow.selected_sub_profile = None
+
+        self.flow.selected_profile = profile
+        if await profile.needs_user_configuration:
+            return user_input
+
+        try:
+            resolved_profile = await library.get_profile(model, self.flow.source_entity)
+        except LibraryError as error:
+            _LOGGER.exception("Problem loading model")
+            raise SchemaFlowError("unknown") from error
+        await self.flow.validate_strategy_config(power_profile=resolved_profile)
+        return user_input
+
     async def async_step_post_library(self, _: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """
-        Handles the logic after the user either selected manufacturer/model himself or confirmed autodiscovered.
-        Forwards to the next step in the flow.
-        """
-        if not self.flow.selected_profile:
+        """Complete the selected profile and its strategy before assigning groups."""
+        profile = self.flow.selected_profile
+        if not profile:
             return self.flow.async_abort(reason="model_not_supported")  # pragma: no cover
 
-        profile_step = await self._async_next_profile_step(self.flow.selected_profile)
+        profile_step = await self._async_next_profile_step(profile)
         if profile_step:
             return profile_step
 
-        strategy_step = await self._async_next_strategy_step(self.flow.selected_profile)
+        strategy_step = await self._async_next_strategy_step(profile)
         if strategy_step:
             return strategy_step
 
@@ -266,28 +210,16 @@ class LibraryFlow:
 
     def build_select_device_schema(self) -> vol.Schema:
         """Build the schema to select the device the Powercalc entities should be linked to."""
-        discovery_by = self.flow.selected_profile.discovery_by if self.flow.selected_profile else DiscoveryBy.ENTITY
+        profile = self.flow.selected_profile
+        if not profile or profile.discovery_by != DiscoveryBy.CONFIG_ENTRY:
+            return vol.Schema({vol.Required(CONF_DEVICE): selector.DeviceSelector()})
 
-        if discovery_by == DiscoveryBy.CONFIG_ENTRY:
-            # The entities can only be linked to one of the devices of the source config entry.
-            return vol.Schema(
-                {
-                    vol.Required(CONF_DEVICE): selector.SelectSelector(
-                        selector.SelectSelectorConfig(
-                            options=[
-                                selector.SelectOptionDict(
-                                    value=device.id,
-                                    label=device.name_by_user or device.name or device.id,
-                                )
-                                for device in self.get_selectable_devices()
-                            ],
-                            mode=selector.SelectSelectorMode.DROPDOWN,
-                        ),
-                    ),
-                },
-            )
-
-        return vol.Schema({vol.Required(CONF_DEVICE): selector.DeviceSelector()})
+        # A config entry profile can only be linked to one of the source entry's devices.
+        options = [
+            selector.SelectOptionDict(value=device.id, label=device.name_by_user or device.name or device.id)
+            for device in self.get_selectable_devices()
+        ]
+        return build_dropdown_schema(vol.Required(CONF_DEVICE), options)
 
     def get_selectable_devices(self) -> list[DeviceEntry]:
         """Return the devices belonging to the same config entry as the source of the profile."""
@@ -335,10 +267,10 @@ class LibraryFlow:
             return {CONF_VARIABLES: {field.key: user_input[field.form_key] for field in fields}}
 
         form_kwarg: dict[str, Any] | None = None
-        if self.flow.selected_profile and self.flow.selected_profile.documentation_url:
+        if profile.documentation_url:
             form_kwarg = {
                 "description_placeholders": {
-                    "documentation_url": self.flow.selected_profile.documentation_url,
+                    "documentation_url": profile.documentation_url,
                 },
             }
 
@@ -362,67 +294,33 @@ class LibraryFlow:
         self,
         user_input: dict[str, Any] | None = None,
     ) -> ConfigFlowResult:
-        """Handle the flow for sub profile selection."""
-        assert self.flow.selected_profile is not None
+        """Choose a subprofile or manual power settings for a compatible driver."""
+        selected = self.flow.selected_profile
+        assert selected is not None
+        step = Step.SUB_PROFILE_PER_DEVICE if selected.discovery_by == DiscoveryBy.DEVICE else Step.SUB_PROFILE
 
-        async def _validate(user_input: dict[str, Any]) -> dict[str, str]:
-            sub_profile = str(user_input[CONF_SUB_PROFILE])
-            model = profile.model
-            if sub_profile != MANUAL_POWER_OPTION or not allows_manual_power:
-                await profile.select_sub_profile(sub_profile)
-                model = f"{model}/{sub_profile}"
-
-            if allows_manual_power:
-                self.flow.strategy = profile.calculation_strategy
-                self.flow.sensor_config[CONF_MODE] = profile.calculation_strategy
-                if profile.calculation_strategy == CalculationStrategy.LUT:
-                    self.flow.sensor_config.pop(CONF_LINEAR, None)
-            self.flow.selected_profile = profile
-            return {CONF_MODEL: model}
-
+        # Reload the base model so a previous subprofile does not hide the manual option.
         library = await ProfileLibrary.factory(self.flow.hass)
-        profile = await library.get_profile(
-            ModelInfo(
-                str(self.flow.sensor_config.get(CONF_MANUFACTURER)),
-                str(self.flow.sensor_config.get(CONF_MODEL)),
-            ),
-            self.flow.source_entity,
-            process_variables=False,
-        )
+        config = self.flow.sensor_config
+        model = ModelInfo(str(config.get(CONF_MANUFACTURER)), str(config.get(CONF_MODEL)))
+        profile = await library.get_profile(model, self.flow.source_entity, process_variables=False)
         allows_manual_power = profile.allows_manual_power and profile.needs_linear_config
+
+        remarks = profile.config_flow_sub_profile_remarks
+        remarks = f"\n\n{remarks}" if remarks else ""
         manual_power_label = None
-        remarks = profile.config_flow_sub_profile_remarks or ""
-        if remarks:
-            remarks = "\n\n" + remarks
-
         if allows_manual_power:
-            config_translations = await translation.async_get_translations(
-                self.flow.hass,
-                self.flow.hass.config.language,
-                "config",
-                integrations={DOMAIN},
-            )
+            config_translations = await self._get_translations("config")
+            common_translations = await self._get_translations("common")
             manual_power_label = config_translations[f"component.{DOMAIN}.config.step.user.menu_options.virtual_power"]
-            common_translations = await translation.async_get_translations(
-                self.flow.hass,
-                self.flow.hass.config.language,
-                "common",
-                integrations={DOMAIN},
-            )
             remarks += f"\n\n{common_translations[f'component.{DOMAIN}.common.remarks_smart_dimmer']}"
-
-        step = (
-            Step.SUB_PROFILE_PER_DEVICE
-            if self.flow.selected_profile.discovery_by == DiscoveryBy.DEVICE
-            else Step.SUB_PROFILE
-        )
 
         return await self.flow.handle_form_step(
             PowercalcFormStep(
                 step=step,
                 schema=await build_sub_profile_schema(profile, self.flow.selected_sub_profile, manual_power_label),
                 next_step=Step.POST_LIBRARY,
-                validate_user_input=_validate,
+                validate_user_input=partial(self._apply_sub_profile, profile, allows_manual_power),
                 form_kwarg={
                     "description_placeholders": {
                         "entity_id": self.flow.source_entity_id,
@@ -433,6 +331,27 @@ class LibraryFlow:
             user_input,
         )
 
+    async def _apply_sub_profile(
+        self,
+        profile: PowerProfile,
+        allows_manual_power: bool,
+        user_input: dict[str, Any],
+    ) -> dict[str, str]:
+        sub_profile = str(user_input[CONF_SUB_PROFILE])
+        model = profile.model
+        if not allows_manual_power or sub_profile != MANUAL_POWER_OPTION:
+            await profile.select_sub_profile(sub_profile)
+            model = f"{model}/{sub_profile}"
+
+        if allows_manual_power:
+            strategy = profile.calculation_strategy
+            self.flow.strategy = strategy
+            self.flow.sensor_config[CONF_MODE] = strategy
+            if strategy == CalculationStrategy.LUT:
+                self.flow.sensor_config.pop(CONF_LINEAR, None)
+        self.flow.selected_profile = profile
+        return {CONF_MODEL: model}
+
     async def async_step_sub_profile_per_device(
         self,
         user_input: dict[str, Any] | None = None,
@@ -440,7 +359,7 @@ class LibraryFlow:
         return await self.async_step_sub_profile(user_input)
 
     async def async_step_smart_switch(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Asks the user for the power of connect appliance for the smart switch."""
+        """Ask for the power draw of the appliance connected to the smart switch."""
 
         if self.flow.selected_profile and not self.flow.selected_profile.needs_fixed_config:
             return self.flow.persist_config_entry()
@@ -465,30 +384,31 @@ class LibraryFlow:
         )
 
     async def async_step_availability_entity(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult | None:
-        """Handle the flow for availability entity."""
-        # Auto-resolve availability entity from profile placeholders
-        auto_entity = self._resolve_availability_entity()
-        if auto_entity:
-            self.flow.sensor_config[CONF_AVAILABILITY_ENTITY] = auto_entity
+        """Use the first resolved entity or let the user choose a device entity."""
+        profile = self.flow.selected_profile
+        assert profile is not None
+        if entity_id := self._resolve_availability_entity(profile):
+            self.flow.sensor_config[CONF_AVAILABILITY_ENTITY] = entity_id
             self.flow.handled_steps.append(Step.AVAILABILITY_ENTITY)
             return None
 
-        domains = DEVICE_TYPE_DOMAIN[self.flow.selected_profile.device_type]  # type: ignore
+        device_type = profile.device_type
+        assert device_type is not None
+        domains = DEVICE_TYPE_DOMAIN[device_type]
         entity_selector = self.flow.create_device_entity_selector(
             list(domains) if isinstance(domains, set) else [domains],
         )
-        try:
-            first_entity = entity_selector.config["include_entities"][0]
-        except IndexError:
-            # Skip step if no entities are available
+        candidates = entity_selector.config["include_entities"]
+        if not candidates:
             self.flow.handled_steps.append(Step.AVAILABILITY_ENTITY)
             return None
+
         return await self.flow.handle_form_step(
             PowercalcFormStep(
                 step=Step.AVAILABILITY_ENTITY,
                 schema=vol.Schema(
                     {
-                        vol.Optional(CONF_AVAILABILITY_ENTITY, default=first_entity): entity_selector,
+                        vol.Optional(CONF_AVAILABILITY_ENTITY, default=candidates[0]): entity_selector,
                     },
                 ),
                 next_step=Step.POST_LIBRARY,
@@ -496,28 +416,21 @@ class LibraryFlow:
             user_input,
         )
 
-    def _resolve_availability_entity(self) -> str | None:
-        """Try to auto-resolve an availability entity from profile placeholders."""
-        profile = self.flow.selected_profile
-        device_entry = self.flow.source_entity.device_entry if self.flow.source_entity else None
-        if not profile or not device_entry:
+    def _resolve_availability_entity(self, profile: PowerProfile) -> str | None:
+        source = self.flow.source_entity
+        if not source or not source.device_entry:
             return None
+        return next((entity_id for entity_id in self._iter_required_entity_ids(profile) if entity_id), None)
 
-        for placeholder in iter_related_entity_placeholders(
-            collect_placeholders(profile.json_data), include_optional=False
-        ):
-            entity = resolve_related_entity_placeholder(
-                self.flow.hass,
-                placeholder,
-                source_entity=self.flow.source_entity,
-            )
-            if entity:
-                return entity
-        return None
+    def _iter_required_entity_ids(self, profile: PowerProfile) -> Iterator[str | None]:
+        """Yield one result per required placeholder, including None for missing entities."""
+        placeholders = collect_placeholders(profile.json_data)
+        for placeholder in iter_related_entity_placeholders(placeholders, include_optional=False):
+            yield resolve_related_entity_placeholder(self.flow.hass, placeholder, source_entity=self.flow.source_entity)
 
-    def _get_library_device_types(self) -> set[DeviceType] | None:
+    def _get_library_device_types(self, discovery_by: DiscoveryBy | None) -> set[DeviceType] | None:
         """Determine which device types should be shown in the library selectors."""
-        if self._get_library_discovery_by() in (DiscoveryBy.CONFIG_ENTRY, DiscoveryBy.DEVICE):
+        if discovery_by in (DiscoveryBy.CONFIG_ENTRY, DiscoveryBy.DEVICE):
             return None
 
         if self.flow.source_entity:
@@ -541,19 +454,18 @@ class LibraryFlow:
             return DiscoveryBy.CONFIG_ENTRY
         return DiscoveryBy.DEVICE
 
-    def _build_profile_details(self, profile: PowerProfile) -> str:
-        """Build a link to the profile in the public library when available."""
-        if profile.is_custom_profile:
-            return ""
+    async def _get_translations(self, category: str) -> dict[str, str]:
+        """The library flow can open before Home Assistant has cached the integration's translations."""
+        hass = self.flow.hass
+        return await translation.async_get_translations(hass, hass.config.language, category, integrations={DOMAIN})
 
-        translations = translation.async_get_cached_translations(
-            self.flow.hass,
-            self.flow.hass.config.language,
-            "common",
-            DOMAIN,
-        )
-        label = translations[f"component.{DOMAIN}.common.view_measurement_details"]
-        return f"\n\n[{label}]({profile_url(profile.manufacturer, profile.model)})"
+    @staticmethod
+    def _build_profile_placeholders(profile: PowerProfile, translations: dict[str, str]) -> dict[str, str]:
+        details = ""
+        if not profile.is_custom_profile:
+            label = translations[f"component.{DOMAIN}.common.view_measurement_details"]
+            details = f"\n\n[{label}]({profile_url(profile.manufacturer, profile.model)})"
+        return {"manufacturer": profile.manufacturer, "model": profile.model, "profile_details": details}
 
 
 class LibraryConfigFlow(LibraryFlow):
@@ -565,43 +477,22 @@ class LibraryConfigFlow(LibraryFlow):
         self,
         user_input: dict[str, Any] | None = None,
     ) -> ConfigFlowResult:
-        """This step gets executed when multiple profiles are found for the source entity."""
+        """Ask which discovered profile to use for the source entity."""
         if user_input is not None:
-            selected_model: str = user_input.get(CONF_MODEL)  # type: ignore
-            selected_profile = self.flow.discovered_profiles.get(selected_model)
-            if selected_profile is None:  # pragma: no cover
+            profile = self.flow.discovered_profiles.get(user_input.get(CONF_MODEL, ""))
+            if profile is None:  # pragma: no cover
                 return self.flow.async_abort(reason="invalid_profile")
-            self.flow.selected_profile = selected_profile
-            self.flow.sensor_config.update(
-                {
-                    CONF_MANUFACTURER: selected_profile.manufacturer,
-                    CONF_MODEL: selected_profile.model,
-                },
-            )
-            return await self.async_step_post_library(user_input)
+            return await self._use_discovered_profile(profile)
 
-        schema = vol.Schema(
-            {
-                vol.Required(CONF_MODEL): selector.SelectSelector(
-                    selector.SelectSelectorConfig(
-                        options=[
-                            selector.SelectOptionDict(
-                                value=profile.unique_id,
-                                label=profile.model,
-                            )
-                            for profile in self.flow.discovered_profiles.values()
-                        ],
-                        mode=selector.SelectSelectorMode.DROPDOWN,
-                    ),
-                ),
-            },
-        )
-
+        options = [
+            selector.SelectOptionDict(value=profile.unique_id, label=profile.model)
+            for profile in self.flow.discovered_profiles.values()
+        ]
         manufacturer = str(self.flow.sensor_config.get(CONF_MANUFACTURER))
         model = str(self.flow.sensor_config.get(CONF_MODEL))
         return self.flow.async_show_form(
             step_id=Step.LIBRARY_MULTI_PROFILE,
-            data_schema=schema,
+            data_schema=build_dropdown_schema(vol.Required(CONF_MODEL), options),
             description_placeholders={
                 "library_link": f"{LIBRARY_URL}/?manufacturer={manufacturer}",
                 "manufacturer": manufacturer,
@@ -614,30 +505,34 @@ class LibraryConfigFlow(LibraryFlow):
         self,
         user_input: dict[str, Any] | None = None,
     ) -> ConfigFlowResult:
-        """Try to autodiscover manufacturer/model first.
-        Ask the user to confirm this or forward to manual library selection.
-        """
+        """Confirm an autodiscovered profile or select the manufacturer manually."""
         if user_input is not None:
-            return await self._handle_library_confirmation(user_input)
+            if user_input.get(CONF_CONFIRM_AUTODISCOVERED_MODEL) and self.flow.selected_profile:
+                return await self._use_discovered_profile(self.flow.selected_profile)
+            return await self.async_step_manufacturer()
 
         await self._async_autodiscover_profile()
-        if not self.flow.selected_profile:
+        profile = self.flow.selected_profile
+        if not profile:
             return await self.async_step_manufacturer()
 
-        return self._show_autodiscovered_profile_form()
-
-    async def _handle_library_confirmation(self, user_input: dict[str, Any]) -> ConfigFlowResult:
-        """Handle the user's response to an autodiscovered library profile."""
-        if not user_input.get(CONF_CONFIRM_AUTODISCOVERED_MODEL) or not self.flow.selected_profile:
-            return await self.async_step_manufacturer()
-
-        self.flow.sensor_config.update(
-            {
-                CONF_MANUFACTURER: self.flow.selected_profile.manufacturer,
-                CONF_MODEL: self.flow.selected_profile.model,
-            },
+        translations = await self._get_translations("common")
+        placeholders: dict[str, Any] = self._build_profile_placeholders(profile, translations)
+        placeholders["remarks"] = self._build_library_remarks(profile)
+        placeholders["source"] = self._get_profile_source(profile, translations)
+        return self.flow.async_show_form(
+            step_id=Step.LIBRARY,
+            description_placeholders=placeholders,
+            data_schema=SCHEMA_POWER_AUTODISCOVERED,
+            errors={},
+            last_step=False,
         )
-        return await self.async_step_post_library(user_input)
+
+    async def _use_discovered_profile(self, profile: PowerProfile) -> ConfigFlowResult:
+        self.flow.selected_profile = profile
+        self.flow.sensor_config[CONF_MANUFACTURER] = profile.manufacturer
+        self.flow.sensor_config[CONF_MODEL] = profile.model
+        return await self.async_step_post_library()
 
     async def _async_autodiscover_profile(self) -> None:
         """Populate the selected profile from the source entity when possible."""
@@ -655,32 +550,12 @@ class LibraryConfigFlow(LibraryFlow):
                 self.flow.source_entity,
             )
 
-    def _show_autodiscovered_profile_form(self) -> ConfigFlowResult:
-        """Show the confirmation form for an autodiscovered library profile."""
-        profile = self.flow.selected_profile
-        assert profile is not None
-
-        return self.flow.async_show_form(
-            step_id=Step.LIBRARY,
-            description_placeholders=self._build_library_description_placeholders(profile),
-            data_schema=SCHEMA_POWER_AUTODISCOVERED,
-            errors={},
-            last_step=False,
-        )
-
-    def _build_library_description_placeholders(self, profile: PowerProfile) -> dict[str, Any]:
-        """Build the placeholders for the autodiscovered profile confirmation form."""
-        return {
-            "remarks": self._build_library_remarks(profile),
-            "manufacturer": profile.manufacturer,
-            "model": profile.model,
-            "profile_details": self._build_profile_details(profile),
-            "source": self._get_profile_source(profile),
-        }
-
     def _build_library_remarks(self, profile: PowerProfile) -> str | None:
         """Build the remarks text for the autodiscovered profile confirmation form."""
-        remarks = self._get_conditional_remarks()
+        remarks = profile.config_flow_discovery_remarks or None
+        source = self.flow.source_entity
+        if remarks and source and source.device_entry and all(self._iter_required_entity_ids(profile)):
+            remarks = None
         if remarks:
             remarks = "\n\n" + remarks
 
@@ -689,7 +564,7 @@ class LibraryConfigFlow(LibraryFlow):
 
         return remarks
 
-    def _get_profile_source(self, profile: PowerProfile) -> str:
+    def _get_profile_source(self, profile: PowerProfile, translations: dict[str, str]) -> str:
         """Build the autodiscovery source description."""
         source_entity = self.flow.source_entity
         if source_entity and profile.discovery_by == DiscoveryBy.CONFIG_ENTRY:
@@ -697,47 +572,12 @@ class LibraryConfigFlow(LibraryFlow):
             if config_entry_id:
                 return source_entity.name or config_entry_id
 
-        translations = translation.async_get_cached_translations(
-            self.flow.hass,
-            self.flow.hass.config.language,
-            "common",
-            DOMAIN,
-        )
         device_entry = source_entity.device_entry if source_entity else None
         if profile.discovery_by == DiscoveryBy.DEVICE and device_entry:
             label = translations.get(f"component.{DOMAIN}.common.source_device")
             return f"{label}: {device_entry.name}"
 
         return f"{translations.get(f'component.{DOMAIN}.common.source_entity')}: {self.flow.source_entity_id}"
-
-    def _get_conditional_remarks(self) -> str | None:
-        """Get discovery remarks, only showing them if required entities are missing."""
-        profile = self.flow.selected_profile
-        if not profile:
-            return None  # pragma: no cover
-
-        remarks = profile.config_flow_discovery_remarks
-        if not remarks:
-            return None
-
-        # Check if all entity_by_* placeholders can be resolved from the device
-        device_entry = self.flow.source_entity.device_entry if self.flow.source_entity else None
-        if not device_entry:
-            return remarks
-
-        related_placeholders = iter_related_entity_placeholders(
-            collect_placeholders(profile.json_data),
-            include_optional=False,
-        )
-        all_resolved = all(
-            resolve_related_entity_placeholder(
-                self.flow.hass,
-                placeholder,
-                source_entity=self.flow.source_entity,
-            )
-            for placeholder in related_placeholders
-        )
-        return None if all_resolved else remarks
 
 
 class LibraryOptionsFlow(LibraryFlow):
@@ -764,12 +604,9 @@ class LibraryOptionsFlow(LibraryFlow):
         if user_input is not None:
             return await self.async_step_manufacturer()
 
+        translations = await self._get_translations("common")
         return self.flow.async_show_form(
             step_id=Step.LIBRARY_OPTIONS,
-            description_placeholders={
-                "manufacturer": profile.manufacturer,
-                "model": profile.model,
-                "profile_details": self._build_profile_details(profile),
-            },
+            description_placeholders=self._build_profile_placeholders(profile, translations),
             last_step=False,
         )

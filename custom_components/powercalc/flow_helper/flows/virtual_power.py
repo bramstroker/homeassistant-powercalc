@@ -22,8 +22,6 @@ from custom_components.powercalc.const import (
     CONF_AUTOSTART,
     CONF_CALCULATION_ENABLED_CONDITION,
     CONF_CALIBRATE,
-    CONF_CREATE_ENERGY_SENSOR,
-    CONF_CREATE_STANDBY_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_CURRENT_ENTITY,
     CONF_FIXED,
@@ -58,10 +56,7 @@ from custom_components.powercalc.flow_helper.common import (
     fill_schema_defaults,
 )
 from custom_components.powercalc.flow_helper.flows.global_configuration import get_global_powercalc_config
-from custom_components.powercalc.flow_helper.flows.library import (
-    SCHEMA_POWER_OPTIONS_LIBRARY,
-    SCHEMA_POWER_SMART_SWITCH,
-)
+from custom_components.powercalc.flow_helper.flows.library import SCHEMA_POWER_SMART_SWITCH
 from custom_components.powercalc.flow_helper.profile_preview import PREVIEW_NAME
 from custom_components.powercalc.flow_helper.schema import (
     SCHEMA_ENERGY_SENSOR_TOGGLE,
@@ -99,12 +94,18 @@ SCHEMA_POWER_BASE = vol.Schema(
     },
 )
 
-SCHEMA_POWER_OPTIONS = vol.Schema(
+SCHEMA_POWER_SENSOR_TOGGLES = vol.Schema(
     {
-        vol.Optional(CONF_STANDBY_POWER): vol.Coerce(float),
         **SCHEMA_ENERGY_SENSOR_TOGGLE.schema,
         **SCHEMA_STANDBY_ENERGY_SENSOR_TOGGLE.schema,
         **SCHEMA_UTILITY_METER_TOGGLE.schema,
+    },
+)
+
+SCHEMA_POWER_OPTIONS = vol.Schema(
+    {
+        vol.Optional(CONF_STANDBY_POWER): vol.Coerce(float),
+        **SCHEMA_POWER_SENSOR_TOGGLES.schema,
     },
 )
 
@@ -385,18 +386,14 @@ class VirtualPowerFlow:
             return self.flow.persist_config_entry()
 
         schema = SCHEMA_POWER_ADVANCED
-        if self.flow.sensor_config.get(CONF_CREATE_ENERGY_SENSOR) or self.flow.sensor_config.get(
-            CONF_CREATE_STANDBY_ENERGY_SENSOR,
-        ):
+        if self.flow.has_energy_sensor():
             schema = schema.extend(SCHEMA_SENSOR_ENERGY_OPTIONS.schema)
 
         return await self.flow.handle_form_step(
             PowercalcFormStep(
                 step=Step.POWER_ADVANCED,
-                schema=fill_schema_defaults(
-                    schema,
-                    get_global_powercalc_config(self.flow),
-                ),
+                schema=schema,
+                form_data=self.flow.get_energy_form_data(),
             ),
         )
 
@@ -426,7 +423,7 @@ class VirtualPowerConfigFlow(VirtualPowerFlow):
             )
             options_schema = SCHEMA_POWER_OPTIONS
         else:
-            options_schema = SCHEMA_POWER_OPTIONS_LIBRARY
+            options_schema = SCHEMA_POWER_SENSOR_TOGGLES
 
         power_options = fill_schema_defaults(
             options_schema,

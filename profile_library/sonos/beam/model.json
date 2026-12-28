@@ -35,7 +35,7 @@
     ]
   },
   "measure_description": "Streamed 'Pink noise' from https://www.genelec.com/audio-test-signals and measured using HAOS; manual mute/zero volume measurement.",
-  "measure_device": "ZOOZ Z-WAVE PLUS S2 POWER STRIP ZEN20 VER. 3.0",
+  "measure_device": "Zooz Z-Wave Plus S2 Power Strip ZEN20 ver. 3.0",
   "measure_method": "script",
   "mains_voltage": 120,
   "name": "Beam (Gen 2)",

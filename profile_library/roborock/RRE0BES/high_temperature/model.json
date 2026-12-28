@@ -1,0 +1,114 @@
+{
+  "composite_config": {
+    "mode": "stop_at_first",
+    "strategies": [
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:dust_emptying]]",
+          "state": [
+            "on"
+          ]
+        },
+        "fixed": {
+          "power": 440
+        }
+      },
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:mop_washing]]",
+          "state": [
+            "on"
+          ]
+        },
+        "fixed": {
+          "power": 93
+        }
+      },
+      {
+        "condition": {
+          "condition": "and",
+          "conditions": [
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:mop_drying]]",
+              "state": [
+                "on"
+              ]
+            },
+            {
+              "condition": "state",
+              "entity_id": "[[entity_by_translation_key:status]]",
+              "state": [
+                "charging"
+              ]
+            }
+          ]
+        },
+        "battery_rate": {
+          "entity_id": "[[entity_by_device_class:battery]]",
+          "energy_per_percent": 1.15,
+          "base_power": 66.8,
+          "window": 600,
+          "max_power": 137
+        }
+      },
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:mop_drying]]",
+          "state": [
+            "on"
+          ]
+        },
+        "fixed": {
+          "power": 66.8
+        }
+      },
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:status]]",
+          "state": [
+            "charging"
+          ]
+        },
+        "battery_rate": {
+          "entity_id": "[[entity_by_device_class:battery]]",
+          "energy_per_percent": 1.15,
+          "base_power": 2.3,
+          "window": 600,
+          "max_power": 70
+        }
+      },
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:status]]",
+          "state": [
+            "cleaning",
+            "segment_cleaning",
+            "zoned_cleaning",
+            "spot_cleaning",
+            "returning_home",
+            "going_to_wash_the_mop",
+            "going_to_target",
+            "paused",
+            "detaching_the_mop",
+            "attaching_the_mop",
+            "charger_disconnected"
+          ]
+        },
+        "fixed": {
+          "power": 0.3
+        }
+      },
+      {
+        "fixed": {
+          "power": 2.3
+        }
+      }
+    ]
+  }
+}

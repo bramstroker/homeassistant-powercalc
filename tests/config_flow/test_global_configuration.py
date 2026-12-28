@@ -1,10 +1,19 @@
 from datetime import timedelta
 from typing import Any
+from unittest.mock import patch
 
 from homeassistant import config_entries, data_entry_flow
 from homeassistant.components.utility_meter.const import DAILY
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_ENABLED, CONF_ENTITY_ID, CONF_NAME, CONF_UNIQUE_ID, STATE_ON, EntityCategory
+from homeassistant.const import (
+    CONF_ENABLED,
+    CONF_ENTITY_ID,
+    CONF_NAME,
+    CONF_UNIQUE_ID,
+    EVENT_HOMEASSISTANT_STARTED,
+    STATE_ON,
+    EntityCategory,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult
 import pytest
@@ -20,6 +29,7 @@ from custom_components.powercalc import (
     CONF_GROUP_POWER_UPDATE_INTERVAL,
     DeviceType,
 )
+from custom_components.powercalc.analytics.analytics import ENDPOINT_ANALYTICS, Analytics
 from custom_components.powercalc.config_flow import Step
 from custom_components.powercalc.const import (
     CONF_APPLY_TO_ALL,
@@ -69,6 +79,7 @@ from custom_components.powercalc.const import (
     DOMAIN_CONFIG,
     ENERGY_INTEGRATION_METHOD_TRAPEZODIAL,
     ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
+    SERVICE_RELOAD,
     CalculationStrategy,
     SensorType,
     UnitPrefix,
@@ -76,6 +87,7 @@ from custom_components.powercalc.const import (
 from custom_components.powercalc.flow_helper.schema import SECTION_COST_NAMING, SECTION_COST_PRICING
 from tests.common import (
     assert_entity_state,
+    async_advance_time,
     create_mock_config_entry,
     get_simple_fixed_config,
     run_powercalc_setup,
@@ -88,7 +100,80 @@ from tests.config_flow.common import (
     submit_form_step,
     submit_options_step,
 )
-from tests.ha_test import MockConfigEntry
+from tests.ha_test import AiohttpClientMocker, MockConfigEntry
+
+
+@pytest.mark.parametrize("user_input,enabled", [({}, False), ({CONF_ENABLE_ANALYTICS: True}, True)])
+async def test_first_gui_setup_requires_analytics_opt_in(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    user_input: dict[str, bool],
+    enabled: bool,
+) -> None:
+    """Start the flow before Powercalc has loaded any global defaults."""
+    aioclient_mock.post(ENDPOINT_ANALYTICS, json={}, status=204)
+    result = await select_menu_item(hass, Step.GLOBAL_CONFIGURATION)
+    result = await submit_form_step(hass, result, user_input)
+    for step in [
+        Step.GLOBAL_CONFIGURATION_DISCOVERY,
+        Step.GLOBAL_CONFIGURATION_THROTTLING,
+        Step.GLOBAL_CONFIGURATION_ENERGY,
+    ]:
+        assert result["step_id"] == step
+        result = await submit_form_step(hass, result, {})
+
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_ENABLE_ANALYTICS] is enabled
+    await hass.async_block_till_done()
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await hass.async_block_till_done()
+    await async_advance_time(hass, timedelta(minutes=20))
+    assert len(aioclient_mock.mock_calls) == int(enabled)
+
+
+@pytest.mark.parametrize("yaml_enabled", [False, True])
+async def test_yaml_analytics_overrides_gui_changes(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    yaml_enabled: bool,
+) -> None:
+    aioclient_mock.post(ENDPOINT_ANALYTICS, json={}, status=204)
+    entry = await create_mock_global_config_entry(hass, {CONF_ENABLE_ANALYTICS: yaml_enabled})
+    await run_powercalc_setup(hass, domain_config={CONF_ENABLE_ANALYTICS: yaml_enabled})
+    await handle_options_flow_update(
+        hass,
+        entry,
+        Step.GLOBAL_CONFIGURATION,
+        {CONF_ENABLE_ANALYTICS: not yaml_enabled},
+    )
+
+    await Analytics(hass).send_analytics()
+    assert len(aioclient_mock.mock_calls) == int(yaml_enabled)
+
+
+@pytest.mark.parametrize("gui_enabled", [False, True])
+async def test_gui_edit_preserves_analytics_choice_across_yaml_reload(hass: HomeAssistant, gui_enabled: bool) -> None:
+    entry = await create_mock_global_config_entry(hass, {CONF_ENABLE_ANALYTICS: gui_enabled})
+    await run_powercalc_setup(hass, domain_config={CONF_ENABLE_ANALYTICS: gui_enabled})
+    yaml_enabled = not gui_enabled
+    yaml_config = {DOMAIN: {CONF_ENABLE_ANALYTICS: yaml_enabled}}
+    with patch("homeassistant.config.load_yaml_config_file", return_value=yaml_config):
+        await hass.services.async_call(DOMAIN, SERVICE_RELOAD, blocking=True)
+
+    await handle_options_flow_update(
+        hass,
+        entry,
+        Step.GLOBAL_CONFIGURATION_THROTTLING,
+        {CONF_POWER_UPDATE_INTERVAL: 5},
+    )
+    assert hass.data[DOMAIN][DOMAIN_CONFIG][CONF_ENABLE_ANALYTICS] is yaml_enabled
+    assert entry.data[CONF_ENABLE_ANALYTICS] is gui_enabled
+
+    with patch("homeassistant.config.load_yaml_config_file", return_value={DOMAIN: {}}):
+        await hass.services.async_call(DOMAIN, SERVICE_RELOAD, blocking=True)
+    assert hass.data[DOMAIN][DOMAIN_CONFIG][CONF_ENABLE_ANALYTICS] is gui_enabled
+    await handle_options_flow_update(hass, entry, Step.GLOBAL_CONFIGURATION, {CONF_POWER_SENSOR_PRECISION: 4})
+    assert hass.data[DOMAIN][DOMAIN_CONFIG][CONF_ENABLE_ANALYTICS] is gui_enabled
 
 
 async def test_config_flow(hass: HomeAssistant) -> None:
@@ -189,7 +274,8 @@ async def test_config_flow(hass: HomeAssistant) -> None:
     global_config = hass.data[DOMAIN][DOMAIN_CONFIG]
     assert global_config[CONF_DISABLE_LIBRARY_DOWNLOAD]
     assert global_config[CONF_POWER_SENSOR_PRECISION] == 4
-    assert global_config[CONF_ENERGY_UPDATE_INTERVAL] == 20
+    # run_powercalc_setup sets the YAML interval to zero, overriding the saved GUI value of 20.
+    assert global_config[CONF_ENERGY_UPDATE_INTERVAL] == 0
 
 
 @pytest.mark.parametrize(
