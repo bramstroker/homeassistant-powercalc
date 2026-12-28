@@ -278,6 +278,23 @@ async def test_reset_offline_uses_first_readings_as_baselines(hass: HomeAssistan
     assert_entity_state(hass, TOTAL_ENERGY, "0.1000")
 
 
+@pytest.mark.parametrize("calibrated_kwh", ["3", "4.8", "0"])
+async def test_lower_self_usage_calibration_preserves_total(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, calibrated_kwh: str
+) -> None:
+    await setup_metered_plug(hass)
+    for value in ["5", calibrated_kwh]:
+        await hass.services.async_call(
+            DOMAIN, SERVICE_CALIBRATE_ENERGY, {ATTR_ENTITY_ID: SELF_ENERGY, "value": value}, blocking=True
+        )
+        await hass.async_block_till_done()
+        assert_entity_state(hass, TOTAL_ENERGY, "2505.0000")
+
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(SWITCH, STATE_OFF), (METER, 0)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "2505.0007")
+
+
 @pytest.mark.parametrize("dip", [2499.9, 2250, 0])
 async def test_temporary_counter_dips_do_not_add_energy(hass: HomeAssistant, dip: float) -> None:
     entry = await setup_metered_plug(hass)

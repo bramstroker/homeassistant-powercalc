@@ -324,6 +324,10 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
 
         pending = self._pending_resets.pop(key, None)
         if reading < previous:
+            if key == _SELF_USAGE_KEY:
+                # A calibration or reset of the plug's own sensor establishes a new baseline immediately.
+                self._previous_readings[key] = reading
+                return
             # Keep the last trusted reading across small dips, as for cost sensors.
             if reading >= previous * Decimal("0.9"):
                 return
