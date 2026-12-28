@@ -51,8 +51,11 @@ rules:
 
   # Gold
   devices:
-    status: todo
-    comment: Powercalc attaches sensors to existing source devices and supplies no independent device information.
+    status: exempt
+    comment: >-
+      Powercalc acts as a helper, like Integral and Utility Meter. When the source entity
+      belongs to a device, Powercalc can add its sensors to that existing device.
+      The source integration manages the device and its metadata.
   diagnostics: done
   discovery:
     status: done
