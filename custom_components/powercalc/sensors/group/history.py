@@ -83,14 +83,14 @@ async def async_save_plan(hass: HomeAssistant, import_id: str, plan: HistoryPlan
             await async_remove_history(hass, import_id)
         except HomeAssistantError, OSError:
             _LOGGER.exception("Could not remove the incomplete group history plan %s", import_id)
-        raise HomeAssistantError("PowerCalc could not save the group history plan") from err
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="history_save_failed") from err
 
 
 async def _async_store_plan(store: Store[HistoryData], data: HistoryData) -> None:
     await store.async_save(data)
     # Store logs write errors instead of raising them.
     if await store.async_load() != data:
-        raise HomeAssistantError("PowerCalc could not save the group history plan")
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="history_save_failed")
 
 
 def _is_valid_plan(data: HistoryData) -> bool:
@@ -176,7 +176,7 @@ class HistoryImporter:
             await self._async_clear_finished_import()
             return
         if not is_recorder_loaded(self._hass):
-            raise HomeAssistantError("Recorder is not loaded")
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="recorder_not_loaded")
         try:
             if not await self._async_import_plan(data):
                 return

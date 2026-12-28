@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "「{profile}」不是已知的子設定檔。可用的子設定檔：{known_profiles}。"
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} 的來源並非已載入的 Powercalc 功率群組。"
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} 不是 Powercalc 群組感測器。"
+    },
+    "preview_missing_source": {
+      "message": "沒有可用於 Powercalc 預覽的來源實體。"
+    },
+    "cost_currency_pending": {
+      "message": "請等待價格感測器確認 {entity_id} 使用的貨幣。"
+    },
+    "history_save_failed": {
+      "message": "Powercalc 無法儲存群組歷史記錄匯入計畫。"
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder 尚未載入。"
+    },
+    "history_read_failed": {
+      "message": "Recorder 無法讀取群組歷史記錄。{reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder 無法讀取群組現有的統計資料。{reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder 無法確認是否已匯入 {statistic_id} 的歷史記錄。"
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder 無法確認是否已調整 {statistic_id} 的即時電量。"
     }
   },
   "entity": {

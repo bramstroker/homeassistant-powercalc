@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "A \"{profile}\" nem ismert alprofil. Elérhető alprofilok: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "A(z) {entity_id} forrása nem betöltött Powercalc-teljesítménycsoport."
+    },
+    "not_group_sensor": {
+      "message": "A(z) {entity_id} nem Powercalc-csoportérzékelő."
+    },
+    "preview_missing_source": {
+      "message": "Nincs elérhető forrásentitás a Powercalc előnézetéhez."
+    },
+    "cost_currency_pending": {
+      "message": "Várja meg, amíg az árérzékelő meghatározza a(z) {entity_id} pénznemét."
+    },
+    "history_save_failed": {
+      "message": "A Powercalc nem tudta menteni a csoport előzményeinek importálási tervét."
+    },
+    "recorder_not_loaded": {
+      "message": "A Recorder nincs betöltve."
+    },
+    "history_read_failed": {
+      "message": "A Recorder nem tudta beolvasni a csoport előzményeit. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "A Recorder nem tudta beolvasni a csoport meglévő statisztikáit. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "A Recorder nem tudta megerősíteni a(z) {statistic_id} előzményeinek importálását."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "A Recorder nem tudta megerősíteni a(z) {statistic_id} aktuális energiaértékének módosítását."
     }
   },
   "entity": {

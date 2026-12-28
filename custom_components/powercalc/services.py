@@ -114,8 +114,16 @@ def _resolve_group_sensor(entity: SensorEntity) -> GroupedSensor | SumPowerSenso
         source = entity.platform.entities.get(entity.source_entity_id)
         if isinstance(source, GroupedSensor | SumPowerSensor):
             return source
-        raise ServiceValidationError(f"Entity {entity.entity_id} does not integrate a loaded Powercalc power group")
-    raise ServiceValidationError(f"Entity {entity.entity_id} is not a Powercalc group sensor")
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="group_source_unavailable",
+            translation_placeholders={"entity_id": entity.entity_id},
+        )
+    raise ServiceValidationError(
+        translation_domain=DOMAIN,
+        translation_key="not_group_sensor",
+        translation_placeholders={"entity_id": entity.entity_id},
+    )
 
 
 # Home Assistant needs a coroutine to return a service response on its event loop.

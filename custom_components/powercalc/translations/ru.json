@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "«{profile}» не является известным подпрофилем. Доступные подпрофили: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} не использует загруженную группу мощности Powercalc в качестве источника."
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} не является групповым датчиком Powercalc."
+    },
+    "preview_missing_source": {
+      "message": "Нет исходного объекта для предварительного просмотра Powercalc."
+    },
+    "cost_currency_pending": {
+      "message": "Подождите, пока датчик цены определит валюту для {entity_id}."
+    },
+    "history_save_failed": {
+      "message": "Powercalc не удалось сохранить план импорта истории группы."
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder не загружен."
+    },
+    "history_read_failed": {
+      "message": "Recorder не удалось прочитать историю группы. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder не удалось прочитать существующую статистику группы. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder не удалось подтвердить импорт истории для {statistic_id}."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder не удалось подтвердить корректировку текущего показания энергии для {statistic_id}."
     }
   },
   "entity": {

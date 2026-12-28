@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" nu este un subprofil cunoscut. Subprofiluri disponibile: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} nu folosește ca sursă niciun grup de putere Powercalc încărcat."
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} nu este un senzor de grup Powercalc."
+    },
+    "preview_missing_source": {
+      "message": "Nu există nicio entitate sursă disponibilă pentru previzualizarea Powercalc."
+    },
+    "cost_currency_pending": {
+      "message": "Așteaptă ca senzorul de preț să determine moneda pentru {entity_id}."
+    },
+    "history_save_failed": {
+      "message": "Powercalc nu a putut salva planul de import al istoricului grupului."
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder nu este încărcat."
+    },
+    "history_read_failed": {
+      "message": "Recorder nu a putut citi istoricul grupului. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder nu a putut citi statisticile existente ale grupului. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder nu a putut confirma importul istoricului pentru {statistic_id}."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder nu a putut confirma ajustarea valorii curente a energiei pentru {statistic_id}."
     }
   },
   "entity": {

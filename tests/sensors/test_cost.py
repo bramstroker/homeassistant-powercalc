@@ -1346,8 +1346,11 @@ async def test_cost_service_requires_known_currency(
     price_id = "sensor.energy_price"
     await _setup_cost_sensor(hass, {CONF_CREATE_COST_SENSOR: True}, {CONF_ENERGY_PRICE_SENSOR: price_id})
     data = {ATTR_ENTITY_ID: cost_id, **service_data}
-    with pytest.raises(HomeAssistantError, match="Wait for the price sensor to determine the currency"):
+    with pytest.raises(HomeAssistantError) as exc_info:
         await hass.services.async_call(DOMAIN, service, data, blocking=True)
+    assert exc_info.value.translation_domain == DOMAIN
+    assert exc_info.value.translation_key == "cost_currency_pending"
+    assert exc_info.value.translation_placeholders == {"entity_id": cost_id}
     assert_entity_state(hass, cost_id, STATE_UNKNOWN)
 
     await set_states(hass, [(price_id, "0.20", {ATTR_UNIT_OF_MEASUREMENT: "USD/kWh"})])

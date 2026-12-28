@@ -541,7 +541,11 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
 
     def _require_known_currency(self) -> None:
         if self.native_unit_of_measurement is None:
-            raise HomeAssistantError(f"{self.entity_id}: Wait for the price sensor to determine the currency")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="cost_currency_pending",
+                translation_placeholders={"entity_id": self.entity_id},
+            )
 
     def _set_current_energy_baseline(self) -> None:
         current_energy = _parse_scaled(self.hass.states.get(self._source_energy_entity), _to_kwh_factor)

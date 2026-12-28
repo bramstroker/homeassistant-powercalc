@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" non è un sottoprofilo conosciuto. Sottoprofili disponibili: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} non usa come origine un gruppo di potenza Powercalc caricato."
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} non è un sensore di gruppo Powercalc."
+    },
+    "preview_missing_source": {
+      "message": "Nessuna entità di origine disponibile per l’anteprima di Powercalc."
+    },
+    "cost_currency_pending": {
+      "message": "Attendi che il sensore di prezzo determini la valuta per {entity_id}."
+    },
+    "history_save_failed": {
+      "message": "Powercalc non ha potuto salvare il piano di importazione della cronologia del gruppo."
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder non è caricato."
+    },
+    "history_read_failed": {
+      "message": "Recorder non ha potuto leggere la cronologia del gruppo. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder non ha potuto leggere le statistiche esistenti del gruppo. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder non ha potuto confermare l’importazione della cronologia di {statistic_id}."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder non ha potuto confermare la correzione del valore attuale di energia di {statistic_id}."
     }
   },
   "entity": {

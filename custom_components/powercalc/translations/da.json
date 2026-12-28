@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" er ikke en kendt underprofil. Tilgængelige underprofiler: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} bruger ikke en indlæst effektgruppe fra Powercalc som kilde."
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} er ikke en gruppesensor fra Powercalc."
+    },
+    "preview_missing_source": {
+      "message": "Der er ingen tilgængelig kildeenhed til forhåndsvisningen i Powercalc."
+    },
+    "cost_currency_pending": {
+      "message": "Vent, til prissensoren har bestemt valutaen for {entity_id}."
+    },
+    "history_save_failed": {
+      "message": "Powercalc kunne ikke gemme planen for import af gruppens historik."
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder er ikke indlæst."
+    },
+    "history_read_failed": {
+      "message": "Recorder kunne ikke læse gruppens historik. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder kunne ikke læse gruppens eksisterende statistik. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder kunne ikke bekræfte importen af historik for {statistic_id}."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder kunne ikke bekræfte justeringen af den aktuelle energiværdi for {statistic_id}."
     }
   },
   "entity": {

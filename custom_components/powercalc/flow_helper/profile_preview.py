@@ -14,7 +14,7 @@ import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.common import SourceEntity
-from custom_components.powercalc.const import CalculationStrategy
+from custom_components.powercalc.const import DOMAIN, CalculationStrategy
 from custom_components.powercalc.errors import StrategyConfigurationError, UnsupportedStrategyError
 from custom_components.powercalc.flow_helper.strategy_form import unwrap_strategy_user_input
 from custom_components.powercalc.power_profile.power_profile import PowerProfile
@@ -70,7 +70,7 @@ async def ws_start_preview(
 
     source_entity = flow.source_entity
     if source_entity is None:
-        raise HomeAssistantError("No source entity available for Powercalc preview")
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="preview_missing_source")
 
     preview = await build_profile_preview(
         hass,

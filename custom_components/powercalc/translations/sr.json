@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" није познат подпрофил. Доступни подпрофили: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} не користи учитану Powercalc групу снаге као извор."
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} није групни сензор интеграције Powercalc."
+    },
+    "preview_missing_source": {
+      "message": "Нема доступног изворног ентитета за преглед у интеграцији Powercalc."
+    },
+    "cost_currency_pending": {
+      "message": "Сачекајте да сензор цене утврди валуту за {entity_id}."
+    },
+    "history_save_failed": {
+      "message": "Powercalc није успео да сачува план увоза историје групе."
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder није учитан."
+    },
+    "history_read_failed": {
+      "message": "Recorder није могао да прочита историју групе. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder није могао да прочита постојећу статистику групе. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder није могао да потврди увоз историје за {statistic_id}."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder није могао да потврди исправку тренутне вредности енергије за {statistic_id}."
     }
   },
   "entity": {

@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" není známý podprofil. Dostupné podprofily: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} nepoužívá jako zdroj žádnou načtenou skupinu výkonu Powercalc."
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} není skupinový senzor Powercalc."
+    },
+    "preview_missing_source": {
+      "message": "Pro náhled Powercalc není k dispozici zdrojová entita."
+    },
+    "cost_currency_pending": {
+      "message": "Počkejte, až senzor ceny určí měnu pro {entity_id}."
+    },
+    "history_save_failed": {
+      "message": "Powercalc nemohl uložit plán importu historie skupiny."
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder není načten."
+    },
+    "history_read_failed": {
+      "message": "Recorder nemohl přečíst historii skupiny. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder nemohl přečíst stávající statistiky skupiny. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder nemohl potvrdit import historie pro {statistic_id}."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder nemohl potvrdit úpravu aktuální hodnoty energie pro {statistic_id}."
     }
   },
   "entity": {

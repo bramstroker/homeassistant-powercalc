@@ -142,7 +142,11 @@ async def async_plan_history(
         await _async_read_energy_history(instance, plan, energy_members, energy_units)
         await _async_read_power_history(instance, plan, power_members, power_units)
     except SQLAlchemyError as err:
-        raise HomeAssistantError(f"Recorder could not read group history: {err}") from err
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="history_read_failed",
+            translation_placeholders={"reason": str(err)},
+        ) from err
     if not plan.energy_points and not plan.power_points:
         raise HistoryPlanError("No usable statistics")
     return plan
@@ -161,7 +165,11 @@ async def async_plan_backfill(
         async with timeout(RECORDER_TIMEOUT):
             starts = await instance.async_add_executor_job(_read_target_starts, instance, targets)
     except SQLAlchemyError as err:
-        raise HomeAssistantError(f"Recorder could not read the existing group statistics: {err}") from err
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="statistics_read_failed",
+            translation_placeholders={"reason": str(err)},
+        ) from err
     if not starts:
         raise HistoryPlanError("The group has no recorded statistics to backfill", "history_no_existing_statistics")
 
