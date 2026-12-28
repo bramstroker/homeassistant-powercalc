@@ -115,7 +115,8 @@ max-complexity = 10
 prerelease = "allow"
 override-dependencies = [
   "mashumaro[msgpack]==3.17",
-  "habluetooth>=6.8.1",
+  # pytest-homeassistant still patches habluetooth.util.recover_adapter, removed in 10.
+  "habluetooth>=6.8.1,<10",
 ]
 
 [dependency-groups]
