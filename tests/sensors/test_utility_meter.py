@@ -5,7 +5,7 @@ from unittest.mock import patch
 from freezegun import freeze_time
 from homeassistant.components import utility_meter
 from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.components.utility_meter.const import DAILY, HOURLY, QUARTER_HOURLY, YEARLY
+from homeassistant.components.utility_meter.const import DAILY, DATA_UTILITY, HOURLY, QUARTER_HOURLY, YEARLY
 from homeassistant.components.utility_meter.sensor import COLLECTING, PAUSED
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
@@ -137,6 +137,16 @@ async def test_tariff_sensors_created_for_gui_sensors(hass: HomeAssistant, entit
     assert registry_entry
     assert registry_entry.platform == DOMAIN
     assert registry_entry.config_entry_id == entry2.entry_id
+
+    assert await hass.config_entries.async_reload(entry1.entry_id)
+    await hass.async_block_till_done()
+    assert_entity_state(hass, "select.test_energy_daily", "peak")
+    assert set(hass.states.async_entity_ids("select")) == {"select.test_energy_daily", "select.test2_energy_daily"}
+
+    await hass.config_entries.async_remove(entry1.entry_id)
+    assert "sensor.test_energy_daily" not in hass.data[DATA_UTILITY]
+    assert "sensor.test2_energy_daily" in hass.data[DATA_UTILITY]
+    assert_entity_state(hass, "select.test2_energy_daily", "peak")
 
 
 async def test_utility_meter_is_not_created_twice(
