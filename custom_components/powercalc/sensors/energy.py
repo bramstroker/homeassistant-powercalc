@@ -46,8 +46,6 @@ from custom_components.powercalc.sensor_naming import ENERGY_NAMING, STANDBY_ENE
 from .abstract import BaseEntity
 from .power import PowerSensor, RealPowerSensor, VirtualPowerSensor
 
-ENERGY_ICON = "mdi:lightning-bolt"
-
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -274,6 +272,7 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
     """Virtual energy sensor, totalling kWh."""
 
     device_name = DeviceName("energy")
+    _attr_translation_key = "energy"
 
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
     _unrecorded_attributes = frozenset({ATTR_SOURCE_DOMAIN, ATTR_SOURCE_ENTITY})
@@ -443,8 +442,9 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
         )
 
     @property
-    def icon(self) -> str:  # ty: ignore[incompatible-property-override]
-        return ENERGY_ICON
+    def icon(self) -> None:  # ty: ignore[incompatible-property-override]
+        """Let the frontend use icons.json even when IntegrationSensor sets a fallback icon."""
+        return None
 
     @callback
     def async_reset(self) -> None:
@@ -464,6 +464,7 @@ class VirtualStandbyEnergySensor(VirtualEnergySensor):
     """Energy sensor integrating only the standby portion of a virtual power sensor."""
 
     device_name = DeviceName("standby_energy")
+    _attr_translation_key = "standby_energy"
 
     def __init__(
         self,

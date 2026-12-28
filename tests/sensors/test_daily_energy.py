@@ -68,6 +68,8 @@ def test_create_daily_energy_sensor_default_options(hass: HomeAssistant) -> None
     sensor = create_daily_fixed_energy_sensor(hass, sensor_config)
     assert sensor
     assert sensor.name == "My sensor Energy"
+    assert sensor.translation_key == "energy"
+    assert sensor.icon is None
     assert sensor.entity_id == "sensor.my_sensor_energy"
     assert sensor.native_unit_of_measurement == UnitOfEnergy.KILO_WATT_HOUR
     assert sensor.device_class == SensorDeviceClass.ENERGY

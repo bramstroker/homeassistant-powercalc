@@ -1,6 +1,24 @@
 {
   "entity": {
     "sensor": {
+      "preview_power": {
+        "default": "mdi:flash"
+      },
+      "energy": {
+        "default": "mdi:lightning-bolt"
+      },
+      "standby_energy": {
+        "default": "mdi:lightning-bolt"
+      },
+      "cost": {
+        "default": "mdi:cash"
+      },
+      "utility_meter_cycle_cost": {
+        "default": "mdi:cash"
+      },
+      "utility_meter_tariff_cost": {
+        "default": "mdi:cash"
+      },
       "measure_session_status": {
         "default": "mdi:progress-wrench",
         "state": {

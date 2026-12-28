@@ -144,7 +144,7 @@ async def test_fixed_strategy_preview_websocket(hass: HomeAssistant) -> None:
             "user_input": fixed_value_choice(CONF_POWER, 20),
         },
     )
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
     connection.send_result.assert_called_once_with(1)
 

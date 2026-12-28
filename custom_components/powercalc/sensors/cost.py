@@ -44,7 +44,6 @@ from .abstract import BaseEntity
 from .energy import EnergySensor, resolve_existing_energy_sensor
 from .utility_meter import VirtualUtilityMeter
 
-COST_ICON = "mdi:cash"
 ATTR_CURRENCY_CODE = "currency_code"
 ATTR_LAST_ENERGY = "last_energy"
 ATTR_PRICE_CURRENCY_CONFLICT = "price_currency_conflict"
@@ -258,7 +257,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_state_class: SensorStateClass | None = SensorStateClass.TOTAL
     _attr_should_poll = False
-    _attr_icon = COST_ICON
+    _attr_translation_key = "cost"
     _unrecorded_attributes = frozenset({ATTR_CURRENCY_CODE, ATTR_LAST_ENERGY, ATTR_PRICE_CURRENCY_CONFLICT})
 
     def __init__(
