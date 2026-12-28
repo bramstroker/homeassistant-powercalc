@@ -2850,6 +2850,57 @@
           "hash": "7cb380d08edd3268db4fc1f3c45762aa"
         },
         {
+          "name": "DECT Repeater",
+          "description": "DECT and DECT ULE range extender with integrated pass-through socket and temperature sensor",
+          "device_type": "network",
+          "discovery_by": "device",
+          "device_specs": {
+            "form_factor": "repeater",
+            "rated_power": 1.5,
+            "connectivity": [
+              "proprietary"
+            ]
+          },
+          "gtin": [
+            "4023125025983"
+          ],
+          "product_url": "https://fritz.com/en/products/fritz-dect-repeater-100-20002598",
+          "calculation_strategy": "fixed",
+          "measure_method": "script",
+          "measure_device": "Shelly Plug S Gen3",
+          "measure_description": "measured using the PowerCalc HA app with a resistive dummy load (25W Osram E14 incandescent oven bulb)",
+          "measure_settings": {
+            "DUMMY_LOAD": true,
+            "DUMMY_LOAD_POWER": 25.37,
+            "DUMMY_LOAD_RESISTANCE": 2155.27,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2,
+            "VERSION": "v0.14.3:app"
+          },
+          "mains_voltage": 230,
+          "voltage_range": {
+            "max": 234.7,
+            "min": 233.0
+          },
+          "created_at": "2026-12-27T20:50:55Z",
+          "authors": [
+            {
+              "name": "ps1noob",
+              "github": "ps1noob"
+            }
+          ],
+          "id": "FRITZ!DECT Repeater 100",
+          "manufacturer": "avm",
+          "updated_at": "2026-12-28T08:45:26",
+          "max_power": 1.02,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 1.02,
+            "max": 1.02
+          },
+          "hash": "216f8ae797b3e336c4cdbab1defb8be7"
+        },
+        {
           "calculation_strategy": "fixed",
           "created_at": "2026-09-20T10:00:00Z",
           "device_type": "network",
@@ -6277,6 +6328,54 @@
             "max": 1.42
           },
           "hash": "14fc46cb3a8a16a967a4a2e5a5e44ead"
+        },
+        {
+          "authors": [
+            {
+              "github": "Technikfreund3000",
+              "name": "Technikfreund3000"
+            }
+          ],
+          "calculation_strategy": "multi_switch",
+          "created_at": "2026-12-24T12:06:18Z",
+          "device_specs": {
+            "form_factor": "din_rail",
+            "power_monitoring": false,
+            "connectivity": [
+              "proprietary"
+            ]
+          },
+          "device_type": "smart_switch",
+          "discovery_by": "device",
+          "mains_voltage": 230,
+          "measure_description": "Measured with Powercalc Measure",
+          "measure_device": "Shelly Plug M Gen3",
+          "measure_device_firmware": "2.2.2",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": true,
+            "DUMMY_LOAD_POWER": 11.13,
+            "DUMMY_LOAD_RESISTANCE": 4949.04,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.3:app"
+          },
+          "multi_switch_config": {
+            "power": 0.589
+          },
+          "name": "Wireless Switch Actuator, 4-channel, DIN Rail Mount",
+          "only_self_usage": true,
+          "standby_power": 0.491,
+          "voltage_range": {
+            "max": 237.6,
+            "min": 232.8
+          },
+          "id": "HM-LC-Sw4-DR",
+          "manufacturer": "eq-3",
+          "updated_at": "2026-12-28T08:50:44",
+          "max_power": null,
+          "sub_profile_count": 0,
+          "hash": "58b7290bb32e421e65ee963136044e6a"
         },
         {
           "calculation_strategy": "linear",
@@ -24378,6 +24477,37 @@
           "max_power": null,
           "sub_profile_count": 2,
           "hash": "05d80ebd3878317b9660347b79212395"
+        },
+        {
+          "name": "Saros 20 Flow",
+          "aliases": [
+            "roborock.vacuum.a307"
+          ],
+          "compatible_integrations": [
+            "roborock"
+          ],
+          "device_type": "vacuum_robot",
+          "calculation_strategy": "composite",
+          "standby_power": 2.3,
+          "measure_method": "manual",
+          "measure_device": "Meross MSS310",
+          "measure_description": "Dock and robot measured together at the wall, 13-26 Dec 2026, 230 V. Docked idle 2.3 W. Mop drying averages 66.8 W; the heater cycles, so this value follows the plug's energy counter (65-69 Wh per full hour) rather than polled power. Charging uses battery_rate at 1.15 Wh per battery %. Mop washing depends on the wash mode set in the Roborock app. Smart mode and the lower temperature setting do not heat: 3.4 W, smart mode checked over 46 washes, the lower setting over one wash (3.7 W). The high temperature setting heats in short bursts of about 1000 W: two washes of 236 s at medium water volume averaged 105 W and 81 W, so 93 W is used. The plug was polled about every 5 s, so treat that value as approximate. Dust emptying runs at 515-550 W, but the dust_emptying switch stays on slightly longer than the motor, so 440 W is the average over the time the switch is on (about 3.5 Wh per run, 8 runs checked). Over 75 hours in smart wash mode the profile gave 1303 Wh against 1348 Wh on the plug's energy counter (-3.4%).",
+          "mains_voltage": 230,
+          "min_version": "v1.27.1",
+          "product_url": "https://global.roborock.com/pages/roborock-saros-20-flow",
+          "created_at": "2026-12-26T00:00:00Z",
+          "authors": [
+            {
+              "name": "xUniverse",
+              "github": "xUniverse"
+            }
+          ],
+          "id": "RRE0BES",
+          "manufacturer": "roborock",
+          "updated_at": "2026-12-28T08:46:55",
+          "max_power": null,
+          "sub_profile_count": 2,
+          "hash": "7a9d25f5db1f54425a68cd3fb7e8419c"
         },
         {
           "aliases": [
