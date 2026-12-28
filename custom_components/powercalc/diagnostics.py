@@ -3,7 +3,6 @@ from typing import Any
 
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_ACCESS_TOKEN,
     CONF_API_KEY,
@@ -35,6 +34,8 @@ from custom_components.powercalc.const import (
 from custom_components.powercalc.sensors.group.config_entry_utils import get_entries_excluding_global_config
 from custom_components.powercalc.sensors.group.custom import resolve_entity_ids_recursively
 
+from .runtime_data import PowercalcConfigEntry
+
 _LOGGER = logging.getLogger(__name__)
 
 TO_REDACT = {
@@ -62,7 +63,7 @@ TO_REDACT = {
 
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: PowercalcConfigEntry,
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
 

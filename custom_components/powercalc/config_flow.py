@@ -111,6 +111,7 @@ from .flow_helper.schema import (
 )
 from .power_profile.factory import get_power_profile
 from .power_profile.power_profile import SUPPORTED_DOMAINS, DeviceType, DiscoveryBy, PowerProfile
+from .runtime_data import PowercalcConfigEntry
 from .strategy.factory import PowerCalculatorStrategyFactory
 
 _LOGGER = logging.getLogger(__name__)
@@ -438,7 +439,7 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+    def async_get_options_flow(config_entry: PowercalcConfigEntry) -> OptionsFlow:
         """Get the options flow for this handler."""
         return PowercalcOptionsFlow(config_entry)
 
