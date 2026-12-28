@@ -5,12 +5,14 @@ from homeassistant.components.sensor import ATTR_STATE_CLASS, SensorDeviceClass,
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_ENTITY_ID,
+    ATTR_FRIENDLY_NAME,
     ATTR_UNIT_OF_MEASUREMENT,
     CONF_ENTITY_ID,
     CONF_NAME,
     CONF_UNIQUE_ID,
     CONF_UNIT_OF_MEASUREMENT,
     EntityCategory,
+    Platform,
     UnitOfEnergy,
     UnitOfPower,
 )
@@ -28,12 +30,14 @@ from custom_components.powercalc.const import (
     CONF_ENERGY_SENSOR_UNIT_PREFIX,
     CONF_ON_TIME,
     CONF_SENSOR_TYPE,
+    CONF_SENSORS,
     CONF_UPDATE_FREQUENCY,
     CONF_VALUE,
     CONF_VALUE_TEMPLATE,
     DOMAIN,
     SERVICE_CALIBRATE_ENERGY,
     SERVICE_INCREASE_DAILY_ENERGY,
+    SERVICE_RELOAD,
     SERVICE_RESET_ENERGY,
     SensorType,
     UnitPrefix,
@@ -132,6 +136,32 @@ async def test_daily_energy_sensor_from_kwh_value(hass: HomeAssistant) -> None:
     # So 48 - 4 = 44 updates makes for a full day
     await _trigger_periodic_update(hass, 44)
     assert_entity_state(hass, sensor_entity_id, "12.0000")
+
+
+async def test_add_unique_id_to_daily_energy_sensor(hass: HomeAssistant, entity_registry: EntityRegistry) -> None:
+    """Adding a YAML ID registers both existing entities and preserves UI changes across reloads."""
+    camera = {CONF_NAME: "IP camera upstairs", CONF_DAILY_FIXED_ENERGY: {CONF_VALUE: 0.05}}
+    energy_id = "sensor.ip_camera_upstairs_energy"
+    power_id = "sensor.ip_camera_upstairs_power"
+    await run_powercalc_setup(hass, camera.copy())
+    for entity_id in [energy_id, power_id]:
+        assert hass.states.get(entity_id)
+        assert entity_registry.async_get(entity_id) is None
+
+    async def reload_camera() -> None:
+        config = {DOMAIN: {CONF_SENSORS: [{**camera, CONF_UNIQUE_ID: "upstairs_camera"}]}}
+        with patch("homeassistant.config.load_yaml_config_file", return_value=config):
+            await hass.services.async_call(DOMAIN, SERVICE_RELOAD, blocking=True)
+            await hass.async_block_till_done()
+
+    await reload_camera()
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "upstairs_camera") == energy_id
+    assert entity_registry.async_get_entity_id(Platform.SENSOR, DOMAIN, "upstairs_camera_power") == power_id
+
+    entity_registry.async_update_entity(energy_id, name="Camera consumption")
+    await reload_camera()
+    assert_entity_state(hass, energy_id, attributes={ATTR_FRIENDLY_NAME: "Camera consumption"})
+    assert hass.states.get(power_id)
 
 
 async def test_utility_meters_are_created(hass: HomeAssistant) -> None:

@@ -16,10 +16,13 @@ When you use the GUI select `multi_switch` in the calculation_strategy dropdown.
 | power     | decimal | **Required** |         | Power for one outlet when it is switched on      |
 | power_off | decimal | **Required** |         | Power for one outlet when it is switched off     |
 
+Use one [permanent `unique_id`](../configuration/sensor-configuration.md#unique-ids-for-yaml-sensors) for the combined sensor. Choose a different ID for each power strip.
+
 ```yaml
 powercalc:
   sensors:
     - name: "My outlet self usage"
+      unique_id: desk_power_strip
       multi_switch:
         entities:
           - switch.outlet_1
