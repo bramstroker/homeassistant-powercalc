@@ -11,3 +11,7 @@ class LibraryLoadingError(LibraryError):
 
 class ProfileDownloadError(LibraryError):
     """Raised when an error occurred during profile download."""
+
+
+class ProfileUnavailableError(ProfileDownloadError):
+    """The profile server is temporarily unavailable."""

@@ -16,11 +16,13 @@ from unittest.mock import AsyncMock, Mock, patch
 from aiohttp import ClientError, ClientResponse
 from aioresponses import aioresponses
 from awesomeversion import AwesomeVersion
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import CONF_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import STORAGE_DIR
 import pytest
 
-from custom_components.powercalc.const import LIBRARY_DISCOVERY_LOW_PRIORITY_DOMAINS
+from custom_components.powercalc.const import CONF_MANUFACTURER, CONF_MODEL, LIBRARY_DISCOVERY_LOW_PRIORITY_DOMAINS
 from custom_components.powercalc.helpers import get_library_json_path, get_library_path
 from custom_components.powercalc.power_profile.error import LibraryLoadingError, ProfileDownloadError
 from custom_components.powercalc.power_profile.library import ModelInfo, ProfileLibrary
@@ -34,7 +36,7 @@ from custom_components.powercalc.power_profile.loader.remote import (
     _validate_library_contents,
 )
 from custom_components.powercalc.power_profile.power_profile import DeviceType, DiscoveryBy
-from tests.common import get_test_config_dir, get_test_profile_dir
+from tests.common import create_mock_config_entry, get_test_config_dir, get_test_profile_dir
 
 pytestmark = pytest.mark.skip_remote_loader_mocking
 
@@ -788,6 +790,36 @@ async def test_find_model_migration(hass: HomeAssistant, mock_aioresponse: aiore
 async def test_load_model_raises_library_exception_on_non_existing_model(remote_loader: RemoteLoader) -> None:
     with pytest.raises(LibraryLoadingError):
         await remote_loader.load_model("signify", "NON_EXISTING_MODEL")
+
+
+@pytest.mark.parametrize(
+    "response,expected_state",
+    [
+        ({"exception": TimeoutError()}, ConfigEntryState.SETUP_RETRY),
+        ({"status": 503}, ConfigEntryState.SETUP_RETRY),
+        ({"status": 404}, ConfigEntryState.SETUP_ERROR),
+    ],
+)
+async def test_config_entry_profile_download_failure(
+    hass: HomeAssistant,
+    mock_aioresponse: aioresponses,
+    remote_loader: RemoteLoader,
+    response: dict,
+    expected_state: ConfigEntryState,
+) -> None:
+    """Only temporary failures without a usable local copy should trigger a retry."""
+    clear_storage_dir(remote_loader.get_storage_path("signify", "LCA001"))
+    mock_aioresponse.get(re.compile(rf"{ENDPOINT_DOWNLOAD}/signify/LCA001.*"), repeat=True, **response)
+    entry = await create_mock_config_entry(
+        hass,
+        {CONF_ENTITY_ID: "light.desk", CONF_MANUFACTURER: "signify", CONF_MODEL: "LCA001"},
+        setup=False,
+    )
+    with patch.object(ProfileLibrary, "factory", return_value=ProfileLibrary(hass, remote_loader)):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is expected_state
+    if expected_state is ConfigEntryState.SETUP_RETRY:
+        assert entry.error_reason_translation_key == "profile_unavailable"
 
 
 async def test_download_profile_exception_unexpected_status_code(

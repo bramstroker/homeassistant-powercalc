@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "Anna joko energian hinta tai energian hintaa tarjoava anturi"
+    },
+    "fixed_mandatory": {
+      "message": "Anna kiinteä teho, tehomalli tai tilakohtaiset tehoarvot."
+    },
     "invalid_integration_method": {
       "message": "Virheellinen integrointimenetelmä \"{method}\". Täytyy olla jokin seuraavista: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Tarkista anturin asetukset. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Anna enimmäisteho tai kalibrointiarvot."
+    },
+    "linear_min_higher_as_max": {
+      "message": "Enimmäisteho ei voi olla vähimmäistehoa pienempi."
+    },
+    "linear_unsupported_domain": {
+      "message": "Anna kalibrointiarvot, jotta voit käyttää lineaarista tilaa tämän entiteetin kanssa."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} ei tue aliprofiilien vaihtamista. Tämä toiminto on käytettävissä vain antureille, joilla on aliprofiilit eikä automaattista aliprofiilin valintaa."
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} ei ole playbook-yhteensopiva anturi. Tämä toiminto on käytettävissä vain antureille, jotka käyttävät playbookin strategiaa."
+    },
+    "profile_unavailable": {
+      "message": "Tehoprofiili ei ole tilapäisesti saatavilla. Home Assistant yrittää uudelleen."
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" ei ole tunnettu aliprofiili. Saatavilla olevat aliprofiilit: {known_profiles}."

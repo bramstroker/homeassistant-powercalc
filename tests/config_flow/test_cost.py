@@ -19,6 +19,7 @@ from custom_components.powercalc.const import (
     CONF_MODE,
     CONF_POWER,
     DOMAIN,
+    ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
     CalculationStrategy,
     SensorType,
 )
@@ -47,6 +48,26 @@ def _mock_energy_sensor(hass: HomeAssistant) -> None:
             "sensor.existing_energy": {},
         },
     )
+
+
+async def test_standalone_cost_entry_recovers_when_global_price_is_set(hass: HomeAssistant) -> None:
+    _mock_energy_sensor(hass)
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_NAME: "Fridge",
+            CONF_SENSOR_TYPE: SensorType.COST,
+            CONF_ENERGY_SENSOR_ID: "sensor.existing_energy",
+        },
+        setup=False,
+    )
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is config_entries.ConfigEntryState.SETUP_ERROR
+    assert entry.error_reason_translation_key == "cost_price_mandatory"
+
+    await create_mock_config_entry(hass, {CONF_ENERGY_PRICE: 0.25}, unique_id=ENTRY_GLOBAL_CONFIG_UNIQUE_ID)
+    assert entry.state is config_entries.ConfigEntryState.LOADED
+    assert hass.states.get("sensor.fridge_cost")
 
 
 async def test_cost_flow_requires_a_price(hass: HomeAssistant) -> None:

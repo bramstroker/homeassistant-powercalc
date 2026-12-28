@@ -21,6 +21,7 @@ from homeassistant.const import (
     __version__ as HA_VERSION,  # noqa: N812
 )
 from homeassistant.core import Event, HassJob, HomeAssistant, ServiceCall, callback
+from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import issue_registry as ir
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.discovery import async_load_platform
@@ -113,11 +114,14 @@ from .const import (
 )
 from .device_binding import is_composite_device_id
 from .discovery import DiscoveryManager, DiscoveryStatus, get_discovery_manager
+from .errors import PowercalcSetupError, StrategyConfigurationError
 from .issues import async_create_config_entry_issue
 from .measure import MeasureAppCoordinator
 from .migrate import async_fix_legacy_profile_config_entry, async_migrate_config_entry
+from .power_profile.error import ProfileUnavailableError
 from .power_profile.power_profile import DeviceType
 from .runtime_data import PowercalcConfigEntry, PowercalcRuntimeData
+from .sensor import async_prepare_entry_sensors
 from .sensor_registry import SensorRegistry, get_sensor_registry
 from .sensors.group import history
 from .sensors.group.config_entry_utils import (
@@ -471,6 +475,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) ->
     entry.runtime_data = PowercalcRuntimeData()
     entry.async_on_unload(partial(entry.runtime_data.clear_meters, hass))
     entry.async_on_unload(partial(get_sensor_registry(hass).unregister, entry.entry_id))
+
+    if entry.unique_id != ENTRY_GLOBAL_CONFIG_UNIQUE_ID:
+        try:
+            entry.runtime_data.pending_sensors = await async_prepare_entry_sensors(hass, entry)
+        except PowercalcSetupError as err:
+            raise _config_entry_setup_error(err) from err
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     entry.async_on_unload(entry.add_update_listener(async_update_entry))
@@ -496,6 +507,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) ->
     return True
 
 
+def _config_entry_setup_error(error: PowercalcSetupError) -> ConfigEntryError | ConfigEntryNotReady:
+    # The profile factory wraps library failures in ModelNotSupportedError.
+    if isinstance(error.__cause__, ProfileUnavailableError):
+        return ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="profile_unavailable")
+
+    if isinstance(error, StrategyConfigurationError):
+        key = error.get_config_flow_translate_key()
+        if key in {"fixed_mandatory", "linear_mandatory", "linear_min_higher_as_max", "linear_unsupported_domain"}:
+            return ConfigEntryError(translation_domain=DOMAIN, translation_key=key)
+
+    return ConfigEntryError(
+        translation_domain=DOMAIN,
+        translation_key="invalid_sensor_config",
+        translation_placeholders={"reason": str(error)},
+    )
+
+
 async def async_update_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) -> None:
     """Update a given config entry."""
 
@@ -517,7 +545,11 @@ async def apply_global_gui_configuration_changes(hass: HomeAssistant) -> None:
     global_config.clear()
     global_config.update(updated_config)
     for entry in get_entries_excluding_global_config(hass):
-        if entry.state != ConfigEntryState.LOADED:  # pragma: no cover
+        # A standalone cost sensor can recover when a global price becomes available.
+        failed_cost_sensor = (
+            entry.state == ConfigEntryState.SETUP_ERROR and entry.data.get(CONF_SENSOR_TYPE) == SensorType.COST
+        )
+        if entry.state != ConfigEntryState.LOADED and not failed_cost_sensor:
             continue
         await hass.config_entries.async_reload(entry.entry_id)
 

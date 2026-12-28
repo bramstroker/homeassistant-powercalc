@@ -34,7 +34,10 @@ def detect_calculation_strategy(
     """Select the calculation strategy."""
     config_mode = config.get(CONF_MODE)
     if config_mode:
-        return CalculationStrategy(config_mode)
+        try:
+            return CalculationStrategy(config_mode)
+        except ValueError as err:
+            raise UnsupportedStrategyError(f"Unknown calculation strategy: {config_mode}") from err
 
     for config_key, strategy in STRATEGY_CONFIG_MAP.items():
         if config_key in config:

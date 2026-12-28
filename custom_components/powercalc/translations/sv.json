@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "Du måste ange antingen ett energipris eller en energiprissensor"
+    },
+    "fixed_mandatory": {
+      "message": "Ange en fast effekt, en effektmall eller effekten för varje tillstånd."
+    },
     "invalid_integration_method": {
       "message": "Ogiltig integrationsmetod \"{method}\". Måste vara en av: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Kontrollera sensorinställningarna. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Ange maximal effekt eller kalibreringsvärden."
+    },
+    "linear_min_higher_as_max": {
+      "message": "Maximal effekt får inte vara lägre än minimal effekt."
+    },
+    "linear_unsupported_domain": {
+      "message": "Ange kalibreringsvärden för att använda linjärt läge med den här entiteten."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} stöder inte byte av underprofiler. Den här åtgärden är endast tillgänglig för sensorer som har underprofiler och saknar automatiskt val av underprofil."
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} är inte en playbook-sensor. Den här åtgärden är endast tillgänglig för sensorer som använder playbook-strategin."
+    },
+    "profile_unavailable": {
+      "message": "Effektprofilen är tillfälligt otillgänglig. Home Assistant försöker igen."
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" är inte en känd underprofil. Tillgängliga underprofiler: {known_profiles}."

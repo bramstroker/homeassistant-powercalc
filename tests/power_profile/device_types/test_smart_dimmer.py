@@ -7,7 +7,7 @@ from homeassistant.helpers.issue_registry import IssueRegistry
 from homeassistant.helpers.selector import SelectSelector
 import pytest
 
-from custom_components.powercalc import CONF_IGNORE_UNAVAILABLE_STATE, async_setup_entry
+from custom_components.powercalc import CONF_IGNORE_UNAVAILABLE_STATE
 from custom_components.powercalc.config_flow import Step
 from custom_components.powercalc.const import (
     CONF_CALIBRATE,
@@ -357,7 +357,6 @@ async def test_smart_dimmer_power_input_gui_config_flow(
     assert result["type"] == FlowResultType.CREATE_ENTRY
     assert result["data"][CONF_LINEAR] == {CONF_MIN_POWER: 2, CONF_MAX_POWER: 50}
 
-    await async_setup_entry(hass, result["result"])
     await hass.async_block_till_done()
 
     config_entry = result["result"]
@@ -406,7 +405,6 @@ async def test_smart_dimmer_profile_gamma_gui_config_flow(
     assert result["type"] == FlowResultType.CREATE_ENTRY
     assert result["data"][CONF_LINEAR] == {CONF_MIN_POWER: 1.5, CONF_MAX_POWER: 50}
 
-    await async_setup_entry(hass, result["result"])
     await hass.async_block_till_done()
 
     await set_states(hass, [(light_entity_id, STATE_ON, {ATTR_BRIGHTNESS: 128})])
