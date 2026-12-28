@@ -932,6 +932,17 @@
       "title": "Omkostningsberegningen er sat på pause på grund af forskellige valutaer",
       "description": "Omkostningssensoren `{entity_id}` har et samlet beløb i {total_currency}. Prisen er angivet i {price_currency}. Skift prisen tilbage til den oprindelige valuta for at genoptage beregningen.\n\nVed en permanent ændring skal du oprette en selvstændig omkostningssensor til den samme energisensor med et nyt entitets-id."
     },
+    "cost_currency_unconfirmed": {
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Confirm the currency of your cost sensors",
+            "description": "The saved totals of these cost sensors use `{symbol}`, which can stand for more than one currency. Their energy price uses {currency}, so Powercalc paused the calculation.\n\nSubmit this form if all these totals are in {currency}. The sensors keep their totals and statistics and resume from a fresh meter reading. Energy used while they were paused is not added to the cost.\n\nIf a total is in another currency, close this form to keep the sensors paused.\n\nAffected cost sensors: {count}\n\n{entities}"
+          }
+        }
+      },
+      "title": "Confirm that {symbol} means {currency} for your cost sensors"
+    },
     "deprecated_platform_yaml": {
       "description": "Konfiguration af sensorer med `sensor->platform` er udfaset. Du skal ændre konfigurationen til `powercalc->sensors`. Klik på 'Læs mere' for at få yderligere vejledning.",
       "title": "Powercalc YAML-konfigurationen er flyttet"

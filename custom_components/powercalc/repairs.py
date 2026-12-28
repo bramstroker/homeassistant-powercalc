@@ -10,10 +10,18 @@ from homeassistant.helpers import device_registry as dr, issue_registry as ir, s
 
 from custom_components.powercalc.common import create_source_entity, get_main_device_entry
 from custom_components.powercalc.configuration.entry import get_entry_config
-from custom_components.powercalc.const import CONF_MODEL, CONF_SUB_PROFILE, DOMAIN, ISSUE_COMPOSITE_DEVICE_ID
+from custom_components.powercalc.const import (
+    CONF_MODEL,
+    CONF_SUB_PROFILE,
+    DATA_UNCONFIRMED_COST_SENSORS,
+    DOMAIN,
+    ISSUE_COMPOSITE_DEVICE_ID,
+    ISSUE_COST_CURRENCY_UNCONFIRMED,
+)
 from custom_components.powercalc.device_binding import is_composite_device_id
 from custom_components.powercalc.flow_helper.schema import build_sub_profile_schema
 from custom_components.powercalc.power_profile.factory import get_power_profile
+from custom_components.powercalc.sensors.cost import CostSensor
 from custom_components.powercalc.validation import vol
 
 if TYPE_CHECKING:
@@ -122,12 +130,50 @@ class CompositeDeviceIdRepairFlow(RepairsFlow):
         )
 
 
+class CostCurrencyRepairFlow(RepairsFlow):
+    """Confirm which currency an ambiguous symbol denotes for all affected cost sensors."""
+
+    def __init__(self, issue_id: str, symbol: str, currency: str) -> None:
+        self._issue_id = issue_id
+        self._symbol = symbol
+        self._currency = currency
+
+    async def async_step_init(self, _: dict[str, Any] | None = None) -> RepairsFlowResult:
+        """Handle the first step of the repair flow."""
+        return await self.async_step_confirm()
+
+    async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> RepairsFlowResult:
+        """Show the affected cost sensors and apply the currency to all of them."""
+        # Copy the sensors, as each one leaves the repair when it is confirmed.
+        unconfirmed_sensors = self.hass.data[DOMAIN][DATA_UNCONFIRMED_COST_SENSORS]
+        cost_sensors: list[CostSensor] = list(unconfirmed_sensors.get(self._issue_id, []))
+        if user_input is not None:
+            for cost_sensor in cost_sensors:
+                cost_sensor.confirm_currency()
+            return self.async_create_entry(title="", data={})
+
+        entity_ids = sorted(cost_sensor.entity_id for cost_sensor in cost_sensors)
+        return self.async_show_form(
+            step_id="confirm",
+            data_schema=vol.Schema({}),
+            description_placeholders={
+                "symbol": self._symbol,
+                "currency": self._currency,
+                "count": str(len(entity_ids)),
+                "entities": "\n".join(f"- `{entity_id}`" for entity_id in entity_ids),
+            },
+        )
+
+
 async def async_create_fix_flow(
     hass: HomeAssistant,
     issue_id: str,
     data: dict[str, str | int | float | None] | None,
 ) -> RepairsFlow:
     """Create flow."""
+    if data and issue_id.startswith(ISSUE_COST_CURRENCY_UNCONFIRMED):
+        return CostCurrencyRepairFlow(issue_id, str(data["symbol"]), str(data["currency"]))
+
     if not data or "config_entry_id" not in data:
         raise ValueError("Missing config entry ID for repair flow")
 

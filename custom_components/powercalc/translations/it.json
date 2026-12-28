@@ -932,6 +932,17 @@
       "title": "Calcolo dei costi sospeso per una differenza di valuta",
       "description": "Il totale del sensore dei costi `{entity_id}` è espresso in {total_currency}. Il prezzo è espresso in {price_currency}. Ripristina la valuta originale del prezzo per riprendere il calcolo.\n\nPer una modifica permanente, crea un sensore dei costi autonomo per lo stesso sensore di energia con un nuovo ID entità."
     },
+    "cost_currency_unconfirmed": {
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Confirm the currency of your cost sensors",
+            "description": "The saved totals of these cost sensors use `{symbol}`, which can stand for more than one currency. Their energy price uses {currency}, so Powercalc paused the calculation.\n\nSubmit this form if all these totals are in {currency}. The sensors keep their totals and statistics and resume from a fresh meter reading. Energy used while they were paused is not added to the cost.\n\nIf a total is in another currency, close this form to keep the sensors paused.\n\nAffected cost sensors: {count}\n\n{entities}"
+          }
+        }
+      },
+      "title": "Confirm that {symbol} means {currency} for your cost sensors"
+    },
     "deprecated_platform_yaml": {
       "description": "La configurazione dei sensori tramite `sensor->platform` è deprecata. È necessario modificare la configurazione in `powercalc->sensors`. Fare clic su 'Ulteriori informazioni' per ulteriori istruzioni.",
       "title": "La configurazione di Powercalc YAML è stata spostata"

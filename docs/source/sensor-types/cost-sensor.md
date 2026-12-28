@@ -266,10 +266,17 @@ a usable price in the original currency returns. The warning then clears automat
 This also applies if the price is unavailable but its unit still specifies a different
 currency.
 
-After an upgrade, this can also happen if an older version saved a total in Home
-Assistant's currency because the price sensor started later, or if the saved total
-contains only an ambiguous symbol such as `$`. If the tariff already reports the
-correct currency, [create a standalone cost sensor](#cost-sensor-for-an-existing-energy-sensor)
+After an upgrade, the saved total may contain only an ambiguous symbol such as `$`.
+If that symbol can stand for the currency of the tariff, Powercalc pauses the cost
+sensor and asks you to confirm the currency under **Settings > System > Repairs**. A
+single repair covers all cost sensors with the same symbol and tariff currency. After
+you confirm it, the sensors keep their totals and statistics and resume from a fresh
+meter reading. Energy used while they were paused is not added to the cost. Leave the
+repair open if any of the listed totals is in another currency.
+
+A mismatch can also happen after an upgrade if an older version saved a total in Home
+Assistant's currency because the price sensor started later. If the tariff already
+reports the correct currency, [create a standalone cost sensor](#cost-sensor-for-an-existing-energy-sensor)
 for the same energy sensor with a new entity ID to start a fresh total and statistics
 series in the tariff currency. Give the new sensor a different name and, in YAML,
 a different `unique_id` as well. A new entity ID also starts a fresh statistics series
