@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "感測器已設定過，請指定一個 unique_id",
-      "global_options": "請透過選項變更全域設定。"
+      "global_options": "請透過選項變更全域設定。",
+      "model_not_supported": "不支援此型號",
+      "reconfigure_successful": "設定已成功更新。"
     },
     "error": {
       "cost_price_mandatory": "您必須提供電價或電價感測器",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "不支援此型號"
+      "model_not_supported": "不支援此型號"
     },
     "error": {
       "cost_price_mandatory": "您必須提供電價或電價感測器",

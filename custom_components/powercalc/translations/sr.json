@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "Сензор је већ конфигурисан, наведите unique_id",
-      "global_options": "Користите опције да промените глобална подешавања."
+      "global_options": "Користите опције да промените глобална подешавања.",
+      "model_not_supported": "Модел није подржан",
+      "reconfigure_successful": "Конфигурација је успешно ажурирана."
     },
     "error": {
       "cost_price_mandatory": "Морате навести или цену енергије или сензор цене енергије",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Модел није подржан"
+      "model_not_supported": "Модел није подржан"
     },
     "error": {
       "cost_price_mandatory": "Морате навести или цену енергије или сензор цене енергије",

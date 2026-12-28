@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "Anturi on jo määritetty, anna yksilöllinen tunniste (unique_id)",
-      "global_options": "Muuta yleisiä asetuksia valinnoissa."
+      "global_options": "Muuta yleisiä asetuksia valinnoissa.",
+      "model_not_supported": "Mallia ei tueta",
+      "reconfigure_successful": "Määritykset päivitettiin onnistuneesti."
     },
     "error": {
       "cost_price_mandatory": "Anna joko energian hinta tai energian hintaa tarjoava anturi",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Mallia ei tueta"
+      "model_not_supported": "Mallia ei tueta"
     },
     "error": {
       "cost_price_mandatory": "Anna joko energian hinta tai energian hinta-anturi",

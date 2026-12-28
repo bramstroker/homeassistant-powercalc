@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "Le capteur est déjà configuré, spécifiez un identifiant unique",
-      "global_options": "Utilisez les options pour modifier les paramètres globaux."
+      "global_options": "Utilisez les options pour modifier les paramètres globaux.",
+      "model_not_supported": "Modèle non pris en charge",
+      "reconfigure_successful": "La configuration a été mise à jour avec succès."
     },
     "error": {
       "cost_price_mandatory": "Vous devez fournir soit un prix de l'énergie, soit un capteur de prix de l'énergie",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Modèle non pris en charge"
+      "model_not_supported": "Modèle non pris en charge"
     },
     "error": {
       "cost_price_mandatory": "Vous devez fournir soit un prix de l'énergie, soit un capteur de prix de l'énergie",

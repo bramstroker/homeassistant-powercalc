@@ -8,6 +8,7 @@ from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.selector import DeviceSelector, SelectSelector
+from homeassistant.helpers.translation import async_get_translations
 import pytest
 import voluptuous as vol
 
@@ -28,6 +29,7 @@ from custom_components.powercalc.const import (
     CONF_SUB_PROFILE,
     CONF_VARIABLES,
     DEFAULT_ENERGY_INTEGRATION_METHOD,
+    DOMAIN,
     DUMMY_ENTITY_ID,
     CalculationStrategy,
     SensorType,
@@ -225,6 +227,8 @@ async def test_library_options_flow_raises_error_on_non_existing_power_profile(
 
     assert result["type"] == data_entry_flow.FlowResultType.ABORT
     assert result["reason"] == "model_not_supported"
+    translations = await async_get_translations(hass, "en", "options", {DOMAIN})
+    assert translations[f"component.{DOMAIN}.options.abort.{result['reason']}"]
 
 
 async def test_composite_library_profile_options_flow_builds_menu(

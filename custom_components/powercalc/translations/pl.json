@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "Czujnik jest już skonfigurowany, podaj unikatowy identyfikator",
-      "global_options": "Zmień ustawienia globalne w opcjach."
+      "global_options": "Zmień ustawienia globalne w opcjach.",
+      "model_not_supported": "Model nie jest wspierany",
+      "reconfigure_successful": "Konfiguracja została zaktualizowana pomyślnie."
     },
     "error": {
       "cost_price_mandatory": "Należy podać cenę energii lub czujnik ceny energii",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Model nie jest wspierany"
+      "model_not_supported": "Model nie jest wspierany"
     },
     "error": {
       "cost_price_mandatory": "Należy podać cenę energii lub czujnik ceny energii",

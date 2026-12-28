@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "Sensoren er allerede konfigureret. Angiv et unikt unique_id",
-      "global_options": "Brug indstillingerne til at ændre den globale konfiguration."
+      "global_options": "Brug indstillingerne til at ændre den globale konfiguration.",
+      "model_not_supported": "Model understøttes ikke",
+      "reconfigure_successful": "Konfigurationen blev opdateret."
     },
     "error": {
       "cost_price_mandatory": "Du skal angive enten en energipris eller en energiprissensor",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Model understøttes ikke"
+      "model_not_supported": "Model understøttes ikke"
     },
     "error": {
       "cost_price_mandatory": "Du skal angive enten en energipris eller en energiprissensor",

@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "传感器已配置，请指定唯一 ID（unique_id）",
-      "global_options": "请通过选项更改全局设置。"
+      "global_options": "请通过选项更改全局设置。",
+      "model_not_supported": "不支持此型号",
+      "reconfigure_successful": "配置已成功更新。"
     },
     "error": {
       "cost_price_mandatory": "必须提供能源价格或能源价格传感器",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "不支持此型号"
+      "model_not_supported": "不支持此型号"
     },
     "error": {
       "cost_price_mandatory": "必须提供能源价格或能源价格传感器",
