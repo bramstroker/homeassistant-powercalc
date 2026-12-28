@@ -1,19 +1,12 @@
 # Dynamically including entities
 
-Powercalc provides several methods to automatically include a bunch of entities in a group with the `include` option. The `include` option is used to set the initial entity set for your group.
-In addition to that you can use `filter` options to further narrow down this initial set by excluding certain entities.
+Use `include` to select group members and `filter` to narrow down the selection. You can combine `include` with an explicit `entities` list.
 
-!!! note
+Powercalc updates the group when matching power or energy sensors are registered, renamed, moved or removed. It batches registry changes for one second. A group with no matches stays unavailable until a matching sensor appears. Explicit members stay in the group when a filter changes.
 
-    Only entities will be included which are in the [supported models](https://library.powercalc.nl) list (these can be auto configured). You can combine `include` and `entities` to extend the group with custom configured entities.
+During YAML setup, Powercalc can also create sensors for [supported devices](https://library.powercalc.nl) that need no extra configuration. For a new device, add its Powercalc sensor or reload the YAML configuration to run profile discovery again. A template changing value on its own does not trigger a registry update.
 
-!!! important
-
-    Powercalc will include any power sensors found in your HA installation matching the include rules. When you don't want that see [Exclude non powercalc sensors]
-
-Currently Powercalc will not dynamically reload the group when entities are added or removed from your HA installation.
-When you created the group using the GUI you can use the `Reload` button on the integration page for the corresponding config entry.
-If you used YAML you need to restart Home Assistant fully to reload the group.
+To restrict the group to Powercalc sensors, see [Exclude non powercalc sensors](#exclude-non-powercalc-sensors).
 
 ## Include
 

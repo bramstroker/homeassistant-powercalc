@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, issue_registry as ir, selector
 
 from custom_components.powercalc.common import create_source_entity, get_main_device_entry
+from custom_components.powercalc.configuration.entry import get_entry_config
 from custom_components.powercalc.const import CONF_MODEL, CONF_SUB_PROFILE, DOMAIN, ISSUE_COMPOSITE_DEVICE_ID
 from custom_components.powercalc.device_binding import is_composite_device_id
 from custom_components.powercalc.flow_helper.schema import build_sub_profile_schema
@@ -45,7 +46,7 @@ class SubProfileRepairFlow(RepairsFlow):
         source_entity = create_source_entity(self._config_entry.data[CONF_ENTITY_ID], self._hass)
         profile = await get_power_profile(
             self.hass,
-            {**self._config_entry.data, CONF_MODEL: main_model},
+            {**get_entry_config(self._config_entry), CONF_MODEL: main_model},
             source_entity,
         )
         assert profile

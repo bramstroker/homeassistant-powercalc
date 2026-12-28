@@ -2,6 +2,7 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 import homeassistant.helpers.config_validation as cv
 
+from custom_components.powercalc.configuration.entry import get_entry_config, split_entry_config
 from custom_components.powercalc.const import (
     CONF_CREATE_COST_SENSOR,
     CONF_CREATE_ENERGY_SENSOR,
@@ -60,8 +61,9 @@ async def change_gui_configuration(call: ServiceCall) -> None:
 def apply_field_to_config_entries(hass: HomeAssistant, field: str, value: object) -> None:
     """Apply a single config field/value to all existing powercalc config entries that use it."""
     for entry in hass.config_entries.async_entries(DOMAIN):
-        if field not in entry.data:
+        config = get_entry_config(entry)
+        if field not in config:
             continue
-        new_data = entry.data.copy()
-        new_data[field] = value
-        hass.config_entries.async_update_entry(entry, data=new_data)
+        config[field] = value
+        settings = split_entry_config(config, entry)
+        hass.config_entries.async_update_entry(entry, data=settings.data, options=settings.options)

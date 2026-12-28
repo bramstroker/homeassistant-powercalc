@@ -58,7 +58,7 @@ async def test_create_wled_sensor_entry(hass: HomeAssistant) -> None:
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert_default_virtual_power_entry_data(
         CalculationStrategy.WLED,
-        result["data"],
+        {**result["data"], **result["options"]},
         {CONF_WLED: {CONF_VOLTAGE: 12, CONF_POWER_FACTOR: 0.8}},
     )
 
@@ -81,7 +81,7 @@ async def test_create_wled_sensor_entry_with_custom_current_entity(hass: HomeAss
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert_default_virtual_power_entry_data(
         CalculationStrategy.WLED,
-        result["data"],
+        {**result["data"], **result["options"]},
         {
             CONF_WLED: {
                 CONF_VOLTAGE: 12,

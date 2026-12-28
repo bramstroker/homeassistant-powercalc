@@ -4,6 +4,14 @@ For each entity you want to create a virtual power sensor for you'll need to add
 Below you'll find a listing of possible configuration parameters for each sensor.
 Not all configuration params listed below are available in the GUI, when you want to use the "advanced" options you need to use YAML configuration.
 
+## Reconfigure a sensor
+
+Go to **Settings → Devices & services → Powercalc**, open the menu for the entry and choose **Reconfigure**. You can change the source of a sensor, adjust a daily energy value or edit group members while keeping the existing entry and its options. For example, after replacing a smart plug, select the new switch as the source for the existing virtual power sensor.
+
+Virtual power sources must stay in the same domain. Device-bound profiles and sensors without a source only offer a name change. Use **Configure** to adjust calculation settings, additional sensors or global preferences.
+
+## Sensor settings
+
 !!! note
 
     When you define an option per sensor it will override any [global configuration](global-configuration.md) option

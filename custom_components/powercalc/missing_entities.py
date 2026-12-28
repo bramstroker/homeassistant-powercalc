@@ -11,6 +11,8 @@ from homeassistant.helpers.event import async_track_state_added_domain, async_tr
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
 
+from custom_components.powercalc.configuration.entry import get_entry_config
+
 from .const import CONF_CREATE_GROUP, CONF_ENERGY_PRICE_SENSOR, CONF_POWER_SENSOR_ID, CONF_SENSORS, DOMAIN
 from .entity_references import collect_entity_references
 from .issues import async_create_config_entry_issue
@@ -81,7 +83,7 @@ class MissingEntityRepairs:
 
     def track_entry(self, entry: ConfigEntry) -> None:
         issue_ids: set[str] = set()
-        entry.async_on_unload(self._track(entry.data, entry.entry_id, entry.title, issue_ids, entry))
+        entry.async_on_unload(self._track(get_entry_config(entry), entry.entry_id, entry.title, issue_ids, entry))
         self.clear_stale_issues(entry.entry_id, issue_ids)
 
     def track_yaml(self, config: ConfigType) -> None:

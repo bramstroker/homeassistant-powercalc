@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Senzor je već konfigurisan, navedite unique_id"
+      "already_configured": "Senzor je već konfigurisan, navedite unique_id",
+      "global_options": "Koristite opcije da promenite globalna podešavanja."
     },
     "error": {
       "cost_price_mandatory": "Morate navesti ili cenu energije ili senzor cene energije",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Isteklo je vreme za čitanje istorije grupe. Pokušajte ponovo ili nastavite bez uvoza istorije.",
       "history_read_failed": "Recorder nije mogao da pročita istoriju grupe. Pokušajte ponovo ili nastavite bez uvoza istorije.",
       "history_save_failed": "Nije moguće sačuvati plan uvoza. Pokušajte ponovo ili nastavite bez uvoza istorije.",
-      "history_preview_updated": "Pregled sada sadrži noviju statistiku. Proverite je i ponovo potvrdite."
+      "history_preview_updated": "Pregled sada sadrži noviju statistiku. Proverite je i ponovo potvrdite.",
+      "invalid_name": "Unesite naziv.",
+      "invalid_source": "Izaberite važeći izvor van ove konfiguracije."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -39,6 +42,7 @@
           "new_group": "Nova grupa"
         },
         "data_description": {
+          "group": "Dodajte senzor u postojeće grupe.",
           "new_group": "Unesite prilagođeni naziv grupe da biste kreirali novu grupu"
         },
         "title": "Dodeli grupi"
@@ -66,8 +70,15 @@
           "value_template": "Šablon vrednosti"
         },
         "data_description": {
+          "create_utility_meters": "Dozvolite da powercalc kreira brojila potrošnje, koja se resetuju dnevno, na sat itd.",
+          "daily_energy_value": "Izaberite stalnu vrednost ili šablon.",
+          "name": "Osnovni naziv novih senzora.",
           "on_time": "Ako ostane prazno, podrazumevano je 1 dan (uvek uključeno)",
-          "update_frequency": "vreme u sekundama između ažuriranja stanja senzora"
+          "start_time": "Početak dnevnog perioda rada.",
+          "unit_of_measurement": "Koristite kWh za dnevnu potrošnju ili W za snagu tokom rada.",
+          "update_frequency": "vreme u sekundama između ažuriranja stanja senzora",
+          "value": "Unesite vrednost u izabranoj jedinici.",
+          "value_template": "Šablon treba da vrati broj u izabranoj jedinici."
         },
         "title": "Kreiraj dnevni fiksni senzor"
       },
@@ -81,7 +92,9 @@
           "energy_filter_outlier_max_step": "Maksimalni korak filtera odstupanja"
         },
         "data_description": {
+          "energy_integration_method": "Način izračunavanja energije između merenja snage.",
           "energy_sensor_precision": "Broj decimalnih mesta u stanju senzora energije. Ostavite polje prazno da biste koristili globalno podešavanje.",
+          "energy_sensor_unit_prefix": "Izaberite jedinicu energije, na primer Wh ili kWh.",
           "energy_filter_outlier_enabled": "Omogući filtriranje vrednosti koje odstupaju u senzoru energije",
           "energy_filter_outlier_max_step": "Maksimalni očekivani skok u vrednostima snage (u vatima) za filter odstupanja"
         }
@@ -95,7 +108,15 @@
           "domain": "Domen entiteta",
           "exclude_entities": "Izuzmi entitete"
         },
-        "title": "Kreiraj grupni senzor zasnovan na domenu"
+        "title": "Kreiraj grupni senzor zasnovan na domenu",
+        "data_description": {
+          "name": "Osnovni naziv novih senzora.",
+          "create_energy_sensor": "Da li powercalc treba da kreira kWh senzor",
+          "create_cost_sensor": "Izračunajte troškove na osnovu potrošnje i cene po kWh.",
+          "create_utility_meters": "Dozvolite da powercalc kreira brojila potrošnje, koja se resetuju dnevno, na sat itd.",
+          "domain": "Uključite entitete iz ovog domena u grupu.",
+          "exclude_entities": "Izostavite ove entitete iz zbira grupe."
+        }
       },
       "fixed": {
         "data": {
@@ -121,6 +142,10 @@
               "follow_device_name": "Prati naziv uređaja"
             },
             "data_description": {
+              "power_sensor_naming": "Oznaka određuje mesto izvora u nazivu i ID-u entiteta.",
+              "power_sensor_friendly_naming": "Naziv izvora zamenjuje oznaku u prikazanom nazivu.",
+              "power_sensor_category": "Kako Home Assistant grupiše senzor na stranici uređaja.",
+              "power_sensor_precision": "Broj decimala u vrednosti senzora.",
               "follow_device_name": "Koristi naziv povezanog uređaja za podržane senzore i grupe. ID-jevi entiteta, prilagođeni nazivi i obrasci naziva ostaju sačuvani. Isključi ovu opciju da vratiš podešene nazive."
             }
           },
@@ -211,6 +236,7 @@
           "exclude_self_usage": "Izuzmi sopstvenu potrošnju"
         },
         "data_description": {
+          "enabled": "Automatski pronađite uređaje sa odgovarajućim profilima.",
           "exclude_device_types": "Izuzmite jedan ili više određenih tipova uređaja iz otkrivanja.",
           "exclude_self_usage": "Izuzmite profile sopstvene potrošnje za pametne prekidače."
         }
@@ -224,6 +250,14 @@
           "energy_sensor_naming": "Šablon naziva senzora energije",
           "energy_sensor_precision": "Preciznost senzora energije",
           "energy_sensor_unit_prefix": "Prefiks jedinice senzora energije"
+        },
+        "data_description": {
+          "energy_integration_method": "Način izračunavanja energije između merenja snage.",
+          "energy_sensor_category": "Kako Home Assistant grupiše senzor na stranici uređaja.",
+          "energy_sensor_friendly_naming": "Naziv izvora zamenjuje oznaku u prikazanom nazivu.",
+          "energy_sensor_naming": "Oznaka određuje mesto izvora u nazivu i ID-u entiteta.",
+          "energy_sensor_precision": "Broj decimala u vrednosti senzora.",
+          "energy_sensor_unit_prefix": "Izaberite jedinicu energije, na primer Wh ili kWh."
         }
       },
       "global_configuration_throttling": {
@@ -247,7 +281,14 @@
         "data": {
           "utility_meter_net_consumption": "Neto potrošnja brojila",
           "utility_meter_tariffs": "Tarife brojila potrošnje",
-          "utility_meter_types": "Tipovi brojila potrošnje"
+          "utility_meter_types": "Tipovi brojila potrošnje",
+          "utility_meter_offset": "Pomeraj ciklusa"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Omogućite ovo ako želite da izvor tretirate kao neto brojilo. Ovo će omogućiti vašem brojaču da ide i u plus i u minus.",
+          "utility_meter_tariffs": "Lista podržanih tarifa, ostavite prazno ako je potrebna samo jedna tarifa.",
+          "utility_meter_types": "Kreiraj brojila potrošnje za navedene cikluse",
+          "utility_meter_offset": "Odložite početak svakog ciklusa brojila za ovaj broj dana."
         }
       },
       "group_custom": {
@@ -290,15 +331,20 @@
             },
             "data_description": {
               "device": "Dodajte grupne entitete koje powercalc kreira postojećem uređaju",
+              "hide_members": "Sakrijte pojedinačne senzore u aplikaciji Home Assistant i zadržite ih u grupi.",
               "include_non_powercalc_sensors": "Kontrolišite da li želite da uključite senzore koji nisu powercalc kada koristite opciju prostorije",
               "force_calculate_group_energy": "Podrazumevano powercalc sabira senzore energije iz senzora članova. Uključite ovu opciju da biste prinudno kreirali senzor Rimanove sume (Riemann Sum)",
               "group_energy_start_at_zero": "Kada je omogućeno, senzor energije će početi od nule prilikom kreiranja. U suprotnom će sabrati sva trenutna stanja senzora energije članova",
               "create_energy_sensor": "Da li powercalc treba da kreira kWh senzor",
+              "create_utility_meters": "Dozvolite da powercalc kreira brojila potrošnje, koja se resetuju dnevno, na sat itd.",
               "import_history": "Dopunite istoriju grupe ranijom statistikom njenih članova."
             }
           }
         },
-        "title": "Kreiraj grupni senzor"
+        "title": "Kreiraj grupni senzor",
+        "data_description": {
+          "name": "Osnovni naziv novih senzora."
+        }
       },
       "group_subtract": {
         "data": {
@@ -310,7 +356,11 @@
           "subtract_entities": "Entiteti za oduzimanje"
         },
         "data_description": {
+          "create_energy_sensor": "Da li powercalc treba da kreira kWh senzor",
+          "create_cost_sensor": "Izračunajte troškove na osnovu potrošnje i cene po kWh.",
+          "create_utility_meters": "Dozvolite da powercalc kreira brojila potrošnje, koja se resetuju dnevno, na sat itd.",
           "entity_id": "Osnovni entitet od kojeg se oduzima snaga",
+          "name": "Osnovni naziv novih senzora.",
           "subtract_entities": "Izaberite sve entitete koje želite da oduzmete od osnovnog entiteta"
         },
         "title": "Grupni senzor oduzimanja"
@@ -327,6 +377,7 @@
           "main_power_sensor": "Izaberite senzor snage koji sadrži vašu ukupnu potrošnju snage. Ako ostane prazno, biće kreiran samo senzor praćene snage",
           "group_tracked_auto": "Powercalc će automatski dodati sve senzore snage u praćenu grupu, preskačući powercalc grupe. Onemogućite ovo ako želite ručno da definišete praćene entitete",
           "create_energy_sensor": "Da li powercalc treba da kreira kWh senzor",
+          "create_cost_sensor": "Izračunajte troškove na osnovu potrošnje i cene po kWh.",
           "create_utility_meters": "Dozvolite da powercalc kreira brojila potrošnje, koja se resetuju dnevno, na sat itd."
         },
         "description": "Kreirajte grupni senzor za svu praćenu i nepraćenu snagu",
@@ -337,14 +388,20 @@
           "group_tracked_entities": "Praćeni entiteti"
         },
         "description": "Izaberite sve senzore snage koji su deo praćene potrošnje. Lista je već automatski popunjena, ali je možete ručno prilagoditi",
-        "title": "Izaberite entitete snage"
+        "title": "Izaberite entitete snage",
+        "data_description": {
+          "group_tracked_entities": "Izaberite senzore snage koji ulaze u praćenu potrošnju."
+        }
       },
       "group_tracked_untracked_auto": {
         "data": {
           "exclude_entities": "Izuzmi entitete"
         },
         "description": "Izuzmite određene entitete iz automatski praćene grupe",
-        "title": "Konfiguracija automatskog praćenja"
+        "title": "Konfiguracija automatskog praćenja",
+        "data_description": {
+          "exclude_entities": "Izostavite ove entitete iz zbira grupe."
+        }
       },
       "library": {
         "data": {
@@ -370,7 +427,10 @@
           "model": "Izaberite model"
         },
         "description": "Proizvođač \"{manufacturer}\" i model \"{model}\" su automatski prepoznati za vaš uređaj. Pronađeno je više profila za ovaj entitet koji se potencijalno mogu koristiti. Potražite tačan model vašeg uređaja u [Powercalc biblioteci]({library_link}) i izaberite odgovarajući",
-        "title": "Biblioteka"
+        "title": "Biblioteka",
+        "data_description": {
+          "model": "Izaberite oznaku modela sa nalepnice uređaja."
+        }
       },
       "linear": {
         "data": {
@@ -382,7 +442,10 @@
         },
         "data_description": {
           "attribute": "Navedite atribut. Ako ostane prazno, biće osvetljenost za svetla, jačina zvuka za zvučnike i procenat za ventilatore",
-          "calibrate": "Unesite po jednu vrednost kalibracije u svaki red. Primer\n\n1: 20"
+          "calibrate": "Unesite po jednu vrednost kalibracije u svaki red. Primer\n\n1: 20",
+          "gamma_curve": "Za linearnu zavisnost unesite 1.",
+          "max_power": "Snaga u vatima na najvišem nivou.",
+          "min_power": "Snaga u vatima na najnižem aktivnom nivou."
         },
         "description": "Definišite opcije linearnog izračunavanja snage. Pogledajte [dokumentaciju]({docs_uri}) za više informacija. Koristite ili min/maks snagu ili vrednosti kalibracije koje omogućavaju više kontrolnih tačaka.",
         "title": "Linearna konfiguracija"
@@ -392,14 +455,20 @@
           "manufacturer": "Proizvođač"
         },
         "description": "Izaberite proizvođača uređaja",
-        "title": "Konfiguracija proizvođača"
+        "title": "Konfiguracija proizvođača",
+        "data_description": {
+          "manufacturer": "Izaberite marku navedenu na uređaju."
+        }
       },
       "model": {
         "data": {
           "model": "ID modela"
         },
         "description": "Izaberite model uređaja. Pogledajte [listu]({supported_models_link}) podržanih modela za više informacija",
-        "title": "Konfiguracija modela"
+        "title": "Konfiguracija modela",
+        "data_description": {
+          "model": "Izaberite oznaku modela sa nalepnice uređaja."
+        }
       },
       "select_device": {
         "data": {
@@ -440,12 +509,13 @@
           "autostart": "Automatsko pokretanje",
           "playbooks": "Playbook-ovi",
           "repeat": "Ponavljaj",
-          "states_trigger": "Okidač stanja"
+          "state_trigger": "Okidač stanja"
         },
         "data_description": {
           "autostart": "Navedite da se određeni playbook pokrene kada se HA pokrene, npr. 'program1'",
+          "playbooks": "Dodelite jedinstveni ID svakoj datoteci scenarija.",
           "repeat": "Uključite kada želite da se playbook neprekidno ponavlja nakon što se završi",
-          "states_trigger": "Pokrenite playbook na osnovu promene stanja. Primer\n\nplaying: program1"
+          "state_trigger": "Pokrenite playbook na osnovu promene stanja. Primer\n\nplaying: program1"
         },
         "description": "Definišite opcije za playbook. Pogledajte [dokumentaciju]({docs_uri}) za više informacija.",
         "title": "Konfiguracija playbook-a"
@@ -465,7 +535,9 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Konfigurisana strategija izračunavanja snage će se izvršavati samo kada se ovaj šablon proceni kao tačan (true) ili 1, u suprotnom će senzor snage prikazivati 0",
+          "energy_integration_method": "Način izračunavanja energije između merenja snage.",
           "energy_sensor_precision": "Broj decimalnih mesta u stanju senzora energije. Ostavite polje prazno da biste koristili globalno podešavanje.",
+          "energy_sensor_unit_prefix": "Izaberite jedinicu energije, na primer Wh ili kWh.",
           "energy_filter_outlier_enabled": "Omogući filtriranje vrednosti koje odstupaju u senzoru energije",
           "energy_filter_outlier_max_step": "Maksimalni očekivani skok u vrednostima snage (u vatima) za filter odstupanja",
           "ignore_unavailable_state": "Uključite ovu postavku kada želite da senzor snage ostane dostupan čak i ako je izvorni entitet nedostupan",
@@ -485,6 +557,7 @@
         },
         "data_description": {
           "create_utility_meters": "Dozvolite da powercalc kreira brojila potrošnje, koja se resetuju dnevno, na sat itd.",
+          "entity_id": "Izaberite senzor snage za izračunavanje energije na osnovu očitavanja.",
           "name": "Osnovni naziv za senzor energije i brojilo potrošnje. Pun naziv entiteta biće postavljen u skladu sa postavkom energy_sensor_naming",
           "device": "Dodajte kreirani senzor energije određenom uređaju"
         },
@@ -525,14 +598,20 @@
           "sub_profile": "Podprofil"
         },
         "description": "Ovaj uređaj ima model sa više podprofila. Izaberite onaj koji odgovara sledećem entitetu ovog uređaja:\n\n\"{entity_id}\"{remarks}",
-        "title": "Konfiguracija podprofila"
+        "title": "Konfiguracija podprofila",
+        "data_description": {
+          "sub_profile": "Izaberite varijantu koja odgovara uređaju."
+        }
       },
       "sub_profile_per_device": {
         "data": {
           "sub_profile": "Podprofil"
         },
         "description": "Ovaj uređaj ima model sa više podprofila. {remarks}",
-        "title": "Konfiguracija podprofila"
+        "title": "Konfiguracija podprofila",
+        "data_description": {
+          "sub_profile": "Izaberite varijantu koja odgovara uređaju."
+        }
       },
       "smart_switch": {
         "data": {
@@ -560,7 +639,10 @@
           "real_power": "Energija iz stvarnog senzora snage",
           "virtual_power": "Virtuelna snaga (ručno)"
         },
-        "title": "Izaberite tip senzora"
+        "title": "Izaberite tip senzora",
+        "data_description": {
+          "sensor_type": "Izaberite šta želite da merite."
+        }
       },
       "utility_meter_options": {
         "title": "Opcije brojila potrošnje",
@@ -568,12 +650,14 @@
         "data": {
           "utility_meter_net_consumption": "Neto potrošnja",
           "utility_meter_types": "Ciklusi",
-          "utility_meter_tariffs": "Tarife"
+          "utility_meter_tariffs": "Tarife",
+          "utility_meter_offset": "Pomeraj ciklusa"
         },
         "data_description": {
           "utility_meter_net_consumption": "Omogućite ovo ako želite da izvor tretirate kao neto brojilo. Ovo će omogućiti vašem brojaču da ide i u plus i u minus.",
           "utility_meter_types": "Kreiraj brojila potrošnje za navedene cikluse",
-          "utility_meter_tariffs": "Lista podržanih tarifa, ostavite prazno ako je potrebna samo jedna tarifa."
+          "utility_meter_tariffs": "Lista podržanih tarifa, ostavite prazno ako je potrebna samo jedna tarifa.",
+          "utility_meter_offset": "Odložite početak svakog ciklusa brojila za ovaj broj dana."
         }
       },
       "virtual_power": {
@@ -590,8 +674,10 @@
         "data_description": {
           "create_energy_sensor": "Da li powercalc treba da kreira kWh senzor",
           "create_standby_energy_sensor": "Da li Powercalc treba da kreira kWh senzor koji prati samo potrošnju u stanju pripravnosti",
+          "create_cost_sensor": "Izračunajte troškove na osnovu potrošnje i cene po kWh.",
           "create_utility_meters": "Dozvolite da powercalc kreira brojila potrošnje, koja se resetuju dnevno, na sat itd.",
           "entity_id": "Entitet na kojem se zasniva virtuelna snaga, senzor snage će pratiti promene stanja ovog entiteta radi ažuriranja",
+          "mode": "Izaberite način procene snage na osnovu stanja entiteta.",
           "name": "Ako ostavite prazno, preuzeće naziv od izvornog entiteta",
           "standby_power": "Definišite količinu snage koju uređaj troši kada je isključen (OFF)"
         },
@@ -607,13 +693,18 @@
         "description": "Obavezno omogućite ograničavač osvetljenosti u WLED softveru. Takođe pogledajte {docs_uri}",
         "title": "WLED konfiguracija",
         "data_description": {
-          "current_entity": "Opciono izaberite senzor koji daje procenjenu jačinu struje u mA. Potrebno samo kada Powercalc ne može automatski da pronađe WLED senzor procenjene struje, na primer kada je ograničavač osvetljenosti konfigurisan po izlazu."
+          "current_entity": "Opciono izaberite senzor koji daje procenjenu jačinu struje u mA. Potrebno samo kada Powercalc ne može automatski da pronađe WLED senzor procenjene struje, na primer kada je ograničavač osvetljenosti konfigurisan po izlazu.",
+          "power_factor": "Za procenu snage pomnožite napon i jačinu struje ovim faktorom.",
+          "voltage": "Napon napajanja LED trake u voltima."
         }
       },
       "group_history": {
         "title": "Istorija energije",
         "data": {
           "import_history": "Uvezi istoriju energije"
+        },
+        "data_description": {
+          "import_history": "Dopunite istoriju grupe ranijom statistikom njenih članova."
         }
       },
       "group_history_preview": {
@@ -621,6 +712,54 @@
         "description": "**Energija za uvoz**\n{total}\n\n**Period**\n{start} – {end}\n\n**Izvorni senzori**\n\n{sources}\n\n**Izvori sa prazninama**\n\n{gaps}",
         "data": {
           "import_history": "Uvezi istoriju energije"
+        },
+        "data_description": {
+          "import_history": "Dopunite istoriju grupe ranijom statistikom njenih članova."
+        }
+      },
+      "reconfigure": {
+        "title": "Ponovo podesi senzor",
+        "data": {
+          "name": "Naziv",
+          "daily_energy_value": "Dnevna vrednost energije",
+          "unit_of_measurement": "Merna jedinica",
+          "on_time": "Vreme uključenosti",
+          "update_frequency": "Učestalost ažuriranja",
+          "device": "Uređaj",
+          "energy_sensor_id": "Senzor energije",
+          "domain": "Domen entiteta",
+          "exclude_entities": "Izuzmi entitete",
+          "subtract_entities": "Entiteti za oduzimanje",
+          "main_power_sensor": "Glavni senzor snage (mreža)",
+          "entity_id": "Izvorni entitet",
+          "group_member_sensors": "Članovi powercalc senzori",
+          "group_member_devices": "Uređaji članovi",
+          "group_power_entities": "Dodatni entiteti snage",
+          "group_energy_entities": "Dodatni entiteti energije",
+          "sub_groups": "Podgrupe",
+          "area": "Prostorija",
+          "floor": "Sprat"
+        },
+        "data_description": {
+          "name": "Osnovni naziv novih senzora.",
+          "daily_energy_value": "Izaberite stalnu vrednost ili šablon.",
+          "unit_of_measurement": "Koristite kWh za dnevnu potrošnju ili W za snagu tokom rada.",
+          "on_time": "Ako ostane prazno, podrazumevano je 1 dan (uvek uključeno)",
+          "update_frequency": "vreme u sekundama između ažuriranja stanja senzora",
+          "device": "Dodajte kreirani senzor energije određenom uređaju",
+          "energy_sensor_id": "Postojeći senzor energije (kWh) za koji se izračunava trošak. Ovo može biti senzor iz bilo koje integracije, ne samo Powercalc",
+          "domain": "Uključite entitete iz ovog domena u grupu.",
+          "exclude_entities": "Izostavite ove entitete iz zbira grupe.",
+          "subtract_entities": "Izaberite sve entitete koje želite da oduzmete od osnovnog entiteta",
+          "main_power_sensor": "Izaberite senzor snage koji sadrži vašu ukupnu potrošnju snage. Ako ostane prazno, biće kreiran samo senzor praćene snage",
+          "entity_id": "Izaberite entitet iz kojeg senzor treba da čita vrednosti.",
+          "group_member_sensors": "Powercalc senzori koje treba uključiti u grupu",
+          "group_member_devices": "Dodajte entitete snage i energije sa izabranih uređaja u grupu",
+          "group_power_entities": "Dodatni senzori snage (W) iz vaše HA instalacije koje treba uključiti",
+          "group_energy_entities": "Dodatni senzori energije (kWh) iz vaše HA instalacije koje treba uključiti",
+          "sub_groups": "Svi sadržani senzori iz izabranih podgrupa biće takođe dodati u ovu grupu",
+          "area": "Dodaje sve senzore snage iz navedene prostorije",
+          "floor": "Dodaje sve senzore snage sa navedenog sprata"
         }
       }
     }
@@ -833,6 +972,9 @@
         "title": "Istorija energije",
         "data": {
           "import_history": "Uvezi istoriju energije"
+        },
+        "data_description": {
+          "import_history": "Dopunite istoriju grupe ranijom statistikom njenih članova."
         }
       },
       "group_history_preview": {
@@ -840,6 +982,9 @@
         "description": "PowerCalc za ovaj period koristi trenutne članove grupe.\n\n**Energija za uvoz**\n{total}\n\n**Period**\n{start} – {end}\n\n**Izvorni senzori**\n\n{sources}\n\n**Izvori sa prazninama**\n\n{gaps}",
         "data": {
           "import_history": "Uvezi istoriju energije"
+        },
+        "data_description": {
+          "import_history": "Dopunite istoriju grupe ranijom statistikom njenih članova."
         }
       },
       "advanced_options": {
@@ -854,6 +999,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Konfigurisana strategija izračunavanja snage će se izvršavati samo kada se ovaj šablon proceni kao tačan (true) ili 1, u suprotnom će senzor snage prikazivati 0",
+          "energy_integration_method": "Način izračunavanja energije između merenja snage.",
           "ignore_unavailable_state": "Uključite ovu postavku kada želite da senzor snage ostane dostupan čak i ako je izvorni entitet nedostupan",
           "multiply_factor": "Množi izračunatu snagu ovim odnosom. Može biti korisno za grupe svetala",
           "multiply_factor_standby": "Da li da se faktor množenja primeni i na snagu u stanju pripravnosti",
@@ -874,6 +1020,7 @@
         "data_description": {
           "create_energy_sensor": "Da li powercalc treba da kreira kWh senzor",
           "create_standby_energy_sensor": "Da li Powercalc treba da kreira kWh senzor koji prati samo potrošnju u stanju pripravnosti",
+          "create_cost_sensor": "Izračunajte troškove na osnovu potrošnje i cene po kWh.",
           "create_utility_meters": "Dozvolite da powercalc kreira brojila potrošnje, koja se resetuju dnevno, na sat itd.",
           "entity_id": "Entitet na kojem se zasniva virtuelna snaga, senzor snage će pratiti promene stanja ovog entiteta radi ažuriranja",
           "name": "Ako ostavite prazno, preuzeće naziv od izvornog entiteta",
@@ -893,8 +1040,14 @@
           "value_template": "Šablon vrednosti"
         },
         "data_description": {
+          "daily_energy_value": "Izaberite stalnu vrednost ili šablon.",
+          "name": "Osnovni naziv novih senzora.",
           "on_time": "Ako ostane prazno, podrazumevano je 1 dan (uvek uključeno)",
-          "update_frequency": "vreme u sekundama između ažuriranja stanja senzora"
+          "start_time": "Početak dnevnog perioda rada.",
+          "unit_of_measurement": "Koristite kWh za dnevnu potrošnju ili W za snagu tokom rada.",
+          "update_frequency": "vreme u sekundama između ažuriranja stanja senzora",
+          "value": "Unesite vrednost u izabranoj jedinici.",
+          "value_template": "Šablon treba da vrati broj u izabranoj jedinici."
         }
       },
       "energy_options": {
@@ -907,7 +1060,9 @@
           "energy_filter_outlier_max_step": "Maksimalni korak filtera odstupanja"
         },
         "data_description": {
+          "energy_integration_method": "Način izračunavanja energije između merenja snage.",
           "energy_sensor_precision": "Broj decimalnih mesta u stanju senzora energije. Ostavite polje prazno da biste koristili globalno podešavanje.",
+          "energy_sensor_unit_prefix": "Izaberite jedinicu energije, na primer Wh ili kWh.",
           "energy_filter_outlier_enabled": "Omogući filtriranje vrednosti koje odstupaju u senzoru energije",
           "energy_filter_outlier_max_step": "Maksimalni očekivani skok u vrednostima snage (u vatima) za filter odstupanja"
         }
@@ -919,6 +1074,7 @@
           "self_usage_included": "Uključena sopstvena potrošnja"
         },
         "data_description": {
+          "fixed_value": "Vrednost snage u vatima kada je entitet uključen (ON)",
           "self_usage_included": "Da li vrednost snage uključuje snagu koju troši sam pametni prekidač."
         }
       },
@@ -935,6 +1091,10 @@
               "follow_device_name": "Prati naziv uređaja"
             },
             "data_description": {
+              "power_sensor_naming": "Oznaka određuje mesto izvora u nazivu i ID-u entiteta.",
+              "power_sensor_friendly_naming": "Naziv izvora zamenjuje oznaku u prikazanom nazivu.",
+              "power_sensor_category": "Kako Home Assistant grupiše senzor na stranici uređaja.",
+              "power_sensor_precision": "Broj decimala u vrednosti senzora.",
               "follow_device_name": "Koristi naziv povezanog uređaja za podržane senzore i grupe. ID-jevi entiteta, prilagođeni nazivi i obrasci naziva ostaju sačuvani. Isključi ovu opciju da vratiš podešene nazive."
             }
           },
@@ -1025,6 +1185,7 @@
           "exclude_self_usage": "Izuzmi sopstvenu potrošnju"
         },
         "data_description": {
+          "enabled": "Automatski pronađite uređaje sa odgovarajućim profilima.",
           "exclude_device_types": "Izuzmite jedan ili više određenih tipova uređaja iz otkrivanja.",
           "exclude_self_usage": "Izuzmite profile sopstvene potrošnje za pametne prekidače."
         }
@@ -1039,6 +1200,14 @@
           "energy_sensor_naming": "Šablon naziva senzora energije",
           "energy_sensor_precision": "Preciznost senzora energije",
           "energy_sensor_unit_prefix": "Prefiks jedinice senzora energije"
+        },
+        "data_description": {
+          "energy_integration_method": "Način izračunavanja energije između merenja snage.",
+          "energy_sensor_category": "Kako Home Assistant grupiše senzor na stranici uređaja.",
+          "energy_sensor_friendly_naming": "Naziv izvora zamenjuje oznaku u prikazanom nazivu.",
+          "energy_sensor_naming": "Oznaka određuje mesto izvora u nazivu i ID-u entiteta.",
+          "energy_sensor_precision": "Broj decimala u vrednosti senzora.",
+          "energy_sensor_unit_prefix": "Izaberite jedinicu energije, na primer Wh ili kWh."
         }
       },
       "global_configuration_throttling": {
@@ -1063,7 +1232,14 @@
         "data": {
           "utility_meter_net_consumption": "Neto potrošnja brojila",
           "utility_meter_tariffs": "Tarife brojila potrošnje",
-          "utility_meter_types": "Tipovi brojila potrošnje"
+          "utility_meter_types": "Tipovi brojila potrošnje",
+          "utility_meter_offset": "Pomeraj ciklusa"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Omogućite ovo ako želite da izvor tretirate kao neto brojilo. Ovo će omogućiti vašem brojaču da ide i u plus i u minus.",
+          "utility_meter_tariffs": "Lista podržanih tarifa, ostavite prazno ako je potrebna samo jedna tarifa.",
+          "utility_meter_types": "Kreiraj brojila potrošnje za navedene cikluse",
+          "utility_meter_offset": "Odložite početak svakog ciklusa brojila za ovaj broj dana."
         }
       },
       "group_custom": {
@@ -1100,6 +1276,7 @@
             },
             "data_description": {
               "device": "Dodajte grupne entitete koje powercalc kreira postojećem uređaju",
+              "hide_members": "Sakrijte pojedinačne senzore u aplikaciji Home Assistant i zadržite ih u grupi.",
               "include_non_powercalc_sensors": "Kontrolišite da li želite da uključite senzore koji nisu powercalc kada koristite opciju prostorije",
               "force_calculate_group_energy": "Podrazumevano powercalc sabira senzore energije iz senzora članova. Uključite ovu opciju da biste prinudno kreirali senzor Rimanove sume (Riemann Sum)"
             }
@@ -1123,13 +1300,18 @@
           "group_tracked_auto": "Automatski dodati entiteti",
           "create_energy_sensor": "Kreiraj senzor energije",
           "create_cost_sensor": "Kreiraj senzor troškova",
-          "create_utility_meters": "Kreiraj brojila potrošnje (utility meters)"
+          "create_utility_meters": "Kreiraj brojila potrošnje (utility meters)",
+          "exclude_entities": "Izuzmi entitete",
+          "group_tracked_entities": "Praćeni entiteti"
         },
         "data_description": {
           "main_power_sensor": "Izaberite senzor snage koji sadrži vašu ukupnu potrošnju snage. Ako ostane prazno, biće kreiran samo senzor praćene snage",
           "group_tracked_auto": "Powercalc će automatski dodati sve senzore snage u praćenu grupu, preskačući powercalc grupe. Onemogućite ovo ako želite ručno da definišete praćene entitete",
           "create_energy_sensor": "Da li powercalc treba da kreira kWh senzor",
-          "create_utility_meters": "Dozvolite da powercalc kreira brojila potrošnje, koja se resetuju dnevno, na sat itd."
+          "create_cost_sensor": "Izračunajte troškove na osnovu potrošnje i cene po kWh.",
+          "create_utility_meters": "Dozvolite da powercalc kreira brojila potrošnje, koja se resetuju dnevno, na sat itd.",
+          "exclude_entities": "Izostavite ove entitete iz zbira grupe.",
+          "group_tracked_entities": "Izaberite senzore snage koji ulaze u praćenu potrošnju."
         },
         "title": "Opcije praćene/nepraćene grupe"
       },
@@ -1137,7 +1319,10 @@
         "data": {
           "group_tracked_entities": "Praćeni entiteti"
         },
-        "title": "Izaberite entitete snage"
+        "title": "Izaberite entitete snage",
+        "data_description": {
+          "group_tracked_entities": "Izaberite senzore snage koji ulaze u praćenu potrošnju."
+        }
       },
       "init": {
         "menu_options": {
@@ -1189,7 +1374,10 @@
         },
         "data_description": {
           "attribute": "Navedite atribut. Ako ostane prazno, biće osvetljenost za svetla i procenat za ventilatore",
-          "calibrate": "Unesite po jednu vrednost kalibracije u svaki red. Primer\n\n1: 20"
+          "calibrate": "Unesite po jednu vrednost kalibracije u svaki red. Primer\n\n1: 20",
+          "gamma_curve": "Za linearnu zavisnost unesite 1.",
+          "max_power": "Snaga u vatima na najvišem nivou.",
+          "min_power": "Snaga u vatima na najnižem aktivnom nivou."
         }
       },
       "multi_switch": {
@@ -1211,12 +1399,13 @@
           "autostart": "Automatsko pokretanje",
           "playbooks": "Playbook-ovi",
           "repeat": "Ponavljaj",
-          "states_trigger": "Okidač stanja"
+          "state_trigger": "Okidač stanja"
         },
         "data_description": {
           "autostart": "Navedite da se određeni playbook pokrene kada se HA pokrene, npr. 'program1'",
+          "playbooks": "Dodelite jedinstveni ID svakoj datoteci scenarija.",
           "repeat": "Uključite kada želite da se playbook neprekidno ponavlja nakon što se završi",
-          "states_trigger": "Pokrenite playbook na osnovu promene stanja. Primer\n\nplaying: program1"
+          "state_trigger": "Pokrenite playbook na osnovu promene stanja. Primer\n\nplaying: program1"
         }
       },
       "real_power": {
@@ -1259,12 +1448,14 @@
         "data": {
           "utility_meter_net_consumption": "Neto potrošnja",
           "utility_meter_types": "Ciklusi",
-          "utility_meter_tariffs": "Tarife"
+          "utility_meter_tariffs": "Tarife",
+          "utility_meter_offset": "Pomeraj ciklusa"
         },
         "data_description": {
           "utility_meter_net_consumption": "Omogućite ovo ako želite da izvor tretirate kao neto brojilo. Ovo će omogućiti vašem brojaču da ide i u plus i u minus.",
           "utility_meter_types": "Kreiraj brojila potrošnje za navedene cikluse",
-          "utility_meter_tariffs": "Lista podržanih tarifa, ostavite prazno ako je potrebna samo jedna tarifa."
+          "utility_meter_tariffs": "Lista podržanih tarifa, ostavite prazno ako je potrebna samo jedna tarifa.",
+          "utility_meter_offset": "Odložite početak svakog ciklusa brojila za ovaj broj dana."
         }
       },
       "wled": {
@@ -1275,7 +1466,9 @@
           "voltage": "Napon"
         },
         "data_description": {
-          "current_entity": "Opciono izaberite senzor koji daje procenjenu jačinu struje u mA. Potrebno samo kada Powercalc ne može automatski da pronađe WLED senzor procenjene struje, na primer kada je ograničavač osvetljenosti konfigurisan po izlazu."
+          "current_entity": "Opciono izaberite senzor koji daje procenjenu jačinu struje u mA. Potrebno samo kada Powercalc ne može automatski da pronađe WLED senzor procenjene struje, na primer kada je ograničavač osvetljenosti konfigurisan po izlazu.",
+          "power_factor": "Za procenu snage pomnožite napon i jačinu struje ovim faktorom.",
+          "voltage": "Napon napajanja LED trake u voltima."
         }
       },
       "cost_options": {
@@ -1293,6 +1486,17 @@
         },
         "description": "Zamenite globalno konfigurisanu cenu energije samo za ovaj senzor. Ostavite sva polja prazna da biste nastavili da koristite globalnu cenu. Pogledajte [dokumentaciju]({docs_uri}) za više informacija",
         "title": "Opcije troškova"
+      },
+      "group_domain": {
+        "title": "Opcije grupe",
+        "data": {
+          "domain": "Domen entiteta",
+          "exclude_entities": "Izuzmi entitete"
+        },
+        "data_description": {
+          "domain": "Uključite entitete iz ovog domena u grupu.",
+          "exclude_entities": "Izostavite ove entitete iz zbira grupe."
+        }
       }
     }
   },

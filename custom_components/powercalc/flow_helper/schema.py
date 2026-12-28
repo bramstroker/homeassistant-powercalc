@@ -1,10 +1,12 @@
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
 from homeassistant.components.utility_meter.const import CONF_METER_TYPE, METER_TYPES
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfPower
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import ATTR_DEVICE_CLASS, ATTR_UNIT_OF_MEASUREMENT, CONF_NAME, UnitOfPower
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import section
-from homeassistant.helpers import selector
+from homeassistant.helpers import device_registry as dr, entity_registry as er, selector
 from homeassistant.helpers.selector import NumberSelector, NumberSelectorMode
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_conversion import EnergyConverter
 
 from custom_components.powercalc.const import (
@@ -33,8 +35,11 @@ from custom_components.powercalc.const import (
     ENERGY_INTEGRATION_METHODS,
     UnitPrefix,
 )
+from custom_components.powercalc.flow_helper.common import FormFieldError
 from custom_components.powercalc.power_profile.power_profile import PowerProfile
 from custom_components.powercalc.validation import vol
+
+SCHEMA_RECONFIGURE_NAME = vol.Schema({vol.Required(CONF_NAME): selector.TextSelector()})
 
 SCHEMA_UTILITY_METER_TOGGLE = vol.Schema(
     {
@@ -262,3 +267,33 @@ async def build_sub_profile_schema(
         ),
         sub_profiles,
     )
+
+
+def _is_valid_source_entity(
+    hass: HomeAssistant, entry: ConfigEntry, entity_id: str, field: selector.Selector[selector.EntitySelectorConfig]
+) -> bool:
+    registered = er.async_get(hass).async_get(entity_id)
+    state = hass.states.get(entity_id)
+    if not registered and not state:
+        return False
+    if registered and (registered.config_entry_id == entry.entry_id or registered.disabled):
+        return False
+    expected = field.config.get("device_class")
+    if not expected:
+        return True
+    actual = registered and (registered.device_class or registered.original_device_class)
+    if not actual and state:
+        actual = state.attributes.get(ATTR_DEVICE_CLASS)
+    return actual in expected if isinstance(expected, list) else actual == expected
+
+
+def validate_sources(hass: HomeAssistant, entry: ConfigEntry, schema: vol.Schema, values: ConfigType) -> None:
+    for key, value in values.items():
+        field = schema.schema[key]
+        items = value if isinstance(value, list) else [value]
+        if isinstance(field, selector.EntitySelector) and not all(
+            _is_valid_source_entity(hass, entry, item, field) for item in items
+        ):
+            raise FormFieldError(key, "invalid_source")
+        if isinstance(field, selector.DeviceSelector) and not all(dr.async_get(hass).async_get(item) for item in items):
+            raise FormFieldError(key, "invalid_source")

@@ -1,0 +1,25 @@
+{
+  "name": "AI Gaming Sync Box Kit (27-34 inch)",
+  "device_type": "light",
+  "device_specs": {
+    "form_factor": "strip",
+    "connectivity": [
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "calculation_strategy": "lut",
+  "standby_power": 3.08,
+  "measure_method": "script",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_device_firmware": "1.7.6",
+  "measure_description": "Sync box kit for 27-34 inch monitors, with its 1.8 m LED strip as the only light attached (hardware 3.04.12 and 2.01.01/1.00.36, firmware 1.01.03.13, as shown in the Govee app). Measured with a custom script that set each colour through Home Assistant and the Govee cloud API, because this model has no LAN control, and read the plug over its local API once the reading had settled. The table has 19 brightness levels and 21 colour temperatures for color_temp, and the usual 9 brightness levels for hs, measured in two runs on the same day, each after a warm-up. The lowest level was set to 1%. Values are for solid colours; scenes and video sync were not measured. Standby is the plug's energy counter with the light off.",
+  "mains_voltage": 120,
+  "created_at": "2026-12-27T15:48:45Z",
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}

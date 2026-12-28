@@ -64,7 +64,7 @@ async def test_discovery_flow(
     result = await confirm_auto_discovered_model(hass, result)
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_ENTITY_ID: DEFAULT_ENTITY_ID,
         CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
         CONF_MANUFACTURER: "signify",
@@ -279,7 +279,7 @@ async def test_discovery_flow_with_subprofile_selection(
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_ENTITY_ID: DEFAULT_ENTITY_ID,
         CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
         CONF_MANUFACTURER: "lifx",
@@ -323,7 +323,7 @@ async def test_discovery_flow_multi_profiles(
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_ENTITY_ID: DEFAULT_ENTITY_ID,
         CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
         CONF_MANUFACTURER: "signify",
@@ -350,7 +350,7 @@ async def test_autodiscovered_option_flow(hass: HomeAssistant) -> None:
 
     await handle_options_flow_update(hass, entry, Step.BASIC_OPTIONS, {CONF_CREATE_ENERGY_SENSOR: False})
 
-    assert not entry.data[CONF_CREATE_ENERGY_SENSOR]
+    assert not entry.options[CONF_CREATE_ENERGY_SENSOR]
 
 
 async def test_discovery_by_device(hass: HomeAssistant) -> None:
@@ -383,7 +383,7 @@ async def test_discovery_by_device(hass: HomeAssistant) -> None:
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_AVAILABILITY_ENTITY: "switch.test",
         CONF_ENTITY_ID: DUMMY_ENTITY_ID,
         CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
@@ -439,7 +439,7 @@ async def test_discovery_by_config_entry(hass: HomeAssistant) -> None:
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_DEVICE: "device-4",
         CONF_ENTITY_ID: DUMMY_ENTITY_ID,
         CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,

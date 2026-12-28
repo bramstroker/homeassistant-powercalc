@@ -123,7 +123,7 @@ async def test_first_gui_setup_requires_analytics_opt_in(
         result = await submit_form_step(hass, result, {})
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"][CONF_ENABLE_ANALYTICS] is enabled
+    assert result["options"][CONF_ENABLE_ANALYTICS] is enabled
     await hass.async_block_till_done()
     hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
     await hass.async_block_till_done()
@@ -167,7 +167,7 @@ async def test_gui_edit_preserves_analytics_choice_across_yaml_reload(hass: Home
         {CONF_POWER_UPDATE_INTERVAL: 5},
     )
     assert hass.data[DOMAIN][DOMAIN_CONFIG][CONF_ENABLE_ANALYTICS] is yaml_enabled
-    assert entry.data[CONF_ENABLE_ANALYTICS] is gui_enabled
+    assert entry.options[CONF_ENABLE_ANALYTICS] is gui_enabled
 
     with patch("homeassistant.config.load_yaml_config_file", return_value={DOMAIN: {}}):
         await hass.services.async_call(DOMAIN, SERVICE_RELOAD, blocking=True)
@@ -232,7 +232,8 @@ async def test_config_flow(hass: HomeAssistant) -> None:
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert not result["data"]
+    assert result["options"] == {
         CONF_ENABLE_ANALYTICS: False,
         CONF_FOLLOW_DEVICE_NAME: False,
         CONF_CREATE_DOMAIN_GROUPS: [],
@@ -362,15 +363,15 @@ async def test_basic_options_flow(hass: HomeAssistant) -> None:
     )
 
     # Check if config entry data is updated.
-    assert entry.data[CONF_POWER_SENSOR_PRECISION] == 4
-    assert entry.data[CONF_POWER_SENSOR_NAMING] == "{} power_watt"
-    assert entry.data[CONF_POWER_SENSOR_FRIENDLY_NAMING] == "{} friendly"
-    assert entry.data[CONF_POWER_SENSOR_CATEGORY] == EntityCategory.DIAGNOSTIC
-    assert entry.data[CONF_IGNORE_UNAVAILABLE_STATE]
-    assert not entry.data[CONF_INCLUDE_NON_POWERCALC_SENSORS]
-    assert entry.data[CONF_DISABLE_EXTENDED_ATTRIBUTES]
-    assert not entry.data[CONF_DISABLE_LIBRARY_DOWNLOAD]
-    assert not entry.data[CONF_CREATE_ENERGY_SENSORS]
+    assert entry.options[CONF_POWER_SENSOR_PRECISION] == 4
+    assert entry.options[CONF_POWER_SENSOR_NAMING] == "{} power_watt"
+    assert entry.options[CONF_POWER_SENSOR_FRIENDLY_NAMING] == "{} friendly"
+    assert entry.options[CONF_POWER_SENSOR_CATEGORY] == EntityCategory.DIAGNOSTIC
+    assert entry.options[CONF_IGNORE_UNAVAILABLE_STATE]
+    assert not entry.options[CONF_INCLUDE_NON_POWERCALC_SENSORS]
+    assert entry.options[CONF_DISABLE_EXTENDED_ATTRIBUTES]
+    assert not entry.options[CONF_DISABLE_LIBRARY_DOWNLOAD]
+    assert not entry.options[CONF_CREATE_ENERGY_SENSORS]
 
     # Check if global config in hass object is updated.
     assert hass.data[DOMAIN][DOMAIN_CONFIG][CONF_POWER_SENSOR_PRECISION] == 4
@@ -397,8 +398,8 @@ async def test_energy_options_flow(hass: HomeAssistant) -> None:
     )
 
     # Check if config entry data is updated.
-    assert entry.data[CONF_ENERGY_INTEGRATION_METHOD] == ENERGY_INTEGRATION_METHOD_TRAPEZODIAL
-    assert entry.data[CONF_ENERGY_SENSOR_PRECISION] == 5
+    assert entry.options[CONF_ENERGY_INTEGRATION_METHOD] == ENERGY_INTEGRATION_METHOD_TRAPEZODIAL
+    assert entry.options[CONF_ENERGY_SENSOR_PRECISION] == 5
 
     # Check if global config in hass object is updated.
     assert hass.data[DOMAIN][DOMAIN_CONFIG][CONF_ENERGY_INTEGRATION_METHOD] == ENERGY_INTEGRATION_METHOD_TRAPEZODIAL
@@ -428,7 +429,7 @@ async def test_clear_energy_sensor_category(hass: HomeAssistant) -> None:
     )
 
     # The category should no longer be set, both on the config entry and in the runtime config.
-    assert CONF_ENERGY_SENSOR_CATEGORY not in entry.data
+    assert CONF_ENERGY_SENSOR_CATEGORY not in entry.options
     assert not hass.data[DOMAIN][DOMAIN_CONFIG].get(CONF_ENERGY_SENSOR_CATEGORY)
 
 
@@ -454,10 +455,10 @@ async def test_utility_meter_options_flow(hass: HomeAssistant) -> None:
     )
 
     # Check if config entry data is updated.
-    assert entry.data[CONF_UTILITY_METER_TYPES] == [DAILY]
-    assert entry.data[CONF_UTILITY_METER_TARIFFS] == ["peak", "off_peak"]
-    assert entry.data[CONF_UTILITY_METER_OFFSET] == 1
-    assert entry.data[CONF_UTILITY_METER_NET_CONSUMPTION]
+    assert entry.options[CONF_UTILITY_METER_TYPES] == [DAILY]
+    assert entry.options[CONF_UTILITY_METER_TARIFFS] == ["peak", "off_peak"]
+    assert entry.options[CONF_UTILITY_METER_OFFSET] == 1
+    assert entry.options[CONF_UTILITY_METER_NET_CONSUMPTION]
 
     # Check if global config in hass object is updated.
     assert hass.data[DOMAIN][DOMAIN_CONFIG][CONF_UTILITY_METER_TYPES] == [DAILY]
@@ -505,11 +506,11 @@ async def test_cost_options_step_in_config_flow(hass: HomeAssistant) -> None:
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"][CONF_CREATE_COST_SENSORS] is True
-    assert result["data"][CONF_ENERGY_PRICE] == pytest.approx(0.30)
-    assert result["data"][CONF_ENERGY_PRICE_SURCHARGE] == pytest.approx(0.05)
-    assert result["data"][CONF_ENERGY_PRICE_MULTIPLIER] == pytest.approx(1.21)
-    assert result["data"][CONF_COST_SENSOR_NAMING] == "{} cost"
+    assert result["options"][CONF_CREATE_COST_SENSORS] is True
+    assert result["options"][CONF_ENERGY_PRICE] == pytest.approx(0.30)
+    assert result["options"][CONF_ENERGY_PRICE_SURCHARGE] == pytest.approx(0.05)
+    assert result["options"][CONF_ENERGY_PRICE_MULTIPLIER] == pytest.approx(1.21)
+    assert result["options"][CONF_COST_SENSOR_NAMING] == "{} cost"
 
 
 async def test_cost_options_step_skipped_when_disabled(hass: HomeAssistant) -> None:
@@ -555,10 +556,10 @@ async def test_cost_options_flow(hass: HomeAssistant) -> None:
     )
 
     # Check if config entry data is updated.
-    assert entry.data[CONF_ENERGY_PRICE_SENSOR] == "sensor.energy_price"
-    assert entry.data[CONF_ENERGY_PRICE_SURCHARGE] == pytest.approx(0.05)
-    assert entry.data[CONF_ENERGY_PRICE_MULTIPLIER] == pytest.approx(1.21)
-    assert entry.data[CONF_COST_SENSOR_NAMING] == "{} costs"
+    assert entry.options[CONF_ENERGY_PRICE_SENSOR] == "sensor.energy_price"
+    assert entry.options[CONF_ENERGY_PRICE_SURCHARGE] == pytest.approx(0.05)
+    assert entry.options[CONF_ENERGY_PRICE_MULTIPLIER] == pytest.approx(1.21)
+    assert entry.options[CONF_COST_SENSOR_NAMING] == "{} costs"
 
     # Check if global config in hass object is updated.
     assert hass.data[DOMAIN][DOMAIN_CONFIG][CONF_ENERGY_PRICE_SENSOR] == "sensor.energy_price"
@@ -626,7 +627,7 @@ async def test_apply_to_all_enables_cost_sensor_on_existing_entries(hass: HomeAs
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     updated = hass.config_entries.async_get_entry(power_entry.entry_id)
-    assert updated.data[CONF_CREATE_COST_SENSOR] is True
+    assert updated.options[CONF_CREATE_COST_SENSOR] is True
     # The transient toggle itself is not persisted to the global config.
     assert CONF_APPLY_TO_ALL not in hass.data[DOMAIN][DOMAIN_CONFIG]
 
@@ -652,7 +653,7 @@ async def test_disabling_cost_sensors_applies_to_all(hass: HomeAssistant) -> Non
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     updated = hass.config_entries.async_get_entry(power_entry.entry_id)
-    assert updated.data[CONF_CREATE_COST_SENSOR] is False
+    assert updated.options[CONF_CREATE_COST_SENSOR] is False
 
 
 async def test_existing_entries_untouched_without_apply_to_all(hass: HomeAssistant) -> None:
@@ -673,7 +674,7 @@ async def test_existing_entries_untouched_without_apply_to_all(hass: HomeAssista
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     updated = hass.config_entries.async_get_entry(power_entry.entry_id)
-    assert updated.data[CONF_CREATE_COST_SENSOR] is False
+    assert updated.options[CONF_CREATE_COST_SENSOR] is False
 
 
 async def test_cost_step_requires_a_price_in_config_flow(hass: HomeAssistant) -> None:
@@ -709,7 +710,7 @@ async def test_cost_step_requires_a_price_in_config_flow(hass: HomeAssistant) ->
         {SECTION_COST_PRICING: {CONF_ENERGY_PRICE: 0.30}, SECTION_COST_NAMING: {}},
     )
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"][CONF_ENERGY_PRICE] == pytest.approx(0.30)
+    assert result["options"][CONF_ENERGY_PRICE] == pytest.approx(0.30)
 
 
 async def test_cost_step_requires_a_price_in_options_flow(hass: HomeAssistant) -> None:
@@ -754,8 +755,8 @@ async def test_enabling_cost_sensors_without_price_continues_to_price_step(hass:
     await hass.async_block_till_done()
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert entry.data[CONF_CREATE_COST_SENSORS] is True
-    assert entry.data[CONF_ENERGY_PRICE] == pytest.approx(0.30)
+    assert entry.options[CONF_CREATE_COST_SENSORS] is True
+    assert entry.options[CONF_ENERGY_PRICE] == pytest.approx(0.30)
     assert hass.data[DOMAIN][DOMAIN_CONFIG][CONF_ENERGY_PRICE] == pytest.approx(0.30)
 
 
@@ -775,7 +776,7 @@ async def test_discovery_options_flow(hass: HomeAssistant) -> None:
     )
 
     # Check if config entry data is updated.
-    discovery_options = entry.data[CONF_DISCOVERY]
+    discovery_options = entry.options[CONF_DISCOVERY]
     assert discovery_options[CONF_ENABLED]
     assert discovery_options[CONF_EXCLUDE_SELF_USAGE]
     assert discovery_options[CONF_EXCLUDE_DEVICE_TYPES] == [DeviceType.SMART_SWITCH]
@@ -797,9 +798,9 @@ async def test_throttling_options_flow(hass: HomeAssistant) -> None:
     )
 
     # Check if config entry data is updated.
-    assert entry.data[CONF_ENERGY_UPDATE_INTERVAL] == 20
-    assert entry.data[CONF_GROUP_POWER_UPDATE_INTERVAL] == 15
-    assert entry.data[CONF_GROUP_ENERGY_UPDATE_INTERVAL] == 30
+    assert entry.options[CONF_ENERGY_UPDATE_INTERVAL] == 20
+    assert entry.options[CONF_GROUP_POWER_UPDATE_INTERVAL] == 15
+    assert entry.options[CONF_GROUP_ENERGY_UPDATE_INTERVAL] == 30
 
 
 async def test_entities_are_reloaded_reflecting_changes(hass: HomeAssistant) -> None:

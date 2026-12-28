@@ -80,7 +80,7 @@ async def test_lut_manual_flow(hass: HomeAssistant) -> None:
 
     assert_default_virtual_power_entry_data(
         CalculationStrategy.LUT,
-        result["data"],
+        {**result["data"], **result["options"]},
         {CONF_MANUFACTURER: "signify", CONF_MODEL: "LCT010"},
     )
 
@@ -121,7 +121,7 @@ async def test_lut_autodiscover_flow(
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert_default_virtual_power_entry_data(
         CalculationStrategy.LUT,
-        result["data"],
+        {**result["data"], **result["options"]},
         {CONF_MANUFACTURER: manufacturer, CONF_MODEL: model},
     )
 
@@ -208,7 +208,7 @@ async def test_lut_flow_with_sub_profiles(
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert_default_virtual_power_entry_data(
         CalculationStrategy.LUT,
-        result["data"],
+        {**result["data"], **result["options"]},
         {CONF_MANUFACTURER: "yeelight", CONF_MODEL: "YLDL01YL/ambilight"},
     )
 
@@ -228,4 +228,4 @@ async def test_lut_options_flow(hass: HomeAssistant) -> None:
 
     await handle_options_flow_update(hass, entry, Step.BASIC_OPTIONS, {CONF_CREATE_ENERGY_SENSOR: False})
 
-    assert not entry.data[CONF_CREATE_ENERGY_SENSOR]
+    assert not entry.options[CONF_CREATE_ENERGY_SENSOR]

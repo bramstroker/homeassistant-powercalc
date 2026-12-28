@@ -60,7 +60,7 @@ async def test_config_flow(hass: HomeAssistant) -> None:
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_CREATE_ENERGY_SENSOR: True,
         CONF_CREATE_UTILITY_METERS: False,
         CONF_SENSOR_TYPE: SensorType.GROUP,
@@ -112,7 +112,7 @@ async def test_config_flow_manual(hass: HomeAssistant) -> None:
     )
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
 
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_CREATE_ENERGY_SENSOR: True,
         CONF_CREATE_UTILITY_METERS: False,
         CONF_SENSOR_TYPE: SensorType.GROUP,

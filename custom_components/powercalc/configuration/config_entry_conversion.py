@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.template import Template
 from homeassistant.helpers.typing import ConfigType
 
+from custom_components.powercalc.configuration.entry import get_entry_config
 from custom_components.powercalc.configuration.normalization import normalize_playbooks, normalize_states_power
 from custom_components.powercalc.const import (
     CONF_CALCULATION_ENABLED_CONDITION,
@@ -61,7 +62,7 @@ def _convert_fixed(sensor_config: ConfigType, hass: HomeAssistant) -> None:
 
 def convert_config_entry_to_sensor_config(config_entry: ConfigEntry, hass: HomeAssistant) -> ConfigType:
     """Convert the config entry structure to the sensor config used to create the entities."""
-    sensor_config = dict(config_entry.data)
+    sensor_config = get_entry_config(config_entry)
     sensor_type = sensor_config.get(CONF_SENSOR_TYPE)
     if sensor_type == SensorType.GROUP:
         sensor_config[CONF_CREATE_GROUP] = sensor_config.get(CONF_NAME)

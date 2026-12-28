@@ -26,6 +26,7 @@ from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 from homeassistant.helpers.selector import TextSelector
 from homeassistant.util import dt as dt_util
 
+from custom_components.powercalc.configuration.entry import get_entry_config
 from custom_components.powercalc.const import (
     CONF_AREA,
     CONF_CREATE_ENERGY_SENSOR,
@@ -56,12 +57,17 @@ from custom_components.powercalc.const import (
     SensorType,
 )
 from custom_components.powercalc.flow_helper.common import (
+    FormFieldError,
     PowercalcFormStep,
     Step,
     fill_schema_defaults,
     flatten_sections,
 )
-from custom_components.powercalc.flow_helper.schema import SCHEMA_ENERGY_SENSOR_TOGGLE, SCHEMA_UTILITY_METER_TOGGLE
+from custom_components.powercalc.flow_helper.schema import (
+    SCHEMA_ENERGY_SENSOR_TOGGLE,
+    SCHEMA_RECONFIGURE_NAME,
+    SCHEMA_UTILITY_METER_TOGGLE,
+)
 from custom_components.powercalc.group_include.include import find_entities
 from custom_components.powercalc.sensors.group.config_entry_utils import get_group_entries
 from custom_components.powercalc.sensors.group.custom import resolve_entity_ids_recursively
@@ -171,9 +177,11 @@ SCHEMA_GROUP_SUBTRACT = vol.Schema(
     },
 )
 
+SCHEMA_MAIN_POWER_SENSOR = vol.Schema({vol.Optional(CONF_MAIN_POWER_SENSOR): _sensor_selector(SensorDeviceClass.POWER)})
+
 SCHEMA_GROUP_TRACKED_UNTRACKED = vol.Schema(
     {
-        vol.Optional(CONF_MAIN_POWER_SENSOR): _sensor_selector(SensorDeviceClass.POWER),
+        **SCHEMA_MAIN_POWER_SENSOR.schema,
         vol.Required(CONF_GROUP_TRACKED_AUTO): selector.BooleanSelector(),
         **SCHEMA_ENERGY_SENSOR_TOGGLE.schema,
         **SCHEMA_UTILITY_METER_TOGGLE.schema,
@@ -447,12 +455,55 @@ class GroupFlow:
         return self.flow.persist_config_entry()
 
 
+def _has_valid_subgroups(hass: HomeAssistant, entry: ConfigEntry, groups: list[str]) -> bool:
+    pending = groups.copy()
+    visited = set()
+    while pending:
+        group_id = pending.pop()
+        if group_id in visited:
+            continue
+        visited.add(group_id)
+        group = hass.config_entries.async_get_entry(group_id)
+        if not group or group is entry or group.data.get(CONF_SENSOR_TYPE) != SensorType.GROUP:
+            return False
+        pending.extend(group.data.get(CONF_SUB_GROUPS) or [])
+    return True
+
+
 class GroupConfigFlow(GroupFlow):
     """Handle group creation and optional history import."""
 
     def __init__(self, flow: PowercalcConfigFlow) -> None:
         super().__init__(flow)
         self.flow: PowercalcConfigFlow = flow
+
+    async def async_step_reconfigure(
+        self, entry: ConfigEntry, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        group_type = entry.data.get(CONF_GROUP_TYPE, GroupType.CUSTOM)
+        schema = self._reconfigure_schema(entry, group_type)
+
+        def _validate(values: dict[str, Any]) -> dict[str, Any]:
+            if group_type == GroupType.CUSTOM and not any(value for key, value in values.items() if key != CONF_NAME):
+                raise SchemaFlowError("group_mandatory")
+            if not _has_valid_subgroups(self.flow.hass, entry, values.get(CONF_SUB_GROUPS, [])):
+                raise FormFieldError(CONF_SUB_GROUPS, "invalid_source")
+            if values.get(CONF_ENTITY_ID) in values.get(CONF_SUBTRACT_ENTITIES, []):
+                raise FormFieldError(CONF_SUBTRACT_ENTITIES, "invalid_source")
+            return values
+
+        return await self.flow.async_handle_reconfigure_step(
+            entry, PowercalcFormStep(step=Step.RECONFIGURE, schema=schema, validate_user_input=_validate), user_input
+        )
+
+    def _reconfigure_schema(self, entry: ConfigEntry, group_type: GroupType) -> vol.Schema:
+        if group_type == GroupType.TRACKED_UNTRACKED:
+            return SCHEMA_MAIN_POWER_SENSOR
+        if group_type == GroupType.SUBTRACT:
+            return SCHEMA_RECONFIGURE_NAME.extend(SCHEMA_GROUP_SUBTRACT_OPTIONS.schema)
+        if group_type == GroupType.DOMAIN:
+            return SCHEMA_RECONFIGURE_NAME.extend(SCHEMA_GROUP_DOMAIN_OPTIONS.schema)
+        return SCHEMA_RECONFIGURE_NAME.extend(_group_members_schema(self.flow.hass, entry).schema)
 
     async def async_step_menu_group(self, _: dict[str, Any] | None = None) -> ConfigFlowResult:
         menu = MENU_GROUP.copy()
@@ -589,7 +640,7 @@ class GroupOptionsFlow(GroupFlow):
 
     def _can_backfill_history(self) -> bool:
         entry = self.flow.config_entry
-        data = entry.data
+        data = get_entry_config(entry)
         return (
             entry.state == ConfigEntryState.LOADED
             and data.get(CONF_GROUP_TYPE, GroupType.CUSTOM) == GroupType.CUSTOM
@@ -603,7 +654,7 @@ class GroupOptionsFlow(GroupFlow):
         if not self._can_backfill_history():
             raise HistoryPlanError("This group no longer supports backfill", "history_group_changed")
         hass, entry = self.flow.hass, self.flow.config_entry
-        self.flow.sensor_config = dict(entry.data)
+        self.flow.sensor_config = get_entry_config(entry)
         registry = er.async_get(hass)
         group_unique_id = str(entry.data.get(CONF_UNIQUE_ID, entry.unique_id) or entry.entry_id)
         targets = {}
@@ -626,10 +677,10 @@ class GroupOptionsFlow(GroupFlow):
 
     async def _async_confirm_history(self, import_id: str, plan: HistoryPlan) -> ConfigFlowResult:
         hass, entry = self.flow.hass, self.flow.config_entry
-        if self.flow.sensor_config != entry.data or not self._can_backfill_history():
+        if self.flow.sensor_config != get_entry_config(entry) or not self._can_backfill_history():
             raise HistoryPlanError("The group changed after the preview", "history_group_changed")
         await async_save_plan(hass, import_id, plan)
-        if self.flow.sensor_config != entry.data or not self._can_backfill_history():
+        if self.flow.sensor_config != get_entry_config(entry) or not self._can_backfill_history():
             await async_remove_history(hass, import_id)
             raise HistoryPlanError("The group changed while the plan was saved", "history_group_changed")
         hass.config_entries.async_update_entry(
@@ -638,7 +689,7 @@ class GroupOptionsFlow(GroupFlow):
         return self._finish_history()
 
     def _finish_history(self) -> ConfigFlowResult:
-        return self.flow.async_create_entry(title="", data={})
+        return self.flow.async_create_entry(title="", data=dict(self.flow.config_entry.options))
 
     async def async_step_group_domain(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the group options flow."""

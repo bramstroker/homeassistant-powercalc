@@ -39,6 +39,7 @@ from tests.config_flow.common import confirm_auto_discovered_model, handle_optio
 
 TRADFRI_DRIVER = "ICPSHC24-10EU-IL-1"
 NORRFLY_SUB_PROFILE = "1x_norrfly_5w"
+TVAERDRAG_SUB_PROFILE = "5x_tvaerdrag"
 LIGHT_AT_FULL_BRIGHTNESS = {
     ATTR_BRIGHTNESS: 255,
     ATTR_COLOR_MODE: ColorMode.BRIGHTNESS,
@@ -50,6 +51,7 @@ LIGHT_AT_FULL_BRIGHTNESS = {
     "choice, linear_input, expected_power",
     [
         (NORRFLY_SUB_PROFILE, None, "5.90"),
+        (TVAERDRAG_SUB_PROFILE, None, "8.30"),
         (MANUAL_POWER_OPTION, {CONF_MIN_POWER: 1, CONF_MAX_POWER: 4}, "4.10"),
         (MANUAL_POWER_OPTION, {}, "0.10"),
     ],
@@ -75,8 +77,9 @@ async def test_tradfri_driver_discovery(
     assert schema is not None
     picker = schema.schema[CONF_SUB_PROFILE]
     assert isinstance(picker, SelectSelector)
-    assert [option["value"] for option in picker.config["options"]] == [NORRFLY_SUB_PROFILE, MANUAL_POWER_OPTION]
-    assert picker.config["options"][1]["label"] == "Virtual power (manual)"
+    options = picker.config["options"]
+    assert [option["value"] for option in options] == [NORRFLY_SUB_PROFILE, TVAERDRAG_SUB_PROFILE, MANUAL_POWER_OPTION]
+    assert options[-1]["label"] == "Virtual power (manual)"
     placeholders = result["description_placeholders"]
     assert placeholders is not None
     assert "Leave all fields blank" in placeholders["remarks"]
@@ -89,7 +92,7 @@ async def test_tradfri_driver_discovery(
     assert result["type"] == FlowResultType.CREATE_ENTRY
     entry = result["result"]
     if linear_input is None:
-        assert entry.data[CONF_MODEL] == f"{TRADFRI_DRIVER}/{NORRFLY_SUB_PROFILE}"
+        assert entry.data[CONF_MODEL] == f"{TRADFRI_DRIVER}/{choice}"
         assert entry.data[CONF_MODE] == CalculationStrategy.LUT
     else:
         assert entry.data[CONF_MODEL] == TRADFRI_DRIVER

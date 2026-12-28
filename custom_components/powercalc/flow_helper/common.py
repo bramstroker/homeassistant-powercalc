@@ -5,11 +5,21 @@ from enum import StrEnum
 from typing import Any
 
 from homeassistant.data_entry_flow import section
+from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 
 from custom_components.powercalc.validation import vol
 
 
+class FormFieldError(SchemaFlowError):
+    """Report a validation error on a specific field of the form."""
+
+    def __init__(self, field: str, error: str) -> None:
+        super().__init__(error)
+        self.field = field
+
+
 class Step(StrEnum):
+    RECONFIGURE = "reconfigure"
     ADVANCED_OPTIONS = "advanced_options"
     ASSIGN_GROUPS = "assign_groups"
     AVAILABILITY_ENTITY = "availability_entity"

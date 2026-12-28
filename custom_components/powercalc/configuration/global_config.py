@@ -7,6 +7,7 @@ from homeassistant.const import CONF_ENABLED, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.typing import ConfigType
 
+from custom_components.powercalc.configuration.entry import get_entry_config
 from custom_components.powercalc.const import (
     CONF_COST_SENSOR_NAMING,
     CONF_CREATE_ACTIVE_GROUP,
@@ -97,7 +98,7 @@ def get_global_configuration(hass: HomeAssistant, config: ConfigType) -> ConfigT
     global_config = dict(default_config)
     global_config_entry = hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, ENTRY_GLOBAL_CONFIG_UNIQUE_ID)
     if global_config_entry:
-        _LOGGER.debug("Found global configuration entry: %s", global_config_entry.data)
+        _LOGGER.debug("Found global configuration entry: %s", get_entry_config(global_config_entry))
         global_config.update(get_global_gui_configuration(global_config_entry))
 
     # Then override with YAML configuration if available
@@ -112,7 +113,7 @@ def get_global_configuration(hass: HomeAssistant, config: ConfigType) -> ConfigT
 
 
 def get_global_gui_configuration(config_entry: ConfigEntry) -> ConfigType:
-    global_config = dict(config_entry.data)
+    global_config = get_entry_config(config_entry)
     if CONF_UTILITY_METER_OFFSET in global_config:
         global_config[CONF_UTILITY_METER_OFFSET] = timedelta(days=global_config[CONF_UTILITY_METER_OFFSET])
     if global_config.get(CONF_ENERGY_SENSOR_CATEGORY):

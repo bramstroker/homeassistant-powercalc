@@ -27,6 +27,7 @@ from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
+from custom_components.powercalc.configuration.entry import get_entry_config, split_entry_config
 from custom_components.powercalc.validation import vol
 
 from .common import SourceEntity, create_source_entity
@@ -65,7 +66,14 @@ from .device_binding import (
     resolve_structural_parent,
 )
 from .errors import ModelNotSupportedError, StrategyConfigurationError
-from .flow_helper.common import FlowType, PowercalcFormStep, Step, fill_schema_defaults, flatten_sections
+from .flow_helper.common import (
+    FlowType,
+    FormFieldError,
+    PowercalcFormStep,
+    Step,
+    fill_schema_defaults,
+    flatten_sections,
+)
 from .flow_helper.flows.cost import CostConfigFlow, CostOptionsFlow
 from .flow_helper.flows.daily_energy import (
     SCHEMA_DAILY_ENERGY_OPTIONS,
@@ -101,6 +109,7 @@ from .flow_helper.schema import (
     SCHEMA_UTILITY_METER_OPTIONS,
     SCHEMA_UTILITY_METER_TOGGLE,
     build_cost_pricing_schema,
+    validate_sources,
 )
 from .power_profile.factory import get_power_profile
 from .power_profile.power_profile import SUPPORTED_DOMAINS, DeviceType, DiscoveryBy, PowerProfile
@@ -411,7 +420,7 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
 class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
     """Handle a config flow for PowerCalc."""
 
-    VERSION = 9
+    VERSION = 10
 
     def __init__(self) -> None:
         """Initialize options flow."""
@@ -483,6 +492,63 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
         self.selected_profile = power_profiles[0]
         return await self.flow_handlers[FlowType.LIBRARY].async_step_library()  # type: ignore[no-any-return]
 
+    async def async_step_reconfigure(self, user_input: ConfigType | None = None) -> ConfigFlowResult:
+        """Edit this sensor in place, keeping its identity, history and options."""
+        entry = self._get_reconfigure_entry()
+        if entry.unique_id == ENTRY_GLOBAL_CONFIG_UNIQUE_ID:
+            return self.async_abort(reason="global_options")
+
+        # Every sensor handler implements the same step, so select it by entry type.
+        flow_type = FlowType(entry.data.get(CONF_SENSOR_TYPE) or SensorType.VIRTUAL_POWER)
+        return await self.flow_handlers[flow_type].async_step_reconfigure(entry, user_input)  # type: ignore[no-any-return]
+
+    async def async_handle_reconfigure_step(
+        self,
+        entry: ConfigEntry,
+        form_step: PowercalcFormStep,
+        user_input: ConfigType | None,
+    ) -> ConfigFlowResult:
+        """Validate and update the displayed fields without changing the entry's identity or options."""
+        schema = await self._get_schema(form_step)
+        errors = {}
+        if user_input is not None:
+            try:
+                if CONF_NAME in user_input and not user_input[CONF_NAME].strip():
+                    raise FormFieldError(CONF_NAME, "invalid_name")
+                values = await self._validate_form_step_input(form_step, user_input)
+                validate_sources(self.hass, entry, schema, user_input)
+            except FormFieldError as err:
+                errors[err.field] = str(err)
+            except SchemaFlowError as err:
+                errors["base"] = str(err)
+            else:
+                return self._update_reconfigured_entry(entry, schema, values)
+
+        defaults = {**entry.data, **(form_step.form_data or {})}
+        defaults[CONF_NAME] = defaults.get(CONF_NAME) or entry.title
+        return self.async_show_form(
+            step_id=form_step.step,
+            data_schema=fill_schema_defaults(schema, defaults if user_input is None else user_input),
+            errors=errors,
+        )
+
+    @callback
+    def _update_reconfigured_entry(
+        self, entry: ConfigEntry, schema: vol.Schema, values: ConfigType
+    ) -> ConfigFlowResult:
+        # Remove omitted optional fields while retaining settings outside this form.
+        data = {key: value for key, value in entry.data.items() if key not in schema.schema}
+        data.update(values)
+        title = entry.title
+        if CONF_NAME in values:
+            data[CONF_NAME] = values[CONF_NAME].strip()
+            if title == entry.data.get(CONF_NAME):
+                title = data[CONF_NAME]
+        if entry.state in {ConfigEntryState.SETUP_ERROR, ConfigEntryState.SETUP_RETRY}:
+            return self.async_update_reload_and_abort(entry, data=data, title=title)
+        # Loaded entries already reload through the integration's update listener.
+        return self.async_update_and_abort(entry, data=data, title=title)
+
     async def async_step_user(
         self,
         user_input: dict[str, Any] | None = None,
@@ -512,6 +578,9 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
     @callback
     def persist_config_entry(self) -> ConfigFlowResult:
         """Create the config entry."""
+        if self.unique_id == ENTRY_GLOBAL_CONFIG_UNIQUE_ID:
+            return self.async_create_entry(title="Global Configuration", data={}, options=self.global_config)
+
         entry_data: ConfigType = {
             **self.sensor_config,
             CONF_SENSOR_TYPE: self.selected_sensor_type,
@@ -533,7 +602,8 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
             if device_scoped:
                 entry_data[CONF_DEVICE] = resolve_device_discovery_source(self.hass, source_entity.device_entry).id
 
-        return self.async_create_entry(title=str(self.name), data=entry_data)
+        settings = split_entry_config(entry_data)
+        return self.async_create_entry(title=str(self.name), data=settings.data, options=settings.options)
 
 
 class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
@@ -542,7 +612,7 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
     def __init__(self, config_entry: ConfigEntry) -> None:
         """Initialize options flow."""
         super().__init__()
-        self.sensor_config = dict(config_entry.data)
+        self.sensor_config = get_entry_config(config_entry)
         self.strategy = self.sensor_config.get(CONF_MODE)
 
     @callback
@@ -569,7 +639,6 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
                 menu_options=self.flow_handlers[FlowType.GLOBAL_CONFIGURATION].build_global_config_menu(),
             )
 
-        self.sensor_config = dict(self.config_entry.data)
         if self.source_entity_id:
             self.source_entity = resolve_source_device(
                 self.hass,
@@ -737,14 +806,15 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
                 else:
                     data.pop(key, None)
 
-        self.hass.config_entries.async_update_entry(
-            self.config_entry,
-            data=data,
-        )
+        settings = split_entry_config(data, self.config_entry)
+        # Home Assistant saves the returned options. Commit mixed changes together
+        # so the update listener never reloads a half-updated sensor.
+        if settings.data != self.config_entry.data:
+            self.hass.config_entries.async_update_entry(self.config_entry, data=settings.data, options=settings.options)
         # Failed entries have no update listener to reload the corrected settings.
         if self.config_entry.state in {ConfigEntryState.SETUP_ERROR, ConfigEntryState.SETUP_RETRY}:
             self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
-        return self.async_create_entry(title="", data={})
+        return self.async_create_entry(title="", data=settings.options)
 
     async def process_all_options(self, user_input: dict[str, Any], schema: vol.Schema) -> dict[str, str] | None:
         """

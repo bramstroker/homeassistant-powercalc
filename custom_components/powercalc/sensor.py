@@ -26,6 +26,8 @@ from homeassistant.helpers.entity_registry import (
 from homeassistant.helpers.issue_registry import IssueSeverity, async_create_issue
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
+from custom_components.powercalc.configuration.entry import get_entry_config
+
 from .analytics.analytics import collect_analytics
 from .common import (
     SourceEntity,
@@ -293,7 +295,7 @@ def save_entity_ids_on_config_entry(
         new_data.update({ENTRY_DATA_POWER_ENTITY: power_entities[0]})
 
     energy_entities = [e.entity_id for e in entities.all() if isinstance(e, EnergySensor)]
-    if energy_entities and config_entry.data.get(CONF_CREATE_ENERGY_SENSOR, True):
+    if energy_entities and get_entry_config(config_entry).get(CONF_CREATE_ENERGY_SENSOR, True):
         new_data.update({ENTRY_DATA_ENERGY_ENTITY: energy_entities[0]})
         _LOGGER.debug("Setting energy entity_id %s on config entry %s", energy_entities[0], config_entry.entry_id)
     elif ENTRY_DATA_ENERGY_ENTITY in new_data:
@@ -323,6 +325,7 @@ async def create_sensors(
 
     await setup_nested_or_group_sensors(hass, config, context, entities_to_add, sensor_configs)
 
+    explicit_members = entities_to_add.all()
     await add_discovered_entities(hass, config, entities_to_add, sensor_configs)
 
     await _create_sensors_for_entities(
@@ -337,9 +340,10 @@ async def create_sensors(
 
     if not entities_to_add.has_entities():
         log_missing_entities_warning(config)
-        return entities_to_add
+        if CONF_INCLUDE not in config:
+            return entities_to_add
 
-    await create_group_if_needed(hass, config, global_config, entities_to_add)
+    await create_group_if_needed(hass, config, global_config, entities_to_add, explicit_members)
 
     return entities_to_add
 
@@ -482,6 +486,7 @@ async def create_group_if_needed(
     config: ConfigType,
     global_config: ConfigType,
     entities_to_add: EntitiesBucket,
+    explicit_members: list[Entity],
 ) -> None:
     """Create group sensors if required by the configuration."""
     if CONF_CREATE_GROUP not in config:
@@ -489,14 +494,17 @@ async def create_group_if_needed(
 
     collect_sensor_analytics(hass, SensorType.GROUP, PowercalcDiscoveryType.USER_YAML)
 
-    entities_to_add.new.extend(
-        await create_group_sensors(
-            hass,
-            get_merged_sensor_configuration(global_config, config, validate=False),
-            None,
-            entities_to_add.all(),
-        ),
+    sensors = await create_group_sensors(
+        hass,
+        get_merged_sensor_configuration(global_config, config, validate=False),
+        None,
+        entities_to_add.all(),
     )
+    if CONF_INCLUDE in config:
+        for sensor in sensors:
+            if isinstance(sensor, GroupedSensor):
+                sensor.set_explicit_members(explicit_members)
+    entities_to_add.new.extend(sensors)
 
 
 def _add_power_sensors(

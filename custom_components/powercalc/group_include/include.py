@@ -38,6 +38,8 @@ async def find_entities(
     entity_filter: EntityFilter | None = None,
     include_non_powercalc: bool = True,
     exclude_utility_meters: bool = True,
+    *,
+    discover: bool = True,
 ) -> FindEntitiesResult:
     """
     Based on the given entity filter, fetch all power and energy sensors from the HA instance.
@@ -68,7 +70,7 @@ async def find_entities(
             resolved_entities.append(real_sensor)
             continue
 
-        if await _is_discoverable_source_entity(hass, entity_entry):
+        if discover and await _is_discoverable_source_entity(hass, entity_entry):
             discoverable_entities.append(entity_id)
 
     if exclude_utility_meters:
@@ -90,9 +92,9 @@ def _is_source_entity_eligible(
     if entity_entry.platform != DOMAIN:
         return include_non_powercalc or entity_entry.domain != sensor.DOMAIN
 
-    # YAML-created Powercalc entities have no config entry and are classified by their runtime type later.
+    # Overlapping YAML filters must not include each other as physical meters.
     if entity_entry.config_entry_id is None:
-        return True
+        return entity_entry.entity_id not in get_sensor_registry(hass).group_entity_ids
 
     config_entry = hass.config_entries.async_get_entry(entity_entry.config_entry_id)
     if config_entry is None:

@@ -28,6 +28,7 @@ class SensorRegistry:
     """Index sensors across entries and YAML, retaining the original keys for unload."""
 
     def __init__(self) -> None:
+        self.group_entity_ids: set[str] = set()
         self._by_source: dict[str, dict[Entity, bool]] = {}
         self._by_domain: dict[str, set[Entity]] = {}
         self._by_id: dict[str, Entity] = {}
@@ -100,6 +101,7 @@ class SensorRegistry:
 
     def clear(self) -> None:
         """Reset all lookups together when the integration resets all platforms."""
+        self.group_entity_ids.clear()
         self._by_source.clear()
         self._by_domain.clear()
         self._by_id.clear()
