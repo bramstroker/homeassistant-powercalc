@@ -28,12 +28,11 @@ from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 from custom_components.powercalc.configuration.entry import get_entry_config, split_entry_config
+from custom_components.powercalc.configuration.plug_meters import clear_plug_meters_if_device_changed
 from custom_components.powercalc.validation import vol
 
 from .common import SourceEntity, create_source_entity
 from .const import (
-    CONF_APPLIANCE_ENERGY_SENSOR,
-    CONF_APPLIANCE_POWER_SENSOR,
     CONF_CALIBRATE,
     CONF_CREATE_COST_SENSOR,
     CONF_CREATE_ENERGY_SENSOR,
@@ -167,22 +166,6 @@ FLOW_HANDLERS: dict[FlowType, dict[str, type[Any]]] = {
         "options": CostOptionsFlow,
     },
 }
-
-
-def _clear_previous_plug_meter(hass: HomeAssistant, entry: ConfigEntry, config: ConfigType) -> None:
-    """Keep the selected meters only while the source stays on the same plug."""
-    if CONF_APPLIANCE_POWER_SENSOR not in config:
-        config.pop(CONF_APPLIANCE_ENERGY_SENSOR, None)
-        return
-    if all(config.get(key) == entry.data.get(key) for key in [CONF_ENTITY_ID, CONF_DEVICE]):
-        return
-    registry = er.async_get(hass)
-    meter = registry.async_get(config[CONF_APPLIANCE_POWER_SENSOR])
-    source = registry.async_get(config.get(CONF_ENTITY_ID, DUMMY_ENTITY_ID))
-    device_id = source.device_id if source else config.get(CONF_DEVICE)
-    if not meter or not device_id or meter.device_id != device_id:
-        config.pop(CONF_APPLIANCE_POWER_SENSOR)
-        config.pop(CONF_APPLIANCE_ENERGY_SENSOR, None)
 
 
 # noinspection PyTypeChecker
@@ -557,7 +540,7 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
         # Remove omitted optional fields while retaining settings outside this form.
         data = {key: value for key, value in entry.data.items() if key not in schema.schema}
         data.update(values)
-        _clear_previous_plug_meter(self.hass, entry, data)
+        clear_plug_meters_if_device_changed(self.hass, entry, data)
         title = entry.title
         if CONF_NAME in values:
             data[CONF_NAME] = values[CONF_NAME].strip()
@@ -827,7 +810,7 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
                 else:
                     data.pop(key, None)
 
-        _clear_previous_plug_meter(self.hass, self.config_entry, data)
+        clear_plug_meters_if_device_changed(self.hass, self.config_entry, data)
         settings = split_entry_config(data, self.config_entry)
         # Home Assistant saves the returned options. Commit mixed changes together
         # so the update listener never reloads a half-updated sensor.

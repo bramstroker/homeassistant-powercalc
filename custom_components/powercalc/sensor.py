@@ -231,14 +231,10 @@ async def _prepare_sensors(
 def _register_entity_id_change_listener(
     hass: HomeAssistant,
     entry: PowercalcConfigEntry,
-    source_entity_id: str,
-    key: str,
+    entity_id: str,
+    config_key: str,
 ) -> None:
-    """
-    When the user changes the entity id of the source entity,
-    we also need to change the powercalc config entry to reflect these changes
-    This method adds the necessary listener and handler to facilitate this
-    """
+    """Update a configured entity reference when the entity is renamed."""
 
     @callback
     def _entity_rename_listener(event: Event[EventEntityRegistryUpdatedData]) -> None:
@@ -252,16 +248,15 @@ def _register_entity_id_change_listener(
         )
         hass.config_entries.async_update_entry(
             entry,
-            data={**entry.data, key: new_entity_id},
+            data={**entry.data, config_key: new_entity_id},
         )
 
     @callback
     def _filter_entity_id(event_data: EventEntityRegistryUpdatedData) -> bool:
-        """Only dispatch the listener for update events concerning the source entity."""
         return (
             event_data["action"] == "update"
             and "old_entity_id" in event_data
-            and event_data["old_entity_id"] == source_entity_id
+            and event_data["old_entity_id"] == entity_id
         )
 
     unsubscribe = hass.bus.async_listen(
@@ -595,12 +590,12 @@ async def _create_source_sensors(
     if follow_device_name:
         _enable_device_naming(entities)
 
-    # Keep plug totals out of automatic groups and the registry's list for unloading.
+    # Register only the original sensors so automatic groups skip plug totals.
     registry.register_source(
         config_entry.entry_id if config_entry else None,
         source_entity.entity_id,
         sensor_config.get(CONF_UNIQUE_ID) or source_entity.unique_id,
-        entities.copy(),
+        entities,
     )
 
     if config_entry and CONF_APPLIANCE_POWER_SENSOR in sensor_config and isinstance(power_sensor, VirtualPowerSensor):

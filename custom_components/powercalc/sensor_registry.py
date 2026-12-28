@@ -49,7 +49,8 @@ class SensorRegistry:
         if unique_id:
             self._unique_ids.add(unique_id)
         if entry_id is not None:
-            self._by_entry[entry_id].sources.append(_SourceSensors(source_id, unique_id, entities))
+            # Callers may append other sensors after registering the source.
+            self._by_entry[entry_id].sources.append(_SourceSensors(source_id, unique_id, entities.copy()))
 
     def register_sensor(self, entry_id: str | None, entity: Entity) -> None:
         """Index a generated sensor by its ID before Home Assistant adds the batch."""

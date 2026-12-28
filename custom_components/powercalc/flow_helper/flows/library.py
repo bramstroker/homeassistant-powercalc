@@ -10,8 +10,12 @@ from homeassistant.helpers import selector, translation
 from homeassistant.helpers.device_registry import DeviceEntry
 from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 
+from custom_components.powercalc.configuration.plug_meters import (
+    clear_plug_meters,
+    find_appliance_power_sensors,
+    set_plug_meters,
+)
 from custom_components.powercalc.const import (
-    CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
     CONF_AVAILABILITY_ENTITY,
     CONF_FIXED,
@@ -54,7 +58,6 @@ from custom_components.powercalc.power_profile.power_profile import (
     DiscoveryBy,
     PowerProfile,
 )
-from custom_components.powercalc.sensors.smart_plug import find_appliance_energy_sensor, find_appliance_power_sensors
 from custom_components.powercalc.validation import vol
 
 if TYPE_CHECKING:
@@ -173,7 +176,7 @@ class LibraryFlow:
             return profile_step
 
         if not profile.supports_plug_totals:
-            self.flow.sensor_config.pop(CONF_APPLIANCE_POWER_SENSOR, None)
+            clear_plug_meters(self.flow.sensor_config)
 
         strategy_step = await self._async_next_strategy_step(profile)
         if strategy_step:
@@ -366,7 +369,7 @@ class LibraryFlow:
     ) -> ConfigFlowResult:
         return await self.async_step_sub_profile(user_input)
 
-    def _appliance_power_sensors(self) -> list[str]:
+    def _get_appliance_power_sensors(self) -> list[str]:
         source = self.flow.source_entity
         return find_appliance_power_sensors(self.flow.hass, source.device_id if source else None)
 
@@ -375,7 +378,7 @@ class LibraryFlow:
         return bool(
             profile
             and profile.supports_plug_totals
-            and (CONF_APPLIANCE_POWER_SENSOR in self.flow.sensor_config or self._appliance_power_sensors())
+            and (CONF_APPLIANCE_POWER_SENSOR in self.flow.sensor_config or self._get_appliance_power_sensors())
         )
 
     async def async_step_plug_totals(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -384,7 +387,7 @@ class LibraryFlow:
             return self._show_plug_totals()
         if user_input.get(CONF_INCLUDE_APPLIANCE_POWER):
             return await self.async_step_appliance_power()
-        self.flow.sensor_config.pop(CONF_APPLIANCE_POWER_SENSOR, None)
+        clear_plug_meters(self.flow.sensor_config)
         return self.flow.persist_config_entry()
 
     def _show_plug_totals(self, error: str | None = None) -> ConfigFlowResult:
@@ -399,16 +402,11 @@ class LibraryFlow:
         )
 
     async def async_step_appliance_power(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        candidates = self._appliance_power_sensors()
+        candidates = self._get_appliance_power_sensors()
         if not candidates:
             return self._show_plug_totals("no_appliance_power_sensor")
         if user_input is not None and user_input[CONF_APPLIANCE_POWER_SENSOR] in candidates:
-            self.flow.sensor_config.update(user_input)
-            counter = find_appliance_energy_sensor(self.flow.hass, user_input[CONF_APPLIANCE_POWER_SENSOR])
-            if counter:
-                self.flow.sensor_config[CONF_APPLIANCE_ENERGY_SENSOR] = counter
-            else:
-                self.flow.sensor_config.pop(CONF_APPLIANCE_ENERGY_SENSOR, None)
+            set_plug_meters(self.flow.hass, self.flow.sensor_config, user_input[CONF_APPLIANCE_POWER_SENSOR])
             return self.flow.persist_config_entry()
 
         current = self.flow.sensor_config.get(CONF_APPLIANCE_POWER_SENSOR)
