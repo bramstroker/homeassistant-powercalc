@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "Il profilo di potenza è temporaneamente non disponibile. Home Assistant riproverà."
     },
+    "unknown_playbook": {
+      "message": "Il playbook \"{playbook_id}\" non è configurato per {entity_id}. Controlla l’ID del playbook."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" non è un sottoprofilo conosciuto. Sottoprofili disponibili: {known_profiles}."
     }

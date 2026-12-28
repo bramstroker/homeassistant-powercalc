@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "Het vermogensprofiel is tijdelijk niet beschikbaar. Home Assistant probeert het opnieuw."
     },
+    "unknown_playbook": {
+      "message": "Playbook ‘{playbook_id}’ is niet ingesteld voor {entity_id}. Controleer de ID van het playbook."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" is geen bekend subprofiel. Beschikbare subprofielen: {known_profiles}."
     }

@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "功率設定檔暫時無法使用。Home Assistant 將重試。"
     },
+    "unknown_playbook": {
+      "message": "劇本「{playbook_id}」尚未設定為供 {entity_id} 使用。請檢查劇本 ID。"
+    },
     "unknown_sub_profile": {
       "message": "「{profile}」不是已知的子設定檔。可用的子設定檔：{known_profiles}。"
     }

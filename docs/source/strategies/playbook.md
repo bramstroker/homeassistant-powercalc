@@ -138,9 +138,10 @@ action:
 
 ## Playbook File Format
 
-A playbook file must be a CSV file with 2 columns:
-1. Elapsed time in seconds
-2. Power value in watts (W)
+A playbook CSV file must contain at least one row. Each row has two numeric columns.
+
+1. Elapsed time in seconds, starting at zero or later
+2. Power in watts (W)
 
 Example playbook content:
 ```

@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "O perfil de potência está temporariamente indisponível. O Home Assistant tentará novamente."
     },
+    "unknown_playbook": {
+      "message": "O roteiro \"{playbook_id}\" não está configurado para {entity_id}. Verifique o ID do roteiro."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" não é um subperfil conhecido. Subperfis disponíveis: {known_profiles}."
     }

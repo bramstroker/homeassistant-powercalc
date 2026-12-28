@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "Profil príkonu je dočasne nedostupný. Home Assistant to skúsi znova."
     },
+    "unknown_playbook": {
+      "message": "Playbook „{playbook_id}“ nie je nakonfigurovaný pre entitu {entity_id}. Skontrolujte ID playbooku."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" nie je známy podprofil. Dostupné podprofily: {known_profiles}."
     }
