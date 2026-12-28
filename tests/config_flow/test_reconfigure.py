@@ -12,6 +12,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.translation import async_get_translations
 import pytest
 
 from custom_components.powercalc.const import (
@@ -81,6 +82,8 @@ async def test_reconfigure_changes_source_in_place(hass: HomeAssistant) -> None:
         reload_entry.assert_awaited_once_with(entry.entry_id)
     assert result["type"] == FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
+    translations = await async_get_translations(hass, "en", "config", {DOMAIN})
+    assert translations[f"component.{DOMAIN}.config.abort.{result['reason']}"]
     assert hass.config_entries.async_entries(DOMAIN) == [entry]
     assert entry.unique_id == unique_id
     assert entry.title == "Office"

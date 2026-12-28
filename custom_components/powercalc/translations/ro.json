@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "Senzorul este deja configurat, specificați un ID unic",
-      "global_options": "Folosește opțiunile pentru a schimba setările globale."
+      "global_options": "Folosește opțiunile pentru a schimba setările globale.",
+      "model_not_supported": "Modelul nu este acceptat",
+      "reconfigure_successful": "Configurația a fost actualizată cu succes."
     },
     "error": {
       "cost_price_mandatory": "Trebuie să furnizați fie un preț al energiei, fie un senzor al prețului energiei",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Modelul nu este acceptat"
+      "model_not_supported": "Modelul nu este acceptat"
     },
     "error": {
       "cost_price_mandatory": "Trebuie să furnizați fie un preț al energiei, fie un senzor al prețului energiei",

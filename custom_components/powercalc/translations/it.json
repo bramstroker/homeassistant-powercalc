@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "Il sensore è già configurato, specificare un unique_id",
-      "global_options": "Usa le opzioni per modificare le impostazioni globali."
+      "global_options": "Usa le opzioni per modificare le impostazioni globali.",
+      "model_not_supported": "Modello non supportato",
+      "reconfigure_successful": "Configurazione aggiornata correttamente."
     },
     "error": {
       "cost_price_mandatory": "È necessario fornire un prezzo dell'energia o un sensore del prezzo dell'energia",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Modello non supportato"
+      "model_not_supported": "Modello non supportato"
     },
     "error": {
       "cost_price_mandatory": "È necessario fornire un prezzo dell'energia o un sensore del prezzo dell'energia",

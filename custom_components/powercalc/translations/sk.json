@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "Senzor je už nakonfigurovaný, zadajte jedinečné_id",
-      "global_options": "Globálne nastavenia zmeňte v možnostiach."
+      "global_options": "Globálne nastavenia zmeňte v možnostiach.",
+      "model_not_supported": "Model nie je podporovaný",
+      "reconfigure_successful": "Konfigurácia bola úspešne aktualizovaná."
     },
     "error": {
       "cost_price_mandatory": "Musíte dodať buď cenu energie, alebo snímač ceny energie",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Model nie je podporovaný"
+      "model_not_supported": "Model nie je podporovaný"
     },
     "error": {
       "cost_price_mandatory": "Musíte dodať buď cenu energie, alebo snímač ceny energie",

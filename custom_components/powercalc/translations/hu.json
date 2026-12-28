@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "Az érzékelő már be van állítva, adjon meg egy egyedi azonosítót (unique_id)",
-      "global_options": "A globális beállításokat a beállítások menüben módosíthatod."
+      "global_options": "A globális beállításokat a beállítások menüben módosíthatod.",
+      "model_not_supported": "A modell nem támogatott",
+      "reconfigure_successful": "A beállítások frissítése sikerült."
     },
     "error": {
       "cost_price_mandatory": "Adjon meg egy energiaárat vagy energiaár-érzékelőt",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "A modell nem támogatott"
+      "model_not_supported": "A modell nem támogatott"
     },
     "error": {
       "cost_price_mandatory": "Adja meg az energiaárat vagy az energiaár-érzékelőt",

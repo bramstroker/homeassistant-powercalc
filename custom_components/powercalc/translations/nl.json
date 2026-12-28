@@ -9,7 +9,9 @@
   "config": {
     "abort": {
       "already_configured": "Sensor is reeds geconfigureerd, specifieer een uniek ID",
-      "global_options": "Wijzig de algemene instellingen via Opties."
+      "global_options": "Wijzig de algemene instellingen via Opties.",
+      "model_not_supported": "Model niet ondersteund",
+      "reconfigure_successful": "De configuratie is bijgewerkt."
     },
     "error": {
       "cost_price_mandatory": "U moet een energieprijs of een energieprijssensor opgeven",
@@ -949,7 +951,7 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Model niet ondersteund"
+      "model_not_supported": "Model niet ondersteund"
     },
     "error": {
       "cost_price_mandatory": "U moet een energieprijs of een energieprijssensor aanleveren",
