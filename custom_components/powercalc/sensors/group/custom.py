@@ -1,8 +1,9 @@
 from abc import abstractmethod
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
+from functools import partial
 import logging
 import time
 from typing import Any, TypedDict, cast, override
@@ -36,7 +37,8 @@ from homeassistant.core import (
     callback,
 )
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er, start
+from homeassistant.helpers import area_registry, device_registry, entity_registry as er, start
+from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.event import (
     EventStateChangedData,
@@ -78,6 +80,7 @@ from custom_components.powercalc.const import (
     CONF_GROUP_TYPE,
     CONF_HIDE_MEMBERS,
     CONF_IGNORE_UNAVAILABLE_STATE,
+    CONF_INCLUDE,
     CONF_INCLUDE_NON_POWERCALC_SENSORS,
     CONF_POWER_SENSOR_CATEGORY,
     CONF_POWER_SENSOR_PRECISION,
@@ -99,6 +102,7 @@ from custom_components.powercalc.const import (
     UnitPrefix,
 )
 from custom_components.powercalc.entity import BaseEntity
+from custom_components.powercalc.errors import SensorConfigurationError
 from custom_components.powercalc.group_include.filter import (
     AreaFilter,
     CompositeFilter,
@@ -106,6 +110,7 @@ from custom_components.powercalc.group_include.filter import (
     EntityFilter,
     FilterOperator,
     FloorFilter,
+    create_composite_filter,
 )
 from custom_components.powercalc.group_include.include import find_entities
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry
@@ -176,11 +181,19 @@ async def create_group_sensors_gui(
     sensors = create_group_sensors_custom(
         hass, group_name, sensor_config, power_sensor_ids, energy_sensor_ids, config_entry=entry
     )
-    if import_id := entry.data.get(CONF_GROUP_HISTORY_IMPORT_ID):
-        for sensor in sensors:
-            if isinstance(sensor, GroupedSensor):
+    for sensor in sensors:
+        if isinstance(sensor, GroupedSensor):
+            if _has_dynamic_members(sensor_config):
+                sensor.member_resolver = partial(resolve_entity_ids_recursively, hass, entry, sensor.member_class)
+            if import_id := entry.data.get(CONF_GROUP_HISTORY_IMPORT_ID):
                 sensor.set_history_importer(hass, entry, import_id)
     return sensors
+
+
+def _has_dynamic_members(config: ConfigType) -> bool:
+    return any(
+        key in config for key in (CONF_INCLUDE, CONF_AREA, CONF_FLOOR, CONF_GROUP_MEMBER_DEVICES, CONF_SUB_GROUPS)
+    )
 
 
 def create_group_sensors_custom(
@@ -201,7 +214,8 @@ def create_group_sensors_custom(
     group_type: GroupType = GroupType(sensor_config.get(CONF_GROUP_TYPE, GroupType.CUSTOM))
 
     power_sensor = None
-    if power_sensor_ids or force_create:
+    dynamic = _has_dynamic_members(sensor_config)
+    if power_sensor_ids or force_create or dynamic:
         power_sensor = create_grouped_power_sensor(
             hass,
             group_name,
@@ -336,7 +350,9 @@ async def _add_include_based_sensors(
         return
 
     entity_filter = _build_entity_include_filter(hass, config)
-    result = await find_entities(hass, entity_filter, bool(config.get(CONF_INCLUDE_NON_POWERCALC_SENSORS)))
+    result = await find_entities(
+        hass, entity_filter, bool(config.get(CONF_INCLUDE_NON_POWERCALC_SENSORS)), discover=False
+    )
     resolved_ids.update(filter_entity_list_by_class(result.resolved, device_class))
 
 
@@ -399,7 +415,7 @@ def create_grouped_energy_sensor(
     _LOGGER.debug("Creating grouped energy sensor: %s (entity_id=%s)", name, entity_id)
 
     should_create_riemann = bool(sensor_config.get(CONF_FORCE_CALCULATE_GROUP_ENERGY, False))
-    if not should_create_riemann and not energy_sensor_ids:
+    if not energy_sensor_ids and power_sensor and (power_sensor.entities or group_type == GroupType.DOMAIN):
         should_create_riemann = True
     if group_type == GroupType.DOMAIN and sensor_config.get(CONF_DOMAIN) == "all":
         should_create_riemann = False
@@ -477,11 +493,28 @@ class GroupedSensor(BaseEntity, SensorEntity):
         self._native_value_exact = Decimal(0)
         self._member_states: dict[str, Decimal] = {}
         self._ignore_unavailable_state = bool(self._sensor_config.get(CONF_IGNORE_UNAVAILABLE_STATE))
+        self.member_class = SensorDeviceClass.ENERGY if self._is_energy_sensor else SensorDeviceClass.POWER
         self._group_type = group_type
         self._start_time: float = time.time()
         self._last_update_time: float = 0
         self._update_interval_exceeded_callback: CALLBACK_TYPE | None = None
         self._history_importer: HistoryImporter | None = None
+        self.member_resolver: Callable[[], Awaitable[set[str]]] | None = None
+        self._unsubscribe_members: CALLBACK_TYPE | None = None
+
+    def set_explicit_members(self, members: list[Entity]) -> None:
+        """Keep explicitly configured YAML sensors when the include filter changes."""
+        explicit = filter_entity_list_by_class(members, self.member_class)
+
+        async def resolve_yaml_members() -> set[str]:
+            include = self._sensor_config[CONF_INCLUDE]
+            entity_filter = create_composite_filter(include, self.hass, FilterOperator.AND)
+            result = await find_entities(
+                self.hass, entity_filter, include.get(CONF_INCLUDE_NON_POWERCALC_SENSORS, True), discover=False
+            )
+            return explicit | filter_entity_list_by_class(result.resolved, self.member_class)
+
+        self.member_resolver = resolve_yaml_members
 
     def set_history_importer(self, hass: HomeAssistant, entry: ConfigEntry, import_id: str) -> None:
         kind = HistoryKind.ENERGY if self._is_energy_sensor else HistoryKind.POWER
@@ -491,6 +524,9 @@ class GroupedSensor(BaseEntity, SensorEntity):
         """Register state listeners."""
         await super().async_added_to_hass()
 
+        groups = get_sensor_registry(self.hass).group_entity_ids
+        groups.add(self.entity_id)
+        self.async_on_remove(partial(groups.discard, self.entity_id))
         if self._update_interval > 0:
             self.async_on_remove(self._cancel_update_interval_exceeded_callback)
 
@@ -499,17 +535,14 @@ class GroupedSensor(BaseEntity, SensorEntity):
         if CONF_HIDE_MEMBERS in self._sensor_config:
             self._async_hide_members(bool(self._sensor_config.get(CONF_HIDE_MEMBERS)))
 
-        if not self._sensor_config.get(CONF_DISABLE_EXTENDED_ATTRIBUTES, False):
-            self._attr_extra_state_attributes = {
-                ATTR_ENTITIES: self._entities,
-                ATTR_IS_GROUP: True,
-            }
-
     async def async_will_remove_from_hass(self) -> None:
         """
         This will trigger when entity is about to be removed from HA
         Unhide the entities, when they where hidden before.
         """
+        if self._unsubscribe_members:
+            self._unsubscribe_members()
+            self._unsubscribe_members = None
         if self._history_importer:
             await self._history_importer.async_stop()
             # on_start may still be running; without an importer it cannot start one after removal.
@@ -518,10 +551,10 @@ class GroupedSensor(BaseEntity, SensorEntity):
             self._async_hide_members(False)
 
     @callback
-    def _async_hide_members(self, hide: bool) -> None:
+    def _async_hide_members(self, hide: bool, members: set[str] | None = None) -> None:
         """Hide/unhide group members."""
         registry = er.async_get(self.hass)
-        for entity_id in self._entities:
+        for entity_id in self._entities if members is None else members:
             registry_entry = registry.async_get(entity_id)
             if not registry_entry:
                 continue
@@ -543,24 +576,89 @@ class GroupedSensor(BaseEntity, SensorEntity):
         calculated_new_state = self.calculate_new_state(new_state)
         self.set_new_state(calculated_new_state)
 
-    async def init_domain_group(self) -> None:
-        if self._group_type != GroupType.DOMAIN:
-            return
+    async def _domain_members(self) -> set[str]:
         domain = self._sensor_config[CONF_DOMAIN]
         if domain == CONF_ALL:
-            entity_registry = er.async_get(self.hass)
             entity_ids = {
                 entity.entity_id
-                for entity in entity_registry.entities.values()
-                if entity.device_class == self.device_class
+                for entity in er.async_get(self.hass).entities.values()
+                if not entity.disabled
+                and (entity.device_class or entity.original_device_class) == self.device_class
+                and not (entity.platform == DOMAIN and self._is_group_entity(entity))
             }
         else:
             entity_ids = filter_entity_list_by_class(
                 get_sensor_registry(self.hass).get_by_domain(domain),
-                SensorDeviceClass.ENERGY if self._is_energy_sensor else SensorDeviceClass.POWER,
+                self.member_class,
             )
-        excluded_entities = self._sensor_config.get(CONF_EXCLUDE_ENTITIES) or []
-        self._entities = entity_ids.difference(excluded_entities)
+        return entity_ids.difference(self._sensor_config.get(CONF_EXCLUDE_ENTITIES) or [])
+
+    def _is_group_entity(self, entity: er.RegistryEntry) -> bool:
+        if entity.config_entry_id is None:
+            return get_sensor_registry(self.hass).get_by_entity_id(entity.entity_id) is None
+        entry = self.hass.config_entries.async_get_entry(entity.config_entry_id)
+        return bool(entry and entry.data.get(CONF_SENSOR_TYPE) == SensorType.GROUP)
+
+    async def init_domain_group(self) -> None:
+        if self._group_type == GroupType.DOMAIN:
+            self.member_resolver = self._domain_members
+            self._entities = await self._domain_members()
+
+    def _watch_membership(self) -> None:
+        """Batch registry changes so a device and all its sensors are resolved together."""
+        if self.member_resolver is None:
+            return
+        refresh = Debouncer(self.hass, _LOGGER, cooldown=1, immediate=False, function=self._refresh_members)
+        self.async_on_remove(refresh.async_shutdown)
+
+        @callback
+        def registry_changed[T: Mapping[str, Any]](event: Event[T]) -> None:
+            changes = event.data.get("changes")
+            if (
+                changes
+                and not event.data.get("old_entity_id")
+                and not set(changes).intersection(
+                    {
+                        "area_id",
+                        "floor_id",
+                        "device_id",
+                        "labels",
+                        "disabled_by",
+                        "entity_id",
+                        "device_class",
+                        "original_device_class",
+                        "entity_category",
+                    }
+                )
+            ):
+                return
+            refresh.async_schedule_call()
+
+        listen = self.hass.bus.async_listen
+        self.async_on_remove(listen(er.EVENT_ENTITY_REGISTRY_UPDATED, registry_changed))
+        self.async_on_remove(listen(device_registry.EVENT_DEVICE_REGISTRY_UPDATED, registry_changed))
+        self.async_on_remove(listen(area_registry.EVENT_AREA_REGISTRY_UPDATED, registry_changed))
+        # Catch sensors registered between resolving the initial members and HA startup.
+        refresh.async_schedule_call()
+
+    async def _refresh_members(self) -> None:
+        try:
+            assert self.member_resolver is not None
+            members = await self.member_resolver()
+        except SensorConfigurationError as err:
+            _LOGGER.warning("Cannot refresh members of %s: %s", self.entity_id, err)
+            return
+        members.discard(self.entity_id)
+        if members == self._entities:
+            return
+        if self._sensor_config.get(CONF_HIDE_MEMBERS):
+            self._async_hide_members(False, self._entities - members)
+            self._async_hide_members(True, members - self._entities)
+        self._entities = members
+        self._member_states.clear()
+        if isinstance(self, GroupedEnergySensor):
+            self._prev_state_store.cleanup_entity_states(self.entity_id, members)
+        await self._track_members()
 
     async def on_start(self, _: HomeAssistant, /) -> None:
         """Initialize group sensor when HA is starting."""
@@ -574,20 +672,22 @@ class GroupedSensor(BaseEntity, SensorEntity):
 
     async def _async_start_tracking_members(self) -> None:
         await self.init_domain_group()
+        self._watch_membership()
+        await self._track_members()
 
+    async def _track_members(self) -> None:
+        if self._unsubscribe_members:
+            self._unsubscribe_members()
+            self._unsubscribe_members = None
+        if not self._sensor_config.get(CONF_DISABLE_EXTENDED_ATTRIBUTES, False):
+            self._attr_extra_state_attributes = {ATTR_ENTITIES: self._entities, ATTR_IS_GROUP: True}
         if not self._entities:
             _LOGGER.warning("No entities for group sensor %s, setting to unavailable", self.entity_id)
             self._attr_available = False
             self.async_write_ha_state()
             return
 
-        self.async_on_remove(
-            async_track_state_change_event(
-                self.hass,
-                self._entities,
-                self.on_state_change,
-            ),
-        )
+        self._unsubscribe_members = async_track_state_change_event(self.hass, self._entities, self.on_state_change)
 
         await self.initial_update()
 
