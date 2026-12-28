@@ -313,4 +313,5 @@ async def test_preview_websocket_raises_when_source_entity_missing(hass: HomeAss
     connection.async_handle_exception.assert_called_once()
     err = connection.async_handle_exception.call_args.args[1]
     assert isinstance(err, HomeAssistantError)
-    assert "No source entity" in str(err)
+    assert err.translation_domain == profile_preview.DOMAIN
+    assert err.translation_key == "preview_missing_source"

@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" is geen bekend subprofiel. Beschikbare subprofielen: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} gebruikt geen geladen Powercalc-vermogensgroep als bron."
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} is geen Powercalc-groepssensor."
+    },
+    "preview_missing_source": {
+      "message": "Er is geen bronentiteit beschikbaar voor het Powercalc-voorbeeld."
+    },
+    "cost_currency_pending": {
+      "message": "Wacht tot de prijssensor de valuta voor {entity_id} heeft bepaald."
+    },
+    "history_save_failed": {
+      "message": "Powercalc kon het importplan voor de groepsgeschiedenis niet opslaan."
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder is niet geladen."
+    },
+    "history_read_failed": {
+      "message": "Recorder kon de groepsgeschiedenis niet lezen. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder kon de bestaande groepsstatistieken niet lezen. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder kon de import van de geschiedenis voor {statistic_id} niet bevestigen."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder kon de correctie van de actuele energiewaarde voor {statistic_id} niet bevestigen."
     }
   },
   "entity": {

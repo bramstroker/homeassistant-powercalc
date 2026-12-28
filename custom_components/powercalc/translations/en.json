@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" is not a known sub profile. Available sub profiles: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} does not use a loaded Powercalc power group as its source."
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} is not a Powercalc group sensor."
+    },
+    "preview_missing_source": {
+      "message": "No source entity is available for the Powercalc preview."
+    },
+    "cost_currency_pending": {
+      "message": "Wait for the price sensor to determine the currency for {entity_id}."
+    },
+    "history_save_failed": {
+      "message": "Powercalc could not save the group history plan."
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder is not loaded."
+    },
+    "history_read_failed": {
+      "message": "Recorder could not read the group history. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder could not read the existing group statistics. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder could not confirm the history import for {statistic_id}."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder could not confirm the live energy adjustment for {statistic_id}."
     }
   },
   "entity": {

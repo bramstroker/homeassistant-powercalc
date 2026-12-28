@@ -19,6 +19,7 @@ from homeassistant.util.unit_conversion import EnergyConverter, PowerConverter
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from custom_components.powercalc.const import DOMAIN
 from custom_components.powercalc.unit import convert_to_decimal
 
 from .history_plan import (
@@ -59,7 +60,11 @@ async def async_import_history(
         query = StatisticsQuery(statistic_id, cutoff, stored_unit, kind)
         imported = await instance.async_add_executor_job(read_hourly_statistics, hass, query)
     if not _is_imported(imported, planned, kind):
-        raise HomeAssistantError(f"Recorder could not confirm the history import for {statistic_id}")
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="history_import_unconfirmed",
+            translation_placeholders={"statistic_id": statistic_id},
+        )
 
 
 def get_earliest_live_sample(data: HistoryData) -> datetime:
@@ -94,7 +99,11 @@ async def async_align_live_energy(
             _read_live_energy_offset, hass, statistic_id, earliest_live_sample, sum_offset
         )
     if remaining_offset is None or not isclose(remaining_offset, 0, abs_tol=1e-9):
-        raise HomeAssistantError(f"Recorder could not confirm the live energy adjustment for {statistic_id}")
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="energy_adjustment_unconfirmed",
+            translation_placeholders={"statistic_id": statistic_id},
+        )
     return True
 
 

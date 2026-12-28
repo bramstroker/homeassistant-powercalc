@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" ei ole tunnettu aliprofiili. Saatavilla olevat aliprofiilit: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} ei käytä lähteenä ladattua Powercalc-tehoryhmää."
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} ei ole Powercalcin ryhmäanturi."
+    },
+    "preview_missing_source": {
+      "message": "Powercalcin esikatselua varten ei ole lähde-entiteettiä."
+    },
+    "cost_currency_pending": {
+      "message": "Odota, kunnes hinta-anturi määrittää entiteetin {entity_id} valuutan."
+    },
+    "history_save_failed": {
+      "message": "Powercalc ei voinut tallentaa ryhmän historiatietojen tuontisuunnitelmaa."
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder ei ole ladattuna."
+    },
+    "history_read_failed": {
+      "message": "Recorder ei voinut lukea ryhmän historiatietoja. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder ei voinut lukea ryhmän aiempia tilastoja. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder ei voinut vahvistaa kohteen {statistic_id} historiatietojen tuontia."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder ei voinut vahvistaa kohteen {statistic_id} nykyisen energialukeman korjausta."
     }
   },
   "entity": {

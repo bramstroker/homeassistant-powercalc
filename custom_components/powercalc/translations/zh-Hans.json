@@ -661,6 +661,36 @@
     },
     "unknown_sub_profile": {
       "message": "“{profile}”不是已知的子配置文件。可用的子配置文件：{known_profiles}。"
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} 的来源并非已加载的 Powercalc 功率组。"
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} 不是 Powercalc 组传感器。"
+    },
+    "preview_missing_source": {
+      "message": "没有可用于 Powercalc 预览的源实体。"
+    },
+    "cost_currency_pending": {
+      "message": "请等待价格传感器确定 {entity_id} 使用的货币。"
+    },
+    "history_save_failed": {
+      "message": "Powercalc 无法保存组历史记录导入计划。"
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder 尚未加载。"
+    },
+    "history_read_failed": {
+      "message": "Recorder 无法读取组历史记录。{reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder 无法读取组的现有统计数据。{reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder 无法确认是否已导入 {statistic_id} 的历史记录。"
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder 无法确认是否已调整 {statistic_id} 的实时电量。"
     }
   },
   "entity": {
