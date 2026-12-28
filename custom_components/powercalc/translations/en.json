@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "You must supply either an energy price or an energy price sensor"
+    },
+    "fixed_mandatory": {
+      "message": "Set a fixed power value, a power template or power values per state."
+    },
     "invalid_integration_method": {
       "message": "Invalid integration method \"{method}\". Must be one of: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Check the sensor settings. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Set the maximum power or provide calibration values."
+    },
+    "linear_min_higher_as_max": {
+      "message": "Maximum power cannot be lower than minimum power."
+    },
+    "linear_unsupported_domain": {
+      "message": "Provide calibration values to use linear mode with this entity."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} does not support switching sub profiles. This action is only available for sensors which have sub profiles and no automatic sub profile selection."
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} is not a playbook enabled sensor. This action is only available for sensors using the playbook strategy."
+    },
+    "profile_unavailable": {
+      "message": "The power profile is temporarily unavailable. Home Assistant will try again."
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" is not a known sub profile. Available sub profiles: {known_profiles}."

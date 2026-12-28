@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "Du må oppgi enten en energipris eller en energipris-sensor"
+    },
+    "fixed_mandatory": {
+      "message": "Angi en fast effekt, en effektmal eller effekten for hver tilstand."
+    },
     "invalid_integration_method": {
       "message": "Ugyldig integreringsmetode \"{method}\". Må være en av: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Kontroller sensorinnstillingene. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Angi maksimal effekt eller kalibreringsverdier."
+    },
+    "linear_min_higher_as_max": {
+      "message": "Maksimal effekt kan ikke være lavere enn minimal effekt."
+    },
+    "linear_unsupported_domain": {
+      "message": "Angi kalibreringsverdier for å bruke lineær modus med denne enheten."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} støtter ikke bytte av underprofiler. Denne handlingen er kun tilgjengelig for sensorer som har underprofiler og ingen automatisk underprofilvalg."
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} er ikke en playbook-aktivert sensor. Denne handlingen er bare tilgjengelig for sensorer som bruker playbook-strategien."
+    },
+    "profile_unavailable": {
+      "message": "Effektprofilen er midlertidig utilgjengelig. Home Assistant prøver på nytt."
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" er ikke en kjent underprofil. Tilgjengelige underprofiler: {known_profiles}."

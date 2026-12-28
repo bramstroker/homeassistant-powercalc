@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "必须提供能源价格或能源价格传感器"
+    },
+    "fixed_mandatory": {
+      "message": "请设置固定功率、功率模板或各状态对应的功率。"
+    },
     "invalid_integration_method": {
       "message": "积分方法“{method}”无效。必须是以下值之一：{allowed_methods}。"
+    },
+    "invalid_sensor_config": {
+      "message": "请检查传感器设置。{reason}"
+    },
+    "linear_mandatory": {
+      "message": "请设置最大功率或提供校准值。"
+    },
+    "linear_min_higher_as_max": {
+      "message": "最大功率不能低于最小功率。"
+    },
+    "linear_unsupported_domain": {
+      "message": "如需对此实体使用线性模式，请提供校准值。"
     },
     "no_sub_profile_support": {
       "message": "{entity_id} 不支持切换子配置文件。此操作仅适用于有子配置文件且未自动选择子配置文件的传感器。"
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} 不是已启用运行方案的传感器。此操作仅适用于使用运行方案策略的传感器。"
+    },
+    "profile_unavailable": {
+      "message": "功率配置文件暂时不可用。Home Assistant 将重试。"
     },
     "unknown_sub_profile": {
       "message": "“{profile}”不是已知的子配置文件。可用的子配置文件：{known_profiles}。"

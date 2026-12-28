@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "Vous devez fournir soit un prix de l'énergie, soit un capteur de prix de l'énergie"
+    },
+    "fixed_mandatory": {
+      "message": "Indiquez une puissance fixe, un modèle de puissance ou une puissance par état."
+    },
     "invalid_integration_method": {
       "message": "Méthode d'intégration non valide « {method} ». Elle doit être l'une des suivantes : {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Vérifiez les paramètres du capteur. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Indiquez la puissance maximale ou des valeurs d’étalonnage."
+    },
+    "linear_min_higher_as_max": {
+      "message": "La puissance maximale ne peut pas être inférieure à la puissance minimale."
+    },
+    "linear_unsupported_domain": {
+      "message": "Indiquez des valeurs d’étalonnage pour utiliser le mode linéaire avec cette entité."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} ne prend pas en charge le changement de sous-profils. Cette action n'est disponible que pour les capteurs disposant de sous-profils et sans sélection automatique du sous-profil."
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} n'est pas un capteur compatible playbook. Cette action n'est disponible que pour les capteurs utilisant la stratégie playbook."
+    },
+    "profile_unavailable": {
+      "message": "Le profil de puissance est temporairement indisponible. Home Assistant réessaiera."
     },
     "unknown_sub_profile": {
       "message": "« {profile} » n'est pas un sous-profil connu. Sous-profils disponibles : {known_profiles}."

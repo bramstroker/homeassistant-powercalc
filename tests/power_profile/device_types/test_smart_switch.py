@@ -5,7 +5,6 @@ from homeassistant.const import CONF_ENTITY_ID, STATE_OFF, STATE_ON, STATE_UNAVA
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult, FlowResultType
 
-from custom_components.powercalc import async_setup_entry
 from custom_components.powercalc.config_flow import Step
 from custom_components.powercalc.const import (
     CONF_CUSTOM_MODEL_DIRECTORY,
@@ -128,7 +127,7 @@ async def test_gui_smart_switch_without_builtin_powermeter(
     )
     assert result["type"] == FlowResultType.CREATE_ENTRY
 
-    await async_setup_entry(hass, result["result"])
+    await hass.async_block_till_done()
 
     config_entry = result["result"]
 
@@ -165,7 +164,7 @@ async def test_gui_smart_switch_with_builtin_powermeter(
     # After confirming the manufacturer/model we must be directed to the fixed config step
     assert result["type"] == FlowResultType.CREATE_ENTRY
 
-    await async_setup_entry(hass, result["result"])
+    await hass.async_block_till_done()
 
     await set_states(hass, [(switch_id, STATE_ON)])
     assert_entity_state(hass, power_sensor_id, "0.70")

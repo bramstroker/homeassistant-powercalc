@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "Morate navesti ili cenu energije ili senzor cene energije"
+    },
+    "fixed_mandatory": {
+      "message": "Unesite fiksnu snagu, šablon snage ili snagu za svako stanje."
+    },
     "invalid_integration_method": {
       "message": "Nevažeća metoda integracije \"{method}\". Mora biti jedna od: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Proverite podešavanja senzora. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Unesite maksimalnu snagu ili vrednosti za kalibraciju."
+    },
+    "linear_min_higher_as_max": {
+      "message": "Maksimalna snaga ne može biti manja od minimalne."
+    },
+    "linear_unsupported_domain": {
+      "message": "Unesite vrednosti za kalibraciju da biste koristili linearni režim sa ovim entitetom."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} ne podržava promenu podprofila. Ova radnja je dostupna samo za senzore koji imaju podprofile i nemaju automatski izbor podprofila."
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} nije senzor sa omogućenim playbook-om. Ova radnja je dostupna samo za senzore koji koriste playbook strategiju."
+    },
+    "profile_unavailable": {
+      "message": "Profil snage je privremeno nedostupan. Home Assistant će pokušati ponovo."
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" nije poznat podprofil. Dostupni podprofili: {known_profiles}."

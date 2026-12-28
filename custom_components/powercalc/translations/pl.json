@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "Należy podać cenę energii lub czujnik ceny energii"
+    },
+    "fixed_mandatory": {
+      "message": "Podaj stałą moc, szablon mocy lub moc dla poszczególnych stanów."
+    },
     "invalid_integration_method": {
       "message": "Nieprawidłowa metoda całkowania \"{method}\". Musi być jedną z: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Sprawdź ustawienia czujnika. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Podaj moc maksymalną lub wartości kalibracji."
+    },
+    "linear_min_higher_as_max": {
+      "message": "Moc maksymalna nie może być niższa od mocy minimalnej."
+    },
+    "linear_unsupported_domain": {
+      "message": "Podaj wartości kalibracji, aby używać trybu liniowego z tą encją."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} nie obsługuje przełączania podprofili. Ta akcja jest dostępna tylko dla sensorów posiadających podprofile i bez automatycznego wyboru podprofilu."
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} nie jest sensorem obsługującym playbook. Ta akcja jest dostępna tylko dla sensorów używających strategii playbook."
+    },
+    "profile_unavailable": {
+      "message": "Profil mocy jest tymczasowo niedostępny. Home Assistant spróbuje ponownie."
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" nie jest znanym podprofilem. Dostępne podprofile: {known_profiles}."

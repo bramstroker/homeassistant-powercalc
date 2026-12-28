@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.repairs import RepairsFlow
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, issue_registry as ir, selector
@@ -38,6 +38,8 @@ class SubProfileRepairFlow(RepairsFlow):
             new_data = self._config_entry.data.copy()
             new_data[CONF_MODEL] = f"{main_model}/{user_input[CONF_SUB_PROFILE]}"
             self._hass.config_entries.async_update_entry(self._config_entry, data=new_data)
+            if self._config_entry.state in {ConfigEntryState.SETUP_ERROR, ConfigEntryState.SETUP_RETRY}:
+                self._hass.config_entries.async_schedule_reload(self._config_entry.entry_id)
             return self.async_create_entry(title="", data={})
 
         source_entity = create_source_entity(self._config_entry.data[CONF_ENTITY_ID], self._hass)

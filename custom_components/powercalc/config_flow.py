@@ -10,6 +10,7 @@ import uuid
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigEntryBaseFlow,
+    ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlow,
@@ -740,6 +741,9 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
             self.config_entry,
             data=data,
         )
+        # Failed entries have no update listener to reload the corrected settings.
+        if self.config_entry.state in {ConfigEntryState.SETUP_ERROR, ConfigEntryState.SETUP_RETRY}:
+            self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
         return self.async_create_entry(title="", data={})
 
     async def process_all_options(self, user_input: dict[str, Any], schema: vol.Schema) -> dict[str, str] | None:

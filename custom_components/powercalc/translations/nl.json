@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "U moet een energieprijs of een energieprijssensor opgeven"
+    },
+    "fixed_mandatory": {
+      "message": "Vul een vast vermogen, een vermogenssjabloon of het vermogen per status in."
+    },
     "invalid_integration_method": {
       "message": "Ongeldige integratiemethode \"{method}\". Moet een van de volgende zijn: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Controleer de sensorinstellingen. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Vul het maximale vermogen of kalibratiewaarden in."
+    },
+    "linear_min_higher_as_max": {
+      "message": "Het maximale vermogen mag niet lager zijn dan het minimale vermogen."
+    },
+    "linear_unsupported_domain": {
+      "message": "Vul kalibratiewaarden in om de lineaire modus met deze entiteit te gebruiken."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} ondersteunt het wisselen van subprofielen niet. Deze actie is alleen beschikbaar voor sensoren die subprofielen hebben en geen automatische subprofielselectie."
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} is geen playbook-sensor. Deze actie is alleen beschikbaar voor sensoren die de playbook-strategie gebruiken."
+    },
+    "profile_unavailable": {
+      "message": "Het vermogensprofiel is tijdelijk niet beschikbaar. Home Assistant probeert het opnieuw."
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" is geen bekend subprofiel. Beschikbare subprofielen: {known_profiles}."
