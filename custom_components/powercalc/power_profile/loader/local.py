@@ -20,7 +20,7 @@ class LocalLoader(Loader):
         self._hass = hass
         self._manufacturer_model_listing: dict[str, dict[str, PowerProfile]] = {}
 
-    async def initialize(self, prefer_cached: bool = False) -> None:
+    async def initialize(self, prefer_cached: bool = False, *, raise_on_failure: bool = False) -> None:
         """Initialize the loader. Local profiles are read from disk, so nothing is ever cached remotely."""
         if not self._is_custom_directory:
             await self._hass.async_add_executor_job(self._load_custom_library)

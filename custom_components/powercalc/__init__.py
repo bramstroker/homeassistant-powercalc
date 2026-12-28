@@ -110,7 +110,7 @@ from .issues import async_create_config_entry_issue
 from .measure import MeasureAppCoordinator
 from .migrate import async_fix_legacy_profile_config_entry, async_migrate_config_entry
 from .missing_entities import MissingEntityRepairs
-from .power_profile.error import ProfileUnavailableError
+from .power_profile.error import LibraryError, ProfileUnavailableError
 from .power_profile.power_profile import DeviceType
 from .runtime_data import PowercalcConfigEntry, PowercalcRuntimeData
 from .sensor import async_prepare_entry_sensors
@@ -318,7 +318,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) ->
     if entry.unique_id != ENTRY_GLOBAL_CONFIG_UNIQUE_ID:
         try:
             entry.runtime_data.pending_sensors = await async_prepare_entry_sensors(hass, entry)
-        except PowercalcSetupError as err:
+        except (PowercalcSetupError, LibraryError) as err:
             raise _config_entry_setup_error(err) from err
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -347,21 +347,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) ->
     return True
 
 
-def _config_entry_setup_error(error: PowercalcSetupError) -> ConfigEntryError | ConfigEntryNotReady:
+def _config_entry_setup_error(error: PowercalcSetupError | LibraryError) -> ConfigEntryError | ConfigEntryNotReady:
     # The profile factory wraps library failures in ModelNotSupportedError.
-    if isinstance(error.__cause__, ProfileUnavailableError):
+    if isinstance(error, ProfileUnavailableError) or isinstance(error.__cause__, ProfileUnavailableError):
         return ConfigEntryNotReady(translation_domain=DOMAIN, translation_key="profile_unavailable")
+
+    if isinstance(error, LibraryError) or isinstance(error.__cause__, LibraryError):
+        _LOGGER.error("Could not load power profile: %s", error)
+        return ConfigEntryError(translation_domain=DOMAIN, translation_key="profile_load_failed")
 
     if isinstance(error, StrategyConfigurationError):
         key = error.get_config_flow_translate_key()
-        if key in {"fixed_mandatory", "linear_mandatory", "linear_min_higher_as_max", "linear_unsupported_domain"}:
+        if key in {
+            "fixed_mandatory",
+            "linear_mandatory",
+            "linear_min_higher_as_max",
+            "linear_unsupported_domain",
+            "linear_no_battery_entity",
+        }:
             return ConfigEntryError(translation_domain=DOMAIN, translation_key=key)
 
-    return ConfigEntryError(
-        translation_domain=DOMAIN,
-        translation_key="invalid_sensor_config",
-        translation_placeholders={"reason": str(error)},
-    )
+    _LOGGER.error("Invalid sensor configuration: %s", error)
+    return ConfigEntryError(translation_domain=DOMAIN, translation_key="invalid_sensor_config")
 
 
 async def async_update_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) -> None:

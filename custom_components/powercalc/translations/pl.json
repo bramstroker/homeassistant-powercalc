@@ -21,6 +21,7 @@
       "group_mandatory": "Musisz zdefiniować przynajmniej podgrupy lub encje mocy i energii",
       "linear_mandatory": "Musisz dostarczyć co najmniej jedno z: Maksymalna moc lub Kalibracja",
       "linear_min_higher_as_max": "Maksymalna moc nie może być mniejsza niż Minimalna moc",
+      "linear_no_battery_entity": "Nie znaleziono czujnika poziomu naładowania baterii tego urządzenia.",
       "linear_unsupported_domain": "Domena encji nie jest obsługiwana w trybie liniowym. Musi być jedną z: 'fan', 'light' lub 'mediaplayer'. Możesz jednak użyć opcji kalibracji",
       "lut_unsupported_color_mode": "Profil LUT nie obsługuje jednego z trybów kolorów Twojego światła. Zobacz logi, aby uzyskać więcej informacji",
       "lut_wrong_domain": "Tylko encje świateł mogą korzystać z trybu LUT",
@@ -777,13 +778,19 @@
       "message": "Nieprawidłowa metoda całkowania \"{method}\". Musi być jedną z: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Sprawdź ustawienia czujnika. {reason}"
+      "message": "Sprawdź ustawienia czujnika. Szczegóły znajdziesz w dziennikach."
+    },
+    "library_update_failed": {
+      "message": "Nie udało się zaktualizować biblioteki profili mocy. Sprawdź dzienniki i spróbuj ponownie."
     },
     "linear_mandatory": {
       "message": "Podaj moc maksymalną lub wartości kalibracji."
     },
     "linear_min_higher_as_max": {
       "message": "Moc maksymalna nie może być niższa od mocy minimalnej."
+    },
+    "linear_no_battery_entity": {
+      "message": "Nie znaleziono czujnika poziomu naładowania baterii tego urządzenia."
     },
     "linear_unsupported_domain": {
       "message": "Podaj wartości kalibracji, aby używać trybu liniowego z tą encją."
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} nie jest sensorem obsługującym playbook. Ta akcja jest dostępna tylko dla sensorów używających strategii playbook."
+    },
+    "profile_load_failed": {
+      "message": "Nie udało się wczytać profilu mocy. Sprawdź producenta i model."
     },
     "profile_unavailable": {
       "message": "Profil mocy jest tymczasowo niedostępny. Home Assistant spróbuje ponownie."
@@ -822,10 +832,10 @@
       "message": "Moduł Recorder nie jest załadowany."
     },
     "history_read_failed": {
-      "message": "Recorder nie mógł odczytać historii grupy. {reason}"
+      "message": "Recorder nie mógł odczytać historii grupy."
     },
     "statistics_read_failed": {
-      "message": "Recorder nie mógł odczytać istniejących statystyk grupy. {reason}"
+      "message": "Recorder nie mógł odczytać istniejących statystyk grupy."
     },
     "history_import_unconfirmed": {
       "message": "Recorder nie mógł potwierdzić importu historii dla {statistic_id}."
@@ -960,6 +970,7 @@
       "group_mandatory": "Musisz zdefiniować przynajmniej podgrupy lub encje mocy i energii",
       "linear_mandatory": "Musisz dostarczyć co najmniej jedno z: Maksymalna moc lub Kalibracja",
       "linear_min_higher_as_max": "Maksymalna moc nie może być mniejsza niż Minimalna moc",
+      "linear_no_battery_entity": "Nie znaleziono czujnika poziomu naładowania baterii tego urządzenia.",
       "linear_unsupported_domain": "Domena encji nie jest obsługiwana w trybie liniowym. Musi być jedną z: 'fan', 'light' lub 'mediaplayer'. Możesz jednak użyć opcji kalibracji",
       "unknown": "Wystąpił nieznany błąd, sprawdź logi, aby uzyskać dodatkowe informacje",
       "history_no_data": "Brak użytecznych statystyk dla tego wyboru.",

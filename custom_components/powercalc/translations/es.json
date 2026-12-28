@@ -21,6 +21,7 @@
       "group_mandatory": "Debes definir como mínimo subgrupos o potencia y entidades de energía",
       "linear_mandatory": "Debes proveer al menos potencia máxima (max_power) o calibrar",
       "linear_min_higher_as_max": "La potencia máxima no puede ser menos que la potencia mínima",
+      "linear_no_battery_entity": "No se ha encontrado un sensor de nivel de batería para este dispositivo.",
       "linear_unsupported_domain": "El dominio de la entidad no está soportado para modo linear. Debe ser una de: ventilador, luz o reproductor de medios (fan, light o mediaplayer)",
       "lut_unsupported_color_mode": "El perfil de tabla de búsqueda (LUT) no soporta uno de los modos de color de tu luz. Observa los registros para más información",
       "lut_wrong_domain": "Solo entidades de luz pueden usar el modo tabla de búsqueda (LUT)",
@@ -777,13 +778,19 @@
       "message": "Método de integración no válido \"{method}\". Debe ser uno de los siguientes: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Revisa los ajustes del sensor. {reason}"
+      "message": "Revisa los ajustes del sensor. Consulta los registros para obtener más información."
+    },
+    "library_update_failed": {
+      "message": "No se ha podido actualizar la biblioteca de perfiles de potencia. Consulta los registros e inténtalo de nuevo."
     },
     "linear_mandatory": {
       "message": "Indica la potencia máxima o los valores de calibración."
     },
     "linear_min_higher_as_max": {
       "message": "La potencia máxima no puede ser inferior a la mínima."
+    },
+    "linear_no_battery_entity": {
+      "message": "No se ha encontrado un sensor de nivel de batería para este dispositivo."
     },
     "linear_unsupported_domain": {
       "message": "Indica los valores de calibración para usar el modo lineal con esta entidad."
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} no es un sensor con playbook. Esta acción solo está disponible para sensores que usan la estrategia playbook."
+    },
+    "profile_load_failed": {
+      "message": "No se ha podido cargar el perfil de potencia. Comprueba el fabricante y el modelo."
     },
     "profile_unavailable": {
       "message": "El perfil de potencia no está disponible temporalmente. Home Assistant volverá a intentarlo."
@@ -822,10 +832,10 @@
       "message": "Recorder no está cargado."
     },
     "history_read_failed": {
-      "message": "Recorder no pudo leer el historial del grupo. {reason}"
+      "message": "Recorder no pudo leer el historial del grupo."
     },
     "statistics_read_failed": {
-      "message": "Recorder no pudo leer las estadísticas existentes del grupo. {reason}"
+      "message": "Recorder no pudo leer las estadísticas existentes del grupo."
     },
     "history_import_unconfirmed": {
       "message": "Recorder no pudo confirmar la importación del historial de {statistic_id}."
@@ -960,6 +970,7 @@
       "group_mandatory": "Debes definir como mínimo subgrupos o potencia y entidades de energía",
       "linear_mandatory": "Debes proveer al menos potencia máxima (max_power) o calibrar",
       "linear_min_higher_as_max": "La potencia máxima no puede ser menos que la potencia mínima",
+      "linear_no_battery_entity": "No se ha encontrado un sensor de nivel de batería para este dispositivo.",
       "linear_unsupported_domain": "El dominio de la entidad no está soportado para modo linear. Debe ser una de: ventilador, luz o reproductor de medios (fan, light o mediaplayer)",
       "unknown": "Ha ocurrido un error desconocido, por favor, observa los registros para información adicional",
       "history_no_data": "No hay estadísticas utilizables para esta selección.",

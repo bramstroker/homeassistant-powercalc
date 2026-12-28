@@ -217,8 +217,8 @@ async def test_library_options_flow_raises_error_on_non_existing_power_profile(
     )
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_ERROR
-    assert entry.error_reason_translation_key == "invalid_sensor_config"
-    assert "Model foo bar not found" in entry.error_reason_translation_placeholders["reason"]
+    assert entry.error_reason_translation_key == "profile_load_failed"
+    assert not entry.error_reason_translation_placeholders
 
     result = await hass.config_entries.options.async_init(
         entry.entry_id,

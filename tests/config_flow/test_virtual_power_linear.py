@@ -18,13 +18,29 @@ from custom_components.powercalc.const import (
     CalculationStrategy,
     SensorType,
 )
-from tests.common import create_mock_config_entry
+from tests.common import create_mock_config_entry, mock_device_with_entities
 from tests.config_flow.common import (
     assert_default_virtual_power_entry_data,
     goto_virtual_power_strategy_step,
     initialize_options_flow,
     set_virtual_power_configuration,
 )
+
+
+async def test_vacuum_without_battery_reports_a_translated_setup_error(hass: HomeAssistant) -> None:
+    mock_device_with_entities(hass, "vacuum.test", "test", "test", platform="test")
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_ENTITY_ID: "vacuum.test",
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_MODE: CalculationStrategy.LINEAR,
+            CONF_LINEAR: {CONF_MIN_POWER: 1, CONF_MAX_POWER: 40},
+        },
+        setup=False,
+    )
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.error_reason_translation_key == "linear_no_battery_entity"
 
 
 async def test_create_linear_sensor_entry(hass: HomeAssistant) -> None:

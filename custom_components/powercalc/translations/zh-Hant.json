@@ -21,6 +21,7 @@
       "group_mandatory": "您必須至少定義子群組，或功率與能源實體",
       "linear_mandatory": "您必須至少提供 max_power 或 calibrate 其中之一",
       "linear_min_higher_as_max": "最大功率不能低於最小功率",
+      "linear_no_battery_entity": "找不到此裝置的電池電量感測器。",
       "linear_unsupported_domain": "線性模式不支援此實體網域，必須是 fan、light 或 mediaplayer 其中之一。不過您可以改用 calibrate 選項",
       "lut_unsupported_color_mode": "LUT 設定檔不支援您燈具的其中一種色彩模式。詳細資訊請查看日誌",
       "lut_wrong_domain": "只有燈光實體可以使用 LUT 模式",
@@ -777,13 +778,19 @@
       "message": "無效的積分方法「{method}」。必須是下列其中之一：{allowed_methods}。"
     },
     "invalid_sensor_config": {
-      "message": "請檢查感測器設定。{reason}"
+      "message": "請檢查感測器設定。詳情請參閱日誌。"
+    },
+    "library_update_failed": {
+      "message": "無法更新功率設定檔庫。請檢查日誌後再試一次。"
     },
     "linear_mandatory": {
       "message": "請設定最大功率或提供校正值。"
     },
     "linear_min_higher_as_max": {
       "message": "最大功率不能低於最小功率。"
+    },
+    "linear_no_battery_entity": {
+      "message": "找不到此裝置的電池電量感測器。"
     },
     "linear_unsupported_domain": {
       "message": "若要對此實體使用線性模式，請提供校正值。"
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} 不是啟用劇本的感測器。此動作僅適用於使用劇本策略的感測器。"
+    },
+    "profile_load_failed": {
+      "message": "無法載入功率設定檔。請檢查製造商和型號。"
     },
     "profile_unavailable": {
       "message": "功率設定檔暫時無法使用。Home Assistant 將重試。"
@@ -822,10 +832,10 @@
       "message": "Recorder 尚未載入。"
     },
     "history_read_failed": {
-      "message": "Recorder 無法讀取群組歷史記錄。{reason}"
+      "message": "Recorder 無法讀取群組歷史記錄。"
     },
     "statistics_read_failed": {
-      "message": "Recorder 無法讀取群組現有的統計資料。{reason}"
+      "message": "Recorder 無法讀取群組現有的統計資料。"
     },
     "history_import_unconfirmed": {
       "message": "Recorder 無法確認是否已匯入 {statistic_id} 的歷史記錄。"
@@ -960,6 +970,7 @@
       "group_mandatory": "您必須至少定義子群組，或功率與能源實體",
       "linear_mandatory": "您必須至少提供 max_power 或 calibrate 其中之一",
       "linear_min_higher_as_max": "最大功率不能低於最小功率",
+      "linear_no_battery_entity": "找不到此裝置的電池電量感測器。",
       "linear_unsupported_domain": "線性模式不支援此實體網域，必須是 fan、light 或 mediaplayer 其中之一。不過您可以改用 calibrate 選項",
       "unknown": "發生未知錯誤，詳細資訊請查看日誌",
       "history_no_data": "此選擇沒有可用的統計資料。",
