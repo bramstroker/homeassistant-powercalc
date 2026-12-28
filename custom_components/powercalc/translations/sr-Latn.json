@@ -21,6 +21,7 @@
       "group_mandatory": "Morate definisati bar podgrupe ili entitete snage i energije",
       "linear_mandatory": "Morate navesti bar jedno od polja: max_power ili calibrate",
       "linear_min_higher_as_max": "Maksimalna snaga ne može biti manja od minimalne snage",
+      "linear_no_battery_entity": "Nije pronađen senzor nivoa baterije za ovaj uređaj.",
       "linear_unsupported_domain": "Domen entiteta nije podržan za linearni režim. Mora biti jedan od: fan, light ili mediaplayer. Međutim, možete koristiti opciju calibrate",
       "lut_unsupported_color_mode": "LUT profil ne podržava jedan od režima boja vašeg svetla. Pogledajte evidenciju (logs) za više informacija",
       "lut_wrong_domain": "Samo entiteti svetla (light) mogu koristiti LUT režim",
@@ -777,13 +778,19 @@
       "message": "Nevažeća metoda integracije \"{method}\". Mora biti jedna od: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Proverite podešavanja senzora. {reason}"
+      "message": "Proverite podešavanja senzora. Detalje potražite u dnevnicima."
+    },
+    "library_update_failed": {
+      "message": "Nije moguće ažurirati biblioteku profila snage. Proverite dnevnike i pokušajte ponovo."
     },
     "linear_mandatory": {
       "message": "Unesite maksimalnu snagu ili vrednosti za kalibraciju."
     },
     "linear_min_higher_as_max": {
       "message": "Maksimalna snaga ne može biti manja od minimalne."
+    },
+    "linear_no_battery_entity": {
+      "message": "Nije pronađen senzor nivoa baterije za ovaj uređaj."
     },
     "linear_unsupported_domain": {
       "message": "Unesite vrednosti za kalibraciju da biste koristili linearni režim sa ovim entitetom."
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} nije senzor sa omogućenim playbook-om. Ova radnja je dostupna samo za senzore koji koriste playbook strategiju."
+    },
+    "profile_load_failed": {
+      "message": "Nije moguće učitati profil snage. Proverite proizvođača i model."
     },
     "profile_unavailable": {
       "message": "Profil snage je privremeno nedostupan. Home Assistant će pokušati ponovo."
@@ -822,10 +832,10 @@
       "message": "Recorder nije učitan."
     },
     "history_read_failed": {
-      "message": "Recorder nije mogao da pročita istoriju grupe. {reason}"
+      "message": "Recorder nije mogao da pročita istoriju grupe."
     },
     "statistics_read_failed": {
-      "message": "Recorder nije mogao da pročita postojeću statistiku grupe. {reason}"
+      "message": "Recorder nije mogao da pročita postojeću statistiku grupe."
     },
     "history_import_unconfirmed": {
       "message": "Recorder nije mogao da potvrdi uvoz istorije za {statistic_id}."
@@ -960,6 +970,7 @@
       "group_mandatory": "Morate definisati bar podgrupe ili entitete snage i energije",
       "linear_mandatory": "Morate navesti bar jedno od polja: max_power ili calibrate",
       "linear_min_higher_as_max": "Maksimalna snaga ne može biti manja od minimalne snage",
+      "linear_no_battery_entity": "Nije pronađen senzor nivoa baterije za ovaj uređaj.",
       "linear_unsupported_domain": "Domen entiteta nije podržan za linearni režim. Mora biti jedan od: fan, light ili mediaplayer. Međutim, možete koristiti opciju calibrate",
       "unknown": "Došlo je do nepoznate greške, pogledajte evidenciju (logs) za dodatne informacije",
       "history_no_data": "Nema upotrebljivih statistika za ovaj izbor.",

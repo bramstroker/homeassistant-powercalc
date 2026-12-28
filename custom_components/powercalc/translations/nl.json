@@ -21,6 +21,7 @@
       "group_mandatory": "Je dient minimaal een van de volgende velden te definiëren: sub groepen, vermogen entiteiten of energie entiteiten",
       "linear_mandatory": "Je moet tenminste één van Max vermogen of Kalibratie waardes opgeven",
       "linear_min_higher_as_max": "Maximale vermogen kan niet lager zijn dan minimale vermogen",
+      "linear_no_battery_entity": "Er is geen sensor voor het batterijniveau van dit apparaat gevonden.",
       "linear_unsupported_domain": "Entiteit domein wordt niet ondersteund voor de lineaire modus. Moet een van de volgende zijn: fan, light of mediaplayer. U kunt echter de kalibratie-optie gebruiken",
       "lut_unsupported_color_mode": "Het LUT profiel ondersteund 1 van de kleur modes van je lamp niet. Bekijk de logs voor uitgebreide informatie",
       "lut_wrong_domain": "Alleen lamp entiteiten kunnen de LUT mode gebruiken",
@@ -777,13 +778,19 @@
       "message": "Ongeldige integratiemethode \"{method}\". Moet een van de volgende zijn: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Controleer de sensorinstellingen. {reason}"
+      "message": "Controleer de sensorinstellingen. Zie de logboeken voor meer informatie."
+    },
+    "library_update_failed": {
+      "message": "De bibliotheek met vermogensprofielen kon niet worden bijgewerkt. Controleer de logboeken en probeer het opnieuw."
     },
     "linear_mandatory": {
       "message": "Vul het maximale vermogen of kalibratiewaarden in."
     },
     "linear_min_higher_as_max": {
       "message": "Het maximale vermogen mag niet lager zijn dan het minimale vermogen."
+    },
+    "linear_no_battery_entity": {
+      "message": "Er is geen sensor voor het batterijniveau van dit apparaat gevonden."
     },
     "linear_unsupported_domain": {
       "message": "Vul kalibratiewaarden in om de lineaire modus met deze entiteit te gebruiken."
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} is geen playbook-sensor. Deze actie is alleen beschikbaar voor sensoren die de playbook-strategie gebruiken."
+    },
+    "profile_load_failed": {
+      "message": "Het vermogensprofiel kon niet worden geladen. Controleer de fabrikant en het model."
     },
     "profile_unavailable": {
       "message": "Het vermogensprofiel is tijdelijk niet beschikbaar. Home Assistant probeert het opnieuw."
@@ -822,10 +832,10 @@
       "message": "Recorder is niet geladen."
     },
     "history_read_failed": {
-      "message": "Recorder kon de groepsgeschiedenis niet lezen. {reason}"
+      "message": "Recorder kon de groepsgeschiedenis niet lezen."
     },
     "statistics_read_failed": {
-      "message": "Recorder kon de bestaande groepsstatistieken niet lezen. {reason}"
+      "message": "Recorder kon de bestaande groepsstatistieken niet lezen."
     },
     "history_import_unconfirmed": {
       "message": "Recorder kon de import van de geschiedenis voor {statistic_id} niet bevestigen."
@@ -960,6 +970,7 @@
       "group_mandatory": "Je dient minimaal een van de volgende velden te definieren: sub groepen, vermogen entiteiten of energie entiteiten",
       "linear_mandatory": "Je moet mimimaal max vermogen of kalibratie waardes instellen",
       "linear_min_higher_as_max": "Maximale vermogen kan niet lager zijn dan mimimale vermogen",
+      "linear_no_battery_entity": "Er is geen sensor voor het batterijniveau van dit apparaat gevonden.",
       "linear_unsupported_domain": "Entity domein is niet ondersteund. Moet een van de volgende zijn: fan, light of mediaplayer. Je kan de calibratie optie gebruiken",
       "unknown": "Onbekende fout opgetreden, bekijk de logs voor uitgebreide informatie",
       "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar.",

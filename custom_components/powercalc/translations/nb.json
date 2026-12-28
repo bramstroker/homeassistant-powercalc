@@ -21,6 +21,7 @@
       "group_mandatory": "Du må definere minst undergrupper eller effekt- og energientiteter",
       "linear_mandatory": "Du må oppgi minst én av max_power eller calibrate",
       "linear_min_higher_as_max": "Maksimal effekt kan ikke være lavere enn minimal effekt",
+      "linear_no_battery_entity": "Fant ingen sensor for batterinivå for denne enheten.",
       "linear_unsupported_domain": "Entitetsdomenet støttes ikke i lineær modus. Det må være ett av følgende: fan, light eller media_player. Du kan likevel bruke calibrate",
       "lut_unsupported_color_mode": "LUT-profilen støtter ikke én av fargemodusene til lyset ditt. Se loggen for mer informasjon",
       "lut_wrong_domain": "Bare entiteter i light-domenet kan bruke LUT-modus",
@@ -777,13 +778,19 @@
       "message": "Ugyldig integreringsmetode \"{method}\". Må være en av: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Kontroller sensorinnstillingene. {reason}"
+      "message": "Kontroller sensorinnstillingene. Se loggene for mer informasjon."
+    },
+    "library_update_failed": {
+      "message": "Kunne ikke oppdatere biblioteket med effektprofiler. Sjekk loggene og prøv igjen."
     },
     "linear_mandatory": {
       "message": "Angi maksimal effekt eller kalibreringsverdier."
     },
     "linear_min_higher_as_max": {
       "message": "Maksimal effekt kan ikke være lavere enn minimal effekt."
+    },
+    "linear_no_battery_entity": {
+      "message": "Fant ingen sensor for batterinivå for denne enheten."
     },
     "linear_unsupported_domain": {
       "message": "Angi kalibreringsverdier for å bruke lineær modus med denne enheten."
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} er ikke en playbook-aktivert sensor. Denne handlingen er bare tilgjengelig for sensorer som bruker playbook-strategien."
+    },
+    "profile_load_failed": {
+      "message": "Kunne ikke laste inn effektprofilen. Kontroller produsent og modell."
     },
     "profile_unavailable": {
       "message": "Effektprofilen er midlertidig utilgjengelig. Home Assistant prøver på nytt."
@@ -822,10 +832,10 @@
       "message": "Recorder er ikke lastet inn."
     },
     "history_read_failed": {
-      "message": "Recorder kunne ikke lese gruppehistorikken. {reason}"
+      "message": "Recorder kunne ikke lese gruppehistorikken."
     },
     "statistics_read_failed": {
-      "message": "Recorder kunne ikke lese gruppens eksisterende statistikk. {reason}"
+      "message": "Recorder kunne ikke lese gruppens eksisterende statistikk."
     },
     "history_import_unconfirmed": {
       "message": "Recorder kunne ikke bekrefte importen av historikk for {statistic_id}."
@@ -960,6 +970,7 @@
       "group_mandatory": "Du må definere minst undergrupper eller effekt- og energientiteter",
       "linear_mandatory": "Du må oppgi minst én av max_power eller calibrate",
       "linear_min_higher_as_max": "Maks effekt kan ikke være lavere enn min effekt",
+      "linear_no_battery_entity": "Fant ingen sensor for batterinivå for denne enheten.",
       "linear_unsupported_domain": "Entitetsdomenet støttes ikke i lineær modus. Det må være ett av følgende: fan, light eller media_player. Du kan likevel bruke calibrate",
       "unknown": "Ukjent feil oppstod. Se loggene for mer informasjon",
       "history_no_data": "Det finnes ingen brukbar statistikk for dette valget.",

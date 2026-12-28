@@ -21,6 +21,7 @@
       "group_mandatory": "Musíte definovať aspoň podskupiny alebo silové a energetické entity",
       "linear_mandatory": "Musíte dodať aspoň jeden z max_power alebo calibrate",
       "linear_min_higher_as_max": "Maximálny výkon nemôže byť nižší ako minimálny výkon",
+      "linear_no_battery_entity": "Pre toto zariadenie sa nenašiel senzor úrovne nabitia batérie.",
       "linear_unsupported_domain": "Doména entity nie je podporovaná pre lineárny režim. Musí to byť jeden z: ventilátor, svetlo alebo prehrávač médií. Môžete však použiť možnosť kalibrácie",
       "lut_unsupported_color_mode": "Profil LUT nepodporuje jeden z farebných režimov vášho svetla. Viac informácií nájdete v protokoloch",
       "lut_wrong_domain": "Režim LUT môžu používať iba svetelné entity",
@@ -777,13 +778,19 @@
       "message": "Neplatná metóda integrácie \"{method}\". Musí byť jedna z: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Skontrolujte nastavenia senzora. {reason}"
+      "message": "Skontrolujte nastavenia senzora. Podrobnosti nájdete v protokoloch."
+    },
+    "library_update_failed": {
+      "message": "Knižnicu profilov príkonu sa nepodarilo aktualizovať. Skontrolujte protokoly a skúste to znova."
     },
     "linear_mandatory": {
       "message": "Zadajte maximálny príkon alebo kalibračné hodnoty."
     },
     "linear_min_higher_as_max": {
       "message": "Maximálny príkon nesmie byť nižší ako minimálny príkon."
+    },
+    "linear_no_battery_entity": {
+      "message": "Pre toto zariadenie sa nenašiel senzor úrovne nabitia batérie."
     },
     "linear_unsupported_domain": {
       "message": "Ak chcete s touto entitou používať lineárny režim, zadajte kalibračné hodnoty."
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} nie je senzor s podporou playbooku. Táto akcia je dostupná len pre senzory používajúce stratégiu playbook."
+    },
+    "profile_load_failed": {
+      "message": "Profil príkonu sa nepodarilo načítať. Skontrolujte výrobcu a model."
     },
     "profile_unavailable": {
       "message": "Profil príkonu je dočasne nedostupný. Home Assistant to skúsi znova."
@@ -822,10 +832,10 @@
       "message": "Recorder nie je načítaný."
     },
     "history_read_failed": {
-      "message": "Recorder nedokázal prečítať históriu skupiny. {reason}"
+      "message": "Recorder nedokázal prečítať históriu skupiny."
     },
     "statistics_read_failed": {
-      "message": "Recorder nedokázal prečítať existujúce štatistiky skupiny. {reason}"
+      "message": "Recorder nedokázal prečítať existujúce štatistiky skupiny."
     },
     "history_import_unconfirmed": {
       "message": "Recorder nedokázal potvrdiť import histórie pre {statistic_id}."
@@ -960,6 +970,7 @@
       "group_mandatory": "Musíte definovať aspoň podskupiny alebo výkonové a energetické entity",
       "linear_mandatory": "Musíte dodať aspoň jeden z max_power alebo calibrate",
       "linear_min_higher_as_max": "Maximálny výkon nemôže byť nižší ako minimálny výkon",
+      "linear_no_battery_entity": "Pre toto zariadenie sa nenašiel senzor úrovne nabitia batérie.",
       "linear_unsupported_domain": "Doména entity nie je podporovaná pre lineárny režim. Musí to byť jeden z: ventilátor, svetlo alebo prehrávač médií. Môžete však použiť možnosť kalibrácie",
       "unknown": "Vyskytla sa neznáma chyba. Ďalšie informácie nájdete v protokoloch",
       "history_no_data": "Pre tento výber nie sú dostupné použiteľné štatistiky.",

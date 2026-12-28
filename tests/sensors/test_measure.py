@@ -1,6 +1,6 @@
 from unittest.mock import AsyncMock, Mock, patch
 
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE, EntityCategory
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers import entity_registry as er
 import pytest
@@ -31,6 +31,7 @@ async def test_measure_sensor_is_only_created_after_app_announcement(hass: HomeA
 
     state = hass.states.get("sensor.measure_session_status")
     assert state is not None
+    assert entity_registry.async_get(state.entity_id).entity_category is EntityCategory.DIAGNOSTIC
     assert state.state == "running"
     assert state.attributes["app_version"] == "1.2.3"
     assert state.attributes["session_id"] == "session-1"
@@ -83,7 +84,9 @@ def test_measure_status_rejects_invalid_controlled_entity(hass: HomeAssistant, c
     assert not coordinator.available
 
 
-async def test_measure_sensor_updates_and_becomes_unavailable_without_heartbeat(hass: HomeAssistant) -> None:
+async def test_measure_sensor_updates_and_becomes_unavailable_without_heartbeat(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
     await run_powercalc_setup(hass)
     hass.bus.async_fire(
         MEASURE_STATUS_EVENT,
@@ -117,6 +120,12 @@ async def test_measure_sensor_updates_and_becomes_unavailable_without_heartbeat(
     state = hass.states.get("sensor.measure_session_status")
     assert state is not None
     assert state.state == STATE_UNAVAILABLE
+    assert caplog.text.count("Powercalc Measure is unavailable") == 1
+    for _ in range(2):
+        hass.bus.async_fire(MEASURE_STATUS_EVENT, {"state": "idle", "app_version": "1.2.3"})
+        await hass.async_block_till_done()
+    assert hass.states.get("sensor.measure_session_status").state == "idle"
+    assert caplog.text.count("Powercalc Measure is available again") == 1
 
 
 async def test_invalid_measure_announcement_does_not_create_sensor(hass: HomeAssistant) -> None:

@@ -18,6 +18,7 @@ from awesomeversion import AwesomeVersion
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_ENTITY_ID
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import STORAGE_DIR
 import pytest
 
@@ -25,7 +26,9 @@ from custom_components.powercalc.const import (
     BUILT_IN_LIBRARY_DIR,
     CONF_MANUFACTURER,
     CONF_MODEL,
+    DOMAIN,
     LIBRARY_DISCOVERY_LOW_PRIORITY_DOMAINS,
+    SERVICE_UPDATE_LIBRARY,
 )
 from custom_components.powercalc.helpers import get_library_json_path, get_library_path
 from custom_components.powercalc.power_profile.error import LibraryLoadingError, ProfileDownloadError
@@ -40,7 +43,7 @@ from custom_components.powercalc.power_profile.loader.remote import (
     _validate_library_contents,
 )
 from custom_components.powercalc.power_profile.power_profile import DeviceType, DiscoveryBy
-from tests.common import create_mock_config_entry, get_test_config_dir, get_test_profile_dir
+from tests.common import create_mock_config_entry, get_test_config_dir, get_test_profile_dir, run_powercalc_setup
 
 pytestmark = pytest.mark.skip_remote_loader_mocking
 
@@ -1014,7 +1017,30 @@ async def test_fallback_to_local_library(
     await loader.initialize()
 
     assert "signify" in loader.model_lookup
-    assert len(caplog.records) >= 2
+    assert "Could not update the power profile library" in caplog.text
+
+
+async def test_update_action_reports_failure_with_cached_library(
+    hass: HomeAssistant, mock_aioresponse: aioresponses, caplog: pytest.LogCaptureFixture
+) -> None:
+    shutil.copy(get_library_json_path(), hass.config.path(STORAGE_DIR, "powercalc_profiles", "library.json"))
+    await run_powercalc_setup(hass)
+    library = await ProfileLibrary.factory(hass)
+    caplog.clear()
+    for _ in range(6):
+        mock_aioresponse.get(ENDPOINT_LIBRARY, status=503)
+    with patch.object(RemoteLoader, "retry_timeout", 0):
+        for _ in range(2):
+            with pytest.raises(HomeAssistantError) as err:
+                await hass.services.async_call(DOMAIN, SERVICE_UPDATE_LIBRARY, blocking=True)
+            assert err.value.translation_key == "library_update_failed"
+            assert isinstance(err.value.__cause__, ProfileDownloadError)
+    assert caplog.text.count("Could not update the power profile library") == 1
+    assert "Failed to download, retrying" not in caplog.text
+    assert await library.find_manufacturers("signify")
+    mock_aioresponse.get(ENDPOINT_LIBRARY, payload={"manufacturers": []})
+    await hass.services.async_call(DOMAIN, SERVICE_UPDATE_LIBRARY, blocking=True)
+    assert "Power profile library downloads have resumed" in caplog.text
 
 
 async def test_fallback_to_local_library_fails(
@@ -1494,7 +1520,7 @@ async def test_find_model(
         "custom_components.powercalc.power_profile.loader.remote.RemoteLoader.load_library_json",
     ) as mock_load_lib:
 
-        def load_library_json(*_args: object) -> dict:
+        def load_library_json(*_args: object, **_kwargs: object) -> dict:
             library_path = (
                 get_test_config_dir(f"library_mock/{library_dir}/library.json")
                 if library_dir
@@ -1627,7 +1653,7 @@ async def test_min_version(hass: HomeAssistant, version: str, expect_model: bool
         "custom_components.powercalc.power_profile.loader.remote.RemoteLoader.load_library_json",
     ) as mock_load_lib:
 
-        def load_library_json(*_args: object) -> dict:
+        def load_library_json(*_args: object, **_kwargs: object) -> dict:
             with open(get_test_config_dir("library_mock/min_version/library.json")) as f:
                 return json.load(f)
 

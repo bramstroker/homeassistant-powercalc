@@ -258,10 +258,10 @@ class DiscoveryManager:
             HassJob(_start_discovery, "powercalc initial discovery", cancel_on_shutdown=True),
         )
 
-    async def update_library_and_rediscover(self) -> None:
+    async def update_library_and_rediscover(self, *, raise_on_failure: bool = False) -> None:
         """Update the library and rediscover entities."""
         library = await self._get_library()
-        await library.initialize(prefer_cached=False)
+        await library.initialize(prefer_cached=False, raise_on_failure=raise_on_failure)
         await self.start_discovery()
 
     async def start_discovery(self) -> None:

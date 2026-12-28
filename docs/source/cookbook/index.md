@@ -6,6 +6,7 @@ The cookbook is designed to help you set up virtual power sensors for specific s
 
 ## Available Recipes
 
+- [Automations](automations.md) for tracking cycles and checking standby power
 - [HVAC Devices](hvac.md): Configure virtual power sensors for HVAC devices based on operating mode and fan speed
 - [UPS Devices](ups.md): Set up power monitoring for UPS (Uninterruptible Power Supply) devices
 

@@ -98,6 +98,8 @@ class MeasureAppCoordinator:
             _LOGGER.debug("Ignoring invalid Powercalc Measure status event: %s", event_data)
             return False
 
+        if self.data is not None and not self.available:
+            _LOGGER.info("Powercalc Measure is available again")
         self.data = MeasureStatus(
             app_version=app_version,
             state=str(state),
@@ -130,6 +132,7 @@ class MeasureAppCoordinator:
     @callback
     def _async_mark_unavailable(self, _now: datetime) -> None:
         self._cancel_stale_timer = None
+        _LOGGER.warning("Powercalc Measure is unavailable after %s seconds without a heartbeat", MEASURE_STATUS_TIMEOUT)
         self.available = False
         self._async_notify_listeners()
 
