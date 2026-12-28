@@ -92,6 +92,12 @@ from .flow_helper.flows.virtual_power import (
     VirtualPowerOptionsFlow,
 )
 from .flow_helper.profile_preview import async_setup_preview as async_setup_powercalc_preview
+from .flow_helper.reconfigure import (
+    build_reconfigure_schema,
+    reconfigure_data,
+    reconfigure_defaults,
+    validate_reconfiguration,
+)
 from .flow_helper.schema import (
     COST_DOCS_URI,
     SCHEMA_COST_SENSOR_TOGGLE,
@@ -482,6 +488,31 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
 
         self.selected_profile = power_profiles[0]
         return await self.flow_handlers[FlowType.LIBRARY].async_step_library()  # type: ignore[no-any-return]
+
+    async def async_step_reconfigure(self, user_input: ConfigType | None = None) -> ConfigFlowResult:
+        """Edit this sensor in place, keeping its identity, history and options."""
+        entry = self._get_reconfigure_entry()
+        if entry.unique_id == ENTRY_GLOBAL_CONFIG_UNIQUE_ID:
+            return self.async_abort(reason="global_options")
+
+        schema = build_reconfigure_schema(self.hass, entry)
+        errors = {}
+        if user_input is not None:
+            errors = validate_reconfiguration(self.hass, entry, schema, user_input)
+            if not errors:
+                data = reconfigure_data(entry, schema, user_input)
+                title = entry.title
+                if title == entry.data.get(CONF_NAME):
+                    title = data[CONF_NAME]
+                if entry.state in {ConfigEntryState.SETUP_ERROR, ConfigEntryState.SETUP_RETRY}:
+                    return self.async_update_reload_and_abort(entry, data=data, title=title)
+                # Loaded entries already reload through the integration's update listener.
+                return self.async_update_and_abort(entry, data=data, title=title)
+
+        defaults = reconfigure_defaults(entry) if user_input is None else user_input
+        return self.async_show_form(
+            step_id=Step.RECONFIGURE, data_schema=fill_schema_defaults(schema, defaults), errors=errors
+        )
 
     async def async_step_user(
         self,

@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Senzorul este deja configurat, specificați un ID unic"
+      "already_configured": "Senzorul este deja configurat, specificați un ID unic",
+      "global_options": "Folosește opțiunile pentru a schimba setările globale."
     },
     "error": {
       "cost_price_mandatory": "Trebuie să furnizați fie un preț al energiei, fie un senzor al prețului energiei",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Timpul de așteptare pentru citirea istoricului grupului a expirat. Încercați din nou sau continuați fără a importa istoricul.",
       "history_read_failed": "Recorder nu a putut citi istoricul grupului. Încearcă din nou sau continuă fără a importa istoricul.",
       "history_save_failed": "Planul de import nu a putut fi salvat. Încercați din nou sau continuați fără a importa istoricul.",
-      "history_preview_updated": "Previzualizarea include acum statistici mai recente. Verificați-o și confirmați din nou."
+      "history_preview_updated": "Previzualizarea include acum statistici mai recente. Verificați-o și confirmați din nou.",
+      "invalid_name": "Introdu un nume.",
+      "invalid_source": "Selectează o sursă validă din afara acestei configurații."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Completează istoricul grupului cu statisticile anterioare ale membrilor săi."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurează senzorul",
+        "data": {
+          "name": "Nume",
+          "daily_energy_value": "Valoarea energetică zilnică",
+          "unit_of_measurement": "Unitate de măsură",
+          "on_time": "Timp pornit",
+          "update_frequency": "Frecvență actualizare",
+          "device": "Dispozitiv",
+          "energy_sensor_id": "Senzor de energie",
+          "domain": "Domeniul entității",
+          "exclude_entities": "Excludeți entitățile",
+          "subtract_entities": "Scăderea entităților",
+          "main_power_sensor": "Senzor de alimentare de la rețea",
+          "entity_id": "Entitatea sursă",
+          "group_member_sensors": "Senzori powercalc membri",
+          "group_member_devices": "Dispozitivele membre",
+          "group_power_entities": "Entități de putere suplimentare",
+          "group_energy_entities": "Entități energetice suplimentare",
+          "sub_groups": "Subgrupuri",
+          "area": "Zonă",
+          "floor": "Podea"
+        },
+        "data_description": {
+          "name": "Numele de bază al senzorilor creați.",
+          "daily_energy_value": "Alege o valoare fixă sau un șablon.",
+          "unit_of_measurement": "Folosește kWh pentru energia zilnică sau W pentru puterea în timpul funcționării.",
+          "on_time": "Când este lăsat gol, valoarea implicită este 1 zi. mereu pornit",
+          "update_frequency": "timpul în secunde între actualizările stării senzorului",
+          "device": "Adăugați senzorul de energie creat la un anumit dispozitiv",
+          "energy_sensor_id": "Senzorul de energie existent (kWh) pentru care se calculează costul. Poate fi un senzor din orice integrare, nu doar Powercalc",
+          "domain": "Include în grup entitățile din acest domeniu.",
+          "exclude_entities": "Exclude aceste entități din totalul grupului.",
+          "subtract_entities": "Selectați toate entitățile pe care doriți să le scădeți din entitatea de bază",
+          "main_power_sensor": "Selectați senzorul de putere care conține consumul total de energie. Când este lăsat gol, va fi creat doar un senzor de putere urmărit",
+          "entity_id": "Selectează entitatea de la care senzorul va citi valorile.",
+          "group_member_sensors": "Senzori Powercalc de inclus în grup",
+          "group_member_devices": "Adăugați entități de putere și energie de la dispozitivele selectate la grup",
+          "group_power_entities": "Senzori de putere suplimentari (W) de la instalația dvs. HA pentru a include",
+          "group_energy_entities": "Senzori suplimentari de energie (kWh) de la instalația dvs. HA de inclus",
+          "sub_groups": "Toți senzorii care conțin din subgrupurile selectate vor fi adăugați și la acest grup",
+          "area": "Adaugă toți senzorii de putere din zona specificată",
+          "floor": "Adaugă toți senzorii de putere de la etajul specificat"
         }
       }
     }

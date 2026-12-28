@@ -206,13 +206,13 @@ def create_schema_group_custom(hass: HomeAssistant, config_entry: ConfigEntry | 
     """Only show creation settings when setting up a new custom group."""
     return vol.Schema(
         {
-            vol.Required(SECTION_GROUP_MEMBERS): section(_group_members_schema(hass, config_entry)),
+            vol.Required(SECTION_GROUP_MEMBERS): section(build_group_members_schema(hass, config_entry)),
             vol.Required(SECTION_GROUP_OPTIONS): section(_group_options_schema(hass, is_new=config_entry is None)),
         },
     )
 
 
-def _group_members_schema(hass: HomeAssistant, current_entry: ConfigEntry | None) -> vol.Schema:
+def build_group_members_schema(hass: HomeAssistant, current_entry: ConfigEntry | None) -> vol.Schema:
     member_sensors = [
         selector.SelectOptionDict(value=entry.entry_id, label=entry.title)
         for entry in hass.config_entries.async_entries(DOMAIN)

@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Anturi on jo määritetty, anna yksilöllinen tunniste (unique_id)"
+      "already_configured": "Anturi on jo määritetty, anna yksilöllinen tunniste (unique_id)",
+      "global_options": "Muuta yleisiä asetuksia valinnoissa."
     },
     "error": {
       "cost_price_mandatory": "Anna joko energian hinta tai energian hintaa tarjoava anturi",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Ryhmän historian lukeminen aikakatkaistiin. Yritä uudelleen tai jatka tuomatta historiaa.",
       "history_read_failed": "Recorder ei voinut lukea ryhmän historiaa. Yritä uudelleen tai jatka tuomatta historiaa.",
       "history_save_failed": "Tuontisuunnitelmaa ei voitu tallentaa. Yritä uudelleen tai jatka tuomatta historiaa.",
-      "history_preview_updated": "Esikatselu sisältää nyt uudempia tilastoja. Tarkista se ja vahvista uudelleen."
+      "history_preview_updated": "Esikatselu sisältää nyt uudempia tilastoja. Tarkista se ja vahvista uudelleen.",
+      "invalid_name": "Anna nimi.",
+      "invalid_source": "Valitse kelvollinen lähde tämän määrityksen ulkopuolelta."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Täydennä ryhmän historiaa sen jäsenten aiemmilla tilastoilla."
+        }
+      },
+      "reconfigure": {
+        "title": "Määritä anturi uudelleen",
+        "data": {
+          "name": "Nimi",
+          "daily_energy_value": "Päivittäinen energia-arvo",
+          "unit_of_measurement": "Mittayksikkö",
+          "on_time": "Päälläoloaika",
+          "update_frequency": "Päivitystaajuus",
+          "device": "Laite",
+          "energy_sensor_id": "Energian anturi",
+          "domain": "Entiteetin toimialue",
+          "exclude_entities": "Ohita entiteetit",
+          "subtract_entities": "Vähennä entiteetit",
+          "main_power_sensor": "Sähköverkon tehoanturi",
+          "entity_id": "Lähde-entiteetti",
+          "group_member_sensors": "Jäseninä olevat Powercalc-anturit",
+          "group_member_devices": "Jäsenlaitteet",
+          "group_power_entities": "Muut tehoentiteetit",
+          "group_energy_entities": "Muut energiaentiteetit",
+          "sub_groups": "Alaryhmät",
+          "area": "Alue",
+          "floor": "Kerros"
+        },
+        "data_description": {
+          "name": "Luotavien anturien perusnimi.",
+          "daily_energy_value": "Valitse kiinteä arvo tai mallipohja.",
+          "unit_of_measurement": "Käytä päiväkulutukselle yksikköä kWh ja käyttöteholle yksikköä W.",
+          "on_time": "Tyhjänä oletus on yksi päivä eli aina päällä",
+          "update_frequency": "Aika sekunteina anturin tilapäivitysten välillä",
+          "device": "Lisää luotu energia-anturi tiettyyn laitteeseen",
+          "energy_sensor_id": "Olemassa oleva energia-anturi (kWh) kustannusten laskemiseksi. Tämä voi olla minkä tahansa integroinnin anturi, ei vain Powercalc",
+          "domain": "Sisällytä ryhmään tämän toimialueen entiteetit.",
+          "exclude_entities": "Jätä nämä entiteetit pois ryhmän summasta.",
+          "subtract_entities": "Valitse kaikki entiteetit, jotka haluat vähentää perusentiteetistä",
+          "main_power_sensor": "Valitse tehoanturi, joka sisältää kokonaistehonkulutuksen. Jos kenttä jätetään tyhjäksi, luodaan vain seurattavan tehon anturi",
+          "entity_id": "Valitse entiteetti, josta anturi lukee arvot.",
+          "group_member_sensors": "Ryhmään sisällytettävät Powercalc-anturit",
+          "group_member_devices": "Lisää teho- ja energiaentiteetit valituista laitteista ryhmään",
+          "group_power_entities": "Mukana lisätehoanturit (W) HA-asennuksestasi",
+          "group_energy_entities": "Lisäenergia-anturit (kWh) HA-asennuksestasi",
+          "sub_groups": "Myös kaikki valittujen alaryhmien anturit lisätään tähän ryhmään",
+          "area": "Lisää kaikki tehoanturit määritetyltä alueelta",
+          "floor": "Lisää kaikki tehoanturit määritetystä kerroksesta"
         }
       }
     }

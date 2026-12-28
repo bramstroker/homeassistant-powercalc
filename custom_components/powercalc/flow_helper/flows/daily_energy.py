@@ -89,7 +89,14 @@ SCHEMA_DAILY_ENERGY = vol.Schema(
 ).extend(SCHEMA_DAILY_ENERGY_OPTIONS.schema)
 
 
-def _unwrap_daily_energy_value(user_input: dict[str, Any]) -> dict[str, Any]:
+def build_daily_energy_options_schema(form_data: dict[str, Any]) -> vol.Schema:
+    default_choice = find_present_choice(form_data, DAILY_ENERGY_VALUE_CHOICES)
+    return SCHEMA_DAILY_ENERGY_OPTIONS.extend(
+        {vol.Optional(CONF_DAILY_ENERGY_VALUE): _daily_energy_selector(default_choice)},
+    )
+
+
+def unwrap_daily_energy_value(user_input: dict[str, Any]) -> dict[str, Any]:
     def value_key(value: object) -> str:
         return CONF_VALUE_TEMPLATE if isinstance(value, str) else CONF_VALUE
 
@@ -121,7 +128,7 @@ class DailyEnergyConfigFlow:
         self.flow.selected_sensor_type = SensorType.DAILY_ENERGY
 
         def _validate(user_input: dict[str, Any]) -> dict[str, Any]:
-            unwrapped = _unwrap_daily_energy_value(user_input)
+            unwrapped = unwrap_daily_energy_value(user_input)
             if CONF_VALUE not in unwrapped and CONF_VALUE_TEMPLATE not in unwrapped:
                 raise SchemaFlowError("daily_energy_mandatory")
             return build_daily_energy_config(unwrapped, SCHEMA_DAILY_ENERGY)
@@ -149,11 +156,8 @@ class DailyEnergyOptionsFlow:
             DAILY_ENERGY_VALUE_CHOICES,
             raw_value=True,
         )
-        default_choice = find_present_choice(form_data, DAILY_ENERGY_VALUE_CHOICES)
-        schema = SCHEMA_DAILY_ENERGY_OPTIONS.extend(
-            {vol.Optional(CONF_DAILY_ENERGY_VALUE): _daily_energy_selector(default_choice)},
-        )
+        schema = build_daily_energy_options_schema(form_data)
         schema = fill_schema_defaults(schema, form_data)
         if user_input is not None:
-            user_input = _unwrap_daily_energy_value(user_input)
+            user_input = unwrap_daily_energy_value(user_input)
         return await self.flow.async_handle_options_step(user_input, schema, Step.DAILY_ENERGY)

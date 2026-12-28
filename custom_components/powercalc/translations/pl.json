@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Czujnik jest już skonfigurowany, podaj unikatowy identyfikator"
+      "already_configured": "Czujnik jest już skonfigurowany, podaj unikatowy identyfikator",
+      "global_options": "Zmień ustawienia globalne w opcjach."
     },
     "error": {
       "cost_price_mandatory": "Należy podać cenę energii lub czujnik ceny energii",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Upłynął limit czasu odczytu historii grupy. Spróbuj ponownie lub kontynuuj bez importowania historii.",
       "history_read_failed": "Recorder nie mógł odczytać historii grupy. Spróbuj ponownie lub kontynuuj bez importowania historii.",
       "history_save_failed": "Nie udało się zapisać planu importu. Spróbuj ponownie lub kontynuuj bez importowania historii.",
-      "history_preview_updated": "Podgląd zawiera teraz nowsze statystyki. Sprawdź go i potwierdź ponownie."
+      "history_preview_updated": "Podgląd zawiera teraz nowsze statystyki. Sprawdź go i potwierdź ponownie.",
+      "invalid_name": "Wpisz nazwę.",
+      "invalid_source": "Wybierz prawidłowe źródło spoza tej konfiguracji."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Uzupełnij historię grupy wcześniejszymi statystykami jej członków."
+        }
+      },
+      "reconfigure": {
+        "title": "Skonfiguruj czujnik ponownie",
+        "data": {
+          "name": "Nazwa",
+          "daily_energy_value": "Dzienna wartość energii",
+          "unit_of_measurement": "Jednostka pomiaru",
+          "on_time": "Sumaryczny czas włączenia",
+          "update_frequency": "Częstotliwość aktualizacji",
+          "device": "Urządzenie",
+          "energy_sensor_id": "Czujnik energii",
+          "domain": "Domena encji",
+          "exclude_entities": "Wyklucz encje",
+          "subtract_entities": "Odejmij encje",
+          "main_power_sensor": "Czujnik mocy zasilania sieciowego",
+          "entity_id": "Encja źródłowa",
+          "group_member_sensors": "Członek sensorów powercalc",
+          "group_member_devices": "Urządzenia członkowie",
+          "group_power_entities": "Dodatkowe encje mocy",
+          "group_energy_entities": "Dodatkowe encje energii",
+          "sub_groups": "Podgrupy",
+          "area": "Obszar",
+          "floor": "Piętro"
+        },
+        "data_description": {
+          "name": "Podstawowa nazwa tworzonych czujników.",
+          "daily_energy_value": "Wybierz stałą wartość lub szablon.",
+          "unit_of_measurement": "Użyj kWh dla dziennego zużycia energii lub W dla mocy podczas pracy.",
+          "on_time": "Gdy pole pozostanie puste, to wartość domyślna wyniesie 1 dzień = zawsze włączone",
+          "update_frequency": "Czas w sekundach między aktualizacjami stanu sensora",
+          "device": "Dodaj utworzony czujnik energii do konkretnego urządzenia",
+          "energy_sensor_id": "Istniejący czujnik energii (kWh), dla którego mają zostać obliczone koszty. Może to być czujnik z dowolnej integracji, nie tylko z Powercalc",
+          "domain": "Uwzględnij w grupie encje z tej domeny.",
+          "exclude_entities": "Pomiń te encje w sumie grupy.",
+          "subtract_entities": "Wybierz wszystkie encje, które chcesz odjąć od głównej encji",
+          "main_power_sensor": "Wybierz sensor mocy zawierający całkowite zużycie energii. Po pozostawieniu pustego zostanie utworzony tylko śledzony sensor mocy",
+          "entity_id": "Wybierz encję, z której czujnik ma odczytywać wartości.",
+          "group_member_sensors": "Sensory Powercalc do włączenia do grupy",
+          "group_member_devices": "Dodaj encje zasilania i energii z wybranych urządzeń do grupy",
+          "group_power_entities": "Dodatkowe sensory mocy (W) z instalacji HA w celu uwzględnienia",
+          "group_energy_entities": "Dodatkowe czujniki energii (kWh) z instalacji HA w celu uwzględnienia",
+          "sub_groups": "Wszystkie zawierające czujniki z wybranych podgrup zostaną również dodane do tej grupy",
+          "area": "Dodaje wszystkie sensory Powercalc z podanego obszaru",
+          "floor": "Dodaje wszystkie czujniki mocy z określonego piętra"
         }
       }
     }

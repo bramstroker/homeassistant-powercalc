@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Sensor is reeds geconfigureerd, specifieer een uniek ID"
+      "already_configured": "Sensor is reeds geconfigureerd, specifieer een uniek ID",
+      "global_options": "Wijzig de algemene instellingen via Opties."
     },
     "error": {
       "cost_price_mandatory": "U moet een energieprijs of een energieprijssensor opgeven",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Het lezen van de groepsgeschiedenis duurde te lang. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
       "history_read_failed": "Recorder kon de geschiedenis van de groep niet lezen. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
       "history_save_failed": "Het importplan kon niet worden opgeslagen. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
-      "history_preview_updated": "Het voorbeeld bevat nu recentere statistieken. Bekijk het en bevestig opnieuw."
+      "history_preview_updated": "Het voorbeeld bevat nu recentere statistieken. Bekijk het en bevestig opnieuw.",
+      "invalid_name": "Vul een naam in.",
+      "invalid_source": "Kies een geldige bron buiten deze configuratie."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Vul de historie van de groep aan met eerdere statistieken van de groepsleden."
+        }
+      },
+      "reconfigure": {
+        "title": "Sensor opnieuw configureren",
+        "data": {
+          "name": "Naam",
+          "daily_energy_value": "Dagelijkse energiewaarde",
+          "unit_of_measurement": "Eenheid",
+          "on_time": "Tijd aan per dag",
+          "update_frequency": "Updatefrequentie",
+          "device": "Apparaat",
+          "energy_sensor_id": "Energiesensor",
+          "domain": "Entiteitsdomein",
+          "exclude_entities": "Entiteiten uitsluiten",
+          "subtract_entities": "Entiteiten aftrekken",
+          "main_power_sensor": "Hoofdmeter voor vermogen",
+          "entity_id": "Bronentiteit",
+          "group_member_sensors": "Individuele Powercalc-sensoren",
+          "group_member_devices": "Apparaten",
+          "group_power_entities": "Extra vermogenssensoren",
+          "group_energy_entities": "Extra energiesensoren",
+          "sub_groups": "Subgroepen",
+          "area": "Ruimte",
+          "floor": "Verdieping"
+        },
+        "data_description": {
+          "name": "Basisnaam voor de aangemaakte sensoren.",
+          "daily_energy_value": "Kies een vaste waarde of een sjabloon.",
+          "unit_of_measurement": "Gebruik kWh voor het dagverbruik of W voor het vermogen tijdens gebruik.",
+          "on_time": "Laat dit veld leeg als het apparaat altijd aanstaat.",
+          "update_frequency": "Tijd in seconden tussen sensorupdates.",
+          "device": "Koppel de energiesensor aan een apparaat.",
+          "energy_sensor_id": "Kies de energiesensor (kWh) waarmee je de kosten wilt berekenen.",
+          "domain": "Neem entiteiten uit dit domein op in de groep.",
+          "exclude_entities": "Laat deze entiteiten buiten het groepstotaal.",
+          "subtract_entities": "Kies de sensoren waarvan je het vermogen wilt aftrekken van de bron.",
+          "main_power_sensor": "Kies de sensor die het totale vermogen meet. Laat dit veld leeg om alleen de geselecteerde apparaten te volgen.",
+          "entity_id": "Kies de entiteit waarvan de sensor de waarden moet lezen.",
+          "group_member_sensors": "Kies de Powercalc-sensoren die je aan de groep wilt toevoegen.",
+          "group_member_devices": "Voeg de vermogens- en energiesensoren van deze apparaten toe.",
+          "group_power_entities": "Voeg extra vermogenssensoren (W) toe.",
+          "group_energy_entities": "Voeg extra energiesensoren (kWh) toe.",
+          "sub_groups": "Voeg de sensoren uit deze subgroepen toe.",
+          "area": "Voeg sensoren uit deze ruimte toe.",
+          "floor": "Voeg sensoren van deze verdieping toe."
         }
       }
     }

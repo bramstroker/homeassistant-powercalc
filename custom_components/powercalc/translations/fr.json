@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Le capteur est déjà configuré, spécifiez un identifiant unique"
+      "already_configured": "Le capteur est déjà configuré, spécifiez un identifiant unique",
+      "global_options": "Utilisez les options pour modifier les paramètres globaux."
     },
     "error": {
       "cost_price_mandatory": "Vous devez fournir soit un prix de l'énergie, soit un capteur de prix de l'énergie",
@@ -29,7 +30,9 @@
       "history_read_timeout": "La lecture de l’historique du groupe a dépassé le délai imparti. Réessayez ou continuez sans importer l’historique.",
       "history_read_failed": "Recorder n’a pas pu lire l’historique du groupe. Réessayez ou continuez sans importer l’historique.",
       "history_save_failed": "Impossible d’enregistrer le plan d’importation. Réessayez ou continuez sans importer l’historique.",
-      "history_preview_updated": "L’aperçu inclut désormais des statistiques plus récentes. Vérifiez-le, puis confirmez à nouveau."
+      "history_preview_updated": "L’aperçu inclut désormais des statistiques plus récentes. Vérifiez-le, puis confirmez à nouveau.",
+      "invalid_name": "Saisissez un nom.",
+      "invalid_source": "Sélectionnez une source valide en dehors de cette configuration."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Complétez l’historique du groupe avec les anciennes statistiques de ses membres."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurer le capteur",
+        "data": {
+          "name": "Nom",
+          "daily_energy_value": "Valeur d'énergie quotidienne",
+          "unit_of_measurement": "Unité de mesure",
+          "on_time": "Temps de fonctionnement",
+          "update_frequency": "Fréquence de mise à jour",
+          "device": "Appareil",
+          "energy_sensor_id": "Capteur d’énergie",
+          "domain": "Domaine de l'entité",
+          "exclude_entities": "Exclure des entités",
+          "subtract_entities": "Soustraire des entités",
+          "main_power_sensor": "Capteur de puissance de l'alimentation principale",
+          "entity_id": "Entité source",
+          "group_member_sensors": "Membres des capteurs powercalc",
+          "group_member_devices": "Appareils membres",
+          "group_power_entities": "Entités de puissance supplémentaires",
+          "group_energy_entities": "Entités énergétiques supplémentaires",
+          "sub_groups": "Sous-groupes",
+          "area": "Zone",
+          "floor": "Étage"
+        },
+        "data_description": {
+          "name": "Nom de base des capteurs créés.",
+          "daily_energy_value": "Choisissez une valeur fixe ou un modèle.",
+          "unit_of_measurement": "Utilisez les kWh pour l’énergie quotidienne ou les W pour la puissance en marche.",
+          "on_time": "Lorsqu'il est laissé vide, la valeur par défaut est 1 jour. Toujours allumé",
+          "update_frequency": "Temps en secondes entre les mises à jour d'état du capteur",
+          "device": "Ajouter le capteur d'énergie créé à un appareil spécifique",
+          "energy_sensor_id": "Le capteur d’énergie existant (kWh) pour lequel calculer le coût. Il peut provenir de n’importe quelle intégration, pas seulement Powercalc",
+          "domain": "Incluez les entités de ce domaine dans le groupe.",
+          "exclude_entities": "Excluez ces entités du total du groupe.",
+          "subtract_entities": "Sélectionnez toutes les entités que vous souhaitez soustraire de l'entité de base",
+          "main_power_sensor": "Sélectionnez le capteur de puissance contenant votre consommation totale. Si vous laissez vide, seul un capteur de puissance suivie sera créé",
+          "entity_id": "Sélectionnez l’entité dont le capteur doit lire les valeurs.",
+          "group_member_sensors": "Capteurs Powercalc à inclure dans le groupe",
+          "group_member_devices": "Ajouter les entités de puissance et d'énergie des appareils sélectionnés au groupe",
+          "group_power_entities": "Capteurs de puissance supplémentaires (W) de votre installation HA à inclure",
+          "group_energy_entities": "Capteurs d'énergie supplémentaires (kWh) de votre installation HA à inclure",
+          "sub_groups": "Tous les capteurs contenant des sous-groupes sélectionnés seront également ajoutés à ce groupe",
+          "area": "Ajoute tous les capteurs powercalc de la zone spécifiée",
+          "floor": "Ajoute tous les capteurs powercalc de l'étage spécifié"
         }
       }
     }

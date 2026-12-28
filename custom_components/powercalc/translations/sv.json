@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Sensor är redan konfigurerad, specificera ett unikt ID"
+      "already_configured": "Sensor är redan konfigurerad, specificera ett unikt ID",
+      "global_options": "Ändra de globala inställningarna under Alternativ."
     },
     "error": {
       "cost_price_mandatory": "Du måste ange antingen ett energipris eller en energiprissensor",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Det tog för lång tid att läsa gruppens historik. Försök igen eller fortsätt utan att importera historiken.",
       "history_read_failed": "Recorder kunde inte läsa gruppens historik. Försök igen eller fortsätt utan att importera historiken.",
       "history_save_failed": "Importplanen kunde inte sparas. Försök igen eller fortsätt utan att importera historiken.",
-      "history_preview_updated": "Förhandsvisningen innehåller nu nyare statistik. Granska den och bekräfta igen."
+      "history_preview_updated": "Förhandsvisningen innehåller nu nyare statistik. Granska den och bekräfta igen.",
+      "invalid_name": "Ange ett namn.",
+      "invalid_source": "Välj en giltig källa utanför den här konfigurationen."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Komplettera gruppens historik med tidigare statistik från gruppens medlemmar."
+        }
+      },
+      "reconfigure": {
+        "title": "Konfigurera om sensorn",
+        "data": {
+          "name": "Namn",
+          "daily_energy_value": "Dagligt energivärde",
+          "unit_of_measurement": "Mätenhet",
+          "on_time": "Igång tid",
+          "update_frequency": "Uppdateringsfrekvens",
+          "device": "Enhet",
+          "energy_sensor_id": "Energisensor",
+          "domain": "Entitet domän",
+          "exclude_entities": "Exkludera entiteter",
+          "subtract_entities": "Subtrahera entiteter",
+          "main_power_sensor": "Nätströmsensor",
+          "entity_id": "Källentitet",
+          "group_member_sensors": "Medlem powercalc sensorer",
+          "group_member_devices": "Medlemsenheter",
+          "group_power_entities": "Medlem effekt entiteter",
+          "group_energy_entities": "Medlem energi entiteter",
+          "sub_groups": "Undergrupper",
+          "area": "Område",
+          "floor": "Golv"
+        },
+        "data_description": {
+          "name": "Basnamn för sensorerna som skapas.",
+          "daily_energy_value": "Välj ett fast värde eller en mall.",
+          "unit_of_measurement": "Använd kWh för daglig energiförbrukning eller W för effekt under drift.",
+          "on_time": "Om lämnas tomt är standard 1 dag. Alltid på",
+          "update_frequency": "Tid i sekunder mellan uppdatering av sensor",
+          "device": "Lägg till den skapade energisensorn till en specifik enhet",
+          "energy_sensor_id": "Den befintliga energisensorn (kWh) som kostnaden ska beräknas för. Det kan vara en sensor från vilken integration som helst, inte bara Powercalc",
+          "domain": "Ta med entiteter från denna domän i gruppen.",
+          "exclude_entities": "Uteslut dessa entiteter från gruppens totalsumma.",
+          "subtract_entities": "Välj alla entiteter som du vill subtrahera från basentiteten",
+          "main_power_sensor": "Välj den effektsensor som innehåller din totala strömförbrukning. När den lämnas tom kommer endast en spårad effektsensor att skapas",
+          "entity_id": "Välj den entitet som sensorn ska läsa värden från.",
+          "group_member_sensors": "Powercalc sensorer som ska inkluderas i gruppen",
+          "group_member_devices": "Lägg till kraft- och energienheter från de valda enheterna till gruppen",
+          "group_power_entities": "Ytterligare effektsensorer (W) från din HA installation som ska inkluderas",
+          "group_energy_entities": "Ytterligare energisensorer (kWh) från din HA installation som ska inkluderas",
+          "sub_groups": "Alla sensorer i valda undergrupper kommer också läggas till i denna gruppen",
+          "area": "Lägg till alla powercalc sensorer från det specifierade området",
+          "floor": "Lägger till alla effektsensorer från angivet golv"
         }
       }
     }

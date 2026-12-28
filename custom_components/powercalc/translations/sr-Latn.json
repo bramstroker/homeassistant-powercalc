@@ -8,7 +8,8 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Senzor je već konfigurisan, navedite unique_id"
+      "already_configured": "Senzor je već konfigurisan, navedite unique_id",
+      "global_options": "Koristite opcije da promenite globalna podešavanja."
     },
     "error": {
       "cost_price_mandatory": "Morate navesti ili cenu energije ili senzor cene energije",
@@ -29,7 +30,9 @@
       "history_read_timeout": "Isteklo je vreme za čitanje istorije grupe. Pokušajte ponovo ili nastavite bez uvoza istorije.",
       "history_read_failed": "Recorder nije mogao da pročita istoriju grupe. Pokušajte ponovo ili nastavite bez uvoza istorije.",
       "history_save_failed": "Nije moguće sačuvati plan uvoza. Pokušajte ponovo ili nastavite bez uvoza istorije.",
-      "history_preview_updated": "Pregled sada sadrži noviju statistiku. Proverite je i ponovo potvrdite."
+      "history_preview_updated": "Pregled sada sadrži noviju statistiku. Proverite je i ponovo potvrdite.",
+      "invalid_name": "Unesite naziv.",
+      "invalid_source": "Izaberite važeći izvor van ove konfiguracije."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -712,6 +715,51 @@
         },
         "data_description": {
           "import_history": "Dopunite istoriju grupe ranijom statistikom njenih članova."
+        }
+      },
+      "reconfigure": {
+        "title": "Ponovo podesi senzor",
+        "data": {
+          "name": "Naziv",
+          "daily_energy_value": "Dnevna vrednost energije",
+          "unit_of_measurement": "Merna jedinica",
+          "on_time": "Vreme uključenosti",
+          "update_frequency": "Učestalost ažuriranja",
+          "device": "Uređaj",
+          "energy_sensor_id": "Senzor energije",
+          "domain": "Domen entiteta",
+          "exclude_entities": "Izuzmi entitete",
+          "subtract_entities": "Entiteti za oduzimanje",
+          "main_power_sensor": "Glavni senzor snage (mreža)",
+          "entity_id": "Izvorni entitet",
+          "group_member_sensors": "Članovi powercalc senzori",
+          "group_member_devices": "Uređaji članovi",
+          "group_power_entities": "Dodatni entiteti snage",
+          "group_energy_entities": "Dodatni entiteti energije",
+          "sub_groups": "Podgrupe",
+          "area": "Prostorija",
+          "floor": "Sprat"
+        },
+        "data_description": {
+          "name": "Osnovni naziv novih senzora.",
+          "daily_energy_value": "Izaberite stalnu vrednost ili šablon.",
+          "unit_of_measurement": "Koristite kWh za dnevnu potrošnju ili W za snagu tokom rada.",
+          "on_time": "Ako ostane prazno, podrazumevano je 1 dan (uvek uključeno)",
+          "update_frequency": "vreme u sekundama između ažuriranja stanja senzora",
+          "device": "Dodajte kreirani senzor energije određenom uređaju",
+          "energy_sensor_id": "Postojeći senzor energije (kWh) za koji se izračunava trošak. Ovo može biti senzor iz bilo koje integracije, ne samo Powercalc",
+          "domain": "Uključite entitete iz ovog domena u grupu.",
+          "exclude_entities": "Izostavite ove entitete iz zbira grupe.",
+          "subtract_entities": "Izaberite sve entitete koje želite da oduzmete od osnovnog entiteta",
+          "main_power_sensor": "Izaberite senzor snage koji sadrži vašu ukupnu potrošnju snage. Ako ostane prazno, biće kreiran samo senzor praćene snage",
+          "entity_id": "Izaberite entitet iz kojeg senzor treba da čita vrednosti.",
+          "group_member_sensors": "Powercalc senzori koje treba uključiti u grupu",
+          "group_member_devices": "Dodajte entitete snage i energije sa izabranih uređaja u grupu",
+          "group_power_entities": "Dodatni senzori snage (W) iz vaše HA instalacije koje treba uključiti",
+          "group_energy_entities": "Dodatni senzori energije (kWh) iz vaše HA instalacije koje treba uključiti",
+          "sub_groups": "Svi sadržani senzori iz izabranih podgrupa biće takođe dodati u ovu grupu",
+          "area": "Dodaje sve senzore snage iz navedene prostorije",
+          "floor": "Dodaje sve senzore snage sa navedenog sprata"
         }
       }
     }

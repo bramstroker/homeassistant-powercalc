@@ -10,6 +10,7 @@ from custom_components.powercalc.validation import vol
 
 
 class Step(StrEnum):
+    RECONFIGURE = "reconfigure"
     ADVANCED_OPTIONS = "advanced_options"
     ASSIGN_GROUPS = "assign_groups"
     AVAILABILITY_ENTITY = "availability_entity"
