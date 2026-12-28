@@ -1,0 +1,10 @@
+{
+  "name": "WLAN + LAN + ECO + Bluetooth, display 0 %",
+  "legacy_ids": [
+    "+wlan_+lan_+bt_+eco_display_0"
+  ],
+  "standby_power": 0.81,
+  "multi_switch_config": {
+    "power": 0.482
+  }
+}

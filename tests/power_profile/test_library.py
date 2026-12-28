@@ -341,6 +341,7 @@ async def test_linked_profile_loading_failed(hass: HomeAssistant) -> None:
 
 async def test_autodiscover_model_with_default_sub_profile(
     hass: HomeAssistant,
+    compatible_powercalc_version: None,
 ) -> None:
     """Test autodiscover model with default sub profile."""
     mock_device_with_entities(

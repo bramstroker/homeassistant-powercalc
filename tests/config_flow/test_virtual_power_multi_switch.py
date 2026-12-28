@@ -130,6 +130,7 @@ async def test_discovery_flow(
 @pytest.mark.parametrize("selected_entities", [["switch.test1", "switch.test2"], []])
 async def test_shelly_sub_profile_requires_switch_selection(
     hass: HomeAssistant,
+    compatible_powercalc_version: None,
     discovered: bool,
     selected_entities: list[str],
 ) -> None:
@@ -155,7 +156,7 @@ async def test_shelly_sub_profile_requires_switch_selection(
     assert result["step_id"] == Step.SUB_PROFILE_PER_DEVICE
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {CONF_SUB_PROFILE: "wlan_+bt_+eco"},
+        {CONF_SUB_PROFILE: "+wlan_+eco_+bt"},
     )
 
     assert result["step_id"] == Step.MULTI_SWITCH
@@ -170,7 +171,7 @@ async def test_shelly_sub_profile_requires_switch_selection(
         result = await set_virtual_power_configuration(hass, result, switch_input)
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"][CONF_MODEL] == "S4SW-002P16EU/wlan_+bt_+eco"
+    assert result["data"][CONF_MODEL] == "S4SW-002P16EU/+wlan_+eco_+bt"
     assert result["data"][CONF_MULTI_SWITCH] == switch_input
     await hass.async_block_till_done()
 
@@ -182,6 +183,7 @@ async def test_shelly_sub_profile_requires_switch_selection(
 @pytest.mark.parametrize("configured_entities", [None, ["switch.test1"]])
 async def test_shelly_sub_profile_can_configure_switches_in_options(
     hass: HomeAssistant,
+    compatible_powercalc_version: None,
     configured_entities: list[str] | None,
 ) -> None:
     """Changing a sub-profile also repairs entries created without a relay selection."""
@@ -207,7 +209,7 @@ async def test_shelly_sub_profile_can_configure_switches_in_options(
         {CONF_AVAILABILITY_ENTITY: "switch.test1"},
     )
     assert result["step_id"] == Step.SUB_PROFILE_PER_DEVICE
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_SUB_PROFILE: "wlan"})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_SUB_PROFILE: "+wlan"})
 
     assert result["step_id"] == Step.MULTI_SWITCH
     schema: vol.Schema = result["data_schema"]
@@ -219,7 +221,7 @@ async def test_shelly_sub_profile_can_configure_switches_in_options(
         {CONF_ENTITIES: ["switch.test1", "switch.test2"]},
     )
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert entry.data[CONF_MODEL] == "S4SW-002P16EU/wlan"
+    assert entry.data[CONF_MODEL] == "S4SW-002P16EU/+wlan"
     assert entry.data[CONF_MULTI_SWITCH] == {CONF_ENTITIES: ["switch.test1", "switch.test2"]}
 
 

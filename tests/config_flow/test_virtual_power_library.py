@@ -545,6 +545,7 @@ async def test_change_sub_profile_options_flow(hass: HomeAssistant) -> None:
 )
 async def test_sub_profile_options_flow_accepts_unchanged_defaults(
     hass: HomeAssistant,
+    compatible_powercalc_version: None,
     manufacturer: str,
     model: str,
     sub_profile: str,
