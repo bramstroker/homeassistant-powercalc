@@ -10,6 +10,8 @@ powercalc:
     - media_player
 ```
 
+In the UI, use **Exclude entities** (`exclude_entities`) to leave specific power or energy sensors out of the group. For example, exclude both the power and energy entities of an outdoor lamp from an indoor lighting total. The YAML `create_domain_groups` list only accepts domains.
+
 !!! note
 
     This will only include all virtual power sensors created with powercalc, not any other power sensors already available in your HA installation. This is because Powercalc cannot know the source for any given power sensor.
