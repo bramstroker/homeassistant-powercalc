@@ -1,0 +1,4 @@
+interface:
+  display_name: "PowerCalc Developer Updates"
+  short_description: "Check Home Assistant developer news for PowerCalc impact"
+  default_prompt: "Use $powercalc-developer-updates to review the latest Home Assistant developer blog posts for PowerCalc."

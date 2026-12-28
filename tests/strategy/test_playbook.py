@@ -128,6 +128,41 @@ async def test_get_active_playbook_service(hass: HomeAssistant) -> None:
     assert await _get_active_playbook(hass) is None
 
 
+@pytest.mark.parametrize("replacement", ["unknown", "missing", "invalid"])
+async def test_failed_activation_keeps_playbook_running(hass: HomeAssistant, replacement: str) -> None:
+    await run_powercalc_setup(
+        hass,
+        {
+            CONF_ENTITY_ID: DUMMY_ENTITY_ID,
+            CONF_NAME: "Test",
+            CONF_PLAYBOOK: {
+                CONF_PLAYBOOKS: {
+                    "playbook1": "test2.csv",
+                    "missing": "missing.csv",
+                    "invalid": "invalid.csv",
+                },
+            },
+        },
+    )
+    await _activate_playbook(hass, "playbook1")
+    await elapse_and_assert_power(hass, 2.5, "20.00")
+
+    if replacement == "unknown":
+        with pytest.raises(ServiceValidationError) as exc_info:
+            await _activate_playbook(hass, replacement)
+        assert exc_info.value.translation_domain == DOMAIN
+        assert exc_info.value.translation_key == "unknown_playbook"
+        assert exc_info.value.translation_placeholders == {"playbook_id": replacement, "entity_id": POWER_SENSOR_ID}
+    else:
+        with pytest.raises(StrategyConfigurationError):
+            await _activate_playbook(hass, replacement)
+
+    assert await _get_active_playbook(hass) == "playbook1"
+    assert_entity_state(hass, POWER_SENSOR_ID, "20.00")
+    await elapse_and_assert_power(hass, 4.5, "40.00")
+    assert await _get_active_playbook(hass) is None
+
+
 async def test_turn_off_stops_running_playbook(hass: HomeAssistant) -> None:
     await run_powercalc_setup(
         hass,
@@ -256,6 +291,32 @@ async def test_exception_on_invalid_csv(
     strategy = PlaybookStrategy(hass, {CONF_PLAYBOOKS: {"program1": "invalid.csv"}})
     with pytest.raises(StrategyConfigurationError):
         await strategy.activate_playbook("program1")
+
+
+@pytest.mark.parametrize(
+    "contents",
+    ["", "bad,1", "2,bad", "-1,1", "1e300,1", "NaN,1", "1,20\n2,Infinity"],
+)
+async def test_invalid_steps_do_not_replace_running_playbook(
+    hass: HomeAssistant, tmp_path: Path, contents: str
+) -> None:
+    (tmp_path / "running.csv").write_text("2,20\n4,40\n")
+    (tmp_path / "replacement.csv").write_text(contents)
+    strategy = PlaybookStrategy(
+        hass,
+        {CONF_PLAYBOOKS: {"running": "running.csv", "replacement": "replacement.csv"}},
+        str(tmp_path),
+    )
+    await strategy.activate_playbook("running")
+    await async_advance_time(hass, 2.5)
+    assert strategy.current_power == 20
+
+    with pytest.raises(StrategyConfigurationError, match=r"replacement\.csv"):
+        await strategy.activate_playbook("replacement")
+
+    assert strategy.current_power == 20
+    await async_advance_time(hass, 4.5)
+    assert strategy.current_power == 40
 
 
 async def test_lazy_load_playbook(hass: HomeAssistant) -> None:
@@ -443,7 +504,4 @@ async def _get_active_playbook(hass: HomeAssistant) -> str | None:
         return_response=True,
     )
 
-    data = next(iter(result.values()))
-    if data:
-        return data.get("id")
-    return None
+    return result[POWER_SENSOR_ID].get("id")

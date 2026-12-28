@@ -1,4 +1,3 @@
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.typing import ConfigType
@@ -6,6 +5,7 @@ from homeassistant.helpers.typing import ConfigType
 from custom_components.powercalc.common import SourceEntity
 from custom_components.powercalc.const import CONF_CREATE_COST_SENSOR
 from custom_components.powercalc.device_binding import get_device_entry
+from custom_components.powercalc.runtime_data import PowercalcConfigEntry
 
 from .cost import create_cost_sensor
 from .energy import EnergySensor
@@ -17,10 +17,12 @@ def create_energy_related_sensors(
     sensor_config: ConfigType,
     energy_sensor: EnergySensor,
     source_entity: SourceEntity | None = None,
-    config_entry: ConfigEntry | None = None,
+    config_entry: PowercalcConfigEntry | None = None,
     utility_meter_config: ConfigType | None = None,
     cost_name: str | None = None,
     follow_device_name: bool = False,
+    *,
+    pending_utility_meter_ids: set[str] | None = None,
 ) -> list[Entity]:
     """Create optional utility meters and cost sensor for an energy sensor.
 
@@ -37,6 +39,7 @@ def create_energy_related_sensors(
         config_entry,
         device_entry=device_entry,
         follow_device_name=follow_device_name,
+        pending_utility_meter_ids=pending_utility_meter_ids,
     )
     entities.extend(utility_meters)
 

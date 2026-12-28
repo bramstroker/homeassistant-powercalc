@@ -20,9 +20,6 @@ from homeassistant.helpers.entity_registry import RegistryEntryDisabler
 from homeassistant.helpers.label_registry import LabelRegistry
 from homeassistant.setup import async_setup_component
 import pytest
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-)
 
 from custom_components.powercalc import CONF_CREATE_UTILITY_METERS
 from custom_components.powercalc.common import create_source_entity
@@ -52,6 +49,7 @@ from custom_components.powercalc.const import (
     ENTRY_DATA_POWER_ENTITY,
     SensorType,
 )
+from custom_components.powercalc.group_include.filter import DomainFilter
 from custom_components.powercalc.group_include.include import find_entities
 from tests.common import (
     assert_entity_state,
@@ -65,6 +63,9 @@ from tests.common import (
     set_states,
 )
 from tests.config_flow.common import initialize_discovery_flow
+from tests.ha_test import (
+    MockConfigEntry,
+)
 
 # State attributes a lidl HG06462A light reports; needed for the LUT profile to match on discovery.
 DISCOVERABLE_LIGHT_ATTRIBUTES = {
@@ -752,7 +753,13 @@ async def test_area_groups_as_subgroups(
 ) -> None:
     area_bathroom = area_registry.async_get_or_create("Bathroom")
     area_registry.async_get_or_create("Bedroom")
-    mock_device_with_entities(hass, "light.bathroom_mirror", "lidl", "HG06462A", area_id=area_bathroom.id)
+    entity_registry = mock_device_with_entities(
+        hass,
+        "light.bathroom_mirror",
+        "lidl",
+        "HG06462A",
+        area_id=area_bathroom.id,
+    )
     await set_states(hass, [("light.bathroom_mirror", STATE_ON)])
 
     await _create_powercalc_config_entry(hass, "light.bathroom_mirror")
@@ -778,6 +785,11 @@ async def test_area_groups_as_subgroups(
     )
 
     await run_powercalc_setup(hass)
+
+    for entity_id in ["sensor.groupa_power", "sensor.groupa_energy"]:
+        entity_entry = entity_registry.async_get(entity_id)
+        assert entity_entry is not None
+        assert entity_entry.area_id == area_bathroom.id
 
     assert_entity_state(
         hass,
@@ -1313,6 +1325,56 @@ async def test_irrelevant_entity_domains_are_skipped(hass: HomeAssistant, caplog
 
     assert "scene.test" not in caplog.text
     assert "event.test" not in caplog.text
+
+
+async def test_reload_and_remove_shared_source(hass: HomeAssistant) -> None:
+    """Only sensors from the remaining entries may be included in a group."""
+    mock_entities_in_registry(hass, {"light.desk": {}, "light.yaml": {}})
+    await run_powercalc_setup(hass, get_simple_fixed_config("light.yaml"))
+    first = await create_mock_config_entry(hass, {**get_simple_fixed_config("light.desk"), CONF_NAME: "First"})
+    second = await create_mock_config_entry(
+        hass,
+        {**get_simple_fixed_config("light.desk"), CONF_NAME: "Second", CONF_UNIQUE_ID: "custom_id"},
+    )
+
+    for _ in range(3):
+        assert await hass.config_entries.async_reload(second.entry_id)
+        await hass.async_block_till_done()
+        assert hass.states.get("sensor.second_power")
+    result = await find_entities(hass, DomainFilter("light"))
+    assert sorted(entity.entity_id for entity in result.resolved) == [
+        "sensor.first_energy",
+        "sensor.first_power",
+        "sensor.second_energy",
+        "sensor.second_power",
+        "sensor.yaml_energy",
+        "sensor.yaml_power",
+    ]
+
+    await hass.config_entries.async_remove(second.entry_id)
+    result = await find_entities(hass, DomainFilter("light"))
+    assert sorted(entity.entity_id for entity in result.resolved) == [
+        "sensor.first_energy",
+        "sensor.first_power",
+        "sensor.yaml_energy",
+        "sensor.yaml_power",
+    ]
+
+    await hass.config_entries.async_remove(first.entry_id)
+    result = await find_entities(hass, DomainFilter("light"))
+    assert sorted(entity.entity_id for entity in result.resolved) == ["sensor.yaml_energy", "sensor.yaml_power"]
+
+
+async def test_unload_preserves_registry_ids_without_reusing_sensor_objects(hass: HomeAssistant) -> None:
+    """Area groups can resolve persisted IDs before the source entry finishes loading."""
+    entry = await create_mock_config_entry(hass, get_simple_fixed_config("light.desk"))
+    loaded = await find_entities(hass, DomainFilter("sensor"))
+    assert {entity.entity_id for entity in loaded.resolved} == {"sensor.desk_power", "sensor.desk_energy"}
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    unloaded = await find_entities(hass, DomainFilter("sensor"))
+    assert {entity.entity_id for entity in unloaded.resolved} == {"sensor.desk_power", "sensor.desk_energy"}
+    assert set(loaded.resolved).isdisjoint(unloaded.resolved)
 
 
 async def test_powercalc_entity_with_stale_config_entry_is_skipped(hass: HomeAssistant) -> None:

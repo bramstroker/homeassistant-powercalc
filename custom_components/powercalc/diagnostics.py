@@ -1,17 +1,63 @@
 import logging
 from typing import Any
 
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import (
+    CONF_ACCESS_TOKEN,
+    CONF_API_KEY,
+    CONF_CLIENT_SECRET,
+    CONF_DEVICE,
+    CONF_DEVICE_ID,
+    CONF_HOST,
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    CONF_MAC,
+    CONF_PASSWORD,
+    CONF_TOKEN,
+    CONF_UNIQUE_ID,
+    CONF_URL,
+    CONF_USERNAME,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.reload import async_integration_yaml_config
 from homeassistant.helpers.typing import ConfigType
 
-from custom_components.powercalc.const import CONF_SENSOR_TYPE, DOMAIN, SensorType
+from custom_components.powercalc.const import (
+    CONF_CUSTOM_MODEL_DIRECTORY,
+    CONF_GROUP_MEMBER_DEVICES,
+    CONF_PLAYBOOKS,
+    CONF_SENSOR_TYPE,
+    DOMAIN,
+    SensorType,
+)
 from custom_components.powercalc.sensors.group.config_entry_utils import get_entries_excluding_global_config
 from custom_components.powercalc.sensors.group.custom import resolve_entity_ids_recursively
 
 _LOGGER = logging.getLogger(__name__)
+
+TO_REDACT = {
+    CONF_ACCESS_TOKEN,
+    CONF_API_KEY,
+    CONF_CLIENT_SECRET,
+    CONF_CUSTOM_MODEL_DIRECTORY,
+    CONF_DEVICE,
+    CONF_DEVICE_ID,
+    CONF_GROUP_MEMBER_DEVICES,
+    CONF_HOST,
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+    CONF_MAC,
+    CONF_PASSWORD,
+    CONF_PLAYBOOKS,
+    CONF_TOKEN,
+    CONF_UNIQUE_ID,
+    CONF_URL,
+    CONF_USERNAME,
+    "discovery_keys",
+    "serial_number",
+}
 
 
 async def async_get_config_entry_diagnostics(
@@ -30,7 +76,7 @@ async def async_get_config_entry_diagnostics(
         data["power_entities"] = await resolve_entity_ids_recursively(hass, entry, SensorDeviceClass.POWER)
         data["energy_entities"] = await resolve_entity_ids_recursively(hass, entry, SensorDeviceClass.ENERGY)
 
-    return data
+    return async_redact_data(data, TO_REDACT)
 
 
 def get_count_by_sensor_type(hass: HomeAssistant) -> dict[SensorType, int]:

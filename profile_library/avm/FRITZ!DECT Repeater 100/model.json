@@ -1,0 +1,44 @@
+{
+  "name": "DECT Repeater",
+  "description": "DECT and DECT ULE range extender with integrated pass-through socket and temperature sensor",
+  "device_type": "network",
+  "discovery_by": "device",
+  "device_specs": {
+    "form_factor": "repeater",
+    "rated_power": 1.5,
+    "connectivity": [
+      "proprietary"
+    ]
+  },
+  "gtin": [
+    "4023125025983"
+  ],
+  "product_url": "https://fritz.com/en/products/fritz-dect-repeater-100-20002598",
+  "calculation_strategy": "fixed",
+  "fixed_config": {
+    "power": 1.02
+  },
+  "measure_method": "script",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_description": "measured using the PowerCalc HA app with a resistive dummy load (25W Osram E14 incandescent oven bulb)",
+  "measure_settings": {
+    "DUMMY_LOAD": true,
+    "DUMMY_LOAD_POWER": 25.37,
+    "DUMMY_LOAD_RESISTANCE": 2155.27,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2,
+    "VERSION": "v0.14.3:app"
+  },
+  "mains_voltage": 230,
+  "voltage_range": {
+    "max": 234.7,
+    "min": 233.0
+  },
+  "created_at": "2026-12-27T20:50:55Z",
+  "authors": [
+    {
+      "name": "ps1noob",
+      "github": "ps1noob"
+    }
+  ]
+}

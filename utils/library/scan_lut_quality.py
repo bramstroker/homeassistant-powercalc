@@ -31,6 +31,7 @@ MANUALLY_VERIFIED_MODELS = (
     "govee/H6076",
     "govee/H61B8",
     "govee/H7020",  # double check
+    "ikea/ICPSHC24-10EU-IL-1/5x_tvaerdrag",  # At bri 230, adjacent points predict 6.44 W for the measured 6.4 W.
     "ikea/LED2111G6",  # messy LUT, might need remeasurement
     "innr/RB 285 C",
     "innr/RS 229 T",  # multiple error points in the middle of the curve, might need remeasurement

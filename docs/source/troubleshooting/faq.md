@@ -8,5 +8,6 @@
 - [My device is not supported, what can I do?](faq/device-not-supported.md)
 - [Why does Powercalc create additional power sensor for my smart plug?](faq/smart-plug-additional-sensors.md)
 - [Why is the power of my group sensor too high or lagging?](faq/group-power-too-high.md)
+- [How do I fix a missing entity warning?](faq/missing-entity.md)
 - [What to do when power sensor is unavailable?](faq/power-sensor-unavailable.md)
 - [Why does Home Assistant say "Starting Powercalc" during startup?](faq/starting-powercalc-toast.md)

@@ -27,7 +27,11 @@ from custom_components.powercalc.const import (
     LIBRARY_DISCOVERY_LOW_PRIORITY_DOMAINS,
 )
 from custom_components.powercalc.helpers import async_cache, clear_async_cache
-from custom_components.powercalc.power_profile.error import LibraryLoadingError, ProfileDownloadError
+from custom_components.powercalc.power_profile.error import (
+    LibraryLoadingError,
+    ProfileDownloadError,
+    ProfileUnavailableError,
+)
 from custom_components.powercalc.power_profile.loader.profile_cache import (
     InstalledProfile,
     compress_installed_profile_csv_files,
@@ -243,6 +247,13 @@ class LibraryManufacturer(TypedDict):
     models: list[LibraryModel]
 
 
+def _check_download_status(status: int, message: str) -> None:
+    if status in {408, 429} or status >= 500:
+        raise ProfileUnavailableError(message)
+    if status != 200:
+        raise ProfileDownloadError(message)
+
+
 class RemoteLoader(Loader):
     retry_timeout = 3
 
@@ -323,7 +334,7 @@ class RemoteLoader(Loader):
             return None
         try:
             compress_installed_profile_csv_files(installed)
-        except (OSError, ValueError, KeyError, TypeError, JSONDecodeError) as err:
+        except (OSError, ValueError, KeyError, TypeError) as err:
             _LOGGER.warning("Could not compress cached CSV files for %s: %s", storage, err)
         return installed
 
@@ -718,6 +729,8 @@ class RemoteLoader(Loader):
                 _LOGGER.debug(e)
                 retry_count += 1
                 if retry_count == max_retries:
+                    if isinstance(e, ProfileUnavailableError):
+                        raise
                     raise ProfileDownloadError(
                         f"Failed to download even after {max_retries} retries, falling back to local copy",
                     ) from e
@@ -741,8 +754,7 @@ class RemoteLoader(Loader):
         try:
             async with asyncio.timeout(TIMEOUT_SECONDS):
                 async with session.get(endpoint, params={"hash": model_hash}) as resp:
-                    if resp.status != 200:
-                        raise ProfileDownloadError(f"Failed to download profile: {manufacturer}/{model}")
+                    _check_download_status(resp.status, f"Failed to download profile: {manufacturer}/{model}")
                     manifest = await _read_capped(resp, MAX_MANIFEST_SIZE, "Remote profile resource manifest")
 
                 try:
@@ -765,8 +777,7 @@ class RemoteLoader(Loader):
                 downloaded_size = 0
                 for resource in validated_resources:
                     async with session.get(resource.url, allow_redirects=False) as resp:
-                        if resp.status != 200:
-                            raise ProfileDownloadError(f"Failed to download github URL: {resource.url}")
+                        _check_download_status(resp.status, f"Failed to download github URL: {resource.url}")
 
                         remaining_size = MAX_PROFILE_DOWNLOAD_SIZE - downloaded_size
                         if remaining_size <= 0:
@@ -789,7 +800,9 @@ class RemoteLoader(Loader):
                         downloaded_resources.append((contents, resource))
 
                 await self.hass.async_add_executor_job(_save_resources, downloaded_resources)
-        except (TimeoutError, aiohttp.ClientError) as e:
+        except (TimeoutError, aiohttp.ClientConnectionError) as e:
+            raise ProfileUnavailableError(f"Failed to download profile: {manufacturer}/{model}") from e
+        except aiohttp.ClientError as e:
             raise ProfileDownloadError(f"Failed to download profile: {manufacturer}/{model}") from e
 
     def _get_profile_hashes_path(self) -> str:

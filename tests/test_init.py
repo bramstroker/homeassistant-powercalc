@@ -5,6 +5,7 @@ from homeassistant.components import input_boolean, light
 from homeassistant.components.utility_meter.const import DAILY
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
+    CONF_DOMAIN,
     CONF_ENABLED,
     CONF_ENTITY_ID,
     CONF_NAME,
@@ -22,9 +23,6 @@ from custom_components.powercalc import (
     CONF_DISCOVERY,
     DATA_DISCOVERY_MANAGER,
     DOMAIN_CONFIG,
-    SERVICE_CHANGE_GUI_CONFIGURATION,
-    SERVICE_RELOAD,
-    SERVICE_UPDATE_LIBRARY,
     DiscoveryManager,
     repair_none_config_entries_issue,
 )
@@ -33,10 +31,13 @@ from custom_components.powercalc.const import (
     ATTR_ENTITIES,
     CONF_CREATE_DOMAIN_GROUPS,
     CONF_CREATE_ENERGY_SENSOR,
+    CONF_CREATE_ENERGY_SENSORS,
     CONF_CREATE_UTILITY_METERS,
     CONF_FIXED,
     CONF_GROUP_MEMBER_SENSORS,
+    CONF_GROUP_TYPE,
     CONF_MANUFACTURER,
+    CONF_MODE,
     CONF_MODEL,
     CONF_POWER,
     CONF_POWER_TEMPLATE,
@@ -48,8 +49,13 @@ from custom_components.powercalc.const import (
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
     ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
+    SERVICE_CHANGE_GUI_CONFIGURATION,
+    SERVICE_RELOAD,
+    SERVICE_UPDATE_LIBRARY,
+    GroupType,
     SensorType,
 )
+from custom_components.powercalc.sensor_registry import get_sensor_registry
 from tests.common import create_mock_group_entry, mock_device_with_entities, set_states
 
 from .common import (
@@ -134,6 +140,74 @@ async def test_unload_entry(hass: HomeAssistant, entity_registry: EntityRegistry
 
     await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_unknown_strategy_reports_setup_error(hass: HomeAssistant) -> None:
+    entry = await create_mock_config_entry(
+        hass,
+        {CONF_ENTITY_ID: "switch.desk", CONF_MODE: "unknown_strategy"},
+        setup=False,
+    )
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert entry.error_reason_translation_key == "invalid_sensor_config"
+    assert "unknown_strategy" in entry.error_reason_translation_placeholders["reason"]
+
+
+async def test_config_entry_with_energy_disabled_globally(hass: HomeAssistant) -> None:
+    await run_powercalc_setup(hass, domain_config={CONF_CREATE_ENERGY_SENSORS: False})
+    entry = await create_mock_config_entry(hass, get_simple_fixed_config("switch.desk"))
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.desk_power")
+    assert not hass.states.get("sensor.desk_energy")
+
+
+async def test_global_configuration_does_not_load_inactive_sensors(hass: HomeAssistant) -> None:
+    await run_powercalc_setup(hass)
+    entry = await create_mock_config_entry(hass, get_simple_fixed_config("switch.desk"), setup=False)
+    await create_mock_config_entry(hass, {}, unique_id=ENTRY_GLOBAL_CONFIG_UNIQUE_ID)
+    assert entry.state is ConfigEntryState.NOT_LOADED
+    assert not hass.states.get("sensor.desk_power")
+
+
+async def test_sensor_registry_survives_global_entry_reload(hass: HomeAssistant) -> None:
+    """Global configuration is optional and does not own the other entries' sensors."""
+    await run_powercalc_setup(hass, get_simple_fixed_config("light.desk"))
+    entry = await create_mock_config_entry(hass, get_simple_fixed_config("light.ceiling"))
+    registry = get_sensor_registry(hass)
+    expected = {"sensor.desk_power", "sensor.desk_energy", "sensor.ceiling_power", "sensor.ceiling_energy"}
+    assert {sensor.entity_id for sensor in registry.get_by_domain("light")} == expected
+
+    global_entry = await create_mock_config_entry(
+        hass,
+        {CONF_DISCOVERY: {CONF_ENABLED: False}},
+        unique_id=ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
+    )
+    assert await hass.config_entries.async_reload(global_entry.entry_id)
+    assert await hass.config_entries.async_unload(global_entry.entry_id)
+    assert get_sensor_registry(hass) is registry
+    assert {sensor.entity_id for sensor in registry.get_by_domain("light")} == expected
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    assert not registry.get_by_source_entity("light.ceiling")
+    assert not registry.has_unique_id(entry.unique_id)
+    assert registry.get_by_entity_id("sensor.ceiling_power") is None
+    assert {sensor.entity_id for sensor in registry.get_by_domain("light")} == {
+        "sensor.desk_power",
+        "sensor.desk_energy",
+    }
+
+
+async def test_domain_group_after_reload_and_removal(hass: HomeAssistant) -> None:
+    """Rebuilding a domain group must only pick up current sensors."""
+    await set_states(hass, [("light.desk", STATE_ON)])
+    await run_powercalc_setup(hass, get_simple_fixed_config("light.desk"))
+    entry = await create_mock_config_entry(hass, get_simple_fixed_config("light.ceiling"))
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.config_entries.async_remove(entry.entry_id)
+
+    await create_mock_group_entry(hass, "Lights", {CONF_GROUP_TYPE: GroupType.DOMAIN, CONF_DOMAIN: "light"})
+    assert_entity_state(hass, "sensor.lights_power", attributes={ATTR_ENTITIES: {"sensor.desk_power"}})
 
 
 async def test_domain_group_with_utility_meter(
@@ -238,11 +312,11 @@ async def test_powercalc_initialized_on_global_config_entry(hass: HomeAssistant)
     await create_mock_config_entry(
         hass,
         {
-            CONF_UNIQUE_ID: ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
             CONF_DISCOVERY: {
                 CONF_ENABLED: True,
             },
         },
+        unique_id=ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
     )
 
     assert isinstance(hass.data[DOMAIN][DATA_DISCOVERY_MANAGER], DiscoveryManager)
@@ -250,10 +324,11 @@ async def test_powercalc_initialized_on_global_config_entry(hass: HomeAssistant)
 
 async def test_reload_service_yaml_sensors(hass: HomeAssistant) -> None:
     """Test we can use the reload service to apply new yaml sensor configuration."""
-    await run_powercalc_setup(hass, {CONF_ENTITY_ID: "light.test", CONF_FIXED: {CONF_POWER: 50}})
+    await run_powercalc_setup(hass, [get_simple_fixed_config("light.test"), get_simple_fixed_config("light.old")])
 
     new_config = {
         DOMAIN: {
+            CONF_CREATE_DOMAIN_GROUPS: [light.DOMAIN],
             CONF_SENSORS: [
                 {
                     CONF_ENTITY_ID: "light.test",
@@ -279,6 +354,11 @@ async def test_reload_service_yaml_sensors(hass: HomeAssistant) -> None:
         assert_entity_state(hass, "sensor.test_power", "100.00")
 
         assert hass.states.get("sensor.new_power")
+        assert_entity_state(
+            hass,
+            "sensor.all_light_power",
+            attributes={ATTR_ENTITIES: {"sensor.test_power", "sensor.new_power"}},
+        )
 
 
 async def test_reload_service_global_configuration(hass: HomeAssistant) -> None:

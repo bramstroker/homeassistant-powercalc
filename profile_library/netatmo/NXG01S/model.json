@@ -1,0 +1,33 @@
+{
+  "name": "VELUX ACTIVE Gateway",
+  "aliases": [
+    "VELUX Gateway"
+  ],
+  "description": "Internet gateway of the VELUX ACTIVE with NETATMO indoor climate control kit",
+  "discovery_by": "device",
+  "device_type": "generic_iot",
+  "device_specs": {
+    "rated_power": 2.5,
+    "connectivity": [
+      "wifi",
+      "proprietary"
+    ]
+  },
+  "calculation_strategy": "fixed",
+  "fixed_config": {
+    "power": 0.88
+  },
+  "measure_method": "manual",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_device_firmware": "1.7.6",
+  "measure_description": "Measured on the US variant (label: 3LG E01 US, Model: NXG01S) at the mains (120 V) with the gateway idle on Wi-Fi, paired with two roof windows through HomeKit Controller (gateway firmware 203.0.0); the windows were not operated during the measurement. 21.4 hours starting 10 minutes after power-up: 0.88 W from the plug's energy counter, power readings 0.8-0.9 W.",
+  "mains_voltage": 120,
+  "created_at": "2026-12-07T00:00:00Z",
+  "product_url": "https://www.veluxusa.com/products/smart-home-accessories/velux-active",
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}

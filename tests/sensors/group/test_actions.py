@@ -105,7 +105,7 @@ async def test_group_action_rejects_individual_sensor(hass: HomeAssistant, actio
     await set_states(hass, [("switch.test", "on")])
     await run_powercalc_setup(hass, {CONF_ENTITY_ID: "switch.test", CONF_FIXED: {CONF_POWER: 50}})
 
-    with pytest.raises(ServiceValidationError, match=f"Entity sensor.test_{sensor_type}"):
+    with pytest.raises(ServiceValidationError) as exc_info:
         await hass.services.async_call(
             DOMAIN,
             action,
@@ -113,6 +113,11 @@ async def test_group_action_rejects_individual_sensor(hass: HomeAssistant, actio
             blocking=True,
             return_response=True,
         )
+    assert exc_info.value.translation_domain == DOMAIN
+    assert exc_info.value.translation_key == (
+        "group_source_unavailable" if sensor_type == "energy" else "not_group_sensor"
+    )
+    assert exc_info.value.translation_placeholders == {"entity_id": f"sensor.test_{sensor_type}"}
 
 
 @pytest.mark.parametrize("group_name", ["tracked", "untracked"])

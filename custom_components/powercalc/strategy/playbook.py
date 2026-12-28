@@ -2,8 +2,8 @@ from collections import deque
 from collections.abc import Callable
 import csv
 from dataclasses import dataclass
-from datetime import datetime, timedelta
-from decimal import Decimal
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal, InvalidOperation
 import logging
 import os
 
@@ -96,12 +96,12 @@ class PlaybookStrategy(PowerCalculationStrategyInterface):
             await self.activate_playbook(self._autostart)
 
     async def activate_playbook(self, playbook_id: str) -> None:
-        """Activate and execute a given playbook"""
+        """Keep the current playbook running until its replacement has loaded."""
+        playbook = await self._load_playbook(playbook_id)
         if self._active_playbook:
             await self.stop_playbook()
 
         _LOGGER.debug("Activating playbook %s", playbook_id)
-        playbook = await self._load_playbook(playbook_id=playbook_id)
         playbook.queue.reset()
         self._active_playbook = playbook
         self._start_time = dt.utcnow()
@@ -109,16 +109,14 @@ class PlaybookStrategy(PowerCalculationStrategyInterface):
         self._execute_playbook_entry()
 
     async def stop_playbook(self) -> None:
-        """Activate and execute a given playbook"""
+        """Stop the active playbook and cancel pending updates."""
         if not self._active_playbook:
             return
 
         _LOGGER.debug("Stopping playbook")
         self._active_playbook = None
         self._power = Decimal(0)
-        if self._cancel_timer is not None:
-            self._cancel_timer()
-            self._cancel_timer = None
+        self._cancel_pending_timer()
         if self._cancel_stop_listener is not None:
             self._cancel_stop_listener()
             self._cancel_stop_listener = None
@@ -219,25 +217,7 @@ class PlaybookStrategy(PowerCalculationStrategyInterface):
 
         file_path = os.path.join(self._playbook_directory, playbooks[playbook_id])
 
-        def _load_playbook_entries() -> list[PlaybookEntry]:
-            """Load playbook entries from a CSV file, with support for gzipped files"""
-            if not (os.path.exists(file_path) or os.path.exists(f"{file_path}.gz")):
-                raise StrategyConfigurationError(
-                    f"Playbook file '{file_path}' does not exist",
-                )
-            actual_path = file_path if os.path.exists(file_path) else f"{file_path}.gz"
-            with open_profile_csv(actual_path) as csv_file:
-                csv_reader = csv.reader(csv_file)
-                entries = []
-                for row in csv_reader:
-                    if len(row) != 2:
-                        raise StrategyConfigurationError(
-                            f"Playbook file '{actual_path}' has invalid structure, please see the documentation.",
-                        )
-                    entries.append(PlaybookEntry(time=float(row[0]), power=Decimal(row[1])))
-                return entries
-
-        playbook_entries = await self._hass.async_add_executor_job(_load_playbook_entries)
+        playbook_entries = await self._hass.async_add_executor_job(_load_playbook_entries, file_path)
 
         self._loaded_playbooks[playbook_id] = Playbook(
             key=playbook_id,
@@ -279,3 +259,32 @@ class Playbook:
 class PlaybookEntry:
     time: float
     power: Decimal
+
+
+def _load_playbook_entries(file_path: str) -> list[PlaybookEntry]:
+    """Validate every step before the playbook can be cached or scheduled."""
+    if not os.path.exists(file_path):
+        if not os.path.exists(f"{file_path}.gz"):
+            raise StrategyConfigurationError(f"Playbook file '{file_path}' does not exist")
+        file_path = f"{file_path}.gz"
+
+    entries = []
+    max_seconds = (datetime.max.replace(tzinfo=UTC) - dt.utcnow()).total_seconds()
+    with open_profile_csv(file_path) as csv_file:
+        reader = csv.reader(csv_file)
+        for row in reader:
+            try:
+                seconds, watts = row
+                elapsed = float(seconds)
+                power = Decimal(watts)
+            except (ValueError, InvalidOperation) as err:
+                raise StrategyConfigurationError(
+                    f"Expected seconds and watts in '{file_path}' at line {reader.line_num}"
+                ) from err
+            if not 0 <= elapsed < max_seconds or not power.is_finite():
+                raise StrategyConfigurationError(f"Invalid time or power in '{file_path}' at line {reader.line_num}")
+            entries.append(PlaybookEntry(time=elapsed, power=power))
+
+    if not entries:
+        raise StrategyConfigurationError(f"Playbook file '{file_path}' is empty")
+    return entries

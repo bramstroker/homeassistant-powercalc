@@ -111,9 +111,10 @@ async def test_linear_options_hidden_from_menu_for_self_usage_profiles(hass: Hom
     entry = await create_mock_config_entry(
         hass,
         {
-            CONF_ENTITY_ID: "sensor.dummy",
+            CONF_ENTITY_ID: "light.dimmer",
             CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
             CONF_MODE: CalculationStrategy.LINEAR,
+            CONF_LINEAR: {CONF_MIN_POWER: 0, CONF_MAX_POWER: 0},
             CONF_MANUFACTURER: "test",
             CONF_MODEL: "smart_dimmer_with_pm",
         },

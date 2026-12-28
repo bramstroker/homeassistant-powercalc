@@ -61,13 +61,14 @@ This configuration will automatically add the powercalc sensor to your washing m
 
 ### Standalone Sensor (No Existing Entity)
 
-If you don't have an entity to bind to, you can create a standalone sensor:
+Use `sensor.dummy` to create a standalone sensor. Give each standalone sensor its own [permanent `unique_id`](../configuration/sensor-configuration.md#unique-ids-for-yaml-sensors). All playbooks for that sensor share the same entry.
 
 ```yaml
 powercalc:
   sensors:
     - entity_id: sensor.dummy
       name: Washing Machine
+      unique_id: washing_machine
       playbook:
         playbooks:
           program1: washing_machine_normal.csv
@@ -84,6 +85,7 @@ powercalc:
   sensors:
     - entity_id: sensor.dummy
       name: Refrigerator
+      unique_id: refrigerator
       playbook:
         playbooks:
           cycle: refrigerator_cycle.csv
@@ -116,6 +118,7 @@ In this example, different power consumption profiles will be activated automati
 ## Manual Playbook Control
 
 To manually control playbook execution, you can use Home Assistant automations with the [`activate_playbook`](../actions/activate-playbook.md) and [`stop_playbook`](../actions/stop-playbook.md) actions.
+Use [`get_active_playbook`](../actions/get-active-playbook.md) to check which playbook is running.
 
 Example automation to start a specific washing machine program:
 
@@ -137,9 +140,10 @@ action:
 
 ## Playbook File Format
 
-A playbook file must be a CSV file with 2 columns:
-1. Elapsed time in seconds
-2. Power value in watts (W)
+A playbook CSV file must contain at least one row. Each row has two numeric columns.
+
+1. Elapsed time in seconds, starting at zero or later
+2. Power in watts (W)
 
 Example playbook content:
 ```

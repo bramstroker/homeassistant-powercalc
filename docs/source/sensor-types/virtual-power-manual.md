@@ -45,12 +45,11 @@ powercalc:
 
 For all the possible options see the strategy sections as linked above, [sensor configuration](../configuration/sensor-configuration.md) and the rest of the Powercalc documentation.
 
-Adding a sensor using the YAML method will not add the Powercalc integration page. Only entities created with the GUI will appear there.
-The sensor will functionally be the same, and you can find it in the global entities list.
+YAML sensors do not appear as configuration entries on the Powercalc integration page. If the source has no unique ID, [set a permanent `unique_id`](../configuration/sensor-configuration.md#unique-ids-for-yaml-sensors) to manage entity settings under **Settings → Devices & services → Entities**.
 
 !!! important
 
-    After changing the configuration you'll need to restart HA to get your power sensors to appear.
+    Restart Home Assistant after adding Powercalc for the first time. For later YAML changes, run [`powercalc.reload`](../actions/reload.md).
 
 ### Splitting up configuration
 

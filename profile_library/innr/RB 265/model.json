@@ -17,7 +17,7 @@
     "8718781552244"
   ],
   "measure_description": "Measured 2 bulbs simultaneously with utils/measure script",
-  "measure_device": "Nous A1T",
+  "measure_device": "NOUS A1T",
   "measure_method": "script",
   "mains_voltage": 230,
   "measure_settings": {

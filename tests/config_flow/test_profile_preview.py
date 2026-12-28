@@ -28,7 +28,6 @@ from custom_components.powercalc.errors import StrategyConfigurationError
 from custom_components.powercalc.flow_helper import profile_preview
 from custom_components.powercalc.flow_helper.profile_preview import (
     PREVIEW_FRIENDLY_NAME,
-    PREVIEW_ICON,
     async_setup_preview,
     build_profile_preview,
     ws_start_preview,
@@ -75,8 +74,9 @@ async def test_async_setup_preview_registers_websocket_command(hass: HomeAssista
 def test_preview_websocket_requires_admin(hass: HomeAssistant) -> None:
     connection = _make_ws_connection(is_admin=False)
 
+    message = _build_ws_message("flow-id", {CONF_POWER: 10})
     with pytest.raises(Unauthorized):
-        ws_start_preview(hass, connection, _build_ws_message("flow-id", {CONF_POWER: 10}))
+        ws_start_preview(hass, connection, message)
 
 
 async def test_build_profile_preview_returns_current_power(hass: HomeAssistant) -> None:
@@ -92,7 +92,7 @@ async def test_build_profile_preview_returns_current_power(hass: HomeAssistant) 
     assert preview == {
         "attributes": {
             ATTR_FRIENDLY_NAME: PREVIEW_FRIENDLY_NAME,
-            ATTR_ICON: PREVIEW_ICON,
+            ATTR_ICON: "mdi:flash",
         },
         "state": "12.35 W",
     }
@@ -227,13 +227,13 @@ async def test_preview_websocket_returns_state_for_config_flow(hass: HomeAssista
 
     connection = _make_ws_connection()
     ws_start_preview(hass, connection, _build_ws_message(result["flow_id"], fixed_value_choice(CONF_POWER, 42)))
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
     connection.send_result.assert_called_once_with(1)
     event = connection.send_message.call_args.args[0]
     assert event["type"] == "event"
     assert event["event"] == {
-        "attributes": {ATTR_FRIENDLY_NAME: PREVIEW_FRIENDLY_NAME, ATTR_ICON: PREVIEW_ICON},
+        "attributes": {ATTR_FRIENDLY_NAME: PREVIEW_FRIENDLY_NAME, ATTR_ICON: "mdi:flash"},
         "state": "42 W",
     }
     assert 1 in connection.subscriptions
@@ -284,7 +284,7 @@ async def test_preview_websocket_for_options_flow(hass: HomeAssistant) -> None:
         connection,
         _build_ws_message(result["flow_id"], fixed_value_choice(CONF_POWER, 25), flow_type="options_flow"),
     )
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
 
     connection.send_result.assert_called_once_with(1)
     event = connection.send_message.call_args.args[0]
@@ -312,4 +312,5 @@ async def test_preview_websocket_raises_when_source_entity_missing(hass: HomeAss
     connection.async_handle_exception.assert_called_once()
     err = connection.async_handle_exception.call_args.args[1]
     assert isinstance(err, HomeAssistantError)
-    assert "No source entity" in str(err)
+    assert err.translation_domain == profile_preview.DOMAIN
+    assert err.translation_key == "preview_missing_source"

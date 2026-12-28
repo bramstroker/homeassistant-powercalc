@@ -33,7 +33,7 @@ def test_translated_strings_keep_english_placeholders() -> None:
 
 
 def _load_translation(file_name: str) -> dict[str, object]:
-    return cast(dict[str, object], json.loads((TRANSLATIONS_DIR / file_name).read_text()))
+    return cast(dict[str, object], json.loads((TRANSLATIONS_DIR / file_name).read_text(encoding="utf-8")))
 
 
 def _flatten_strings(value: object, path: str = "") -> dict[str, str]:
@@ -53,3 +53,11 @@ def _flatten_strings(value: object, path: str = "") -> dict[str, str]:
 
 def _placeholders(value: str) -> set[str]:
     return set(PLACEHOLDER_PATTERN.findall(value))
+
+
+def test_flow_fields_have_descriptions() -> None:
+    translations = _flatten_strings(_load_translation("en.json"))
+    for path in translations:
+        if path.startswith(("config.step.", "options.step.")) and ".data." in path:
+            description = path.replace(".data.", ".data_description.")
+            assert translations.get(description, "").strip(), path

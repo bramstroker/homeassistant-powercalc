@@ -14,7 +14,7 @@ import pytest
     [
         (
             {"min_color_temp_kelvin": 2202, "max_color_temp_kelvin": 6535},
-            153,
+            154,
             454,
         ),
         (

@@ -30,6 +30,10 @@ from custom_components.powercalc.const import (
     CONF_VALUE_TEMPLATE,
     GroupType,
 )
+from custom_components.powercalc.flow_helper.flows.daily_energy import (
+    SCHEMA_DAILY_ENERGY_OPTIONS,
+    build_daily_energy_config,
+)
 from tests.common import create_mock_config_entry
 from tests.config_flow.common import (
     handle_options_flow_update,
@@ -41,6 +45,14 @@ from tests.config_flow.common import (
 
 def _daily_energy_value_choice(choice: str, value: object) -> dict[str, object]:
     return {CONF_DAILY_ENERGY_VALUE: {"active_choice": choice, choice: value}}
+
+
+def test_daily_energy_options_ignore_unset_and_unrelated_fields() -> None:
+    config = build_daily_energy_config(
+        {CONF_VALUE: 0, CONF_ON_TIME: None, CONF_CREATE_UTILITY_METERS: True},
+        SCHEMA_DAILY_ENERGY_OPTIONS,
+    )
+    assert config == {CONF_DAILY_FIXED_ENERGY: {CONF_VALUE: 0}}
 
 
 async def test_daily_energy_mandatory_fields_not_supplied(hass: HomeAssistant) -> None:
@@ -55,13 +67,14 @@ async def test_daily_energy_mandatory_fields_not_supplied(hass: HomeAssistant) -
     assert result["errors"] == {"base": "daily_energy_mandatory"}
 
 
-async def test_create_daily_energy_entry(hass: HomeAssistant) -> None:
+@pytest.mark.parametrize("choice, value", [(CONF_VALUE, 0.5), (CONF_VALUE, 0), (CONF_VALUE_TEMPLATE, "{{ 0.5 }}")])
+async def test_create_daily_energy_entry(hass: HomeAssistant, choice: str, value: float | str) -> None:
     result = await select_menu_item(hass, Step.DAILY_ENERGY)
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
         {
             CONF_NAME: "My daily energy sensor",
-            **_daily_energy_value_choice(CONF_VALUE, 0.5),
+            **_daily_energy_value_choice(choice, value),
             CONF_UNIT_OF_MEASUREMENT: UnitOfPower.WATT,
             CONF_CREATE_UTILITY_METERS: False,
         },
@@ -73,7 +86,7 @@ async def test_create_daily_energy_entry(hass: HomeAssistant) -> None:
         CONF_NAME: "My daily energy sensor",
         CONF_DAILY_FIXED_ENERGY: {
             CONF_UPDATE_FREQUENCY: 1800,
-            CONF_VALUE: 0.5,
+            choice: value,
             CONF_UNIT_OF_MEASUREMENT: UnitOfPower.WATT,
         },
         CONF_CREATE_UTILITY_METERS: False,
@@ -121,6 +134,7 @@ async def test_daily_energy_options_flow(
     await hass.async_block_till_done()
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert CONF_DAILY_ENERGY_VALUE not in entry.data
     assert entry.data[CONF_DAILY_FIXED_ENERGY][CONF_UNIT_OF_MEASUREMENT] == UnitOfPower.WATT
     assert entry.data[CONF_DAILY_FIXED_ENERGY][updated_choice] == updated_value
     other_choice = CONF_VALUE_TEMPLATE if updated_choice == CONF_VALUE else CONF_VALUE

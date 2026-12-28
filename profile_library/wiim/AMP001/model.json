@@ -1,0 +1,47 @@
+{
+  "name": "Streaming Amplifier",
+  "aliases": [
+    "WiiM Amp"
+  ],
+  "device_type": "smart_speaker",
+  "device_specs": {
+    "form_factor": "amplifier",
+    "connectivity": [
+      "wifi",
+      "ethernet",
+      "bluetooth"
+    ]
+  },
+  "calculation_strategy": "linear",
+  "calculation_enabled_condition": "{{ is_state('[[entity]]', 'playing') }}",
+  "config_flow_discovery_remarks": "This amplifier can be discovered more than once when several integrations expose it (for example WiiM and Music Assistant). Add it once and ignore the other discoveries, otherwise its power is counted twice. The power drawn at a given volume depends on the speakers connected, so the volume curve is a guide rather than an exact figure for other speakers. After playback stops the amplifier stays awake at about 9.5 W for a minute or two before it drops to standby; that delay is not modelled, and standby power is used as soon as playback stops.",
+  "linear_config": {
+    "calibrate": [
+      "0 -> 9.8",
+      "10 -> 9.9",
+      "20 -> 9.9",
+      "30 -> 9.9",
+      "40 -> 10.0",
+      "50 -> 10.1",
+      "60 -> 10.5",
+      "70 -> 11.2",
+      "80 -> 12.6",
+      "90 -> 15.5",
+      "100 -> 21.5"
+    ]
+  },
+  "standby_power": 3.1,
+  "measure_method": "manual",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_device_firmware": "1.7.6",
+  "measure_description": "Measured at the mains (120 V) with the amplifier driving passive in-ceiling speakers of unknown make and impedance; the power drawn at a given volume depends on the speakers connected. Volume curve: Powercalc's pink noise file played through the Home Assistant media player, each step read every 2 seconds for 20 seconds, done by hand one step at a time instead of with the measure script. Standby is the mean of 42 hours idle. The 0 point was measured with the pink noise still playing and the player reporting playing: three 20 second runs muted (9.6, 9.7 and 9.9 W) and one at volume 0 (10.0 W). For a minute or two after playback stops it stays awake at about 9.5 W before dropping back towards standby.",
+  "mains_voltage": 120,
+  "created_at": "2026-12-06T00:00:00Z",
+  "product_url": "https://www.wiimhome.com/wiimamp/overview",
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}

@@ -211,6 +211,44 @@ def test_process_model_file_includes_standby_power_with_fixed_state_powers(tmp_p
     assert model["power_range"] == {"min": 0.72, "max": 5}
 
 
+@pytest.mark.parametrize(
+    "model_id,standby",
+    [("S6V52-00", None), ("Q100TSC", None), ("QSP51-01", 2), ("RRE0VPC", 3.2), ("S10R51-01", 3.5)],
+)
+def test_robot_standby_requires_a_settled_docked_measurement(model_id: str, standby: float | None) -> None:
+    profile = Path(update_library.DATA_DIR) / "roborock" / model_id / "model.json"
+    model = asyncio.run(process_model_file(str(profile)))
+
+    assert model.get("standby_power") == standby
+    if model_id == "S6V52-00":
+        assert model["power_range"] == {"min": 0.1, "max": 19.89}
+
+
+@pytest.mark.parametrize(
+    "mode,expected",
+    [("stop_at_first", {"min": 0.3, "max": 25}), ("sum_all", None)],
+)
+def test_charging_dock_power_range_requires_exclusive_branches(
+    tmp_path: Path,
+    mode: str,
+    expected: dict[str, float] | None,
+) -> None:
+    model = {
+        "device_type": "vacuum_robot",
+        "calculation_strategy": "composite",
+        "composite_config": {
+            "mode": mode,
+            "strategies": [
+                {"condition": {"condition": "state", "state": "cleaning"}, "fixed": {"power": 0.3}},
+                {"linear": {"calibrate": ["10 -> 25", "100 -> 2"]}},
+            ],
+        },
+    }
+    path = tmp_path / "model.json"
+    path.write_text(json.dumps(model))
+    assert asyncio.run(process_model_file(str(path))).get("power_range") == expected
+
+
 def test_process_model_file_takes_the_power_range_from_linear_calibration(tmp_path: Path) -> None:
     model_directory = create_model_directory(tmp_path, calculation_strategy="linear")
     (model_directory / "model.json").write_text(
@@ -394,3 +432,19 @@ def test_update_translations_uses_separate_field_keys(tmp_path: Path, monkeypatc
         "water_amount_entity": "Select the water amount entity.",
         "switch_entity": "Select the switch entity.",
     }
+
+
+@pytest.mark.parametrize(
+    "model_data, expected",
+    [
+        ({"calculation_strategy": "lut"}, (None, 0)),
+        ({"calculation_strategy": "linear", "linear_config": {"calibrate": []}}, (None, 0)),
+        ({"calculation_strategy": "unsupported"}, (None, None)),
+    ],
+)
+def test_empty_or_unsupported_profile_has_no_power_range(
+    tmp_path: Path,
+    model_data: dict[str, Any],
+    expected: tuple[float | None, float | None],
+) -> None:
+    assert asyncio.run(update_library.get_power_range(str(tmp_path), model_data)) == expected

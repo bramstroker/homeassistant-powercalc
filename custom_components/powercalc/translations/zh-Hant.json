@@ -3,7 +3,7 @@
     "source_entity": "來源實體",
     "source_device": "來源裝置",
     "remarks_smart_switch": "此設定檔僅提供待機功率值。\n 如果您的電器在開啟時會消耗固定功率，可以在設定流程的下一步提供該數值",
-    "remarks_smart_dimmer": "此設定檔僅提供待機功率值。\n 在下一步中，您可以選擇性提供所連接燈具的數值",
+    "remarks_smart_dimmer": "輸入所連接燈具在最低和最高亮度時的功率，不計入驅動器本身的耗電。將所有欄位留空，即可只追蹤驅動器本身的耗電。",
     "view_measurement_details": "檢視量測詳細資訊"
   },
   "config": {
@@ -22,7 +22,14 @@
       "lut_unsupported_color_mode": "LUT 設定檔不支援您燈具的其中一種色彩模式。詳細資訊請查看日誌",
       "lut_wrong_domain": "只有燈光實體可以使用 LUT 模式",
       "playbook_mandatory": "您至少需要指定一個劇本",
-      "unknown": "發生未知錯誤，詳細資訊請查看日誌"
+      "unknown": "發生未知錯誤，詳細資訊請查看日誌",
+      "history_unavailable": "能源歷史需要 Recorder，以及一個加總能源感測器的群組。",
+      "history_no_data": "此選擇沒有可用的統計資料。",
+      "history_not_cumulative": "每個能耗成員都必須是累計能耗感測器（狀態類別為 total 或 total_increasing）。",
+      "history_read_timeout": "讀取群組歷史記錄逾時。請重試，或略過歷史記錄匯入並繼續。",
+      "history_read_failed": "Recorder 無法讀取群組的歷史記錄。請重試，或略過匯入歷史記錄並繼續。",
+      "history_save_failed": "無法儲存匯入計畫。請重試，或略過歷史記錄匯入並繼續。",
+      "history_preview_updated": "預覽現已包含較新的統計資料。請檢查後再次確認。"
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -32,6 +39,7 @@
           "new_group": "新群組"
         },
         "data_description": {
+          "group": "將此感測器加入現有群組。",
           "new_group": "填入自訂群組名稱以建立新群組"
         },
         "title": "指派至群組"
@@ -59,8 +67,15 @@
           "value_template": "數值模板"
         },
         "data_description": {
+          "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置",
+          "daily_energy_value": "選擇固定值或範本。",
+          "name": "用於產生感測器名稱的基本名稱。",
           "on_time": "留空時預設為 1 天，即全天開啟",
-          "update_frequency": "感測器狀態更新之間的間隔秒數"
+          "start_time": "每天開始運作的時間。",
+          "unit_of_measurement": "每日用電量使用 kWh，運作功率使用 W。",
+          "update_frequency": "感測器狀態更新之間的間隔秒數",
+          "value": "以所選單位輸入數值。",
+          "value_template": "範本應傳回以所選單位表示的數字。"
         },
         "title": "建立每日固定感測器"
       },
@@ -68,11 +83,15 @@
         "title": "能源選項",
         "data": {
           "energy_integration_method": "積分方法",
+          "energy_sensor_precision": "能源感測器精準度",
           "energy_sensor_unit_prefix": "單位前綴",
           "energy_filter_outlier_enabled": "過濾離群值",
           "energy_filter_outlier_max_step": "離群值過濾最大變化量"
         },
         "data_description": {
+          "energy_integration_method": "兩次功率讀值之間的電量計算方式。",
+          "energy_sensor_precision": "能源感測器狀態保留的小數位數。留空以使用全域設定。",
+          "energy_sensor_unit_prefix": "選擇電量單位，例如 Wh 或 kWh。",
           "energy_filter_outlier_enabled": "啟用能源感測器的離群值過濾",
           "energy_filter_outlier_max_step": "離群值過濾器預期的功率值最大變化量（以瓦特為單位）"
         }
@@ -86,7 +105,15 @@
           "domain": "實體網域",
           "exclude_entities": "排除實體"
         },
-        "title": "建立以網域為基礎的群組感測器"
+        "title": "建立以網域為基礎的群組感測器",
+        "data_description": {
+          "name": "用於產生感測器名稱的基本名稱。",
+          "create_energy_sensor": "powercalc 是否需要建立 kWh 感測器",
+          "create_cost_sensor": "依用電量和每度電價計算費用。",
+          "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置",
+          "domain": "將此網域的實體加入群組。",
+          "exclude_entities": "計算群組總量時排除這些實體。"
+        }
       },
       "fixed": {
         "data": {
@@ -112,6 +139,10 @@
               "follow_device_name": "跟隨裝置名稱"
             },
             "data_description": {
+              "power_sensor_naming": "預留位置指定來源在名稱和實體 ID 中的位置。",
+              "power_sensor_friendly_naming": "顯示名稱中的預留位置會替換為來源名稱。",
+              "power_sensor_category": "Home Assistant 在裝置頁面上將此感測器分組的方式。",
+              "power_sensor_precision": "感測器數值保留的小數位數。",
               "follow_device_name": "對於在 UI 中設定且受支援的虛擬功率感測器，其產生的實體會使用所指派的裝置名稱。實體 ID 與自訂實體名稱維持不變。關閉此選項會還原為原先設定的名稱。自訂顯示名稱格式（包含全域格式）具有優先權：受影響的項目會保留其已設定的名稱。"
             }
           },
@@ -121,12 +152,14 @@
               "create_energy_sensors": "建立能源感測器",
               "create_cost_sensors": "建立費用感測器",
               "create_standby_group": "建立待機群組",
+              "create_active_group": "建立運作中群組",
               "create_utility_meters": "建立功耗表"
             },
             "data_description": {
               "create_energy_sensors": "powercalc 是否需要建立 kWh 感測器",
               "create_cost_sensors": "powercalc 是否需要建立費用感測器。需要在後續步驟中設定電價",
               "create_standby_group": "建立一個群組，加總所有待機功率消耗與 IOT 裝置的自身耗電",
+              "create_active_group": "建立一個群組，加總所有目前已開啟裝置的功率",
               "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置"
             }
           },
@@ -200,6 +233,7 @@
           "exclude_self_usage": "排除自身耗電"
         },
         "data_description": {
+          "enabled": "自動尋找有相符設定檔的裝置。",
           "exclude_device_types": "將一種或多種特定裝置類型排除在探索之外。",
           "exclude_self_usage": "排除智慧開關的自身耗電設定檔。"
         }
@@ -213,6 +247,14 @@
           "energy_sensor_naming": "能源感測器名稱格式",
           "energy_sensor_precision": "能源感測器精準度",
           "energy_sensor_unit_prefix": "能源感測器單位前綴"
+        },
+        "data_description": {
+          "energy_integration_method": "兩次功率讀值之間的電量計算方式。",
+          "energy_sensor_category": "Home Assistant 在裝置頁面上將此感測器分組的方式。",
+          "energy_sensor_friendly_naming": "顯示名稱中的預留位置會替換為來源名稱。",
+          "energy_sensor_naming": "預留位置指定來源在名稱和實體 ID 中的位置。",
+          "energy_sensor_precision": "感測器數值保留的小數位數。",
+          "energy_sensor_unit_prefix": "選擇電量單位，例如 Wh 或 kWh。"
         }
       },
       "global_configuration_throttling": {
@@ -236,7 +278,14 @@
         "data": {
           "utility_meter_net_consumption": "功耗表淨消耗",
           "utility_meter_tariffs": "功耗表費率",
-          "utility_meter_types": "功耗表類型"
+          "utility_meter_types": "功耗表類型",
+          "utility_meter_offset": "週期偏移"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "若想將來源視為淨計量表，請啟用此選項。這會讓計數器可以正負雙向變動。",
+          "utility_meter_tariffs": "支援的費率清單，若只需要單一費率請留空。",
+          "utility_meter_types": "為指定週期建立功耗表",
+          "utility_meter_offset": "每個計量週期延後指定天數開始。"
         }
       },
       "group_custom": {
@@ -274,18 +323,25 @@
               "force_calculate_group_energy": "強制計算能源",
               "group_energy_start_at_zero": "從零開始",
               "create_energy_sensor": "建立能源感測器",
-              "create_utility_meters": "建立功耗表"
+              "create_utility_meters": "建立功耗表",
+              "import_history": "匯入能源歷史"
             },
             "data_description": {
               "device": "將 powercalc 建立的群組實體加入現有裝置",
+              "hide_members": "在 Home Assistant 中隱藏個別感測器，同時保留其群組成員資格。",
               "include_non_powercalc_sensors": "控制使用分區選項時是否包含非 powercalc 感測器",
               "force_calculate_group_energy": "powercalc 預設會加總成員感測器的能源感測器。切換此選項可強制建立黎曼和（Riemann Sum）感測器",
               "group_energy_start_at_zero": "啟用後，能源感測器建立時會從零開始；否則會加總所有成員能源感測器目前的狀態",
-              "create_energy_sensor": "powercalc 是否需要建立 kWh 感測器"
+              "create_energy_sensor": "powercalc 是否需要建立 kWh 感測器",
+              "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置",
+              "import_history": "使用群組成員先前的統計資料補錄群組歷史記錄。"
             }
           }
         },
-        "title": "建立群組感測器"
+        "title": "建立群組感測器",
+        "data_description": {
+          "name": "用於產生感測器名稱的基本名稱。"
+        }
       },
       "group_subtract": {
         "data": {
@@ -297,7 +353,11 @@
           "subtract_entities": "要減去的實體"
         },
         "data_description": {
+          "create_energy_sensor": "powercalc 是否需要建立 kWh 感測器",
+          "create_cost_sensor": "依用電量和每度電價計算費用。",
+          "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置",
           "entity_id": "要從中減去功率的基準實體",
+          "name": "用於產生感測器名稱的基本名稱。",
           "subtract_entities": "選擇所有要從基準實體中減去的實體"
         },
         "title": "相減群組感測器"
@@ -314,6 +374,7 @@
           "main_power_sensor": "選擇記錄您總用電功率的功率感測器。若留空，則只會建立已追蹤功率感測器",
           "group_tracked_auto": "Powercalc 會自動將所有功率感測器加入已追蹤群組，並略過 powercalc 群組。若想手動定義已追蹤的實體，請停用此選項",
           "create_energy_sensor": "powercalc 是否需要建立 kWh 感測器",
+          "create_cost_sensor": "依用電量和每度電價計算費用。",
           "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置"
         },
         "description": "為所有已追蹤與未追蹤的功率建立群組感測器",
@@ -324,14 +385,20 @@
           "group_tracked_entities": "已追蹤實體"
         },
         "description": "選擇所有屬於已追蹤消耗的功率感測器。系統已自動填入，但您仍可手動調整",
-        "title": "選擇功率實體"
+        "title": "選擇功率實體",
+        "data_description": {
+          "group_tracked_entities": "選擇計入已追蹤用電量的功率感測器。"
+        }
       },
       "group_tracked_untracked_auto": {
         "data": {
           "exclude_entities": "排除實體"
         },
         "description": "將特定實體排除在自動追蹤群組之外",
-        "title": "自動追蹤設定"
+        "title": "自動追蹤設定",
+        "data_description": {
+          "exclude_entities": "計算群組總量時排除這些實體。"
+        }
       },
       "library": {
         "data": {
@@ -357,7 +424,10 @@
           "model": "選擇型號"
         },
         "description": "已自動偵測到您裝置的製造商為「{manufacturer}」、型號為「{model}」。找到多個可能適用於此實體的設定檔。請在 [Powercalc 資料庫]({library_link}) 中查詢您裝置的確切型號，並選擇正確的設定檔",
-        "title": "資料庫"
+        "title": "資料庫",
+        "data_description": {
+          "model": "選擇裝置標籤上的型號。"
+        }
       },
       "linear": {
         "data": {
@@ -369,7 +439,10 @@
         },
         "data_description": {
           "attribute": "指定屬性。若留空，燈光預設為亮度（brightness），喇叭為音量（volume），風扇為百分比（percentage）",
-          "calibrate": "每行輸入一個校正值。範例\n\n1: 20"
+          "calibrate": "每行輸入一個校正值。範例\n\n1: 20",
+          "gamma_curve": "設為 1 表示線性關係。",
+          "max_power": "最高檔位的功率，單位為瓦特。",
+          "min_power": "最低運作檔位的功率，單位為瓦特。"
         },
         "description": "定義線性功率計算選項。詳細資訊請參閱[說明文件]({docs_uri})。可使用最小／最大功率，或使用可提供更多控制點的校正值。",
         "title": "線性設定"
@@ -379,14 +452,20 @@
           "manufacturer": "製造商"
         },
         "description": "選擇裝置製造商",
-        "title": "製造商設定"
+        "title": "製造商設定",
+        "data_description": {
+          "manufacturer": "選擇裝置上標示的品牌。"
+        }
       },
       "model": {
         "data": {
           "model": "型號 ID"
         },
         "description": "選擇裝置型號。詳細資訊請參閱支援型號[清單]({supported_models_link})",
-        "title": "型號設定"
+        "title": "型號設定",
+        "data_description": {
+          "model": "選擇裝置標籤上的型號。"
+        }
       },
       "select_device": {
         "data": {
@@ -427,12 +506,13 @@
           "autostart": "自動啟動",
           "playbooks": "劇本",
           "repeat": "重複",
-          "states_trigger": "狀態觸發"
+          "state_trigger": "狀態觸發"
         },
         "data_description": {
           "autostart": "指定 HA 啟動時要開始執行的劇本，例如「program1」",
+          "playbooks": "為每個劇本檔案指定唯一 ID。",
           "repeat": "若要在劇本執行完畢後持續重複執行，請開啟此選項",
-          "states_trigger": "依狀態變化觸發劇本。範例\n\nplaying: program1"
+          "state_trigger": "依狀態變化觸發劇本。範例\n\nplaying: program1"
         },
         "description": "定義劇本選項。詳細資訊請參閱[說明文件]({docs_uri})。",
         "title": "劇本設定"
@@ -441,6 +521,7 @@
         "data": {
           "calculation_enabled_condition": "啟用計算的條件",
           "energy_integration_method": "能源積分方法",
+          "energy_sensor_precision": "能源感測器精準度",
           "energy_sensor_unit_prefix": "能源感測器單位前綴",
           "energy_filter_outlier_enabled": "能源離群值過濾",
           "energy_filter_outlier_max_step": "離群值過濾最大變化量",
@@ -451,6 +532,9 @@
         },
         "data_description": {
           "calculation_enabled_condition": "只有當此模板的結果為 true 或 1 時，才會執行所設定的功率計算策略，否則功率感測器會顯示 0",
+          "energy_integration_method": "兩次功率讀值之間的電量計算方式。",
+          "energy_sensor_precision": "能源感測器狀態保留的小數位數。留空以使用全域設定。",
+          "energy_sensor_unit_prefix": "選擇電量單位，例如 Wh 或 kWh。",
           "energy_filter_outlier_enabled": "啟用能源感測器的離群值過濾",
           "energy_filter_outlier_max_step": "離群值過濾器預期的功率值最大變化量（以瓦特為單位）",
           "ignore_unavailable_state": "若希望即使來源實體無法使用，功率感測器仍保持可用，請開啟此設定",
@@ -470,6 +554,7 @@
         },
         "data_description": {
           "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置",
+          "entity_id": "選擇用於計算電量的功率感測器。",
           "name": "能源感測器與功耗表的基本名稱。完整實體名稱會依 energy_sensor_naming 設定產生",
           "device": "將建立的能源感測器加入特定裝置"
         },
@@ -510,14 +595,20 @@
           "sub_profile": "子設定檔"
         },
         "description": "此裝置的型號有多個子設定檔。請選擇與此裝置下列實體相對應的子設定檔：\n\n「{entity_id}」{remarks}",
-        "title": "子設定檔設定"
+        "title": "子設定檔設定",
+        "data_description": {
+          "sub_profile": "選擇符合裝置的版本。"
+        }
       },
       "sub_profile_per_device": {
         "data": {
           "sub_profile": "子設定檔"
         },
         "description": "此裝置的型號有多個子設定檔。{remarks}",
-        "title": "子設定檔設定"
+        "title": "子設定檔設定",
+        "data_description": {
+          "sub_profile": "選擇符合裝置的版本。"
+        }
       },
       "smart_switch": {
         "data": {
@@ -545,7 +636,10 @@
           "real_power": "來自實際功率感測器的能源",
           "virtual_power": "虛擬功率（手動）"
         },
-        "title": "選擇感測器類型"
+        "title": "選擇感測器類型",
+        "data_description": {
+          "sensor_type": "選擇要測量的項目。"
+        }
       },
       "utility_meter_options": {
         "title": "功耗表選項",
@@ -553,12 +647,14 @@
         "data": {
           "utility_meter_net_consumption": "淨消耗",
           "utility_meter_types": "週期",
-          "utility_meter_tariffs": "費率"
+          "utility_meter_tariffs": "費率",
+          "utility_meter_offset": "週期偏移"
         },
         "data_description": {
           "utility_meter_net_consumption": "若想將來源視為淨計量表，請啟用此選項。這會讓計數器可以正負雙向變動。",
           "utility_meter_types": "為指定週期建立功耗表",
-          "utility_meter_tariffs": "支援的費率清單，若只需要單一費率請留空。"
+          "utility_meter_tariffs": "支援的費率清單，若只需要單一費率請留空。",
+          "utility_meter_offset": "每個計量週期延後指定天數開始。"
         }
       },
       "virtual_power": {
@@ -575,8 +671,10 @@
         "data_description": {
           "create_energy_sensor": "powercalc 是否需要建立 kWh 感測器",
           "create_standby_energy_sensor": "Powercalc 是否要建立只追蹤待機消耗的 kWh 感測器",
+          "create_cost_sensor": "依用電量和每度電價計算費用。",
           "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置",
           "entity_id": "虛擬功率所依據的實體，功率感測器會監聽此實體的狀態變化來更新",
+          "mode": "選擇如何依實體狀態估算功率。",
           "name": "留空則會使用來源實體的名稱",
           "standby_power": "定義裝置處於關閉（OFF）狀態時消耗的功率"
         },
@@ -592,14 +690,53 @@
         "description": "請務必在 WLED 軟體中啟用亮度限制器。另請參閱 {docs_uri}",
         "title": "WLED 設定",
         "data_description": {
-          "current_entity": "可選擇提供預估電流（mA）的感測器。只有在 Powercalc 無法自動找到 WLED 預估電流感測器時才需要，例如亮度限制器是依各輸出個別設定的情況。"
+          "current_entity": "可選擇提供預估電流（mA）的感測器。只有在 Powercalc 無法自動找到 WLED 預估電流感測器時才需要，例如亮度限制器是依各輸出個別設定的情況。",
+          "power_factor": "將電壓、電流和此係數相乘以估算功率。",
+          "voltage": "LED 燈條的供電電壓，單位為伏特。"
+        }
+      },
+      "group_history": {
+        "title": "能源歷史",
+        "data": {
+          "import_history": "匯入能源歷史"
+        },
+        "data_description": {
+          "import_history": "使用群組成員先前的統計資料補錄群組歷史記錄。"
+        }
+      },
+      "group_history_preview": {
+        "title": "檢查能源歷史",
+        "description": "**將匯入的電量**\n{total}\n\n**期間**\n{start} – {end}\n\n**來源感測器**\n\n{sources}\n\n**有資料缺漏的來源**\n\n{gaps}",
+        "data": {
+          "import_history": "匯入能源歷史"
+        },
+        "data_description": {
+          "import_history": "使用群組成員先前的統計資料補錄群組歷史記錄。"
         }
       }
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "您必須提供電價或電價感測器"
+    },
+    "fixed_mandatory": {
+      "message": "請設定固定功率、功率範本或各狀態對應的功率。"
+    },
     "invalid_integration_method": {
       "message": "無效的積分方法「{method}」。必須是下列其中之一：{allowed_methods}。"
+    },
+    "invalid_sensor_config": {
+      "message": "請檢查感測器設定。{reason}"
+    },
+    "linear_mandatory": {
+      "message": "請設定最大功率或提供校正值。"
+    },
+    "linear_min_higher_as_max": {
+      "message": "最大功率不能低於最小功率。"
+    },
+    "linear_unsupported_domain": {
+      "message": "若要對此實體使用線性模式，請提供校正值。"
     },
     "no_sub_profile_support": {
       "message": "{entity_id} 不支援切換子設定檔。此動作僅適用於具有子設定檔且未自動選擇子設定檔的感測器。"
@@ -607,8 +744,44 @@
     "not_a_playbook_sensor": {
       "message": "{entity_id} 不是啟用劇本的感測器。此動作僅適用於使用劇本策略的感測器。"
     },
+    "profile_unavailable": {
+      "message": "功率設定檔暫時無法使用。Home Assistant 將重試。"
+    },
+    "unknown_playbook": {
+      "message": "劇本「{playbook_id}」尚未設定為供 {entity_id} 使用。請檢查劇本 ID。"
+    },
     "unknown_sub_profile": {
       "message": "「{profile}」不是已知的子設定檔。可用的子設定檔：{known_profiles}。"
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} 的來源並非已載入的 Powercalc 功率群組。"
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} 不是 Powercalc 群組感測器。"
+    },
+    "preview_missing_source": {
+      "message": "沒有可用於 Powercalc 預覽的來源實體。"
+    },
+    "cost_currency_pending": {
+      "message": "請等待價格感測器確認 {entity_id} 使用的貨幣。"
+    },
+    "history_save_failed": {
+      "message": "Powercalc 無法儲存群組歷史記錄匯入計畫。"
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder 尚未載入。"
+    },
+    "history_read_failed": {
+      "message": "Recorder 無法讀取群組歷史記錄。{reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder 無法讀取群組現有的統計資料。{reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder 無法確認是否已匯入 {statistic_id} 的歷史記錄。"
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder 無法確認是否已調整 {statistic_id} 的即時電量。"
     }
   },
   "entity": {
@@ -683,6 +856,10 @@
       },
       "title": "需要重新為 Powercalc 設定 {name} 選擇裝置"
     },
+    "cost_currency_conflict": {
+      "title": "幣別不一致，已暫停費用計算",
+      "description": "費用感測器 `{entity_id}` 的累計金額以 {total_currency} 計價。費率使用 {price_currency}。將費率恢復為原幣別即可繼續計算。\n\n如需永久更換幣別，請為同一能源感測器建立獨立的費用感測器，並使用新的實體 ID。"
+    },
     "deprecated_platform_yaml": {
       "description": "使用 `sensor->platform` 設定感測器的方式已棄用。您需要將設定改為 `powercalc->sensors`。點擊「了解更多」以取得進一步說明。",
       "title": "Powercalc YAML 設定已搬移"
@@ -690,6 +867,10 @@
     "legacy_config": {
       "title": "YAML 設定已變更",
       "description": "您 {type} 的 YAML 設定需要更新為新結構。點擊「了解更多」以取得進一步資訊。"
+    },
+    "missing_entity": {
+      "title": "實體 {entity_id} 在 {name} 中遺失",
+      "description": "請檢查 Powercalc 設定中的 `{locations}`。請還原 `{entity_id}` 或更新參照。"
     },
     "sub_profile": {
       "fix_flow": {
@@ -717,9 +898,35 @@
       "linear_mandatory": "您必須至少提供 max_power 或 calibrate 其中之一",
       "linear_min_higher_as_max": "最大功率不能低於最小功率",
       "linear_unsupported_domain": "線性模式不支援此實體網域，必須是 fan、light 或 mediaplayer 其中之一。不過您可以改用 calibrate 選項",
-      "unknown": "發生未知錯誤，詳細資訊請查看日誌"
+      "unknown": "發生未知錯誤，詳細資訊請查看日誌",
+      "history_no_data": "此選擇沒有可用的統計資料。",
+      "history_not_cumulative": "每個能耗成員都必須是累計能耗感測器（狀態類別為 total 或 total_increasing）。",
+      "history_read_timeout": "讀取群組歷史記錄逾時。請重試，或略過歷史記錄匯入並繼續。",
+      "history_read_failed": "Recorder 無法讀取群組的歷史記錄。請重試，或略過匯入歷史記錄並繼續。",
+      "history_save_failed": "無法儲存匯入計畫。請重試，或略過歷史記錄匯入並繼續。",
+      "history_no_existing_statistics": "Recorder 尚無此群組的統計資料。請在記錄資料後重試。",
+      "history_group_changed": "群組或其匯入狀態已變更。請重新開啟群組選項後再試。"
     },
     "step": {
+      "group_history": {
+        "title": "能源歷史",
+        "data": {
+          "import_history": "匯入能源歷史"
+        },
+        "data_description": {
+          "import_history": "使用群組成員先前的統計資料補錄群組歷史記錄。"
+        }
+      },
+      "group_history_preview": {
+        "title": "檢查能源歷史",
+        "description": "PowerCalc 會使用群組目前的成員來補錄這段期間的資料。\n\n**將匯入的電量**\n{total}\n\n**期間**\n{start} – {end}\n\n**來源感測器**\n\n{sources}\n\n**有資料缺漏的來源**\n\n{gaps}",
+        "data": {
+          "import_history": "匯入能源歷史"
+        },
+        "data_description": {
+          "import_history": "使用群組成員先前的統計資料補錄群組歷史記錄。"
+        }
+      },
       "advanced_options": {
         "title": "進階選項",
         "data": {
@@ -732,6 +939,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "只有當此模板的結果為 true 或 1 時，才會執行所設定的功率計算策略，否則功率感測器會顯示 0",
+          "energy_integration_method": "兩次功率讀值之間的電量計算方式。",
           "ignore_unavailable_state": "若希望即使來源實體無法使用，功率感測器仍保持可用，請開啟此設定",
           "multiply_factor": "將計算出的功率乘上此倍率。適用於燈光群組",
           "multiply_factor_standby": "是否也將倍率套用到待機功率",
@@ -752,6 +960,7 @@
         "data_description": {
           "create_energy_sensor": "powercalc 是否需要建立 kWh 感測器",
           "create_standby_energy_sensor": "Powercalc 是否要建立只追蹤待機消耗的 kWh 感測器",
+          "create_cost_sensor": "依用電量和每度電價計算費用。",
           "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置",
           "entity_id": "虛擬功率所依據的實體，功率感測器會監聽此實體的狀態變化來更新",
           "name": "留空則會使用來源實體的名稱",
@@ -771,19 +980,29 @@
           "value_template": "數值模板"
         },
         "data_description": {
+          "daily_energy_value": "選擇固定值或範本。",
+          "name": "用於產生感測器名稱的基本名稱。",
           "on_time": "留空時預設為 1 天，即全天開啟",
-          "update_frequency": "感測器狀態更新之間的間隔秒數"
+          "start_time": "每天開始運作的時間。",
+          "unit_of_measurement": "每日用電量使用 kWh，運作功率使用 W。",
+          "update_frequency": "感測器狀態更新之間的間隔秒數",
+          "value": "以所選單位輸入數值。",
+          "value_template": "範本應傳回以所選單位表示的數字。"
         }
       },
       "energy_options": {
         "title": "能源選項",
         "data": {
           "energy_integration_method": "積分方法",
+          "energy_sensor_precision": "能源感測器精準度",
           "energy_sensor_unit_prefix": "單位前綴",
           "energy_filter_outlier_enabled": "過濾離群值",
           "energy_filter_outlier_max_step": "離群值過濾最大變化量"
         },
         "data_description": {
+          "energy_integration_method": "兩次功率讀值之間的電量計算方式。",
+          "energy_sensor_precision": "能源感測器狀態保留的小數位數。留空以使用全域設定。",
+          "energy_sensor_unit_prefix": "選擇電量單位，例如 Wh 或 kWh。",
           "energy_filter_outlier_enabled": "啟用能源感測器的離群值過濾",
           "energy_filter_outlier_max_step": "離群值過濾器預期的功率值最大變化量（以瓦特為單位）"
         }
@@ -795,6 +1014,7 @@
           "self_usage_included": "已包含自身耗電"
         },
         "data_description": {
+          "fixed_value": "實體開啟（ON）時的功率值，單位為瓦特",
           "self_usage_included": "功率值是否已包含智慧開關本身消耗的功率。"
         }
       },
@@ -811,6 +1031,10 @@
               "follow_device_name": "跟隨裝置名稱"
             },
             "data_description": {
+              "power_sensor_naming": "預留位置指定來源在名稱和實體 ID 中的位置。",
+              "power_sensor_friendly_naming": "顯示名稱中的預留位置會替換為來源名稱。",
+              "power_sensor_category": "Home Assistant 在裝置頁面上將此感測器分組的方式。",
+              "power_sensor_precision": "感測器數值保留的小數位數。",
               "follow_device_name": "對於在 UI 中設定且受支援的虛擬功率感測器，其產生的實體會使用所指派的裝置名稱。實體 ID 與自訂實體名稱維持不變。關閉此選項會還原為原先設定的名稱。自訂顯示名稱格式（包含全域格式）具有優先權：受影響的項目會保留其已設定的名稱。"
             }
           },
@@ -820,12 +1044,14 @@
               "create_energy_sensors": "建立能源感測器",
               "create_cost_sensors": "建立費用感測器",
               "create_standby_group": "建立待機群組",
+              "create_active_group": "建立運作中群組",
               "create_utility_meters": "建立功耗表"
             },
             "data_description": {
               "create_energy_sensors": "powercalc 是否需要建立 kWh 感測器",
               "create_cost_sensors": "powercalc 是否需要建立費用感測器。需要在後續步驟中設定電價",
               "create_standby_group": "建立一個群組，加總所有待機功率消耗與 IOT 裝置的自身耗電",
+              "create_active_group": "建立一個群組，加總所有目前已開啟裝置的功率",
               "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置"
             }
           },
@@ -899,6 +1125,7 @@
           "exclude_self_usage": "排除自身耗電"
         },
         "data_description": {
+          "enabled": "自動尋找有相符設定檔的裝置。",
           "exclude_device_types": "將一種或多種特定裝置類型排除在探索之外。",
           "exclude_self_usage": "排除智慧開關的自身耗電設定檔。"
         }
@@ -913,6 +1140,14 @@
           "energy_sensor_naming": "能源感測器名稱格式",
           "energy_sensor_precision": "能源感測器精準度",
           "energy_sensor_unit_prefix": "能源感測器單位前綴"
+        },
+        "data_description": {
+          "energy_integration_method": "兩次功率讀值之間的電量計算方式。",
+          "energy_sensor_category": "Home Assistant 在裝置頁面上將此感測器分組的方式。",
+          "energy_sensor_friendly_naming": "顯示名稱中的預留位置會替換為來源名稱。",
+          "energy_sensor_naming": "預留位置指定來源在名稱和實體 ID 中的位置。",
+          "energy_sensor_precision": "感測器數值保留的小數位數。",
+          "energy_sensor_unit_prefix": "選擇電量單位，例如 Wh 或 kWh。"
         }
       },
       "global_configuration_throttling": {
@@ -937,7 +1172,14 @@
         "data": {
           "utility_meter_net_consumption": "功耗表淨消耗",
           "utility_meter_tariffs": "功耗表費率",
-          "utility_meter_types": "功耗表類型"
+          "utility_meter_types": "功耗表類型",
+          "utility_meter_offset": "週期偏移"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "若想將來源視為淨計量表，請啟用此選項。這會讓計數器可以正負雙向變動。",
+          "utility_meter_tariffs": "支援的費率清單，若只需要單一費率請留空。",
+          "utility_meter_types": "為指定週期建立功耗表",
+          "utility_meter_offset": "每個計量週期延後指定天數開始。"
         }
       },
       "group_custom": {
@@ -974,6 +1216,7 @@
             },
             "data_description": {
               "device": "將 powercalc 建立的群組實體加入現有裝置",
+              "hide_members": "在 Home Assistant 中隱藏個別感測器，同時保留其群組成員資格。",
               "include_non_powercalc_sensors": "控制使用分區選項時是否包含非 powercalc 感測器",
               "force_calculate_group_energy": "powercalc 預設會加總成員感測器的能源感測器。切換此選項可強制建立黎曼和（Riemann Sum）感測器"
             }
@@ -997,13 +1240,18 @@
           "group_tracked_auto": "自動加入實體",
           "create_energy_sensor": "建立能源感測器",
           "create_cost_sensor": "建立費用感測器",
-          "create_utility_meters": "建立功耗表"
+          "create_utility_meters": "建立功耗表",
+          "exclude_entities": "排除實體",
+          "group_tracked_entities": "已追蹤實體"
         },
         "data_description": {
           "main_power_sensor": "選擇記錄您總用電功率的功率感測器。若留空，則只會建立已追蹤功率感測器",
           "group_tracked_auto": "Powercalc 會自動將所有功率感測器加入已追蹤群組，並略過 powercalc 群組。若想手動定義已追蹤的實體，請停用此選項",
           "create_energy_sensor": "powercalc 是否需要建立 kWh 感測器",
-          "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置"
+          "create_cost_sensor": "依用電量和每度電價計算費用。",
+          "create_utility_meters": "讓 powercalc 建立功耗表，依每日、每小時等週期重置",
+          "exclude_entities": "計算群組總量時排除這些實體。",
+          "group_tracked_entities": "選擇計入已追蹤用電量的功率感測器。"
         },
         "title": "已追蹤／未追蹤群組選項"
       },
@@ -1011,7 +1259,10 @@
         "data": {
           "group_tracked_entities": "已追蹤實體"
         },
-        "title": "選擇功率實體"
+        "title": "選擇功率實體",
+        "data_description": {
+          "group_tracked_entities": "選擇計入已追蹤用電量的功率感測器。"
+        }
       },
       "init": {
         "menu_options": {
@@ -1022,6 +1273,7 @@
           "energy_options": "能源選項",
           "fixed": "固定選項",
           "group_custom": "群組選項",
+          "group_history": "補錄群組歷史記錄",
           "group_domain": "群組選項",
           "group_subtract": "群組選項",
           "group_tracked_untracked": "群組選項",
@@ -1062,7 +1314,10 @@
         },
         "data_description": {
           "attribute": "指定屬性。若留空，燈光預設為亮度（brightness），風扇為百分比（percentage）",
-          "calibrate": "每行輸入一個校正值。範例\n\n1: 20"
+          "calibrate": "每行輸入一個校正值。範例\n\n1: 20",
+          "gamma_curve": "設為 1 表示線性關係。",
+          "max_power": "最高檔位的功率，單位為瓦特。",
+          "min_power": "最低運作檔位的功率，單位為瓦特。"
         }
       },
       "multi_switch": {
@@ -1084,12 +1339,13 @@
           "autostart": "自動啟動",
           "playbooks": "劇本",
           "repeat": "重複",
-          "states_trigger": "狀態觸發"
+          "state_trigger": "狀態觸發"
         },
         "data_description": {
           "autostart": "指定 HA 啟動時要開始執行的劇本，例如「program1」",
+          "playbooks": "為每個劇本檔案指定唯一 ID。",
           "repeat": "若要在劇本執行完畢後持續重複執行，請開啟此選項",
-          "states_trigger": "依狀態變化觸發劇本。範例\n\nplaying: program1"
+          "state_trigger": "依狀態變化觸發劇本。範例\n\nplaying: program1"
         }
       },
       "real_power": {
@@ -1132,12 +1388,14 @@
         "data": {
           "utility_meter_net_consumption": "淨消耗",
           "utility_meter_types": "週期",
-          "utility_meter_tariffs": "費率"
+          "utility_meter_tariffs": "費率",
+          "utility_meter_offset": "週期偏移"
         },
         "data_description": {
           "utility_meter_net_consumption": "若想將來源視為淨計量表，請啟用此選項。這會讓計數器可以正負雙向變動。",
           "utility_meter_types": "為指定週期建立功耗表",
-          "utility_meter_tariffs": "支援的費率清單，若只需要單一費率請留空。"
+          "utility_meter_tariffs": "支援的費率清單，若只需要單一費率請留空。",
+          "utility_meter_offset": "每個計量週期延後指定天數開始。"
         }
       },
       "wled": {
@@ -1148,7 +1406,9 @@
           "voltage": "電壓"
         },
         "data_description": {
-          "current_entity": "可選擇提供預估電流（mA）的感測器。只有在 Powercalc 無法自動找到 WLED 預估電流感測器時才需要，例如亮度限制器是依各輸出個別設定的情況。"
+          "current_entity": "可選擇提供預估電流（mA）的感測器。只有在 Powercalc 無法自動找到 WLED 預估電流感測器時才需要，例如亮度限制器是依各輸出個別設定的情況。",
+          "power_factor": "將電壓、電流和此係數相乘以估算功率。",
+          "voltage": "LED 燈條的供電電壓，單位為伏特。"
         }
       },
       "cost_options": {
@@ -1166,6 +1426,17 @@
         },
         "description": "僅針對此感測器覆寫全域設定的電價。所有欄位留空則繼續使用全域價格。詳細資訊請參閱[說明文件]({docs_uri})",
         "title": "費用選項"
+      },
+      "group_domain": {
+        "title": "群組選項",
+        "data": {
+          "domain": "實體網域",
+          "exclude_entities": "排除實體"
+        },
+        "data_description": {
+          "domain": "將此網域的實體加入群組。",
+          "exclude_entities": "計算群組總量時排除這些實體。"
+        }
       }
     }
   },
@@ -1230,7 +1501,7 @@
       "fields": {
         "field": {
           "description": "要變更的欄位",
-          "name": "數值"
+          "name": "欄位"
         },
         "value": {
           "description": "要設定的數值。",
@@ -1286,6 +1557,10 @@
         }
       },
       "name": "切換到另一個子設定檔"
+    },
+    "update_library": {
+      "description": "更新設定檔資料庫並重新搜尋裝置。",
+      "name": "更新設定檔資料庫"
     }
   }
 }

@@ -1,0 +1,9 @@
+{
+  "calculation_strategy": "fixed",
+  "device_type": "smart_switch",
+  "discovery_by": "entity",
+  "name": "Profile whose sub profiles were renamed",
+  "only_self_usage": true,
+  "standby_power": 0.72,
+  "standby_power_on": 0.98
+}

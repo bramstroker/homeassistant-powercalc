@@ -19,13 +19,6 @@ from homeassistant.helpers.typing import ConfigType, StateType
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt
 import pytest
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    RegistryEntryWithDefaults,
-    async_fire_time_changed,
-    mock_device_registry,
-    mock_registry,
-)
 
 from custom_components.powercalc import (
     CONF_ENERGY_UPDATE_INTERVAL,
@@ -40,12 +33,20 @@ from custom_components.powercalc.const import (
     CONF_POWER,
     CONF_SENSOR_TYPE,
     CONF_SENSORS,
+    CONF_STANDBY_POWER,
     DOMAIN,
     DUMMY_ENTITY_ID,
     CalculationStrategy,
     SensorType,
 )
 from custom_components.powercalc.discovery import DISCOVERY_DELAY
+from tests.ha_test import (
+    MockConfigEntry,
+    RegistryEntryWithDefaults,
+    async_fire_time_changed,
+    mock_device_registry,
+    mock_registry,
+)
 
 type StateDefinition = (
     tuple[str, StateType] | tuple[str, StateType, Mapping[str, Any]] | tuple[str, StateType, Mapping[str, Any], bool]
@@ -101,12 +102,15 @@ async def run_powercalc_setup(
     await async_advance_time(hass, DISCOVERY_DELAY)
 
 
-def get_simple_fixed_config(entity_id: str, power: float = 50) -> ConfigType:
-    return {
+def get_simple_fixed_config(entity_id: str, power: float = 50, *, standby_power: float | None = None) -> ConfigType:
+    config: ConfigType = {
         CONF_ENTITY_ID: entity_id,
         CONF_MODE: CalculationStrategy.FIXED,
         CONF_FIXED: {CONF_POWER: power},
     }
+    if standby_power is not None:
+        config[CONF_STANDBY_POWER] = standby_power
+    return config
 
 
 def get_test_profile_dir(sub_dir: str) -> str:

@@ -11,8 +11,8 @@
   "device_type": "light",
   "mains_voltage": 120,
   "measure_description": "Measured with Powercalc Measure",
-  "measure_device": "Kasa EP25",
-  "measure_device_firmware": "1.4.1 Build 260924 Rel. 202741",
+  "measure_device": "TP-Link Kasa EP25",
+  "measure_device_firmware": "1.4.1 Build 260924 Rel.202741",
   "measure_method": "script",
   "measure_settings": {
     "DUMMY_LOAD": false,

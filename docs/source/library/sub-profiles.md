@@ -12,6 +12,42 @@ Examples:
 - [lifx/LIFX A19 Night Vision](https://github.com/bramstroker/homeassistant-powercalc/tree/master/profile_library/lifx/LIFX%20A19%20Night%20Vision)
 - [eufy/T8400](https://github.com/bramstroker/homeassistant-powercalc/tree/master/profile_library/eufy/T8400)
 
+## Naming
+
+Sub profiles for the same device often differ only in which features are turned on. Name those
+sub profiles with one signed token per feature and keep a fixed order: network interfaces first
+(WLAN, LAN, Ethernet, WiFi AP, WiFi client), then ECO, AP (repeater), Bluetooth and LED.
+
+```text
++wlan
++wlan_+lan_+eco
++wlan_+eco_+ap
++wlan_+eco_+ap_+bt
++wlan_+eco_+bt_+led
++eth_+wifi_clnt_+bt
+```
+
+Use `-led` for a variant where the LED is explicitly turned off, for example `+wlan_+eco_-led`.
+A display brightness is a value, not a feature, so it stays an unsigned suffix:
+`+wlan_+eco_+bt_display_50`.
+Keep the `name` label in the same order ("WLAN + ECO + Bluetooth + LED"), so the picker and the
+directory read the same way. A published directory name is stored in user configurations, so
+renames need the `legacy_ids` described below.
+
+## Config flow remarks
+
+Profiles with sub profiles should use the same introductory wording in
+`config_flow_sub_profile_remarks`, so the picker reads the same everywhere:
+
+```text
+You need to select the profile that matches your device settings.
+The measured values only apply to the configuration named in the profile; enabling any other
+setting changes the power draw.
+```
+
+Device-specific notes (display, LED indication, interfaces, outlets) go after that, separated by a
+blank line.
+
 ## Sub profile select
 
 ### Entity ID
@@ -132,3 +168,27 @@ See: [signify/929003736201](https://github.com/bramstroker/homeassistant-powerca
     }
 }
 ```
+
+## Renaming or removing a sub profile
+
+The sub profile directory name is stored in the user's configuration (`model: {modelid}/{subprofile}`),
+so renaming or removing a published sub profile would leave those configurations pointing at nothing.
+To keep them working, list the old names in `legacy_ids` of the sub profile that replaces them:
+
+```json
+{
+    "name": "ECO on",
+    "legacy_ids": [
+        "+wlan_+eco_+bt",
+        "+wlan_+eco_+led"
+    ],
+    "standby_power": 0.24,
+    "standby_power_on": 0.51
+}
+```
+
+A stored old name loads the sub profile that lists it, and config entries are rewritten to the new name
+when Powercalc starts. Update any `sub_profile_select` matchers in the main `model.json` to the new names as well.
+
+When a stored sub profile is not found at all, the sensor keeps working on the values of the main `model.json`
+and Powercalc raises a repair, so the user can choose a sub profile again.

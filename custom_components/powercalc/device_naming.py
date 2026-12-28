@@ -11,27 +11,17 @@ from homeassistant.helpers.typing import ConfigType
 
 from .common import AnyDeviceEntry, SourceEntity
 from .const import (
-    CONF_COST_SENSOR_FRIENDLY_NAMING,
-    CONF_COST_SENSOR_NAMING,
-    CONF_ENERGY_SENSOR_FRIENDLY_NAMING,
-    CONF_ENERGY_SENSOR_NAMING,
     CONF_FOLLOW_DEVICE_NAME,
     CONF_MODE,
     CONF_MULTI_SWITCH,
-    CONF_POWER_SENSOR_FRIENDLY_NAMING,
-    CONF_POWER_SENSOR_NAMING,
     CONF_SENSOR_TYPE,
-    CONF_STANDBY_ENERGY_SENSOR_NAMING,
-    DEFAULT_COST_NAME_PATTERN,
-    DEFAULT_ENERGY_NAME_PATTERN,
-    DEFAULT_POWER_NAME_PATTERN,
-    DEFAULT_STANDBY_ENERGY_NAME_PATTERN,
     DOMAIN,
     DOMAIN_CONFIG,
     CalculationStrategy,
     SensorType,
 )
 from .device_binding import get_device_entry
+from .sensor_naming import COST_NAMING, ENERGY_NAMING, POWER_NAMING, STANDBY_ENERGY_NAMING
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -63,14 +53,8 @@ def get_device_naming_error(
     if source.entity_entry and source.entity_entry.has_entity_name and source.entity_entry.original_name:
         return "device_naming_ambiguous"
 
-    patterns = [
-        [CONF_POWER_SENSOR_NAMING, CONF_POWER_SENSOR_FRIENDLY_NAMING, DEFAULT_POWER_NAME_PATTERN],
-        [CONF_ENERGY_SENSOR_NAMING, CONF_ENERGY_SENSOR_FRIENDLY_NAMING, DEFAULT_ENERGY_NAME_PATTERN],
-        [CONF_COST_SENSOR_NAMING, CONF_COST_SENSOR_FRIENDLY_NAMING, DEFAULT_COST_NAME_PATTERN],
-        [CONF_STANDBY_ENERGY_SENSOR_NAMING, CONF_STANDBY_ENERGY_SENSOR_NAMING, DEFAULT_STANDBY_ENERGY_NAME_PATTERN],
-    ]
-    for naming_key, friendly_key, default in patterns:
-        if config.get(friendly_key, config.get(naming_key, default)) != default:
+    for naming in [POWER_NAMING, ENERGY_NAMING, COST_NAMING, STANDBY_ENERGY_NAMING]:
+        if naming.friendly_pattern(config) != naming.default_pattern:
             return "device_naming_custom_pattern"
     if has_other_virtual_power_entry(hass, entry, device.id):
         return "device_naming_ambiguous"

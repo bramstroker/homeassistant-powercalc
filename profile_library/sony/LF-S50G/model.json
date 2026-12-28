@@ -33,7 +33,7 @@
     ]
   },
   "measure_description": "Streamed white noise from Spotify for this test",
-  "measure_device": "Meross mss305",
+  "measure_device": "Meross MSS305",
   "measure_method": "manual",
   "name": "Google Assistant Built-in Wireless Speaker",
   "product_url": "https://www.sony.com/electronics/support/speakers-wireless-speakers/lf-s50g/specifications",

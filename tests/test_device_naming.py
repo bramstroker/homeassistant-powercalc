@@ -2,27 +2,19 @@ from datetime import timedelta
 import logging
 from unittest.mock import PropertyMock, patch
 
-from _pytest.fixtures import SubRequest
 from freezegun import freeze_time
-from homeassistant.components.recorder import Recorder, migration
+from homeassistant.components.recorder import Recorder
 from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME, CONF_UNIQUE_ID
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import recorder as recorder_helper
 from homeassistant.helpers.device_registry import DeviceEntry, DeviceRegistry
 import homeassistant.helpers.entity_registry as er
+from homeassistant.helpers.icon import async_get_icons
 from homeassistant.util import dt as dt_util
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.components.recorder.common import (
-    async_wait_recording_done,
-    do_adhoc_statistics,
-    get_start_time,
-    statistics_during_period,
-)
-from sqlalchemy.orm import Session
 
 from custom_components.powercalc.common import create_source_entity
 from custom_components.powercalc.const import (
+    CONF_COST_SENSOR_FRIENDLY_NAMING,
     CONF_CREATE_COST_SENSOR,
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_STANDBY_ENERGY_SENSOR,
@@ -30,6 +22,7 @@ from custom_components.powercalc.const import (
     CONF_DAILY_FIXED_ENERGY,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_SENSOR_ID,
+    CONF_ENERGY_SENSOR_NAMING,
     CONF_FIXED,
     CONF_FOLLOW_DEVICE_NAME,
     CONF_GROUP_MEMBER_SENSORS,
@@ -40,6 +33,7 @@ from custom_components.powercalc.const import (
     CONF_POWER_SENSOR_FRIENDLY_NAMING,
     CONF_POWER_SENSOR_NAMING,
     CONF_SENSOR_TYPE,
+    CONF_STANDBY_ENERGY_SENSOR_NAMING,
     CONF_STANDBY_POWER,
     CONF_UTILITY_METER_TARIFFS,
     CONF_UTILITY_METER_TYPES,
@@ -57,15 +51,13 @@ from custom_components.powercalc.flow_helper.common import Step
 from tests.common import create_mock_config_entry, create_mock_group_entry, run_powercalc_setup
 from tests.config_flow.common import handle_options_flow_update, initialize_options_flow
 from tests.config_flow.test_global_configuration import create_mock_global_config_entry
-
-
-@pytest.fixture
-def mock_recorder_before_hass(request: SubRequest, monkeypatch: pytest.MonkeyPatch) -> None:
-    if "recorder_mock" in request.fixturenames:
-        request.getfixturevalue("recorder_db_url")
-        # Python 3.14 evaluates this TYPE_CHECKING annotation when the plugin autospecs it.
-        monkeypatch.setattr(migration, "Recorder", Recorder, raising=False)
-        monkeypatch.setattr(recorder_helper, "Session", Session, raising=False)
+from tests.ha_test import (
+    MockConfigEntry,
+    async_wait_recording_done,
+    do_adhoc_statistics,
+    get_start_time,
+    statistics_during_period,
+)
 
 
 @pytest.fixture
@@ -132,6 +124,13 @@ async def test_follow_device_name_lifecycle(
     original_names = {item.entity_id: item.original_name for item in original_entries}
     assert entity_registry.async_get("sensor.patio_power").original_name == "Patio power"
 
+    icons = (await async_get_icons(hass, "entity", [DOMAIN]))[DOMAIN]["sensor"]
+    for key in ["energy", "standby_energy", "cost"]:
+        entity = entity_registry.async_get(f"sensor.patio_{key}")
+        assert entity.original_icon is None
+        assert entity.translation_key == key
+        assert icons[key]["default"] == ("mdi:cash" if key == "cost" else "mdi:lightning-bolt")
+
     # Preserve a manually assigned ID, including the select used by tariff meters.
     entity_registry.async_update_entity("sensor.patio_energy", new_entity_id="sensor.my_energy")
     if tariffs:
@@ -143,6 +142,11 @@ async def test_follow_device_name_lifecycle(
     }
 
     await set_follow_device_name(hass, True)
+    cycle = entity_registry.async_get("sensor.patio_energy_daily_cost")
+    assert icons[cycle.translation_key]["default"] == "mdi:cash"
+    if tariffs:
+        peak = entity_registry.async_get("sensor.patio_energy_daily_peak_cost")
+        assert icons[peak.translation_key]["default"] == "mdi:cash"
     for device_name in ["Terrace", "Garden"]:
         device_registry.async_update_device(source_device.id, name_by_user=device_name)
         await hass.async_block_till_done()
@@ -257,7 +261,7 @@ async def test_platform_tariff_select_with_device(
     }
     if use_group:
         member = await create_mock_config_entry(hass, {**entry_config(), CONF_CREATE_UTILITY_METERS: False})
-        await create_mock_group_entry(
+        group = await create_mock_group_entry(
             hass,
             "Patio group",
             {
@@ -281,7 +285,7 @@ async def test_platform_tariff_select_with_device(
 
     select_id = f"select.{base_id}"
     assert hass.states.get(select_id).state == "peak"
-    assert entity_registry.async_get(select_id).config_entry_id is None
+    assert entity_registry.async_get(select_id).config_entry_id == (group.entry_id if use_group else None)
     assert entity_registry.async_get(select_id).device_id == source_device.id
     assert entity_registry.async_get(f"sensor.{base_id}_peak").device_id == source_device.id
     assert "attempts to attach a device to an entity without a config entry" not in caplog.text
@@ -291,6 +295,11 @@ async def test_platform_tariff_select_with_device(
     await hass.async_block_till_done()
     assert hass.states.get(f"sensor.{base_id}_offpeak").attributes["status"] == "collecting"
     assert hass.states.get(f"sensor.{base_id}_peak").attributes["status"] == "paused"
+
+    if use_group:
+        await hass.config_entries.async_remove(group.entry_id)
+        assert not hass.states.get(select_id)
+        assert not entity_registry.async_get(select_id)
 
 
 async def test_expected_ineligible_entry_does_not_log_warning(
@@ -369,6 +378,9 @@ async def test_global_naming_allows_editing_unsupported_entries(hass: HomeAssist
         ({CONF_MODE: CalculationStrategy.MULTI_SWITCH}, "device_naming_ambiguous"),
         ({CONF_POWER_SENSOR_NAMING: "{} consumption"}, "device_naming_custom_pattern"),
         ({CONF_POWER_SENSOR_FRIENDLY_NAMING: "Power of {}"}, "device_naming_custom_pattern"),
+        ({CONF_ENERGY_SENSOR_NAMING: "{} consumption"}, "device_naming_custom_pattern"),
+        ({CONF_COST_SENSOR_FRIENDLY_NAMING: "Cost of {}"}, "device_naming_custom_pattern"),
+        ({CONF_STANDBY_ENERGY_SENSOR_NAMING: "{} idle consumption"}, "device_naming_custom_pattern"),
         ({CONF_POWER_SENSOR_NAMING: "{} watts", CONF_POWER_SENSOR_FRIENDLY_NAMING: "{} power"}, None),
     ],
 )

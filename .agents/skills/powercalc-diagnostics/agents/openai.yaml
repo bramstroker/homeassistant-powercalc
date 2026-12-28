@@ -1,0 +1,4 @@
+interface:
+  display_name: "PowerCalc Diagnostics"
+  short_description: "Investigate PowerCalc bug reports, logs and sensor readings"
+  default_prompt: "Use $powercalc-diagnostics to investigate this report and identify the smallest reproducible case."

@@ -2,7 +2,6 @@ from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import CONF_ENTITY_ID, CONF_NAME, CONF_UNIQUE_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.powercalc.const import (
     CONF_CREATE_COST_SENSOR,
@@ -19,13 +18,13 @@ from custom_components.powercalc.const import (
     CONF_POWER,
     CONF_SENSOR_TYPE,
     CONF_UTILITY_METER_TYPES,
-    DATA_GROUP_ENTITIES,
     DOMAIN,
     DOMAIN_CONFIG,
     DUMMY_ENTITY_ID,
     GroupType,
     SensorType,
 )
+from custom_components.powercalc.runtime_data import PowercalcRuntimeData
 from custom_components.powercalc.sensors.energy import VirtualEnergySensor
 from custom_components.powercalc.sensors.group.custom import GroupedPowerSensor
 from custom_components.powercalc.sensors.group.subtract import SubtractGroupSensor
@@ -38,6 +37,7 @@ from tests.common import (
     run_powercalc_setup,
     set_states,
 )
+from tests.ha_test import MockConfigEntry
 
 
 async def test_main_power_is_removed_from_tracked_entities(hass: HomeAssistant) -> None:
@@ -65,9 +65,11 @@ async def test_main_power_is_removed_from_tracked_entities(hass: HomeAssistant) 
 
 
 async def test_energy_sensors_and_utility_meters_created(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry()
+    entry.runtime_data = PowercalcRuntimeData()
     factory = TrackedPowerSensorFactory(
         hass,
-        MockConfigEntry(),
+        entry,
         {
             CONF_UNIQUE_ID: "abc",
             CONF_GROUP_TYPE: GroupType.TRACKED_UNTRACKED,
@@ -98,9 +100,11 @@ async def test_energy_sensors_and_utility_meters_created(hass: HomeAssistant) ->
 async def test_sensor_names_are_capitalized(hass: HomeAssistant) -> None:
     """Friendly names must not be lowercased. See #4500."""
     hass.data[DOMAIN] = {DOMAIN_CONFIG: {CONF_ENERGY_PRICE: 0.25}}
+    entry = MockConfigEntry()
+    entry.runtime_data = PowercalcRuntimeData()
     factory = TrackedPowerSensorFactory(
         hass,
-        MockConfigEntry(),
+        entry,
         {
             CONF_UNIQUE_ID: "abc",
             CONF_GROUP_TYPE: GroupType.TRACKED_UNTRACKED,
@@ -190,7 +194,7 @@ async def test_entity_registry_updates(hass: HomeAssistant) -> None:
     await run_powercalc_setup(hass)
 
     await set_states(hass, [("sensor.test1_power", "10"), ("sensor.test2_power", "5"), ("sensor.test3_power", "10")])
-    tracked_power_sensor = hass.data[DOMAIN][DATA_GROUP_ENTITIES]["sensor.tracked_power"]
+    tracked_power_sensor = hass.data["sensor"].get_entity("sensor.tracked_power")
     assert tracked_power_sensor.entities == {"sensor.test1_power", "sensor.test2_power", "sensor.test3_power"}
     assert_entity_state(hass, "sensor.tracked_power", "25.00")
 
@@ -201,7 +205,7 @@ async def test_entity_registry_updates(hass: HomeAssistant) -> None:
     entity_registry.async_update_entity("sensor.test1_power", new_entity_id="sensor.test1_power_new")
     entity_registry.async_update_entity("sensor.test3_power", icon="mdi:power")  # irrelevant change for coverage
 
-    tracked_power_sensor = hass.data[DOMAIN][DATA_GROUP_ENTITIES]["sensor.tracked_power"]
+    tracked_power_sensor = hass.data["sensor"].get_entity("sensor.tracked_power")
     assert tracked_power_sensor.entities == {"sensor.test1_power_new", "sensor.test3_power"}
     assert_entity_state(hass, "sensor.tracked_power", "10.00")
 
@@ -214,7 +218,7 @@ async def test_entity_registry_updates(hass: HomeAssistant) -> None:
         original_device_class=SensorDeviceClass.POWER,
     )
 
-    tracked_power_sensor = hass.data[DOMAIN][DATA_GROUP_ENTITIES]["sensor.tracked_power"]
+    tracked_power_sensor = hass.data["sensor"].get_entity("sensor.tracked_power")
     assert tracked_power_sensor.entities == {"sensor.test1_power_new", "sensor.test3_power", "sensor.test4_power"}
     assert_entity_state(hass, "sensor.tracked_power", "10.00")
 

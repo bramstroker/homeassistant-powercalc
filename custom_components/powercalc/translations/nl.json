@@ -3,7 +3,7 @@
     "source_entity": "Bron entiteit",
     "source_device": "Bron apparaat",
     "remarks_smart_switch": "Dit profiel biedt alleen stand-by stroomwaarden. \n Wanneer je een apparaat hebt dat een vaste hoeveelheid stroom verbruikt wanneer het is ingeschakeld, kunt u die waarde opgeven in de volgende stap van de configuratie flow",
-    "remarks_smart_dimmer": "Dit profiel biedt alleen waarden voor standby vermogen. \n In de volgende stap kunt u optioneel de waarden van het aangesloten licht opgeven",
+    "remarks_smart_dimmer": "Vul het vermogen van de aangesloten verlichting in bij de laagste en hoogste helderheid, zonder het eigen verbruik van de driver. Laat alle velden leeg om alleen het eigen verbruik van de driver bij te houden.",
     "view_measurement_details": "Meetdetails bekijken"
   },
   "config": {
@@ -22,7 +22,14 @@
       "lut_unsupported_color_mode": "Het LUT profiel ondersteund 1 van de kleur modes van je lamp niet. Bekijk de logs voor uitgebreide informatie",
       "lut_wrong_domain": "Alleen lamp entiteiten kunnen de LUT mode gebruiken",
       "playbook_mandatory": "Je moet minimaal één playbook definiëren",
-      "unknown": "Onbekende fout opgetreden, bekijk de logs voor extra informatie"
+      "unknown": "Onbekende fout opgetreden, bekijk de logs voor extra informatie",
+      "history_unavailable": "Energiehistorie vereist Recorder en een groep die energiesensoren optelt.",
+      "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar.",
+      "history_not_cumulative": "Elk energielid moet een cumulatieve energiesensor zijn (statusklasse total of total_increasing).",
+      "history_read_timeout": "Het lezen van de groepsgeschiedenis duurde te lang. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_read_failed": "Recorder kon de geschiedenis van de groep niet lezen. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_save_failed": "Het importplan kon niet worden opgeslagen. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_preview_updated": "Het voorbeeld bevat nu recentere statistieken. Bekijk het en bevestig opnieuw."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -32,6 +39,7 @@
           "new_group": "Nieuwe groep"
         },
         "data_description": {
+          "group": "Voeg deze sensor toe aan bestaande groepen.",
           "new_group": "Vul een eigen groepsnaam in om een nieuwe groep aan te maken"
         },
         "title": "Toewijzen aan groep"
@@ -59,8 +67,15 @@
           "value_template": "Waarde template"
         },
         "data_description": {
+          "create_utility_meters": "Laat Powercalc utiliteit meters aanmaken. Deze resetten dagelijks, uurlijks etc.",
+          "daily_energy_value": "Kies een vaste waarde of een sjabloon.",
+          "name": "Basisnaam voor de aangemaakte sensoren.",
           "on_time": "Indien leeg, is de standaardwaarde 1 dag. Altijd aan",
-          "update_frequency": "Tijd in seconden tussen statusupdates van de sensor"
+          "start_time": "Begin van de dagelijkse actieve periode.",
+          "unit_of_measurement": "Gebruik kWh voor het dagverbruik of W voor het vermogen tijdens gebruik.",
+          "update_frequency": "Tijd in seconden tussen statusupdates van de sensor",
+          "value": "Voer de hoeveelheid in de gekozen eenheid in.",
+          "value_template": "Laat het sjabloon een getal in de gekozen eenheid teruggeven."
         },
         "title": "Dagelijkse verbruiksensor aanmaken"
       },
@@ -68,11 +83,15 @@
         "title": "Energieopties",
         "data": {
           "energy_integration_method": "Integratie methode",
+          "energy_sensor_precision": "Nauwkeurigheid energiesensor",
           "energy_sensor_unit_prefix": "Eenheid voorvoegsel",
           "energy_filter_outlier_enabled": "Filter uitschieters",
           "energy_filter_outlier_max_step": "Maximale stap voor uitschieter filter"
         },
         "data_description": {
+          "energy_integration_method": "Hoe het energieverbruik tussen vermogensmetingen wordt berekend.",
+          "energy_sensor_precision": "Aantal decimalen in de waarde van de energiesensor. Laat dit veld leeg om de globale instelling te gebruiken.",
+          "energy_sensor_unit_prefix": "Kies de eenheid voor energie, bijvoorbeeld Wh of kWh.",
           "energy_filter_outlier_enabled": "Schakel filtering van uitschieters in de energiesensor in",
           "energy_filter_outlier_max_step": "Maximale verwachte stap in vermogenswaarden (in watt) voor het uitschieter filter"
         }
@@ -86,7 +105,15 @@
           "domain": "Entiteit domein",
           "exclude_entities": "Entiteiten uitsluiten"
         },
-        "title": "Domeingebaseerde groepsensor aanmaken"
+        "title": "Domeingebaseerde groepsensor aanmaken",
+        "data_description": {
+          "name": "Basisnaam voor de aangemaakte sensoren.",
+          "create_energy_sensor": "Laat Powercalc een kWh meter aanmaken",
+          "create_cost_sensor": "Bereken de kosten op basis van het verbruik en de prijs per kWh.",
+          "create_utility_meters": "Laat Powercalc utiliteit meters aanmaken. Deze resetten dagelijks, uurlijks etc.",
+          "domain": "Neem entiteiten uit dit domein op in de groep.",
+          "exclude_entities": "Laat deze entiteiten buiten het groepstotaal."
+        }
       },
       "fixed": {
         "data": {
@@ -112,6 +139,10 @@
               "follow_device_name": "Apparaatnaam volgen"
             },
             "data_description": {
+              "power_sensor_naming": "De accolades bepalen waar de bron in de naam en de entiteits-ID komt.",
+              "power_sensor_friendly_naming": "De bronnaam komt op de plaats van de accolades in de weergavenaam.",
+              "power_sensor_category": "Hoe Home Assistant de sensor op de apparaatpagina groepeert.",
+              "power_sensor_precision": "Aantal decimalen in de sensorwaarde.",
               "follow_device_name": "Gebruik de naam van het gekoppelde apparaat voor gegenereerde entiteiten van ondersteunde virtuele vermogenssensoren die via de gebruikersinterface zijn ingesteld. Entiteits-ID’s en aangepaste entiteitsnamen blijven ongewijzigd. Uitschakelen herstelt de ingestelde namen. Aangepaste patronen voor weergavenamen, inclusief globale patronen, hebben voorrang: de betreffende configuraties behouden hun ingestelde namen."
             }
           },
@@ -121,12 +152,14 @@
               "create_energy_sensors": "Energiesensoren aanmaken",
               "create_cost_sensors": "Kostensensoren aanmaken",
               "create_standby_group": "Stand-bygroep aanmaken",
+              "create_active_group": "Create active group",
               "create_utility_meters": "Utiliteit meters aanmaken"
             },
             "data_description": {
               "create_energy_sensors": "Moet Powercalc kWh sensoren aanmaken",
               "create_cost_sensors": "Moet Powercalc kostensensoren aanmaken. Vereist dat in de volgende stappen een energieprijs wordt geconfigureerd",
               "create_standby_group": "Stand-by- en eigen verbruiksgroep van IoT-apparaten aanmaken",
+              "create_active_group": "Create group which sums the power of all devices that are currently switched on",
               "create_utility_meters": "Laat Powercalc utiliteit meters aanmaken. Deze resetten dagelijks, elk uur, etc."
             }
           },
@@ -200,6 +233,7 @@
           "exclude_self_usage": "Eigen gebruik uitsluiten"
         },
         "data_description": {
+          "enabled": "Zoek automatisch naar apparaten met een passend profiel.",
           "exclude_device_types": "Sluit één of meer specifieke apparaattypes uit van ontdekking.",
           "exclude_self_usage": "Sluit profielen voor eigen gebruik uit voor slimme schakelaars."
         }
@@ -213,6 +247,14 @@
           "energy_sensor_naming": "Energiesensor naampatroon",
           "energy_sensor_precision": "Nauwkeurigheid energiesensor",
           "energy_sensor_unit_prefix": "Voorvoegsel van de energiesensor eenheid"
+        },
+        "data_description": {
+          "energy_integration_method": "Hoe het energieverbruik tussen vermogensmetingen wordt berekend.",
+          "energy_sensor_category": "Hoe Home Assistant de sensor op de apparaatpagina groepeert.",
+          "energy_sensor_friendly_naming": "De bronnaam komt op de plaats van de accolades in de weergavenaam.",
+          "energy_sensor_naming": "De accolades bepalen waar de bron in de naam en de entiteits-ID komt.",
+          "energy_sensor_precision": "Aantal decimalen in de sensorwaarde.",
+          "energy_sensor_unit_prefix": "Kies de eenheid voor energie, bijvoorbeeld Wh of kWh."
         }
       },
       "global_configuration_throttling": {
@@ -236,7 +278,14 @@
         "data": {
           "utility_meter_net_consumption": "Netto verbruik",
           "utility_meter_tariffs": "Nutsmeter tarieven",
-          "utility_meter_types": "Nutsmeter types"
+          "utility_meter_types": "Nutsmeter types",
+          "utility_meter_offset": "Startverschuiving"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Schakel dit in als je de bron als netto meter wilt behandelen. Hierdoor kan je teller zowel positief als negatief zijn.",
+          "utility_meter_tariffs": "Een lijst met ondersteunde tarieven, laat leeg als er maar één tarief nodig is.",
+          "utility_meter_types": "Utiliteit meters voor de opgegeven cycli aanmaken",
+          "utility_meter_offset": "Laat elke meetcyclus dit aantal dagen later beginnen."
         }
       },
       "group_custom": {
@@ -274,18 +323,25 @@
               "force_calculate_group_energy": "Forceer berekenen energie",
               "group_energy_start_at_zero": "Start op nul",
               "create_energy_sensor": "Energiesensoren aanmaken",
-              "create_utility_meters": "Utiliteit meters aanmaken"
+              "create_utility_meters": "Utiliteit meters aanmaken",
+              "import_history": "Energiehistorie importeren"
             },
             "data_description": {
               "device": "Powercalc-groepsentiteiten toevoegen aan bestaand apparaat",
+              "hide_members": "Verberg afzonderlijke sensoren in Home Assistant en behoud ze in de groep.",
               "include_non_powercalc_sensors": "Bepaal of je niet-powercalc sensoren wilt opnemen bij gebruik van de ruimte optie",
               "force_calculate_group_energy": "Standaard worden de energiesensoren van de individuele sensoren opgeteld. Schakel deze optie in om een Riemann Sum sensor te forceren",
               "group_energy_start_at_zero": "Wanneer ingeschakeld, start de energiesensor bij nul wanneer deze is aangemaakt. Anders worden alle huidige onderliggende energiesensorwaarden opgeteld",
-              "create_energy_sensor": "Laat Powercalc een kWh meter aanmaken"
+              "create_energy_sensor": "Laat Powercalc een kWh meter aanmaken",
+              "create_utility_meters": "Laat Powercalc utiliteit meters aanmaken. Deze resetten dagelijks, uurlijks etc.",
+              "import_history": "Vul de historie van de groep aan met eerdere statistieken van de groepsleden."
             }
           }
         },
-        "title": "Groepsensor aanmaken"
+        "title": "Groepsensor aanmaken",
+        "data_description": {
+          "name": "Basisnaam voor de aangemaakte sensoren."
+        }
       },
       "group_subtract": {
         "data": {
@@ -297,7 +353,11 @@
           "subtract_entities": "Entiteiten aftrekken"
         },
         "data_description": {
+          "create_energy_sensor": "Laat Powercalc een kWh meter aanmaken",
+          "create_cost_sensor": "Bereken de kosten op basis van het verbruik en de prijs per kWh.",
+          "create_utility_meters": "Laat Powercalc utiliteit meters aanmaken. Deze resetten dagelijks, uurlijks etc.",
           "entity_id": "De basis entiteit waarvan het vermogen wordt afgetrokken",
+          "name": "Basisnaam voor de aangemaakte sensoren.",
           "subtract_entities": "Selecteer alle entiteiten die u wilt aftrekken van de basis entiteit"
         },
         "title": "Groepssensor aftrekken"
@@ -314,6 +374,7 @@
           "main_power_sensor": "Selecteer de vermogenssensor die uw totale vermogensverbruik bevat. Indien leeg, wordt er alleen een gevolgde vermogenssensor aangemaakt",
           "group_tracked_auto": "Powercalc voegt automatisch alle vermogen sensoren toe aan de tracked groep, uitgezonderd powercalc groepen. Schakel deze uit als u handmatig de bijgehouden entiteiten wilt definiëren.",
           "create_energy_sensor": "Laat Powercalc een kWh meter aanmaken",
+          "create_cost_sensor": "Bereken de kosten op basis van het verbruik en de prijs per kWh.",
           "create_utility_meters": "Laat Powercalc utiliteit meters aanmaken. Deze resetten dagelijks, uurlijks etc."
         },
         "description": "Groepsensor voor gevolgd en ongevolgd vermogen aanmaken",
@@ -324,14 +385,20 @@
           "group_tracked_entities": "Bijgehouden entiteiten"
         },
         "description": "Selecteer alle stroomsensoren die onderdeel zijn van het bijgehouden verbruik. Het is al automatisch gevuld, maar je kunt het handmatig aanpassen",
-        "title": "Selecteer vermogensentiteiten"
+        "title": "Selecteer vermogensentiteiten",
+        "data_description": {
+          "group_tracked_entities": "Kies de vermogenssensoren die meetellen voor het bijgehouden verbruik."
+        }
       },
       "group_tracked_untracked_auto": {
         "data": {
           "exclude_entities": "Entiteiten uitsluiten"
         },
         "description": "Specifieke entiteiten uitsluiten van de auto tracked groep",
-        "title": "Auto tracked configuratie"
+        "title": "Auto tracked configuratie",
+        "data_description": {
+          "exclude_entities": "Laat deze entiteiten buiten het groepstotaal."
+        }
       },
       "library": {
         "data": {
@@ -357,7 +424,10 @@
           "model": "Selecteer model"
         },
         "description": "Fabrikant \"{manufacturer}\" en model \"{model}\" werden automatisch gedetecteerd voor uw apparaat. Er zijn meerdere profielen gevonden voor de entiteit die mogelijk gebruikt kunnen worden. Zoek het exacte model van je apparaat op in [Powercalc library]({library_link}) en selecteer het juiste model",
-        "title": "Bibliotheek"
+        "title": "Bibliotheek",
+        "data_description": {
+          "model": "Kies de modelcode op het apparaatlabel."
+        }
       },
       "linear": {
         "data": {
@@ -369,7 +439,10 @@
         },
         "data_description": {
           "attribute": "Specificeer een attribuut. Wanneer je dit leeg laat dan wordt helderheid gebruikt voor verlichting en percentage voor ventilatoren",
-          "calibrate": "Kalibratiewaarde op iedere regel. Voorbeeld\n\n1: 20"
+          "calibrate": "Kalibratiewaarde op iedere regel. Voorbeeld\n\n1: 20",
+          "gamma_curve": "Gebruik 1 voor een lineair verband.",
+          "max_power": "Vermogen in watt op de hoogste stand.",
+          "min_power": "Vermogen in watt op de laagste actieve stand."
         },
         "description": "Definieer de lineaire vermogensberekeningsopties. Zie de [documentatie]({docs_uri}) voor meer informatie. Gebruik min/max vermogen of kalibratiewaarden die meer controlepunten mogelijk maken.",
         "title": "Lineaire configuratie"
@@ -379,14 +452,20 @@
           "manufacturer": "Fabrikant"
         },
         "description": "Selecteer de fabrikant",
-        "title": "Fabrikant configuratie"
+        "title": "Fabrikant configuratie",
+        "data_description": {
+          "manufacturer": "Kies het merk dat op het apparaat staat."
+        }
       },
       "model": {
         "data": {
           "model": "Model-ID"
         },
         "description": "Selecteer het model. Zie de [lijst]({supported_models_link}) van ondersteunde apparaten voor meer informatie",
-        "title": "Model configuratie"
+        "title": "Model configuratie",
+        "data_description": {
+          "model": "Kies de modelcode op het apparaatlabel."
+        }
       },
       "select_device": {
         "data": {
@@ -427,12 +506,13 @@
           "autostart": "Automatisch starten",
           "playbooks": "Speelboeken",
           "repeat": "Herhalen",
-          "states_trigger": "Status trigger"
+          "state_trigger": "Status trigger"
         },
         "data_description": {
           "autostart": "Start een bepaald playbook direct nadat HA is opgestart. bv. 'program1'",
+          "playbooks": "Geef elk playbookbestand een unieke ID.",
           "repeat": "Zet aan wanneer je wilt dat het playbook opnieuw wordt afgespeeld nadat het is beëindigd",
-          "states_trigger": "Start een bepaald playbook gebaseerd op status. Voorbeeld\n\nplaying: program1"
+          "state_trigger": "Start een bepaald playbook gebaseerd op status. Voorbeeld\n\nplaying: program1"
         },
         "description": "Definieer de playbook-opties. Zie de [documentatie]({docs_uri}) voor meer informatie.",
         "title": "Playbook configuratie"
@@ -441,6 +521,7 @@
         "data": {
           "calculation_enabled_condition": "Calculatie ingeschakeld conditie",
           "energy_integration_method": "Energie integratie methode",
+          "energy_sensor_precision": "Nauwkeurigheid energiesensor",
           "energy_sensor_unit_prefix": "Voorvoegsel van de energiesensor eenheid",
           "energy_filter_outlier_enabled": "Filter energie uitschieters",
           "energy_filter_outlier_max_step": "Maximale stap voor uitschieter filter",
@@ -451,6 +532,9 @@
         },
         "data_description": {
           "calculation_enabled_condition": "De geconfigureerde vermogen calculatie strategie wordt alleen uitgevoerd indien dit template evalueert naar 1, anders zal de sensor 0 tonen",
+          "energy_integration_method": "Hoe het energieverbruik tussen vermogensmetingen wordt berekend.",
+          "energy_sensor_precision": "Aantal decimalen in de waarde van de energiesensor. Laat dit veld leeg om de globale instelling te gebruiken.",
+          "energy_sensor_unit_prefix": "Kies de eenheid voor energie, bijvoorbeeld Wh of kWh.",
           "energy_filter_outlier_enabled": "Schakel filtering van uitschieters in de energiesensor in",
           "energy_filter_outlier_max_step": "Maximale verwachte stap in vermogenswaarden (in watt) voor het uitschieter filter",
           "ignore_unavailable_state": "Zet dit aan wanneer je de vermogensensor beschikbaar wil houden ongeacht de bron sensor niet beschikbaar is",
@@ -470,6 +554,7 @@
         },
         "data_description": {
           "create_utility_meters": "Laat powercalc utiliteit meters maken. Deze resetten dagelijks, uurlijks etc.",
+          "entity_id": "Kies de vermogenssensor waarvan de meetwaarden worden omgerekend naar energie.",
           "name": "Basisnaam voor de gegenereerde vermogen- en utiliteitsmeter. Volledige entiteit naam zal worden ingesteld afhankelijk van de energy_sensor_naming instelling",
           "device": "Voeg de aangemaakte energiesensor toe aan een specifiek apparaat"
         },
@@ -510,14 +595,20 @@
           "sub_profile": "Sub profiel"
         },
         "description": "Dit model heeft meerdere profielen. Selecteer de juiste voor je apparaat\n\n\"{entity_id}\"{remarks}",
-        "title": "Sub profiel configuratie"
+        "title": "Sub profiel configuratie",
+        "data_description": {
+          "sub_profile": "Kies de variant die bij je apparaat past."
+        }
       },
       "sub_profile_per_device": {
         "data": {
           "sub_profile": "Subprofiel"
         },
         "description": "Dit apparaat heeft een model met meerdere subprofielen. {remarks}",
-        "title": "Subprofiel configuratie"
+        "title": "Subprofiel configuratie",
+        "data_description": {
+          "sub_profile": "Kies de variant die bij je apparaat past."
+        }
       },
       "smart_switch": {
         "data": {
@@ -545,7 +636,10 @@
           "real_power": "Energie gebaseerd op bestaande vermogensensor",
           "virtual_power": "Virtueel vermogen (handmatig)"
         },
-        "title": "Kies het gewenste sensor type"
+        "title": "Kies het gewenste sensor type",
+        "data_description": {
+          "sensor_type": "Kies wat je wilt meten."
+        }
       },
       "utility_meter_options": {
         "title": "Nutsmeter opties",
@@ -553,12 +647,14 @@
         "data": {
           "utility_meter_net_consumption": "Nettoverbruik",
           "utility_meter_types": "Cycli",
-          "utility_meter_tariffs": "Tarieven"
+          "utility_meter_tariffs": "Tarieven",
+          "utility_meter_offset": "Startverschuiving"
         },
         "data_description": {
           "utility_meter_net_consumption": "Schakel dit in als je de bron als netto meter wilt behandelen. Hierdoor kan je teller zowel positief als negatief zijn.",
           "utility_meter_types": "Utiliteit meters voor de opgegeven cycli aanmaken",
-          "utility_meter_tariffs": "Een lijst met ondersteunde tarieven, laat leeg als er maar één tarief nodig is."
+          "utility_meter_tariffs": "Een lijst met ondersteunde tarieven, laat leeg als er maar één tarief nodig is.",
+          "utility_meter_offset": "Laat elke meetcyclus dit aantal dagen later beginnen."
         }
       },
       "virtual_power": {
@@ -575,8 +671,10 @@
         "data_description": {
           "create_energy_sensor": "Laat Powercalc een kWh meter aanmaken",
           "create_standby_energy_sensor": "Laat Powercalc een kWh-sensor aanmaken die alleen het stand-byverbruik bijhoudt",
+          "create_cost_sensor": "Bereken de kosten op basis van het verbruik en de prijs per kWh.",
           "create_utility_meters": "Laat Powercalc utiliteit meters aanmaken. Deze resetten dagelijks, uurlijks etc.",
           "entity_id": "entiteit waarop de virtuele energie sensor is gebaseerd, de energiesensor update zichzelf wanneer deze entiteit van status wijzigt",
+          "mode": "Kies hoe het vermogen wordt geschat op basis van de entiteitsstatus.",
           "name": "Indien dit leeg gelaten wordt dan wordt de naam van de bron entiteit overgenomen",
           "standby_power": "Definieer het vermogen wanneer het apparaat uit staat (OFF status in Home Assistant)"
         },
@@ -592,14 +690,53 @@
         "description": "Zorg ervoor dat u helderheidsbegrenzer inschakelt in WLED-software. Zie ook {docs_uri}",
         "title": "WLED configuratie",
         "data_description": {
-          "current_entity": "Selecteer optioneel een sensor die de geschatte stroom in mA levert. Alleen nodig wanneer Powercalc de WLED-sensor voor geschatte stroom niet automatisch kan vinden, bijvoorbeeld wanneer de helderheidsbegrenzer per uitgang is geconfigureerd."
+          "current_entity": "Selecteer optioneel een sensor die de geschatte stroom in mA levert. Alleen nodig wanneer Powercalc de WLED-sensor voor geschatte stroom niet automatisch kan vinden, bijvoorbeeld wanneer de helderheidsbegrenzer per uitgang is geconfigureerd.",
+          "power_factor": "Vermenigvuldig spanning en stroomsterkte met deze factor om het vermogen te schatten.",
+          "voltage": "Voedingsspanning van de ledstrip in volt."
+        }
+      },
+      "group_history": {
+        "title": "Energiehistorie",
+        "data": {
+          "import_history": "Energiehistorie importeren"
+        },
+        "data_description": {
+          "import_history": "Vul de historie van de groep aan met eerdere statistieken van de groepsleden."
+        }
+      },
+      "group_history_preview": {
+        "title": "Energiehistorie controleren",
+        "description": "**Te importeren energie**\n{total}\n\n**Periode**\n{start} – {end}\n\n**Bronsensoren**\n\n{sources}\n\n**Sensoren met ontbrekende gegevens**\n\n{gaps}",
+        "data": {
+          "import_history": "Energiehistorie importeren"
+        },
+        "data_description": {
+          "import_history": "Vul de historie van de groep aan met eerdere statistieken van de groepsleden."
         }
       }
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "U moet een energieprijs of een energieprijssensor opgeven"
+    },
+    "fixed_mandatory": {
+      "message": "Vul een vast vermogen, een vermogenssjabloon of het vermogen per status in."
+    },
     "invalid_integration_method": {
       "message": "Ongeldige integratiemethode \"{method}\". Moet een van de volgende zijn: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Controleer de sensorinstellingen. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Vul het maximale vermogen of kalibratiewaarden in."
+    },
+    "linear_min_higher_as_max": {
+      "message": "Het maximale vermogen mag niet lager zijn dan het minimale vermogen."
+    },
+    "linear_unsupported_domain": {
+      "message": "Vul kalibratiewaarden in om de lineaire modus met deze entiteit te gebruiken."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} ondersteunt het wisselen van subprofielen niet. Deze actie is alleen beschikbaar voor sensoren die subprofielen hebben en geen automatische subprofielselectie."
@@ -607,8 +744,44 @@
     "not_a_playbook_sensor": {
       "message": "{entity_id} is geen playbook-sensor. Deze actie is alleen beschikbaar voor sensoren die de playbook-strategie gebruiken."
     },
+    "profile_unavailable": {
+      "message": "Het vermogensprofiel is tijdelijk niet beschikbaar. Home Assistant probeert het opnieuw."
+    },
+    "unknown_playbook": {
+      "message": "Playbook ‘{playbook_id}’ is niet ingesteld voor {entity_id}. Controleer de ID van het playbook."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" is geen bekend subprofiel. Beschikbare subprofielen: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "{entity_id} gebruikt geen geladen Powercalc-vermogensgroep als bron."
+    },
+    "not_group_sensor": {
+      "message": "{entity_id} is geen Powercalc-groepssensor."
+    },
+    "preview_missing_source": {
+      "message": "Er is geen bronentiteit beschikbaar voor het Powercalc-voorbeeld."
+    },
+    "cost_currency_pending": {
+      "message": "Wacht tot de prijssensor de valuta voor {entity_id} heeft bepaald."
+    },
+    "history_save_failed": {
+      "message": "Powercalc kon het importplan voor de groepsgeschiedenis niet opslaan."
+    },
+    "recorder_not_loaded": {
+      "message": "Recorder is niet geladen."
+    },
+    "history_read_failed": {
+      "message": "Recorder kon de groepsgeschiedenis niet lezen. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "Recorder kon de bestaande groepsstatistieken niet lezen. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "Recorder kon de import van de geschiedenis voor {statistic_id} niet bevestigen."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "Recorder kon de correctie van de actuele energiewaarde voor {statistic_id} niet bevestigen."
     }
   },
   "entity": {
@@ -683,6 +856,10 @@
       },
       "title": "Het apparaat voor Powercalc-configuratie {name} moet opnieuw worden geselecteerd"
     },
+    "cost_currency_conflict": {
+      "title": "Kostenberekening gepauzeerd door verschillende valuta",
+      "description": "Het totaal van kostensensor `{entity_id}` staat in {total_currency}. Het tarief gebruikt {price_currency}. Zet het tarief terug naar de oorspronkelijke valuta om de berekening te hervatten.\n\nMaak bij een permanente wissel een losse kostensensor voor dezelfde energiesensor aan met een nieuw entiteit-ID."
+    },
     "deprecated_platform_yaml": {
       "description": "Configuratie middels `sensor->platform` is verouderd. Verander je configratie naar `powercalc->sensors`. Klik op 'Meer informatie' voor verder uitleg.",
       "title": "Powercalc YAML configuratie is verplaatst"
@@ -690,6 +867,10 @@
     "legacy_config": {
       "title": "Discovery YAML configuratie gewijzigd",
       "description": "Je YAML configuratie voor {type} moet worden bijgewerkt naar de nieuwe structuur. Klik op 'Meer informatie' voor verder uitleg."
+    },
+    "missing_entity": {
+      "title": "Entiteit {entity_id} ontbreekt in {name}",
+      "description": "Controleer `{locations}` in de Powercalc-configuratie. Herstel `{entity_id}` of pas de verwijzing aan."
     },
     "sub_profile": {
       "fix_flow": {
@@ -717,9 +898,35 @@
       "linear_mandatory": "Je moet mimimaal max vermogen of kalibratie waardes instellen",
       "linear_min_higher_as_max": "Maximale vermogen kan niet lager zijn dan mimimale vermogen",
       "linear_unsupported_domain": "Entity domein is niet ondersteund. Moet een van de volgende zijn: fan, light of mediaplayer. Je kan de calibratie optie gebruiken",
-      "unknown": "Onbekende fout opgetreden, bekijk de logs voor uitgebreide informatie"
+      "unknown": "Onbekende fout opgetreden, bekijk de logs voor uitgebreide informatie",
+      "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar.",
+      "history_not_cumulative": "Elk energielid moet een cumulatieve energiesensor zijn (statusklasse total of total_increasing).",
+      "history_read_timeout": "Het lezen van de groepsgeschiedenis duurde te lang. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_read_failed": "Recorder kon de geschiedenis van de groep niet lezen. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_save_failed": "Het importplan kon niet worden opgeslagen. Probeer het opnieuw of ga verder zonder de geschiedenis te importeren.",
+      "history_no_existing_statistics": "Recorder heeft nog geen statistieken voor deze groep. Probeer het opnieuw zodra er gegevens zijn vastgelegd.",
+      "history_group_changed": "De groep of de importstatus is gewijzigd. Open de groepsopties opnieuw en probeer het nog eens."
     },
     "step": {
+      "group_history": {
+        "title": "Energiehistorie",
+        "data": {
+          "import_history": "Energiehistorie importeren"
+        },
+        "data_description": {
+          "import_history": "Vul de historie van de groep aan met eerdere statistieken van de groepsleden."
+        }
+      },
+      "group_history_preview": {
+        "title": "Energiehistorie controleren",
+        "description": "PowerCalc gebruikt de huidige groepsleden voor deze periode.\n\n**Te importeren energie**\n{total}\n\n**Periode**\n{start} – {end}\n\n**Bronsensoren**\n\n{sources}\n\n**Sensoren met ontbrekende gegevens**\n\n{gaps}",
+        "data": {
+          "import_history": "Energiehistorie importeren"
+        },
+        "data_description": {
+          "import_history": "Vul de historie van de groep aan met eerdere statistieken van de groepsleden."
+        }
+      },
       "advanced_options": {
         "title": "Geavanceerde opties",
         "data": {
@@ -732,6 +939,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "De geconfigureerde vermogen calculatie strategie wordt alleen uitgevoerd indien dit template evalueert naar 1, anders zal de energiesensor 0 tonen",
+          "energy_integration_method": "Hoe het energieverbruik tussen vermogensmetingen wordt berekend.",
           "ignore_unavailable_state": "Zet dit aan wanneer je de vermogensensor beschikbaar wil houden ongeacht de bron sensor niet beschikbaar is",
           "multiply_factor": "Vermenigvuldigd het gecalculeerde vermogen bij deze ratio. Kan handig zijn voor lamp groepen.",
           "multiply_factor_standby": "Pas vermenigvuldigingsfactor toe op standby vermogen",
@@ -752,6 +960,7 @@
         "data_description": {
           "create_energy_sensor": "Laat Powercalc een kWh-sensor aanmaken",
           "create_standby_energy_sensor": "Of Powercalc een kWh-sensor moet maken die alleen het stand-byverbruik bijhoudt",
+          "create_cost_sensor": "Bereken de kosten op basis van het verbruik en de prijs per kWh.",
           "create_utility_meters": "Laat Powercalc utiliteit aanmeters maken. Deze resetten dagelijks, uurlijks etc.",
           "entity_id": "entiteit waarop de virtuele energie sensor is gebaseerd, de energiesensor update zichzelf wanneer deze entiteit van status wijzigt",
           "name": "Indien dit leeg gelaten wordt dan wordt de naam van de bron entiteit overgenomen",
@@ -771,19 +980,29 @@
           "value_template": "Waarde template"
         },
         "data_description": {
+          "daily_energy_value": "Kies een vaste waarde of een sjabloon.",
+          "name": "Basisnaam voor de aangemaakte sensoren.",
           "on_time": "Standaard 1 dag indien niet gedefinieerd. altijd aan",
-          "update_frequency": "tijd in seconden tussen status updates van de sensor"
+          "start_time": "Begin van de dagelijkse actieve periode.",
+          "unit_of_measurement": "Gebruik kWh voor het dagverbruik of W voor het vermogen tijdens gebruik.",
+          "update_frequency": "tijd in seconden tussen status updates van de sensor",
+          "value": "Voer de hoeveelheid in de gekozen eenheid in.",
+          "value_template": "Laat het sjabloon een getal in de gekozen eenheid teruggeven."
         }
       },
       "energy_options": {
         "title": "Energie opties",
         "data": {
           "energy_integration_method": "Integratie methode",
+          "energy_sensor_precision": "Energiesensor nauwkeurigheid",
           "energy_sensor_unit_prefix": "Eenheid voorvoegsel",
           "energy_filter_outlier_enabled": "Filter uitschieters",
           "energy_filter_outlier_max_step": "Maximale stap voor uitschieter filter"
         },
         "data_description": {
+          "energy_integration_method": "Hoe het energieverbruik tussen vermogensmetingen wordt berekend.",
+          "energy_sensor_precision": "Aantal decimalen in de waarde van de energiesensor. Laat dit veld leeg om de globale instelling te gebruiken.",
+          "energy_sensor_unit_prefix": "Kies de eenheid voor energie, bijvoorbeeld Wh of kWh.",
           "energy_filter_outlier_enabled": "Schakel filtering van uitschieters in de energiesensor in",
           "energy_filter_outlier_max_step": "Maximale verwachte stap in vermogenswaarden (in watt) voor het uitschieter filter"
         }
@@ -795,6 +1014,7 @@
           "self_usage_included": "Eigen verbruik inbegrepen"
         },
         "data_description": {
+          "fixed_value": "Vaste waarde in watt wanneer de entiteit aan staat",
           "self_usage_included": "Of het opgegeven vermogen ook het energieverbruik omvat dat door de slimme schakelaar zelf wordt verbruikt."
         }
       },
@@ -811,6 +1031,10 @@
               "follow_device_name": "Apparaatnaam volgen"
             },
             "data_description": {
+              "power_sensor_naming": "De accolades bepalen waar de bron in de naam en de entiteits-ID komt.",
+              "power_sensor_friendly_naming": "De bronnaam komt op de plaats van de accolades in de weergavenaam.",
+              "power_sensor_category": "Hoe Home Assistant de sensor op de apparaatpagina groepeert.",
+              "power_sensor_precision": "Aantal decimalen in de sensorwaarde.",
               "follow_device_name": "Gebruik de naam van het gekoppelde apparaat voor gegenereerde entiteiten van ondersteunde virtuele vermogenssensoren die via de gebruikersinterface zijn ingesteld. Entiteits-ID’s en aangepaste entiteitsnamen blijven ongewijzigd. Uitschakelen herstelt de ingestelde namen. Aangepaste patronen voor weergavenamen, inclusief globale patronen, hebben voorrang: de betreffende configuraties behouden hun ingestelde namen."
             }
           },
@@ -820,12 +1044,14 @@
               "create_energy_sensors": "Energiesensoren aanmaken",
               "create_cost_sensors": "Kostensensoren aanmaken",
               "create_standby_group": "Standby-groep aanmaken",
+              "create_active_group": "Create active group",
               "create_utility_meters": "Utiliteit meters aanmaken"
             },
             "data_description": {
               "create_energy_sensors": "Of Powercalc kWh sensoren moet aanmaken",
               "create_cost_sensors": "Of Powercalc kostensensoren moet aanmaken. Vereist dat in de volgende stappen een energieprijs wordt geconfigureerd",
               "create_standby_group": "Groep met een totaal van alle stand-by en zelfgebruik van IOT apparaten aanmaken",
+              "create_active_group": "Create group which sums the power of all devices that are currently switched on",
               "create_utility_meters": "Laat Powercalc utiliteit meters aanmaken. Deze resetten dagelijks, uurlijks etc."
             }
           },
@@ -899,6 +1125,7 @@
           "exclude_self_usage": "Eigen gebruik uitsluiten"
         },
         "data_description": {
+          "enabled": "Zoek automatisch naar apparaten met een passend profiel.",
           "exclude_device_types": "Sluit één of meer specifieke apparaattypes uit van ontdekking.",
           "exclude_self_usage": "Sluit profielen voor eigen gebruik uit voor slimme schakelaars."
         }
@@ -913,6 +1140,14 @@
           "energy_sensor_naming": "Energiesensor naampatroon",
           "energy_sensor_precision": "Energiesensor nauwkeurigheid",
           "energy_sensor_unit_prefix": "Voorvoegsel van de energiesensor eenheid"
+        },
+        "data_description": {
+          "energy_integration_method": "Hoe het energieverbruik tussen vermogensmetingen wordt berekend.",
+          "energy_sensor_category": "Hoe Home Assistant de sensor op de apparaatpagina groepeert.",
+          "energy_sensor_friendly_naming": "De bronnaam komt op de plaats van de accolades in de weergavenaam.",
+          "energy_sensor_naming": "De accolades bepalen waar de bron in de naam en de entiteits-ID komt.",
+          "energy_sensor_precision": "Aantal decimalen in de sensorwaarde.",
+          "energy_sensor_unit_prefix": "Kies de eenheid voor energie, bijvoorbeeld Wh of kWh."
         }
       },
       "global_configuration_throttling": {
@@ -937,7 +1172,14 @@
         "data": {
           "utility_meter_net_consumption": "Netto verbruik",
           "utility_meter_tariffs": "Nutsmeter tarieven",
-          "utility_meter_types": "Nutsmeter types"
+          "utility_meter_types": "Nutsmeter types",
+          "utility_meter_offset": "Startverschuiving"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Schakel dit in als je de bron als netto meter wilt behandelen. Hierdoor kan je teller zowel positief als negatief zijn.",
+          "utility_meter_tariffs": "Een lijst met ondersteunde tarieven, laat leeg als er maar één tarief nodig is.",
+          "utility_meter_types": "Utiliteit meters voor de opgegeven cycli aanmaken",
+          "utility_meter_offset": "Laat elke meetcyclus dit aantal dagen later beginnen."
         }
       },
       "group_custom": {
@@ -974,6 +1216,7 @@
             },
             "data_description": {
               "device": "Voeg de groepsentiteiten die Powercalc aanmaakt toe aan een bestaand apparaat",
+              "hide_members": "Verberg afzonderlijke sensoren in Home Assistant en behoud ze in de groep.",
               "include_non_powercalc_sensors": "Bepaal of je niet-powercalc sensoren wilt opnemen bij gebruik van de ruimte optie",
               "force_calculate_group_energy": "Standaard worden de energiesensoren van de individuele sensoren opgeteld. Schakel deze optie in om een Riemann Sum sensor te forceren"
             }
@@ -997,13 +1240,18 @@
           "group_tracked_auto": "Entiteiten automatisch toegevoegd",
           "create_energy_sensor": "Energiesensor aanmaken",
           "create_cost_sensor": "Kostensensor aanmaken",
-          "create_utility_meters": "Utiliteit meters aanmaken"
+          "create_utility_meters": "Utiliteit meters aanmaken",
+          "exclude_entities": "Entiteiten uitsluiten",
+          "group_tracked_entities": "Bijgehouden entiteiten"
         },
         "data_description": {
           "main_power_sensor": "Selecteer de vermogenssensor die uw totale energieverbruik bevat. Indien leeg wordt alleen een bijgehouden groep aangemaakt",
           "group_tracked_auto": "Powercalc voegt automatisch alle vermogen sensoren toe aan de bijgehouden groep, slaat Powercalc groepen over. Schakel deze uit als u handmatig de bijgehouden entiteiten wilt definiëren.",
           "create_energy_sensor": "Laat Powercalc een kWh meter aanmaken",
-          "create_utility_meters": "Laat Powercalc utiliteit meters aanmaken. Deze resetten dagelijks, uurlijks etc."
+          "create_cost_sensor": "Bereken de kosten op basis van het verbruik en de prijs per kWh.",
+          "create_utility_meters": "Laat Powercalc utiliteit meters aanmaken. Deze resetten dagelijks, uurlijks etc.",
+          "exclude_entities": "Laat deze entiteiten buiten het groepstotaal.",
+          "group_tracked_entities": "Kies de vermogenssensoren die meetellen voor het bijgehouden verbruik."
         },
         "title": "Bijgehouden/niet bijgehouden groep opties"
       },
@@ -1011,7 +1259,10 @@
         "data": {
           "group_tracked_entities": "Bijgehouden entiteiten"
         },
-        "title": "Selecteer vermogensentiteiten"
+        "title": "Selecteer vermogensentiteiten",
+        "data_description": {
+          "group_tracked_entities": "Kies de vermogenssensoren die meetellen voor het bijgehouden verbruik."
+        }
       },
       "init": {
         "menu_options": {
@@ -1022,6 +1273,7 @@
           "energy_options": "Energie opties",
           "fixed": "Vaste instellingen",
           "group_custom": "Groep opties",
+          "group_history": "Groepshistorie aanvullen",
           "group_domain": "Groep opties",
           "group_subtract": "Groep opties",
           "group_tracked_untracked": "Groep opties",
@@ -1062,7 +1314,10 @@
         },
         "data_description": {
           "attribute": "Specificeer een attribuut. Wanneer je dit leeg laat dan wordt helderheid gebruikt voor verlichting en percentage voor ventilatoren",
-          "calibrate": "Kalibratiewaarde op iedere regel. Voorbeeld\n\n1: 20"
+          "calibrate": "Kalibratiewaarde op iedere regel. Voorbeeld\n\n1: 20",
+          "gamma_curve": "Gebruik 1 voor een lineair verband.",
+          "max_power": "Vermogen in watt op de hoogste stand.",
+          "min_power": "Vermogen in watt op de laagste actieve stand."
         }
       },
       "multi_switch": {
@@ -1084,12 +1339,13 @@
           "autostart": "Automatisch starten",
           "playbooks": "Speelboeken",
           "repeat": "Herhalen",
-          "states_trigger": "Status trigger"
+          "state_trigger": "Status trigger"
         },
         "data_description": {
           "autostart": "Start een bepaald playbook direct nadat HA is opgestart. bv. 'program1'",
+          "playbooks": "Geef elk playbookbestand een unieke ID.",
           "repeat": "Zet aan wanneer je wilt dat het playbook opnieuw wordt afgespeeld nadat het is beeindigd",
-          "states_trigger": "Start een bepaald playbook gebaseerd op status. Voorbeeld\n\nplaying: program1"
+          "state_trigger": "Start een bepaald playbook gebaseerd op status. Voorbeeld\n\nplaying: program1"
         }
       },
       "real_power": {
@@ -1132,12 +1388,14 @@
         "data": {
           "utility_meter_net_consumption": "Nettoverbruik",
           "utility_meter_types": "Cycli",
-          "utility_meter_tariffs": "Nutsmeter tarieven"
+          "utility_meter_tariffs": "Nutsmeter tarieven",
+          "utility_meter_offset": "Startverschuiving"
         },
         "data_description": {
           "utility_meter_net_consumption": "Schakel dit in als je de bron als netto meter wilt behandelen. Hierdoor kan je teller zowel positief als negatief zijn.",
           "utility_meter_types": "Maak nutsmeters voor de opgegeven cycli",
-          "utility_meter_tariffs": "Een lijst met ondersteunde tarieven laat leeg als er maar één tarief nodig is."
+          "utility_meter_tariffs": "Een lijst met ondersteunde tarieven laat leeg als er maar één tarief nodig is.",
+          "utility_meter_offset": "Laat elke meetcyclus dit aantal dagen later beginnen."
         }
       },
       "wled": {
@@ -1148,7 +1406,9 @@
           "voltage": "Spanning"
         },
         "data_description": {
-          "current_entity": "Selecteer optioneel een sensor die de geschatte stroom in mA levert. Alleen nodig wanneer Powercalc de WLED-sensor voor geschatte stroom niet automatisch kan vinden, bijvoorbeeld wanneer de helderheidsbegrenzer per uitgang is geconfigureerd."
+          "current_entity": "Selecteer optioneel een sensor die de geschatte stroom in mA levert. Alleen nodig wanneer Powercalc de WLED-sensor voor geschatte stroom niet automatisch kan vinden, bijvoorbeeld wanneer de helderheidsbegrenzer per uitgang is geconfigureerd.",
+          "power_factor": "Vermenigvuldig spanning en stroomsterkte met deze factor om het vermogen te schatten.",
+          "voltage": "Voedingsspanning van de ledstrip in volt."
         }
       },
       "cost_options": {
@@ -1166,6 +1426,17 @@
         },
         "description": "Overschrijf alleen de globaal geconfigureerde energieprijs voor deze sensor. Laat alle velden leeg om de globale prijs te blijven gebruiken. Zie [documentatie]({docs_uri}) voor meer informatie",
         "title": "Kosten opties"
+      },
+      "group_domain": {
+        "title": "Groep opties",
+        "data": {
+          "domain": "Entiteit domein",
+          "exclude_entities": "Entiteiten uitsluiten"
+        },
+        "data_description": {
+          "domain": "Neem entiteiten uit dit domein op in de groep.",
+          "exclude_entities": "Laat deze entiteiten buiten het groepstotaal."
+        }
       }
     }
   },
@@ -1286,6 +1557,10 @@
         }
       },
       "name": "Schakel over naar ander subprofiel"
+    },
+    "update_library": {
+      "description": "Werk de profielbibliotheek bij en zoek opnieuw naar apparaten.",
+      "name": "Profielbibliotheek bijwerken"
     }
   }
 }

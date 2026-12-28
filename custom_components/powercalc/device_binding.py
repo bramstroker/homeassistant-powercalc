@@ -1,11 +1,11 @@
 from dataclasses import replace
 import logging
-from typing import cast
+from typing import cast, overload
 
 from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import CONF_DEVICE
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry
+from homeassistant.helpers import area_registry, device_registry
 from homeassistant.helpers.device import async_entity_id_to_device
 from homeassistant.helpers.device_registry import DeviceEntry
 from homeassistant.helpers.entity import Entity
@@ -91,8 +91,54 @@ def get_related_device_ids(hass: HomeAssistant, device_id: str) -> set[str]:
     return related
 
 
-def resolve_device_discovery_source(hass: HomeAssistant, device: DeviceEntry) -> DeviceEntry:
-    """Resolve channel and scanner representations to the physical device used for discovery."""
+def get_child_devices(hass: HomeAssistant, device_id: str) -> list[AnyDeviceEntry]:
+    """Return the structural child devices of a device.
+
+    Home Assistant links a structural child to its parent with ``parent_device_id`` and keeps the
+    child entries out of ``device_registry.devices``, so they are looked up through the registry
+    API instead of by enumerating the registry (HA >= 2026.9). Cores without child devices have no
+    structural children at all.
+    """
+    if not _HAS_CHILD_DEVICES:
+        return []  # pragma: no cover
+    device_reg = device_registry.async_get(hass)
+    return list(device_registry.async_entries_for_parent_device(device_reg, device_id))
+
+
+def resolve_structural_parent(hass: HomeAssistant, device: AnyDeviceEntry) -> AnyDeviceEntry:
+    """Return the structural parent of a device, following only ``parent_device_id``.
+
+    The relay picker resolves its source with this instead of
+    :func:`resolve_device_discovery_source`. A relay that an older core links to the physical
+    device only through ``via_device_id`` has to stay the device the picker offers; resolving it
+    to the parent would offer the parent's structural children and drop the selected relay.
+    """
+    return _get_structural_parent(hass, device) or device
+
+
+def _is_shelly_channel(device: AnyDeviceEntry, parent: AnyDeviceEntry) -> bool:
+    """Return whether the device is a Shelly channel split off from the given parent device."""
+    prefixes = tuple(f"{identifier}-" for domain, identifier in parent.identifiers if domain == "shelly")
+    if not prefixes:
+        return False
+
+    return any(domain == "shelly" and identifier.startswith(prefixes) for domain, identifier in device.identifiers)
+
+
+@overload
+def resolve_device_discovery_source(hass: HomeAssistant, device: DeviceEntry) -> DeviceEntry: ...
+
+
+@overload
+def resolve_device_discovery_source(hass: HomeAssistant, device: AnyDeviceEntry) -> AnyDeviceEntry: ...
+
+
+def resolve_device_discovery_source(hass: HomeAssistant, device: AnyDeviceEntry) -> AnyDeviceEntry:
+    """Resolve channel and scanner representations to the physical device used for discovery.
+
+    Structural child entries (HA >= 2026.9, e.g. a Shelly channel relay) are handled explicitly:
+    they are representations of their parent device and resolve to it directly.
+    """
     visited = {device.id}
     while (parent := _get_device_discovery_parent(hass, device)) is not None:
         if parent.id in visited:
@@ -102,9 +148,20 @@ def resolve_device_discovery_source(hass: HomeAssistant, device: DeviceEntry) ->
     return device
 
 
-def _get_device_discovery_parent(hass: HomeAssistant, device: DeviceEntry) -> DeviceEntry | None:
-    """Follow explicit scanner ownership or Shelly's channel identifier convention."""
-    device_reg = device_registry.async_get(hass)
+def _get_structural_parent(hass: HomeAssistant, device: AnyDeviceEntry) -> DeviceEntry | None:
+    """Return the parent device of a structural child entry, if there is one (HA >= 2026.9)."""
+    parent_id = getattr(device, "parent_device_id", None)
+    if parent_id is None:
+        return None
+    parent = device_registry.async_get(hass).async_get(parent_id)
+    return parent if isinstance(parent, DeviceEntry) else None
+
+
+def _get_device_discovery_parent(hass: HomeAssistant, device: AnyDeviceEntry) -> DeviceEntry | None:
+    """Follow structural parentage, explicit scanner ownership or Shelly's channel identifier convention."""
+    if (parent := _get_structural_parent(hass, device)) is not None:
+        return parent
+
     for entry_id in get_config_entry_ids(device):
         entry = hass.config_entries.async_get_entry(entry_id)
         if entry is None:
@@ -117,18 +174,21 @@ def _get_device_discovery_parent(hass: HomeAssistant, device: DeviceEntry) -> De
         ):
             return source_device
 
-        if entry.domain == "shelly" and device.via_device_id:
-            parent = device_reg.async_get(device.via_device_id)
-            if not isinstance(parent, DeviceEntry) or entry_id not in get_config_entry_ids(parent):
-                continue
-            for domain, identifier in parent.identifiers:
-                if domain == "shelly" and any(
-                    child_domain == domain and child_identifier.startswith(f"{identifier}-")
-                    for child_domain, child_identifier in device.identifiers
-                ):
-                    return parent
+        if entry.domain == "shelly" and (parent := _get_shelly_channel_parent(hass, device, entry_id)) is not None:
+            return parent
 
     return None
+
+
+def _get_shelly_channel_parent(hass: HomeAssistant, device: AnyDeviceEntry, entry_id: str) -> DeviceEntry | None:
+    via_device_id = getattr(device, "via_device_id", None)
+    if not via_device_id:
+        return None
+    parent = device_registry.async_get(hass).async_get(via_device_id)
+    if not isinstance(parent, DeviceEntry) or entry_id not in get_config_entry_ids(parent):
+        return None
+
+    return parent if _is_shelly_channel(device, parent) else None
 
 
 def _get_bluetooth_source_device(hass: HomeAssistant, entry: ConfigEntry) -> DeviceEntry | None:
@@ -317,7 +377,7 @@ def bind_entity_to_registry_metadata(
         return
 
     bind_entity_to_device(entity_reg, entity_entry, device_entry)
-    bind_entity_to_area(entity_reg, entity_entry, sensor_config.get(CONF_AREA) if sensor_config else None)
+    bind_entity_to_area(hass, entity_reg, entity_entry, sensor_config.get(CONF_AREA) if sensor_config else None)
 
 
 @callback
@@ -342,16 +402,19 @@ def bind_entity_to_device(
 
 @callback
 def bind_entity_to_area(
+    hass: HomeAssistant,
     entity_reg: er.EntityRegistry,
     entity_entry: RegistryEntry,
-    area_id: str | None,
+    configured_area: str | None,
 ) -> None:
-    """Bind a Powercalc entity to the configured area."""
-    if not area_id:
+    """Bind a Powercalc entity to an area configured by ID or name."""
+    if not configured_area:
         return
 
-    if entity_entry.area_id == area_id:
+    area_reg = area_registry.async_get(hass)
+    area = area_reg.async_get_area(configured_area) or area_reg.async_get_area_by_name(configured_area)
+    if area is None or entity_entry.area_id == area.id:
         return
 
-    _LOGGER.debug("Binding %s to area %s", entity_entry.entity_id, area_id)
-    entity_reg.async_update_entity(entity_entry.entity_id, area_id=area_id)
+    _LOGGER.debug("Binding %s to area %s", entity_entry.entity_id, area.id)
+    entity_reg.async_update_entity(entity_entry.entity_id, area_id=area.id)

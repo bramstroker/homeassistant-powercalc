@@ -3,7 +3,7 @@
     "source_entity": "Forrásentitás",
     "source_device": "Forráseszköz",
     "remarks_smart_switch": "Ez a profil csak készenléti teljesítményértékeket tartalmaz. \n Ha egy eszköz bekapcsolva állandó teljesítményt vesz fel, ezt az értéket a konfiguráció következő lépésében adhatja meg",
-    "remarks_smart_dimmer": "Ez a profil csak készenléti teljesítményértékeket tartalmaz. \n A következő lépésben megadhatja a csatlakoztatott lámpa értékeit",
+    "remarks_smart_dimmer": "Add meg a csatlakoztatott lámpák teljesítményét a legkisebb és a legnagyobb fényerőnél, a meghajtó saját fogyasztása nélkül. Hagyd üresen az összes mezőt, ha csak a meghajtó saját fogyasztását szeretnéd követni.",
     "view_measurement_details": "Mérési részletek megtekintése"
   },
   "config": {
@@ -22,7 +22,14 @@
       "lut_unsupported_color_mode": "A LUT-profil nem támogatja a lámpa egyik színmódját. További információért tekintse meg a naplókat",
       "lut_wrong_domain": "LUT-módot csak light entitások használhatnak",
       "playbook_mandatory": "Adjon meg legalább egy playbookot",
-      "unknown": "Ismeretlen hiba történt. További információért tekintse meg a naplókat"
+      "unknown": "Ismeretlen hiba történt. További információért tekintse meg a naplókat",
+      "history_unavailable": "Az energiaelőzményekhez a Recorder és egy energiaérzékelőket összegző csoport szükséges.",
+      "history_no_data": "Ehhez a kiválasztáshoz nincs használható statisztika.",
+      "history_not_cumulative": "Minden energiatagnak kumulatív energiaérzékelőnek kell lennie (állapotosztály: total vagy total_increasing).",
+      "history_read_timeout": "A csoport előzményeinek beolvasása túllépte az időkorlátot. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_read_failed": "A Recorder nem tudta beolvasni a csoport előzményeit. Próbálkozzon újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_save_failed": "Az importálási tervet nem sikerült menteni. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_preview_updated": "Az előnézet már frissebb statisztikákat tartalmaz. Ellenőrizze, majd erősítse meg újra."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -32,6 +39,7 @@
           "new_group": "Új csoport"
         },
         "data_description": {
+          "group": "Adja hozzá az érzékelőt meglévő csoportokhoz.",
           "new_group": "Új csoport létrehozásához adjon meg egy egyéni csoportnevet"
         },
         "title": "Hozzárendelés csoporthoz"
@@ -59,8 +67,15 @@
           "value_template": "Értéksablon"
         },
         "data_description": {
+          "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal",
+          "daily_energy_value": "Válasszon rögzített értéket vagy sablont.",
+          "name": "A létrehozott érzékelők alapneve.",
           "on_time": "Üresen hagyva az alapértelmezés 1 nap, vagyis mindig bekapcsolva",
-          "update_frequency": "Az érzékelő állapotfrissítései közötti idő másodpercben"
+          "start_time": "A napi üzemidő kezdete.",
+          "unit_of_measurement": "Napi fogyasztáshoz kWh, üzemi teljesítményhez W egységet használjon.",
+          "update_frequency": "Az érzékelő állapotfrissítései közötti idő másodpercben",
+          "value": "Adja meg az értéket a kiválasztott egységben.",
+          "value_template": "A sablon számot adjon vissza a kiválasztott egységben."
         },
         "title": "Napi rögzített érzékelő létrehozása"
       },
@@ -68,11 +83,15 @@
         "title": "Energiabeállítások",
         "data": {
           "energy_integration_method": "Integrációs módszer",
+          "energy_sensor_precision": "Energiaérzékelő pontosság",
           "energy_sensor_unit_prefix": "Mértékegység-előtag",
           "energy_filter_outlier_enabled": "Kiugró értékek szűrése",
           "energy_filter_outlier_max_step": "A kiugróérték-szűrő maximális lépése"
         },
         "data_description": {
+          "energy_integration_method": "Az energia kiszámításának módja két teljesítménymérés között.",
+          "energy_sensor_precision": "Az energiaérzékelő állapotának tizedesjegyei. A globális beállítás használatához hagyja üresen a mezőt.",
+          "energy_sensor_unit_prefix": "Válasszon energiaegységet, például Wh vagy kWh.",
           "energy_filter_outlier_enabled": "A kiugró értékek szűrésének engedélyezése az energiaérzékelőben",
           "energy_filter_outlier_max_step": "A kiugróérték-szűrő által várt maximális teljesítménylépés wattban"
         }
@@ -86,7 +105,15 @@
           "domain": "Entitástartomány",
           "exclude_entities": "Entitások kizárása"
         },
-        "title": "Tartományalapú csoportérzékelő létrehozása"
+        "title": "Tartományalapú csoportérzékelő létrehozása",
+        "data_description": {
+          "name": "A létrehozott érzékelők alapneve.",
+          "create_energy_sensor": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőt",
+          "create_cost_sensor": "Költségszámítás a fogyasztás és a kWh-nkénti ár alapján.",
+          "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal",
+          "domain": "A tartomány entitásainak felvétele a csoportba.",
+          "exclude_entities": "Ezek az entitások ne számítsanak bele a csoport összegébe."
+        }
       },
       "fixed": {
         "data": {
@@ -112,6 +139,10 @@
               "follow_device_name": "Eszköznév követése"
             },
             "data_description": {
+              "power_sensor_naming": "A helyőrző jelöli a forrás helyét a névben és az entitásazonosítóban.",
+              "power_sensor_friendly_naming": "A megjelenített névben a helyőrző helyére a forrás neve kerül.",
+              "power_sensor_category": "Az érzékelő csoportosítása a Home Assistant eszközoldalán.",
+              "power_sensor_precision": "Az érzékelőérték tizedesjegyeinek száma.",
               "follow_device_name": "A hozzárendelt eszköz nevének használata a felületen beállított, támogatott virtuális teljesítményérzékelők létrehozott entitásaihoz. Az entitásazonosítók és az egyéni entitásnevek változatlanok maradnak. Kikapcsoláskor visszaállnak a beállított nevek. Az egyéni megjelenítési névminták, beleértve a globális mintákat is, elsőbbséget élveznek: az érintett bejegyzések megtartják a beállított neveiket."
             }
           },
@@ -121,12 +152,14 @@
               "create_energy_sensors": "Energiaérzékelők létrehozása",
               "create_cost_sensors": "Költségérzékelők létrehozása",
               "create_standby_group": "Készenléti csoport létrehozása",
+              "create_active_group": "Create active group",
               "create_utility_meters": "Közüzemi mérők létrehozása"
             },
             "data_description": {
               "create_energy_sensors": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőket",
               "create_cost_sensors": "Meghatározza, hogy a Powercalc létrehozzon-e költségérzékelőket. Ehhez a következő lépésekben energiaárat kell beállítani",
               "create_standby_group": "Csoport létrehozása, amely összegzi az összes készenléti teljesítményfelvételt és az IoT-eszközök saját fogyasztását",
+              "create_active_group": "Create group which sums the power of all devices that are currently switched on",
               "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal"
             }
           },
@@ -200,6 +233,7 @@
           "exclude_self_usage": "Az önhasználat kizárása"
         },
         "data_description": {
+          "enabled": "A megfelelő profillal rendelkező eszközök automatikus keresése.",
           "exclude_device_types": "Egy vagy több adott eszköztípus kizárása a felderítésből.",
           "exclude_self_usage": "Az intelligens kapcsolók önhasználati profiljainak kizárása."
         }
@@ -213,6 +247,14 @@
           "energy_sensor_naming": "Energiaérzékelő névminta",
           "energy_sensor_precision": "Energiaérzékelő pontosság",
           "energy_sensor_unit_prefix": "Energiaérzékelő egység előtag"
+        },
+        "data_description": {
+          "energy_integration_method": "Az energia kiszámításának módja két teljesítménymérés között.",
+          "energy_sensor_category": "Az érzékelő csoportosítása a Home Assistant eszközoldalán.",
+          "energy_sensor_friendly_naming": "A megjelenített névben a helyőrző helyére a forrás neve kerül.",
+          "energy_sensor_naming": "A helyőrző jelöli a forrás helyét a névben és az entitásazonosítóban.",
+          "energy_sensor_precision": "Az érzékelőérték tizedesjegyeinek száma.",
+          "energy_sensor_unit_prefix": "Válasszon energiaegységet, például Wh vagy kWh."
         }
       },
       "global_configuration_throttling": {
@@ -236,7 +278,14 @@
         "data": {
           "utility_meter_net_consumption": "Közüzemi mérő nettó fogyasztása",
           "utility_meter_tariffs": "Közüzemi mérő tarifái",
-          "utility_meter_types": "Közüzemi mérő típusai"
+          "utility_meter_types": "Közüzemi mérő típusai",
+          "utility_meter_offset": "Cikluseltolás"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Engedélyezze ezt, ha a forrást nettó mérőként szeretné kezelni. Ez lehetővé teszi, hogy a számláló mind pozitív, mind negatív irányba menjen.",
+          "utility_meter_tariffs": "A támogatott tarifák listája, hagyja üresen, ha csak egyetlen tarifára van szükség.",
+          "utility_meter_types": "Közüzemi mérők létrehozása a kiválasztott ciklusokhoz",
+          "utility_meter_offset": "Minden mérési ciklus ennyi nappal később kezdődik."
         }
       },
       "group_custom": {
@@ -274,18 +323,25 @@
               "force_calculate_group_energy": "Energia kiszámításának kényszerítése",
               "group_energy_start_at_zero": "Indítás nulláról",
               "create_energy_sensor": "Energiaérzékelő létrehozása",
-              "create_utility_meters": "Közüzemi mérők létrehozása"
+              "create_utility_meters": "Közüzemi mérők létrehozása",
+              "import_history": "Energiaelőzmények importálása"
             },
             "data_description": {
               "device": "Adja hozzá a Powercalc által létrehozott csoportentitásokat egy meglévő eszközhöz",
+              "hide_members": "Az egyes érzékelők elrejtése a Home Assistantban a csoporttagság megtartásával.",
               "include_non_powercalc_sensors": "Szabályozza, hogy a terület opció használatakor szerepeljenek-e nem Powercalc-érzékelők",
               "force_calculate_group_energy": "A Powercalc alapértelmezés szerint a tagérzékelők energiaérzékelőit összegzi. Kapcsolja be ezt a beállítást egy Riemann-összeg érzékelő létrehozásának kikényszerítéséhez",
               "group_energy_start_at_zero": "Ha engedélyezve van, az energiaérzékelő nulláról indul az érzékelő létrehozásakor. Ellenkező esetben az összes jelenlegi tag energiaérzékelő állapotát összegzi",
-              "create_energy_sensor": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőt"
+              "create_energy_sensor": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőt",
+              "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal",
+              "import_history": "A csoport előzményeit a tagok korábbi statisztikáival egészítheti ki."
             }
           }
         },
-        "title": "Csoportérzékelő létrehozása"
+        "title": "Csoportérzékelő létrehozása",
+        "data_description": {
+          "name": "A létrehozott érzékelők alapneve."
+        }
       },
       "group_subtract": {
         "data": {
@@ -297,7 +353,11 @@
           "subtract_entities": "Entitások kivonása"
         },
         "data_description": {
+          "create_energy_sensor": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőt",
+          "create_cost_sensor": "Költségszámítás a fogyasztás és a kWh-nkénti ár alapján.",
+          "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal",
           "entity_id": "Az alap entitás, amelyből le kell vonni a teljesítményt",
+          "name": "A létrehozott érzékelők alapneve.",
           "subtract_entities": "Válassza ki az összes entitást, amelyet ki szeretne vonni az alapentitásból"
         },
         "title": "Csoportérzékelő kivonása"
@@ -314,6 +374,7 @@
           "main_power_sensor": "Válassza ki a teljes teljesítményfelvételt tartalmazó teljesítményérzékelőt. Ha üresen hagyja, csak a követett teljesítmény érzékelője jön létre",
           "group_tracked_auto": "A Powercalc automatikusan hozzáadja az összes teljesítményérzékelőt a követett csoporthoz, kihagyva a Powercalc-csoportokat. Tiltsa le ezt, ha manuálisan szeretné meghatározni a nyomon követett entitásokat",
           "create_energy_sensor": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőt",
+          "create_cost_sensor": "Költségszámítás a fogyasztás és a kWh-nkénti ár alapján.",
           "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal"
         },
         "description": "Csoportérzékelő létrehozása az összes követett és nem követett teljesítményhez",
@@ -324,14 +385,20 @@
           "group_tracked_entities": "Nyomon követett entitások"
         },
         "description": "Válassza ki az összes teljesítményérzékelőt, amely a nyomon követett fogyasztás részét képezi. Már automatikusan feltöltve van, de manuálisan beállíthatja",
-        "title": "Teljesítményentitások kiválasztása"
+        "title": "Teljesítményentitások kiválasztása",
+        "data_description": {
+          "group_tracked_entities": "Válassza ki a követett fogyasztásba beszámító teljesítményérzékelőket."
+        }
       },
       "group_tracked_untracked_auto": {
         "data": {
           "exclude_entities": "Entitások kizárása"
         },
         "description": "Adott entitások kizárása az automatikusan követett csoportból",
-        "title": "Automatikusan követett konfiguráció"
+        "title": "Automatikusan követett konfiguráció",
+        "data_description": {
+          "exclude_entities": "Ezek az entitások ne számítsanak bele a csoport összegébe."
+        }
       },
       "library": {
         "data": {
@@ -357,7 +424,10 @@
           "model": "Válasszon modellt"
         },
         "description": "A készülék automatikusan észlelte a „{manufacturer}” gyártót és a „{model}” modellt. Az entitáshoz több profil is található, amelyek potenciálisan használhatók. Kérjük, keresse meg eszköze pontos modelljét a [Powercalc-könyvtárban]({library_link}), és válassza ki a megfelelőt",
-        "title": "Könyvtár"
+        "title": "Könyvtár",
+        "data_description": {
+          "model": "Válassza ki az eszköz címkéjén szereplő modellazonosítót."
+        }
       },
       "linear": {
         "data": {
@@ -369,7 +439,10 @@
         },
         "data_description": {
           "attribute": "Adja meg az attribútumot. Ha üresen hagyja, a fényerősség, a hangszórók hangereje és a ventilátorok százalékos értéke",
-          "calibrate": "Minden sorba írjon egy kalibrációs értéket. Példa\n\n1:20"
+          "calibrate": "Minden sorba írjon egy kalibrációs értéket. Példa\n\n1:20",
+          "gamma_curve": "Lineáris működéshez adjon meg 1-et.",
+          "max_power": "Teljesítmény wattban a legmagasabb fokozaton.",
+          "min_power": "Teljesítmény wattban a legalacsonyabb aktív fokozaton."
         },
         "description": "Határozza meg a lineáris teljesítményszámítási lehetőségeket. További információért lásd a [dokumentációt]({docs_uri}). Használjon min/max teljesítményt vagy kalibrációs értékeket, amelyek több vezérlési pontot tesznek lehetővé.",
         "title": "Lineáris beállítások"
@@ -379,14 +452,20 @@
           "manufacturer": "Gyártó"
         },
         "description": "Válassza ki az eszköz gyártóját",
-        "title": "Gyártó beállítása"
+        "title": "Gyártó beállítása",
+        "data_description": {
+          "manufacturer": "Válassza ki az eszközön feltüntetett márkát."
+        }
       },
       "model": {
         "data": {
           "model": "Modellazonosító"
         },
         "description": "Válassza ki a készülék modelljét. További információért tekintse meg a támogatott modellek [listáját]({supported_models_link}).",
-        "title": "Modell beállítása"
+        "title": "Modell beállítása",
+        "data_description": {
+          "model": "Válassza ki az eszköz címkéjén szereplő modellazonosítót."
+        }
       },
       "select_device": {
         "data": {
@@ -427,12 +506,13 @@
           "autostart": "Automatikus indítás",
           "playbooks": "Playbookok",
           "repeat": "Ismétlés",
-          "states_trigger": "Állapotindító"
+          "state_trigger": "Állapotindító"
         },
         "data_description": {
           "autostart": "Adja meg a Home Assistant indításakor elindítandó playbookot, például: \"program1\"",
+          "playbooks": "Adjon minden playbook-fájlnak egyedi azonosítót.",
           "repeat": "Kapcsolja be, ha a playbookot a befejeződése után ismételni szeretné",
-          "states_trigger": "Playbook indítása állapotváltozás alapján. Példa:\n\nplaying: program1"
+          "state_trigger": "Playbook indítása állapotváltozás alapján. Példa:\n\nplaying: program1"
         },
         "description": "Adja meg a playbook beállításait. További információért tekintse meg a [dokumentációt]({docs_uri}).",
         "title": "Playbook beállításai"
@@ -441,6 +521,7 @@
         "data": {
           "calculation_enabled_condition": "Számítást engedélyező feltétel",
           "energy_integration_method": "Energiaintegrációs módszer",
+          "energy_sensor_precision": "Energiaérzékelő pontosság",
           "energy_sensor_unit_prefix": "Energiaérzékelő egység előtag",
           "energy_filter_outlier_enabled": "Energiaérzékelő kiugró értékeinek szűrése",
           "energy_filter_outlier_max_step": "Kiugróérték-szűrő maximális lépése",
@@ -451,6 +532,9 @@
         },
         "data_description": {
           "calculation_enabled_condition": "A konfigurált teljesítményszámítási stratégia csak akkor kerül végrehajtásra, ha ez a sablon igaz vagy 1-re van kiértékelve, ellenkező esetben a teljesítményérzékelő 0-t jelenít meg.",
+          "energy_integration_method": "Az energia kiszámításának módja két teljesítménymérés között.",
+          "energy_sensor_precision": "Az energiaérzékelő állapotának tizedesjegyei. A globális beállítás használatához hagyja üresen a mezőt.",
+          "energy_sensor_unit_prefix": "Válasszon energiaegységet, például Wh vagy kWh.",
           "energy_filter_outlier_enabled": "Engedélyezze a kiugró értékek szűrését az energiaérzékelőben",
           "energy_filter_outlier_max_step": "Maximális várható lépés teljesítményértékekben (wattban) a kiugró szűrőhöz",
           "ignore_unavailable_state": "Kapcsolja be, ha a teljesítményérzékelőnek akkor is elérhetőnek kell maradnia, amikor a forrásentitás nem érhető el",
@@ -470,6 +554,7 @@
         },
         "data_description": {
           "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal",
+          "entity_id": "Válassza ki az energia kiszámításához használt teljesítményérzékelőt.",
           "name": "Az energiaérzékelő és a közüzemi mérő alapneve. A teljes entitásnevet az energy_sensor_naming beállítás határozza meg",
           "device": "Adja hozzá a létrehozott energiaérzékelőt egy adott eszközhöz"
         },
@@ -510,14 +595,20 @@
           "sub_profile": "Alprofil"
         },
         "description": "Ennek az eszköznek több alprofillal rendelkező modellje van. Válasszon egyet, amely megfelel az eszköz következő entitásának:\n\n\"{entity_id}\"{remarks}",
-        "title": "Alprofil konfigurációja"
+        "title": "Alprofil konfigurációja",
+        "data_description": {
+          "sub_profile": "Válassza ki az eszköznek megfelelő változatot."
+        }
       },
       "sub_profile_per_device": {
         "data": {
           "sub_profile": "Alprofil"
         },
         "description": "Ennek az eszköznek több alprofillal rendelkező modellje van. {remarks}",
-        "title": "Alprofil konfigurációja"
+        "title": "Alprofil konfigurációja",
+        "data_description": {
+          "sub_profile": "Válassza ki az eszköznek megfelelő változatot."
+        }
       },
       "smart_switch": {
         "data": {
@@ -545,7 +636,10 @@
           "real_power": "Valódi teljesítményérzékelőből származó energia",
           "virtual_power": "Virtuális teljesítmény (kézi)"
         },
-        "title": "Válassza ki az érzékelő típusát"
+        "title": "Válassza ki az érzékelő típusát",
+        "data_description": {
+          "sensor_type": "Válassza ki, mit szeretne mérni."
+        }
       },
       "utility_meter_options": {
         "title": "Közüzemi mérő beállításai",
@@ -553,12 +647,14 @@
         "data": {
           "utility_meter_net_consumption": "Nettó fogyasztás",
           "utility_meter_types": "Ciklusok",
-          "utility_meter_tariffs": "Tarifák"
+          "utility_meter_tariffs": "Tarifák",
+          "utility_meter_offset": "Cikluseltolás"
         },
         "data_description": {
           "utility_meter_net_consumption": "Engedélyezze ezt, ha a forrást nettó mérőként szeretné kezelni. Ez lehetővé teszi, hogy a számláló mind pozitív, mind negatív irányba menjen.",
           "utility_meter_types": "Közüzemi mérők létrehozása a kiválasztott ciklusokhoz",
-          "utility_meter_tariffs": "A támogatott tarifák listája, hagyja üresen, ha csak egyetlen tarifára van szükség."
+          "utility_meter_tariffs": "A támogatott tarifák listája, hagyja üresen, ha csak egyetlen tarifára van szükség.",
+          "utility_meter_offset": "Minden mérési ciklus ennyi nappal később kezdődik."
         }
       },
       "virtual_power": {
@@ -575,8 +671,10 @@
         "data_description": {
           "create_energy_sensor": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőt",
           "create_standby_energy_sensor": "Létrehozzon-e a Powercalc egy kWh-érzékelőt, amely csak a készenléti fogyasztást követi",
+          "create_cost_sensor": "Költségszámítás a fogyasztás és a kWh-nkénti ár alapján.",
           "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal",
           "entity_id": "Az entitás, amelyen a virtuális teljesítmény alapul, a teljesítményérzékelő figyeli ennek az entitásnak az állapotváltozásait a frissítésre",
+          "mode": "Válassza ki a teljesítmény becslésének módját az entitás állapota alapján.",
           "name": "Ha üresen hagyja, a név a forrásentitástól származik",
           "standby_power": "Adja meg az eszköz kikapcsolt állapotban felvett teljesítményét"
         },
@@ -592,14 +690,53 @@
         "description": "Győződjön meg arról, hogy engedélyezte a fényerő-korlátozót a WLED szoftverben. Lásd még: {docs_uri}",
         "title": "WLED beállításai",
         "data_description": {
-          "current_entity": "Opcionálisan válasszon egy, az áram becsült értékét mA-ben biztosító érzékelőt. Csak akkor szükséges, ha a Powercalc nem találja meg automatikusan a WLED becsültáram-érzékelőjét, például ha a fényerőkorlátozó kimenetenként van beállítva."
+          "current_entity": "Opcionálisan válasszon egy, az áram becsült értékét mA-ben biztosító érzékelőt. Csak akkor szükséges, ha a Powercalc nem találja meg automatikusan a WLED becsültáram-érzékelőjét, például ha a fényerőkorlátozó kimenetenként van beállítva.",
+          "power_factor": "A teljesítmény becsléséhez szorozza meg a feszültség és az áramerősség szorzatát ezzel a tényezővel.",
+          "voltage": "A LED-szalag tápfeszültsége voltban."
+        }
+      },
+      "group_history": {
+        "title": "Energiaelőzmények",
+        "data": {
+          "import_history": "Energiaelőzmények importálása"
+        },
+        "data_description": {
+          "import_history": "A csoport előzményeit a tagok korábbi statisztikáival egészítheti ki."
+        }
+      },
+      "group_history_preview": {
+        "title": "Az energiaelőzmények ellenőrzése",
+        "description": "**Importálandó energia**\n{total}\n\n**Időszak**\n{start} – {end}\n\n**Forrásérzékelők**\n\n{sources}\n\n**Hiányos források**\n\n{gaps}",
+        "data": {
+          "import_history": "Energiaelőzmények importálása"
+        },
+        "data_description": {
+          "import_history": "A csoport előzményeit a tagok korábbi statisztikáival egészítheti ki."
         }
       }
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "Adjon meg egy energiaárat vagy energiaár-érzékelőt"
+    },
+    "fixed_mandatory": {
+      "message": "Adj meg állandó teljesítményt, teljesítménysablont vagy állapotonkénti teljesítményértékeket."
+    },
     "invalid_integration_method": {
       "message": "Érvénytelen „{method}” integrációs metódus. A következők egyikének kell lennie: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Ellenőrizd az érzékelő beállításait. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Add meg a maximális teljesítményt vagy a kalibrációs értékeket."
+    },
+    "linear_min_higher_as_max": {
+      "message": "A maximális teljesítmény nem lehet kisebb a minimális teljesítménynél."
+    },
+    "linear_unsupported_domain": {
+      "message": "A lineáris mód használatához adj meg kalibrációs értékeket ehhez az entitáshoz."
     },
     "no_sub_profile_support": {
       "message": "A {entity_id} nem támogatja az alprofilok közötti váltást. Ez a művelet csak olyan érzékelők esetében érhető el, amelyek alprofillal rendelkeznek, és nincs automatikus alprofil kiválasztása."
@@ -607,8 +744,44 @@
     "not_a_playbook_sensor": {
       "message": "A {entity_id} nem playbook-kompatibilis érzékelő. Ez a művelet csak a playbook stratégiát használó érzékelők számára érhető el."
     },
+    "profile_unavailable": {
+      "message": "A teljesítményprofil átmenetileg nem érhető el. A Home Assistant újra megpróbálja."
+    },
+    "unknown_playbook": {
+      "message": "A(z) „{playbook_id}” playbook nincs beállítva a(z) {entity_id} entitáshoz. Ellenőrizze a playbook azonosítóját."
+    },
     "unknown_sub_profile": {
       "message": "A \"{profile}\" nem ismert alprofil. Elérhető alprofilok: {known_profiles}."
+    },
+    "group_source_unavailable": {
+      "message": "A(z) {entity_id} forrása nem betöltött Powercalc-teljesítménycsoport."
+    },
+    "not_group_sensor": {
+      "message": "A(z) {entity_id} nem Powercalc-csoportérzékelő."
+    },
+    "preview_missing_source": {
+      "message": "Nincs elérhető forrásentitás a Powercalc előnézetéhez."
+    },
+    "cost_currency_pending": {
+      "message": "Várja meg, amíg az árérzékelő meghatározza a(z) {entity_id} pénznemét."
+    },
+    "history_save_failed": {
+      "message": "A Powercalc nem tudta menteni a csoport előzményeinek importálási tervét."
+    },
+    "recorder_not_loaded": {
+      "message": "A Recorder nincs betöltve."
+    },
+    "history_read_failed": {
+      "message": "A Recorder nem tudta beolvasni a csoport előzményeit. {reason}"
+    },
+    "statistics_read_failed": {
+      "message": "A Recorder nem tudta beolvasni a csoport meglévő statisztikáit. {reason}"
+    },
+    "history_import_unconfirmed": {
+      "message": "A Recorder nem tudta megerősíteni a(z) {statistic_id} előzményeinek importálását."
+    },
+    "energy_adjustment_unconfirmed": {
+      "message": "A Recorder nem tudta megerősíteni a(z) {statistic_id} aktuális energiaértékének módosítását."
     }
   },
   "entity": {
@@ -683,6 +856,10 @@
       },
       "title": "A(z) {name} Powercalc-konfiguráció eszközét újra ki kell választani"
     },
+    "cost_currency_conflict": {
+      "title": "A költségszámítás eltérő pénznemek miatt szünetel",
+      "description": "A(z) `{entity_id}` költségérzékelő összesített értékének pénzneme {total_currency}. Az ár pénzneme {price_currency}. A számítás folytatásához állítsa vissza az ár eredeti pénznemét.\n\nTartós váltás esetén hozzon létre külön költségérzékelőt ugyanahhoz az energiaérzékelőhöz, új entitásazonosítóval."
+    },
     "deprecated_platform_yaml": {
       "description": "Az érzékelők „sensor->platform” alatti beállítása elavult. Helyezze át a konfigurációt a „powercalc->sensors” alá. További útmutatásért kattintson a További információ lehetőségre.",
       "title": "A Powercalc YAML-konfigurációja áthelyezésre került"
@@ -690,6 +867,10 @@
     "legacy_config": {
       "title": "A YAML konfiguráció megváltozott",
       "description": "A {type} YAML konfigurációját frissíteni kell az új szerkezetre. További információkért kattintson a További információ gombra."
+    },
+    "missing_entity": {
+      "title": "Hiányzó entitás ({entity_id}) a(z) {name} beállításaiban",
+      "description": "Ellenőrizze a(z) `{locations}` mezőt a Powercalc beállításaiban. Állítsa vissza a(z) `{entity_id}` entitást, vagy frissítse a hivatkozást."
     },
     "sub_profile": {
       "fix_flow": {
@@ -717,9 +898,35 @@
       "linear_mandatory": "A max_power vagy a calibrate közül legalább egyet meg kell adnia",
       "linear_min_higher_as_max": "A maximális teljesítmény nem lehet kisebb a minimális teljesítménynél",
       "linear_unsupported_domain": "Az entitás tartománya lineáris módban nem támogatott. A tartománynak fan, light vagy media_player értékűnek kell lennie. A calibrate beállítás azonban használható",
-      "unknown": "Ismeretlen hiba történt, további információkért tekintse meg a naplókat"
+      "unknown": "Ismeretlen hiba történt, további információkért tekintse meg a naplókat",
+      "history_no_data": "Ehhez a kiválasztáshoz nincs használható statisztika.",
+      "history_not_cumulative": "Minden energiatagnak kumulatív energiaérzékelőnek kell lennie (állapotosztály: total vagy total_increasing).",
+      "history_read_timeout": "A csoport előzményeinek beolvasása túllépte az időkorlátot. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_read_failed": "A Recorder nem tudta beolvasni a csoport előzményeit. Próbálkozzon újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_save_failed": "Az importálási tervet nem sikerült menteni. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
+      "history_no_existing_statistics": "A Recorder még nem tárol statisztikákat ehhez a csoporthoz. Próbálkozzon újra, ha már rögzített adatokat.",
+      "history_group_changed": "A csoport vagy az importálás állapota megváltozott. Nyissa meg újra a csoport beállításait, majd próbálkozzon újra."
     },
     "step": {
+      "group_history": {
+        "title": "Energiaelőzmények",
+        "data": {
+          "import_history": "Energiaelőzmények importálása"
+        },
+        "data_description": {
+          "import_history": "A csoport előzményeit a tagok korábbi statisztikáival egészítheti ki."
+        }
+      },
+      "group_history_preview": {
+        "title": "Az energiaelőzmények ellenőrzése",
+        "description": "A PowerCalc erre az időszakra a csoport jelenlegi tagjait használja.\n\n**Importálandó energia**\n{total}\n\n**Időszak**\n{start} – {end}\n\n**Forrásérzékelők**\n\n{sources}\n\n**Hiányos források**\n\n{gaps}",
+        "data": {
+          "import_history": "Energiaelőzmények importálása"
+        },
+        "data_description": {
+          "import_history": "A csoport előzményeit a tagok korábbi statisztikáival egészítheti ki."
+        }
+      },
       "advanced_options": {
         "title": "Speciális beállítások",
         "data": {
@@ -732,6 +939,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "A konfigurált teljesítményszámítási stratégia csak akkor kerül végrehajtásra, ha ez a sablon igaz vagy 1-re van kiértékelve, ellenkező esetben a teljesítményérzékelő 0-t jelenít meg.",
+          "energy_integration_method": "Az energia kiszámításának módja két teljesítménymérés között.",
           "ignore_unavailable_state": "Kapcsolja be, ha a teljesítményérzékelőnek akkor is elérhetőnek kell maradnia, amikor a forrásentitás nem érhető el",
           "multiply_factor": "A számított teljesítményt megszorozza ezzel az aránnyal. Hasznos lehet a light csoportok számára",
           "multiply_factor_standby": "A szorzótényező alkalmazása a készenléti teljesítményre is",
@@ -752,6 +960,7 @@
         "data_description": {
           "create_energy_sensor": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőt",
           "create_standby_energy_sensor": "Létrehozzon-e a Powercalc egy kWh-érzékelőt, amely csak a készenléti fogyasztást követi",
+          "create_cost_sensor": "Költségszámítás a fogyasztás és a kWh-nkénti ár alapján.",
           "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal",
           "entity_id": "Az entitás, amelyen a virtuális teljesítmény alapul, a teljesítményérzékelő figyeli ennek az entitásnak az állapotváltozásait a frissítésre",
           "name": "Ha üresen hagyja, a név a forrásentitástól származik",
@@ -771,19 +980,29 @@
           "value_template": "Értéksablon"
         },
         "data_description": {
+          "daily_energy_value": "Válasszon rögzített értéket vagy sablont.",
+          "name": "A létrehozott érzékelők alapneve.",
           "on_time": "Üresen hagyva az alapértelmezés 1 nap, vagyis mindig bekapcsolva",
-          "update_frequency": "az érzékelő állapotfrissítései közötti idő másodpercben"
+          "start_time": "A napi üzemidő kezdete.",
+          "unit_of_measurement": "Napi fogyasztáshoz kWh, üzemi teljesítményhez W egységet használjon.",
+          "update_frequency": "az érzékelő állapotfrissítései közötti idő másodpercben",
+          "value": "Adja meg az értéket a kiválasztott egységben.",
+          "value_template": "A sablon számot adjon vissza a kiválasztott egységben."
         }
       },
       "energy_options": {
         "title": "Energiabeállítások",
         "data": {
           "energy_integration_method": "Integrációs módszer",
+          "energy_sensor_precision": "Energiaérzékelő pontosság",
           "energy_sensor_unit_prefix": "Mértékegység előtag",
           "energy_filter_outlier_enabled": "Kiugró értékek szűrése",
           "energy_filter_outlier_max_step": "Kiugróérték-szűrő maximális lépése"
         },
         "data_description": {
+          "energy_integration_method": "Az energia kiszámításának módja két teljesítménymérés között.",
+          "energy_sensor_precision": "Az energiaérzékelő állapotának tizedesjegyei. A globális beállítás használatához hagyja üresen a mezőt.",
+          "energy_sensor_unit_prefix": "Válasszon energiaegységet, például Wh vagy kWh.",
           "energy_filter_outlier_enabled": "Engedélyezze a kiugró értékek szűrését az energiaérzékelőben",
           "energy_filter_outlier_max_step": "Maximális várható lépés teljesítményértékekben (wattban) a kiugró szűrőhöz"
         }
@@ -795,6 +1014,7 @@
           "self_usage_included": "Az önhasználatot tartalmazza"
         },
         "data_description": {
+          "fixed_value": "Az entitás bekapcsolt állapotában mért teljesítmény wattban",
           "self_usage_included": "A teljesítményérték magában foglalja-e az intelligens kapcsoló által fogyasztott energiát."
         }
       },
@@ -811,6 +1031,10 @@
               "follow_device_name": "Eszköznév követése"
             },
             "data_description": {
+              "power_sensor_naming": "A helyőrző jelöli a forrás helyét a névben és az entitásazonosítóban.",
+              "power_sensor_friendly_naming": "A megjelenített névben a helyőrző helyére a forrás neve kerül.",
+              "power_sensor_category": "Az érzékelő csoportosítása a Home Assistant eszközoldalán.",
+              "power_sensor_precision": "Az érzékelőérték tizedesjegyeinek száma.",
               "follow_device_name": "A hozzárendelt eszköz nevének használata a felületen beállított, támogatott virtuális teljesítményérzékelők létrehozott entitásaihoz. Az entitásazonosítók és az egyéni entitásnevek változatlanok maradnak. Kikapcsoláskor visszaállnak a beállított nevek. Az egyéni megjelenítési névminták, beleértve a globális mintákat is, elsőbbséget élveznek: az érintett bejegyzések megtartják a beállított neveiket."
             }
           },
@@ -820,12 +1044,14 @@
               "create_energy_sensors": "Energiaérzékelők létrehozása",
               "create_cost_sensors": "Költségérzékelők létrehozása",
               "create_standby_group": "Készenléti csoport létrehozása",
+              "create_active_group": "Create active group",
               "create_utility_meters": "Közüzemi mérők létrehozása"
             },
             "data_description": {
               "create_energy_sensors": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőket",
               "create_cost_sensors": "Meghatározza, hogy a Powercalc létrehozzon-e költségérzékelőket. Ehhez a következő lépésekben energiaárat kell beállítani",
               "create_standby_group": "Csoport létrehozása, amely összegzi az összes készenléti teljesítményfelvételt és az IoT-eszközök saját fogyasztását",
+              "create_active_group": "Create group which sums the power of all devices that are currently switched on",
               "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal"
             }
           },
@@ -899,6 +1125,7 @@
           "exclude_self_usage": "Az önhasználat kizárása"
         },
         "data_description": {
+          "enabled": "A megfelelő profillal rendelkező eszközök automatikus keresése.",
           "exclude_device_types": "Egy vagy több adott eszköztípus kizárása a felderítésből.",
           "exclude_self_usage": "Az intelligens kapcsolók önhasználati profiljainak kizárása."
         }
@@ -913,6 +1140,14 @@
           "energy_sensor_naming": "Energiaérzékelő névminta",
           "energy_sensor_precision": "Energiaérzékelő pontosság",
           "energy_sensor_unit_prefix": "Energiaérzékelő egység előtag"
+        },
+        "data_description": {
+          "energy_integration_method": "Az energia kiszámításának módja két teljesítménymérés között.",
+          "energy_sensor_category": "Az érzékelő csoportosítása a Home Assistant eszközoldalán.",
+          "energy_sensor_friendly_naming": "A megjelenített névben a helyőrző helyére a forrás neve kerül.",
+          "energy_sensor_naming": "A helyőrző jelöli a forrás helyét a névben és az entitásazonosítóban.",
+          "energy_sensor_precision": "Az érzékelőérték tizedesjegyeinek száma.",
+          "energy_sensor_unit_prefix": "Válasszon energiaegységet, például Wh vagy kWh."
         }
       },
       "global_configuration_throttling": {
@@ -937,7 +1172,14 @@
         "data": {
           "utility_meter_net_consumption": "Közüzemi mérő nettó fogyasztása",
           "utility_meter_tariffs": "Közüzemi mérő tarifái",
-          "utility_meter_types": "Közüzemi mérő típusai"
+          "utility_meter_types": "Közüzemi mérő típusai",
+          "utility_meter_offset": "Cikluseltolás"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Engedélyezze ezt, ha a forrást nettó mérőként szeretné kezelni. Ez lehetővé teszi, hogy a számláló mind pozitív, mind negatív irányba menjen.",
+          "utility_meter_tariffs": "A támogatott tarifák listája, hagyja üresen, ha csak egyetlen tarifára van szükség.",
+          "utility_meter_types": "Közüzemi mérők létrehozása a kiválasztott ciklusokhoz",
+          "utility_meter_offset": "Minden mérési ciklus ennyi nappal később kezdődik."
         }
       },
       "group_custom": {
@@ -974,6 +1216,7 @@
             },
             "data_description": {
               "device": "Adja hozzá a Powercalc által létrehozott csoportentitásokat egy meglévő eszközhöz",
+              "hide_members": "Az egyes érzékelők elrejtése a Home Assistantban a csoporttagság megtartásával.",
               "include_non_powercalc_sensors": "Szabályozza, hogy a terület opció használatakor szerepeljenek-e nem Powercalc-érzékelők",
               "force_calculate_group_energy": "A Powercalc alapértelmezés szerint a tagérzékelők energiaérzékelőit összegzi. Kapcsolja be ezt a beállítást egy Riemann-összeg érzékelő létrehozásának kikényszerítéséhez"
             }
@@ -997,13 +1240,18 @@
           "group_tracked_auto": "Az entitások automatikusan hozzáadva",
           "create_energy_sensor": "Energiaérzékelő létrehozása",
           "create_cost_sensor": "Költségérzékelő létrehozása",
-          "create_utility_meters": "Közüzemi mérők létrehozása"
+          "create_utility_meters": "Közüzemi mérők létrehozása",
+          "exclude_entities": "Entitások kizárása",
+          "group_tracked_entities": "Nyomon követett entitások"
         },
         "data_description": {
           "main_power_sensor": "Válassza ki a teljes teljesítményfelvételt tartalmazó teljesítményérzékelőt. Ha üresen hagyja, csak a követett teljesítmény érzékelője jön létre",
           "group_tracked_auto": "A Powercalc automatikusan hozzáadja az összes teljesítményérzékelőt a követett csoporthoz, kihagyva a Powercalc-csoportokat. Tiltsa le ezt, ha manuálisan szeretné meghatározni a nyomon követett entitásokat",
           "create_energy_sensor": "Meghatározza, hogy a Powercalc létrehozzon-e kWh-érzékelőt",
-          "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal"
+          "create_cost_sensor": "Költségszámítás a fogyasztás és a kWh-nkénti ár alapján.",
+          "create_utility_meters": "A Powercalc közüzemi mérőket hoz létre például napi és óránkénti ciklussal",
+          "exclude_entities": "Ezek az entitások ne számítsanak bele a csoport összegébe.",
+          "group_tracked_entities": "Válassza ki a követett fogyasztásba beszámító teljesítményérzékelőket."
         },
         "title": "Követett/nem követett csoport beállításai"
       },
@@ -1011,7 +1259,10 @@
         "data": {
           "group_tracked_entities": "Nyomon követett entitások"
         },
-        "title": "Teljesítményentitások kiválasztása"
+        "title": "Teljesítményentitások kiválasztása",
+        "data_description": {
+          "group_tracked_entities": "Válassza ki a követett fogyasztásba beszámító teljesítményérzékelőket."
+        }
       },
       "init": {
         "menu_options": {
@@ -1022,6 +1273,7 @@
           "energy_options": "Energiabeállítások",
           "fixed": "Rögzített beállítások",
           "group_custom": "Csoportbeállítások",
+          "group_history": "Csoportelőzmények pótlása",
           "group_domain": "Csoportbeállítások",
           "group_subtract": "Csoportbeállítások",
           "group_tracked_untracked": "Csoportbeállítások",
@@ -1062,7 +1314,10 @@
         },
         "data_description": {
           "attribute": "Adja meg az attribútumot. Ha üresen marad, a fényerősség a lámpáknál, a százalékos pedig a ventilátoroknál",
-          "calibrate": "Minden sorba írjon egy kalibrációs értéket. Példa\n\n1:20"
+          "calibrate": "Minden sorba írjon egy kalibrációs értéket. Példa\n\n1:20",
+          "gamma_curve": "Lineáris működéshez adjon meg 1-et.",
+          "max_power": "Teljesítmény wattban a legmagasabb fokozaton.",
+          "min_power": "Teljesítmény wattban a legalacsonyabb aktív fokozaton."
         }
       },
       "multi_switch": {
@@ -1084,12 +1339,13 @@
           "autostart": "Automatikus indítás",
           "playbooks": "Playbookok",
           "repeat": "Ismétlés",
-          "states_trigger": "Állapotindító"
+          "state_trigger": "Állapotindító"
         },
         "data_description": {
           "autostart": "Adja meg a Home Assistant indításakor elindítandó playbookot, például: \"program1\"",
+          "playbooks": "Adjon minden playbook-fájlnak egyedi azonosítót.",
           "repeat": "Kapcsolja be, ha a playbookot a befejeződése után ismételni szeretné",
-          "states_trigger": "Playbook indítása állapotváltozás alapján. Példa:\n\nplaying: program1"
+          "state_trigger": "Playbook indítása állapotváltozás alapján. Példa:\n\nplaying: program1"
         }
       },
       "real_power": {
@@ -1132,12 +1388,14 @@
         "data": {
           "utility_meter_net_consumption": "Nettó fogyasztás",
           "utility_meter_types": "Ciklusok",
-          "utility_meter_tariffs": "Tarifák"
+          "utility_meter_tariffs": "Tarifák",
+          "utility_meter_offset": "Cikluseltolás"
         },
         "data_description": {
           "utility_meter_net_consumption": "Engedélyezze ezt, ha a forrást nettó mérőként szeretné kezelni. Ez lehetővé teszi, hogy a számláló mind pozitív, mind negatív irányba menjen.",
           "utility_meter_types": "Közüzemi mérők létrehozása a kiválasztott ciklusokhoz",
-          "utility_meter_tariffs": "A támogatott tarifák listája, hagyja üresen, ha csak egyetlen tarifára van szükség."
+          "utility_meter_tariffs": "A támogatott tarifák listája, hagyja üresen, ha csak egyetlen tarifára van szükség.",
+          "utility_meter_offset": "Minden mérési ciklus ennyi nappal később kezdődik."
         }
       },
       "wled": {
@@ -1148,7 +1406,9 @@
           "voltage": "Feszültség"
         },
         "data_description": {
-          "current_entity": "Opcionálisan válasszon egy, az áram becsült értékét mA-ben biztosító érzékelőt. Csak akkor szükséges, ha a Powercalc nem találja meg automatikusan a WLED becsültáram-érzékelőjét, például ha a fényerőkorlátozó kimenetenként van beállítva."
+          "current_entity": "Opcionálisan válasszon egy, az áram becsült értékét mA-ben biztosító érzékelőt. Csak akkor szükséges, ha a Powercalc nem találja meg automatikusan a WLED becsültáram-érzékelőjét, például ha a fényerőkorlátozó kimenetenként van beállítva.",
+          "power_factor": "A teljesítmény becsléséhez szorozza meg a feszültség és az áramerősség szorzatát ezzel a tényezővel.",
+          "voltage": "A LED-szalag tápfeszültsége voltban."
         }
       },
       "cost_options": {
@@ -1166,6 +1426,17 @@
         },
         "description": "Csak ehhez az érzékelőhöz írja felül a globálisan konfigurált energiaárat. Hagyja üresen az összes mezőt a globális ár használatához. További információért lásd a [dokumentációt]({docs_uri}).",
         "title": "Költségbeállítások"
+      },
+      "group_domain": {
+        "title": "Csoportbeállítások",
+        "data": {
+          "domain": "Entitástartomány",
+          "exclude_entities": "Entitások kizárása"
+        },
+        "data_description": {
+          "domain": "A tartomány entitásainak felvétele a csoportba.",
+          "exclude_entities": "Ezek az entitások ne számítsanak bele a csoport összegébe."
+        }
       }
     }
   },
@@ -1230,7 +1501,7 @@
       "fields": {
         "field": {
           "description": "A módosítandó mező",
-          "name": "Érték"
+          "name": "Mező"
         },
         "value": {
           "description": "A beállítandó érték.",
@@ -1286,6 +1557,10 @@
         }
       },
       "name": "Váltás másik alprofilra"
+    },
+    "update_library": {
+      "description": "Frissítse a profilkönyvtárat, és indítsa újra az eszközök felderítését.",
+      "name": "Profilkönyvtár frissítése"
     }
   }
 }

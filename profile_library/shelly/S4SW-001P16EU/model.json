@@ -1,0 +1,45 @@
+{
+  "aliases": [
+    "Shelly 1PM Gen4"
+  ],
+  "calculation_strategy": "fixed",
+  "description": "Compact Smart Wi-Fi Relay with Power Monitoring",
+  "discovery_by": "device",
+  "config_flow_sub_profile_remarks": "You need to select the profile that matches your device settings.\nThe measured values only apply to the configuration named in the profile; enabling any other setting changes the power draw.\n\nWLAN is always enabled. Choose the combination of ECO mode and Bluetooth shown in your device settings.",
+  "created_at": "2026-11-25T22:30:00Z",
+  "device_type": "smart_switch",
+  "device_specs": {
+    "form_factor": "in_wall",
+    "max_load_watts": 3680,
+    "power_monitoring": true,
+    "rated_power": 1.0,
+    "connectivity": [
+      "wifi",
+      "bluetooth",
+      "matter",
+      "zigbee",
+      "knx"
+    ]
+  },
+  "gtin": [
+    "3800238070717",
+    "3800238070724",
+    "3800238070731"
+  ],
+  "measure_description": "Measured with 33.7 W dummy load, averaged over 300 seconds. Multiple combinations of settings were tested. Firmware version 2.1.1.",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_method": "manual",
+  "mains_voltage": 230,
+  "measure_settings": {
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "1PM Gen4",
+  "only_self_usage": true,
+  "product_url": "https://www.shelly.com/products/shelly-1pm-gen4",
+  "authors": [
+    {
+      "name": "Maxik933",
+      "github": "Maxik933"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "WLAN + AP",
+  "legacy_ids": [
+    "+ap_+wlan"
+  ],
+  "standby_power": 0.61,
+  "standby_power_on": 0.9
+}

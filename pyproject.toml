@@ -28,6 +28,8 @@ testpaths = [
     "utils/library/tests",
 ]
 norecursedirs = ".git"
+# Let Home Assistant load its httpx alias before the respx pytest plugin.
+addopts = "-p no:respx"
 asyncio_mode = "auto"
 markers = [
     "skip_remote_loader_mocking: Do not mock globally registered remote loader mock",
@@ -113,7 +115,8 @@ max-complexity = 10
 prerelease = "allow"
 override-dependencies = [
   "mashumaro[msgpack]==3.17",
-  "habluetooth>=6.8.1",
+  # pytest-homeassistant still patches habluetooth.util.recover_adapter, removed in 10.
+  "habluetooth>=6.8.1,<10",
 ]
 
 [dependency-groups]
@@ -127,25 +130,27 @@ library = [
 profile-library = [
     "aiofiles>=25.1.0",
     "gitpython>=3.1.57",
-    "httpx>=0.28.1",
+    "httpx>=0.28.1,<1",
 ]
 dev = [
     "aiofiles>=25.1.0",
     "gitpython>=3.1.57",
-    "httpx>=0.28.1",
+    "httpx>=0.28.1,<1",
     "prek",
     "ruff>=0.15.0",
-    "mypy==2.4.1",
+    "mypy==2.5.0",
     "voluptuous-stubs>=0.1",
     "probatio>=0.11.2",
     "homeassistant-stubs",
-    "pytest-homeassistant-custom-component==0.13.375",
+    "pytest-cov>=7.1.0",
+    "pytest-homeassistant==2026.12.3",
+    "pytest-timeout>=2.4.0",
     "types-pytz>=2024.1",
     "types-croniter>=2.0",
     "croniter>=6.0.0",
     "aioresponses>=0.7.6",
     "pyturbojpeg>=1.8.2",
-    "ty>=0.0.39",
+    "ty>=0.0.109",
     "types-jsonschema>=4.26.0.20260518",
     "types-aiofiles>=25.1.0.20260518",
 ]

@@ -14,6 +14,7 @@ You can call these from **Developer tools** > **Actions** in Home Assistant or u
 | [`powercalc.calibrate_utility_meter`](calibrate-utility-meter.md) | Set a utility meter sensor to a specific value. |
 | [`powercalc.change_gui_config`](change-gui-configuration.md) | Batch change Powercalc GUI config entry options. |
 | [`powercalc.debug_group`](debug-group.md) | Inspect a Powercalc group and its member contributions. |
+| [`powercalc.get_active_playbook`](get-active-playbook.md) | Check which playbook is running on a power sensor. |
 | [`powercalc.get_group_entities`](get-group-entities.md) | Retrieve the member entity IDs of a Powercalc group. |
 | [`powercalc.increase_daily_energy`](increase-daily-energy.md) | Add a value to a daily energy sensor. |
 | [`powercalc.reload`](reload.md) | Reload all Powercalc config entries. |

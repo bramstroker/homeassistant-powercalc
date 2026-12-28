@@ -3,7 +3,6 @@ import logging
 from unittest.mock import MagicMock, patch
 
 from homeassistant.components import light, sensor
-from homeassistant.components.integration.sensor import ATTR_SOURCE_ID
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
     ATTR_COLOR_MODE,
@@ -39,6 +38,7 @@ from custom_components.powercalc.const import (
     ATTR_SOURCE_ENTITY,
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_GROUP,
+    CONF_CREATE_STANDBY_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_INTEGRATION_METHOD,
     CONF_ENERGY_SENSOR_FRIENDLY_NAMING,
@@ -52,21 +52,6 @@ from custom_components.powercalc.const import (
     CONF_UTILITY_METER_TYPES,
     DOMAIN,
     ENERGY_INTEGRATION_METHOD_LEFT,
-    SERVICE_ACTIVATE_PLAYBOOK,
-    SERVICE_CALIBRATE_COST,
-    SERVICE_CALIBRATE_ENERGY,
-    SERVICE_CALIBRATE_UTILITY_METER,
-    SERVICE_CHANGE_GUI_CONFIGURATION,
-    SERVICE_DEBUG_GROUP,
-    SERVICE_GET_ACTIVE_PLAYBOOK,
-    SERVICE_GET_GROUP_ENTITIES,
-    SERVICE_INCREASE_DAILY_ENERGY,
-    SERVICE_RELOAD,
-    SERVICE_RESET_COST,
-    SERVICE_RESET_ENERGY,
-    SERVICE_STOP_PLAYBOOK,
-    SERVICE_SWITCH_SUB_PROFILE,
-    SERVICE_UPDATE_LIBRARY,
     CalculationStrategy,
     SensorType,
 )
@@ -109,7 +94,7 @@ async def test_fixed_power_sensor_from_yaml(hass: HomeAssistant) -> None:
         attributes={
             ATTR_DEVICE_CLASS: SensorDeviceClass.ENERGY,
             ATTR_UNIT_OF_MEASUREMENT: UnitOfEnergy.KILO_WATT_HOUR,
-            ATTR_SOURCE_ID: "sensor.test_power",
+            "source": "sensor.test_power",
             ATTR_SOURCE_ENTITY: "input_boolean.test",
         },
     )
@@ -314,6 +299,50 @@ async def test_error_when_configuring_same_entity_twice(
     assert hass.states.get("sensor.test_energy")
 
 
+async def test_group_skips_conflicting_member_config(hass: HomeAssistant, caplog: pytest.LogCaptureFixture) -> None:
+    """Only a bare entity reference may reuse an existing sensor in a group."""
+    await set_states(hass, [("switch.desk", STATE_ON), ("switch.monitor", STATE_ON)])
+    await run_powercalc_setup(
+        hass,
+        [
+            get_simple_fixed_config("switch.desk", 50),
+            {
+                CONF_CREATE_GROUP: "Office",
+                CONF_ENTITIES: [
+                    get_simple_fixed_config("switch.desk", 100),
+                    get_simple_fixed_config("switch.monitor", 25),
+                ],
+            },
+        ],
+    )
+
+    assert "switch.desk: This entity has already configured a power sensor" in caplog.text
+    assert_entity_state(hass, "sensor.office_power", "25.00", attributes={ATTR_ENTITIES: {"sensor.monitor_power"}})
+
+
+async def test_only_successful_setup_reserves_unique_id(hass: HomeAssistant, caplog: pytest.LogCaptureFixture) -> None:
+    await run_powercalc_setup(
+        hass,
+        [
+            {
+                CONF_ENTITY_ID: "switch.invalid",
+                CONF_UNIQUE_ID: "shared",
+                CONF_MODE: CalculationStrategy.FIXED,
+                CONF_FIXED: {},
+            },
+            {**get_simple_fixed_config("switch.valid"), CONF_UNIQUE_ID: "shared"},
+            {**get_simple_fixed_config("switch.duplicate"), CONF_UNIQUE_ID: "shared"},
+        ],
+    )
+
+    assert "switch.invalid: Skipping sensor setup" in caplog.text
+    assert not hass.states.get("sensor.invalid_power")
+    assert hass.states.get("sensor.valid_power")
+    assert hass.states.get("sensor.valid_energy")
+    assert "switch.duplicate: This entity has already configured a power sensor" in caplog.text
+    assert not hass.states.get("sensor.duplicate_power")
+
+
 async def test_alternate_naming_strategy(hass: HomeAssistant) -> None:
     await run_powercalc_setup(
         hass,
@@ -337,18 +366,8 @@ async def test_can_create_same_entity_twice_with_unique_id(hass: HomeAssistant) 
     await run_powercalc_setup(
         hass,
         [
-            {
-                CONF_ENTITY_ID: "input_boolean.test",
-                CONF_UNIQUE_ID: "111",
-                CONF_MODE: CalculationStrategy.FIXED,
-                CONF_FIXED: {CONF_POWER: 50},
-            },
-            {
-                CONF_ENTITY_ID: "input_boolean.test",
-                CONF_UNIQUE_ID: "222",
-                CONF_MODE: CalculationStrategy.FIXED,
-                CONF_FIXED: {CONF_POWER: 100},
-            },
+            {**get_simple_fixed_config("input_boolean.test", 50), CONF_UNIQUE_ID: "111"},
+            {**get_simple_fixed_config("input_boolean.test", 100), CONF_UNIQUE_ID: "222"},
         ],
     )
 
@@ -549,14 +568,17 @@ async def test_sensors_with_errors_are_skipped_for_multiple_entity_setup(
     assert "Skipping sensor setup" in caplog.text
 
 
+@pytest.mark.parametrize("standby_energy", [False, True])
 async def test_create_config_entry_without_energy_sensor(
     hass: HomeAssistant,
+    standby_energy: bool,
 ) -> None:
     await create_mock_config_entry(
         hass,
         {
             CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
             CONF_CREATE_ENERGY_SENSOR: False,
+            CONF_CREATE_STANDBY_ENERGY_SENSOR: standby_energy,
             CONF_NAME: "testentry",
             CONF_ENTITY_ID: "light.test",
             CONF_FIXED: {CONF_POWER: 50},
@@ -565,6 +587,7 @@ async def test_create_config_entry_without_energy_sensor(
 
     assert hass.states.get("sensor.testentry_power")
     assert not hass.states.get("sensor.testentry_energy")
+    assert (hass.states.get("sensor.testentry_standby_energy") is not None) is standby_energy
 
 
 async def test_rename_source_entity_id(hass: HomeAssistant) -> None:
@@ -606,7 +629,7 @@ async def test_change_config_entry_entity_id(hass: HomeAssistant) -> None:
     original_unique_id = "aaaa"
     new_light_id = "light.new"
     new_unique_id = "bbbb"
-    mock_entities_in_registry(
+    entity_registry = mock_entities_in_registry(
         hass,
         {
             original_light_id: {"unique_id": original_unique_id, "platform": "light"},
@@ -639,6 +662,10 @@ async def test_change_config_entry_entity_id(hass: HomeAssistant) -> None:
     await handle_options_flow_update(hass, entry, Step.BASIC_OPTIONS, {CONF_ENTITY_ID: new_light_id})
     await handle_options_flow_update(hass, entry, Step.FIXED, fixed_value_choice(CONF_POWER, 100))
 
+    # Renaming the original source must not redirect the entry back to that source.
+    entity_registry.async_update_entity(original_light_id, new_entity_id="light.old")
+    await hass.async_block_till_done()
+
     changed_entry = hass.config_entries.async_get_entry(entry.entry_id)
     assert changed_entry.data.get(CONF_ENTITY_ID) == new_light_id
     assert changed_entry.unique_id == original_unique_id
@@ -665,31 +692,3 @@ async def test_regression(hass: HomeAssistant) -> None:
 
     assert hass.states.get("sensor.standing_lamp_power")
     assert hass.states.get("sensor.standing_lamp_energy")
-
-
-async def test_entity_services_registered(hass: HomeAssistant) -> None:
-    """Test that the entity services are registered."""
-
-    await create_mock_config_entry(hass, {CONF_ENTITY_ID: "light.test", CONF_FIXED: {CONF_POWER: 50}})
-
-    services = hass.services.async_services()
-    powercalc_services = services.get(DOMAIN)
-    assert powercalc_services is not None
-    expected_services = [
-        SERVICE_RESET_ENERGY,
-        SERVICE_RESET_COST,
-        SERVICE_CALIBRATE_UTILITY_METER,
-        SERVICE_CALIBRATE_ENERGY,
-        SERVICE_CALIBRATE_COST,
-        SERVICE_INCREASE_DAILY_ENERGY,
-        SERVICE_ACTIVATE_PLAYBOOK,
-        SERVICE_SWITCH_SUB_PROFILE,
-        SERVICE_GET_ACTIVE_PLAYBOOK,
-        SERVICE_STOP_PLAYBOOK,
-        SERVICE_GET_GROUP_ENTITIES,
-        SERVICE_DEBUG_GROUP,
-        SERVICE_RELOAD,
-        SERVICE_UPDATE_LIBRARY,
-        SERVICE_CHANGE_GUI_CONFIGURATION,
-    ]
-    assert sorted(powercalc_services.keys()) == sorted(expected_services)

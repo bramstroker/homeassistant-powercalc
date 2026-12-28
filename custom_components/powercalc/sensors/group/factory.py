@@ -1,4 +1,3 @@
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_DOMAIN, CONF_NAME, CONF_UNIQUE_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
@@ -7,6 +6,7 @@ from homeassistant.helpers.typing import ConfigType
 from custom_components.powercalc.analytics.analytics import collect_analytics
 from custom_components.powercalc.const import CONF_GROUP_TYPE, DATA_GROUP_TYPES, GroupType
 from custom_components.powercalc.errors import SensorConfigurationError
+from custom_components.powercalc.runtime_data import PowercalcConfigEntry
 import custom_components.powercalc.sensors.group.custom as custom_group
 import custom_components.powercalc.sensors.group.standby as standby_group
 import custom_components.powercalc.sensors.group.subtract as subtract_group
@@ -16,7 +16,7 @@ from custom_components.powercalc.sensors.group.tracked_untracked import TrackedP
 async def create_group_sensors(
     hass: HomeAssistant,
     sensor_config: ConfigType,
-    config_entry: ConfigEntry | None,
+    config_entry: PowercalcConfigEntry | None,
     entities: list[Entity] | None = None,
 ) -> list[Entity]:
     """Create group sensors for a given sensor configuration."""
@@ -35,6 +35,7 @@ async def create_group_sensors(
             set(),
             set(),
             force_create=True,
+            config_entry=config_entry,
         )
     if group_type == GroupType.STANDBY:
         return standby_group.create_general_standby_sensors(hass, sensor_config)
@@ -56,6 +57,7 @@ async def create_group_sensors(
         return subtract_group.create_subtract_group_sensors(
             hass=hass,
             config=sensor_config,
+            config_entry=config_entry,
         )
 
     if group_type == GroupType.TRACKED_UNTRACKED and config_entry:

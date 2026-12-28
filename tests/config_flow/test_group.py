@@ -16,7 +16,7 @@ from homeassistant.helpers.area_registry import AreaRegistry
 from homeassistant.helpers.floor_registry import FloorRegistry
 from homeassistant.helpers.selector import SelectSelector
 from homeassistant.helpers.translation import async_get_translations
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+import pytest
 import voluptuous as vol
 
 from custom_components.powercalc import SensorType
@@ -76,6 +76,7 @@ from tests.config_flow.common import (
     set_virtual_power_configuration,
     submit_form_step,
 )
+from tests.ha_test import MockConfigEntry
 
 
 async def test_create_group_entry(hass: HomeAssistant) -> None:
@@ -472,9 +473,16 @@ async def test_real_power_entry_selectable_as_group_member(
     )
 
 
-async def test_group_error_mandatory(hass: HomeAssistant) -> None:
+@pytest.mark.parametrize(
+    "members",
+    [
+        pytest.param({}, id="missing-members"),
+        pytest.param({CONF_GROUP_POWER_ENTITIES: []}, id="empty-selection"),
+    ],
+)
+async def test_group_error_mandatory(hass: HomeAssistant, members: dict[str, list[str]]) -> None:
     result = await select_menu_item(hass, Step.MENU_GROUP, Step.GROUP_CUSTOM)
-    result = await submit_form_step(hass, result, {CONF_NAME: "My group sensor"})
+    result = await submit_form_step(hass, result, {CONF_NAME: "My group sensor", **members})
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["errors"]
     assert result["errors"]["base"] == "group_mandatory"
@@ -503,6 +511,7 @@ async def test_subgroup_selector(hass: HomeAssistant) -> None:
             CONF_NAME: "Group3",
             CONF_SENSOR_TYPE: SensorType.GROUP,
             CONF_GROUP_TYPE: GroupType.DOMAIN,
+            CONF_DOMAIN: Platform.LIGHT,
         },
     )
 

@@ -28,17 +28,25 @@ jobs:
   tests:
     runs-on: "ubuntu-latest"
     timeout-minutes: 30
-    name: Run tests
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Run tests
+            python-version: '3.14'
+          - name: Run tests (Python 3.15)
+            python-version: '3.15'
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: '0.13.8'
+          version: '0.14.0'
           working-directory: './utils/measure'
-          python-version: '3.14'
+          python-version: ${{ matrix.python-version }}
           enable-cache: true
           cache-dependency-glob: |
             pyproject.toml
@@ -76,9 +84,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '26'
+          node-version-file: utils/measure/frontend/.nvmrc
           cache: 'npm'
           cache-dependency-path: utils/measure/frontend/package-lock.json
       - name: Install dependencies
@@ -98,9 +106,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '26'
+          node-version-file: utils/measure/frontend/.nvmrc
           cache: 'npm'
           cache-dependency-path: utils/measure/frontend/package-lock.json
         # The Playwright postinstall hook is skipped here; browsers are installed
@@ -161,7 +169,7 @@ jobs:
       - name: Validate repository and app metadata
         run: ruby utils/measure/home-assistant-app/validate.rb
       - name: Run Home Assistant app linter
-        uses: frenck/action-addon-linter@d51677290aef26cdfc835271dd3c7343ce502809 # v2.21.2
+        uses: frenck/action-addon-linter@479f4f053b96ed00a83ce2c7d8f858e22475aa98 # v2.21.3
         with:
           path: ./utils/measure/home-assistant-app/powercalc_measure
       - name: Build Home Assistant app image

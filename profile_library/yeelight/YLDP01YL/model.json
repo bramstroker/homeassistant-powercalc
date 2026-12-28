@@ -17,8 +17,8 @@
   "gtin": [
     "4897037690801"
   ],
-  "measure_description": "No comments",
-  "measure_device": "RRPM02 (Model); 4897037690801 (Barcode); Reduction Revolution Plug-in Power Meter",
+  "measure_description": "Meter barcode 4897037690801.",
+  "measure_device": "Reduction Revolution Plug-in Power Meter RRPM02",
   "measure_method": "manual",
   "mains_voltage": 230,
   "name": "LED Bulb (White, 600 lm, 4000 K, 8W)",
