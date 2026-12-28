@@ -10,9 +10,10 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_NAME, STATE_UNAVAILABLE
-from homeassistant.core import HomeAssistant, State
+from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.event import EventStateChangedData
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_conversion import EnergyConverter, PowerConverter
 
@@ -82,6 +83,15 @@ class PlugPowerSensor(GroupedPowerSensor):
     """Require both the measured load and the plug's own draw."""
 
     self_usage_fallback: VirtualPowerSensor | None = None
+
+    @callback
+    def on_state_change(self, event: Event[EventStateChangedData]) -> None:
+        if event.data["new_state"] is None:
+            # Both inputs are required. Discard the cached reading when an entity disappears.
+            self._member_states.pop(event.data["entity_id"], None)
+            self.set_new_state(STATE_UNAVAILABLE)
+            return
+        super().on_state_change(event)
 
     def get_summed_state(self) -> Decimal | str:
         if len(self._member_states) != len(self.entities):

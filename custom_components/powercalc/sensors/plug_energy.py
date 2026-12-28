@@ -7,7 +7,7 @@ from typing import Any, override
 from homeassistant.components.sensor import RestoreSensor, SensorDeviceClass, SensorStateClass
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfEnergy
 from homeassistant.core import Event, State, callback
-from homeassistant.helpers.entity_registry import RegistryEntry
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import EventStateChangedData, async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
 
@@ -46,7 +46,7 @@ class PlugEnergySensor(RestoreSensor, EnergySensor):
         entity_id: str,
         unique_id: str,
         sensor_config: ConfigType,
-        counter: RegistryEntry,
+        counter: er.RegistryEntry,
         self_energy: str,
         total_power: str,
     ) -> None:
@@ -57,6 +57,7 @@ class PlugEnergySensor(RestoreSensor, EnergySensor):
         self._attr_suggested_display_precision = self._precision
         self._total_power = total_power
         self._total = Decimal(0)
+        self._counter_device_id = counter.device_id
         self._keys = {counter.entity_id: counter.id, self_energy: "self"}
         self._readings: dict[str, Decimal] = {}
         if not sensor_config.get(CONF_DISABLE_EXTENDED_ATTRIBUTES):
@@ -102,6 +103,15 @@ class PlugEnergySensor(RestoreSensor, EnergySensor):
         if reading is None:
             return
         key = self._keys[state.entity_id]
+        if key != "self":
+            counter = er.async_get(self.hass).async_get(state.entity_id)
+            if not counter or counter.device_id != self._counter_device_id:
+                return
+            if counter.id != key:
+                # A replacement can reuse the entity ID, but has its own lifetime reading.
+                self._readings.pop(key, None)
+                key = counter.id
+                self._keys[state.entity_id] = key
         previous = self._readings.get(key, Decimal(0) if initial else reading)
         self._total += max(Decimal(0), reading - previous)
         self._readings[key] = reading

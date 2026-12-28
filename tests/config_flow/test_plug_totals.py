@@ -427,3 +427,48 @@ async def test_calibration_while_meter_unavailable(hass: HomeAssistant) -> None:
     assert_entity_state(hass, TOTAL_ENERGY, "3.5000")
     await set_states(hass, [(COUNTER, 2501.1, KWH)])
     assert_entity_state(hass, TOTAL_ENERGY, "3.6000")
+
+
+async def test_removed_power_reading_stops_integration(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    result = await discover_plug(hass)
+    result = await submit_form_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
+    await submit_form_step(hass, result)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 50)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "0.1007")
+
+    hass.states.async_remove(METER)
+    await hass.async_block_till_done()
+    assert_entity_state(hass, TOTAL_POWER, STATE_UNAVAILABLE)
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(SWITCH, STATE_OFF)], block_count=3)
+    assert_entity_state(hass, TOTAL_POWER, STATE_UNAVAILABLE)
+    await set_states(hass, [(METER, 0)], block_count=3)
+    assert_entity_state(hass, TOTAL_POWER, "0.30")
+    assert_entity_state(hass, TOTAL_ENERGY, "0.1007")
+
+
+async def test_replacement_counter_reusing_entity_id_starts_new_baseline(hass: HomeAssistant) -> None:
+    entry = await setup_totals(hass)
+    registry = er.async_get(hass)
+    registry.async_remove(COUNTER)
+    hass.states.async_remove(COUNTER)
+    await hass.async_block_till_done()
+    await set_states(hass, [(COUNTER, 4000, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0000")
+    hass.states.async_remove(COUNTER)
+    replacement = registry.async_get_or_create(
+        "sensor",
+        "sensor",
+        "replacement",
+        suggested_object_id="plug_pow_pc_energy",
+        **{**ENERGY, "unit_of_measurement": "kWh"},
+    )
+    assert replacement.entity_id == COUNTER
+    await set_states(hass, [(COUNTER, 5000, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0000")
+    await set_states(hass, [(COUNTER, 5000.1, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.1000")
+    await reload_totals(hass, entry)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.1000")
