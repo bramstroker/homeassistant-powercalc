@@ -63,14 +63,11 @@ You will have to manage the library profiles yourself, by downloading them from 
 
 ## Updating the library
 
-The library is updated automatically in the background under the following conditions.
-Once the update process is complete, a discovery routine will be initiated to potentially discover new supported entities on your system.
+At startup, Powercalc uses the saved library index when it is readable. It downloads an index if there is no usable copy. Individual profiles are fetched when needed.
 
-- *At Each Startup*: The library checks for updates whenever the system is started.
-- *Every Two Hours*: Updates are scheduled to run automatically every two hours.
-- *Manual Trigger*: Updates can also be initiated manually by invoking the action [`powercalc.update_library`](../actions/update-library.md).
+With downloads enabled, Powercalc refreshes the index every two hours, even if automatic discovery is off. When discovery is on, Powercalc also checks for newly supported devices. If a scheduled download fails, Powercalc can keep using the saved index.
 
-This ensures that you always have the latest power profiles available, without the need to restart HA.
+Run [Update library](../actions/update-library.md) to check immediately. A failed manual download reports an error even if the cached profiles are still usable.
 
 ## Force redownload
 

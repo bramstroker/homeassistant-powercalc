@@ -1419,7 +1419,7 @@ async def test_library_keeps_updating_when_discovery_disabled(hass: HomeAssistan
     ) as mock_initialize:
         await async_advance_time(hass, REDISCOVERY_INTERVAL)
 
-    mock_initialize.assert_any_call(prefer_cached=False)
+    mock_initialize.assert_any_call(prefer_cached=False, raise_on_failure=False)
 
 
 async def test_initial_discovery_is_delayed(

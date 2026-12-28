@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Sensor is already configured, specify a unique_id",
+      "already_configured": "This sensor is already configured. To reuse the source, choose a different name.",
       "global_options": "Use Options to change the global settings.",
       "model_not_supported": "Model not supported",
       "reconfigure_successful": "Configuration updated successfully."
@@ -21,6 +21,7 @@
       "group_mandatory": "You must define at least subgroups or power and energy-entities",
       "linear_mandatory": "You must supply at least one of max_power or calibrate",
       "linear_min_higher_as_max": "Max power cannot be lower than min power",
+      "linear_no_battery_entity": "No battery level sensor was found for this device.",
       "linear_unsupported_domain": "Entity domain not supported for linear mode. Must be one of: fan, light or mediaplayer. You can use the calibrate option however",
       "lut_unsupported_color_mode": "The LUT profile does not support one of the color modes of your light. See the logs for more info",
       "lut_wrong_domain": "Only light entities can use the LUT mode",
@@ -777,13 +778,19 @@
       "message": "Invalid integration method \"{method}\". Must be one of: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Check the sensor settings. {reason}"
+      "message": "Check the sensor settings. See the logs for details."
+    },
+    "library_update_failed": {
+      "message": "Could not update the power profile library. Check the logs and try again."
     },
     "linear_mandatory": {
       "message": "Set the maximum power or provide calibration values."
     },
     "linear_min_higher_as_max": {
       "message": "Maximum power cannot be lower than minimum power."
+    },
+    "linear_no_battery_entity": {
+      "message": "No battery level sensor was found for this device."
     },
     "linear_unsupported_domain": {
       "message": "Provide calibration values to use linear mode with this entity."
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} is not a playbook enabled sensor. This action is only available for sensors using the playbook strategy."
+    },
+    "profile_load_failed": {
+      "message": "Could not load the power profile. Check the manufacturer and model."
     },
     "profile_unavailable": {
       "message": "The power profile is temporarily unavailable. Home Assistant will try again."
@@ -822,10 +832,10 @@
       "message": "Recorder is not loaded."
     },
     "history_read_failed": {
-      "message": "Recorder could not read the group history. {reason}"
+      "message": "Recorder could not read the group history."
     },
     "statistics_read_failed": {
-      "message": "Recorder could not read the existing group statistics. {reason}"
+      "message": "Recorder could not read the existing group statistics."
     },
     "history_import_unconfirmed": {
       "message": "Recorder could not confirm the history import for {statistic_id}."
@@ -960,6 +970,7 @@
       "group_mandatory": "You must define at least subgroups or power and energy-entities",
       "linear_mandatory": "You must supply at least one of max_power or calibrate",
       "linear_min_higher_as_max": "Max power cannot be lower than min power",
+      "linear_no_battery_entity": "No battery level sensor was found for this device.",
       "linear_unsupported_domain": "Entity domain not supported for linear mode. Must be one of: fan, light or mediaplayer. You can use the calibrate option however",
       "unknown": "Unknown error occured, please see the logs for additional information",
       "history_no_data": "No usable statistics for this selection.",

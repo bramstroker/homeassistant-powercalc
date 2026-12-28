@@ -153,6 +153,22 @@ async def test_manual_composite_profile_reports_missing_related_entity(
     assert result["step_id"] == Step.MODEL
     assert result["errors"] == {"base": "unknown"}
     assert "Could not find related entity for translation key mop_drying" in caplog.text
+    mock_entities_in_registry(
+        hass,
+        {
+            "vacuum.test": {"device_id": "vacuum-device", "platform": "test"},
+            "switch.test_mop_drying": {
+                "device_id": "vacuum-device",
+                "platform": "test",
+                "translation_key": "mop_drying",
+            },
+        },
+    )
+    result = await submit_form_step(hass, result, {CONF_MODEL: "vacuum_dock"})
+    assert result["step_id"] == Step.POWER_ADVANCED
+    result = await submit_form_step(hass, result, {})
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id
 
 
 @pytest.mark.parametrize(
@@ -217,8 +233,8 @@ async def test_library_options_flow_raises_error_on_non_existing_power_profile(
     )
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_ERROR
-    assert entry.error_reason_translation_key == "invalid_sensor_config"
-    assert "Model foo bar not found" in entry.error_reason_translation_placeholders["reason"]
+    assert entry.error_reason_translation_key == "profile_load_failed"
+    assert not entry.error_reason_translation_placeholders
 
     result = await hass.config_entries.options.async_init(
         entry.entry_id,

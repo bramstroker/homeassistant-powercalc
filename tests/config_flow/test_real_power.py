@@ -75,6 +75,7 @@ async def test_real_power(hass: HomeAssistant) -> None:
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id
 
     assert CONF_ENERGY_SENSOR_PRECISION not in result["data"]
     assert hass.states.get("sensor.washing_machine_energy")

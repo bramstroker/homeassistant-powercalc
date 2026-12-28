@@ -38,6 +38,8 @@ This will try to automatically add all power sensors to the tracked group from y
 - All enabled power sensors with a `device_class` of `power` will be added to the tracked group.
 - Excluding powercalc groups and the `main_power_sensor` if specified.
 
+In auto mode, select **Exclude entities** (`exclude_entities`) to omit individual power sensors. For example, exclude a power strip's total if the group already includes each outlet. The main meter is excluded automatically. In manual mode, edit the member list directly.
+
 Whenever a new power sensor is added or removed to your HA instance, the tracked group will update accordingly.
 
 If you prefer more granular control, you can disable auto mode and manually manage the sensors in the tracked group.

@@ -24,10 +24,15 @@ After you have walked through the wizard the new powercalc sensor must be create
 When you click on it you can see the entities which are created.
 Some options can be changed afterwards, just click `Configure`
 
+### Using one switch for two appliances
+
+If one switch always turns on a lamp and a fan together, create two virtual power sensors with the same source. Give them different names, such as **Ceiling lamp** and **Ceiling fan**, and enter each appliance's own wattage. You can then include the lamp in a lighting group and the fan in a ventilation group.
+
+The UI checks the source and name together when you create or reconfigure a sensor. Capitalization and spaces at the beginning or end do not distinguish names. Existing entries keep their IDs. If the appliances can operate independently, use separate sources so the estimates reflect which appliance is running.
+
 !!! important
 
-    You can omit source entity when you want to setup a calculation based on for example a template. In this case you MUST provide a name thought.
-    So either source entity or name are mandatory to setup a virtual power sensor.
+    If a template supplies the power reading without a source entity, enter a name for the sensor.
 
 ## YAML
 

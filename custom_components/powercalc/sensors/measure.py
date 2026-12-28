@@ -3,6 +3,7 @@
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.const import EntityCategory
 
 from custom_components.powercalc.measure import MEASURE_SESSION_STATES, MeasureAppCoordinator
 
@@ -12,6 +13,7 @@ class MeasureSessionStatusSensor(SensorEntity):
     """Represent the current or most recently retained Measure session."""
 
     _attr_device_class = SensorDeviceClass.ENUM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_has_entity_name = True
     _attr_should_poll = False
     _attr_translation_key = "measure_session_status"

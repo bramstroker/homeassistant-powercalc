@@ -115,6 +115,11 @@ async def test_playbooks_mandatory(hass: HomeAssistant) -> None:
 
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["errors"] == {"base": "playbook_mandatory"}
+    result = await set_virtual_power_configuration(
+        hass, result, {CONF_PLAYBOOKS: [{"id": "playbook1", "path": "test.csv"}]}
+    )
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id
 
 
 def test_wrap_strategy_form_data_converts_state_trigger_dict_to_list() -> None:

@@ -9,7 +9,7 @@ from typing import Any
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorEntity
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
-from homeassistant.exceptions import ServiceNotSupported, ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceNotSupported, ServiceValidationError
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.service import (
     async_register_admin_service,
@@ -43,6 +43,7 @@ from .const import (
 )
 from .discovery import get_discovery_manager
 from .entity import BaseEntity
+from .power_profile.error import LibraryError
 from .sensors.cost import CostSensor
 from .sensors.daily_energy import DailyEnergySensor
 from .sensors.energy import EnergySensor, VirtualEnergySensor
@@ -139,7 +140,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
 async def _async_update_library(call: ServiceCall) -> None:
     _LOGGER.info("Updating library and rediscovering devices")
-    await get_discovery_manager(call.hass).update_library_and_rediscover()
+    try:
+        await get_discovery_manager(call.hass).update_library_and_rediscover(raise_on_failure=True)
+    except (LibraryError, OSError) as err:
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="library_update_failed") from err
 
 
 async def _async_reload(call: ServiceCall) -> None:

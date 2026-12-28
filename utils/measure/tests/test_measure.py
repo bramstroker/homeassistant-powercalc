@@ -3,7 +3,7 @@ import csv
 from io import StringIO
 import json
 import logging
-import os
+from pathlib import Path
 import sys
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -24,7 +24,7 @@ from measure.cli.const import (
 )
 from measure.cli.environment import CliEnvironment
 from measure.cli.main import Measure
-from measure.const import PROJECT_DIR, MeasureType
+from measure.const import MeasureType
 from measure.controller.charging.const import ChargingDeviceType
 from measure.controller.light.const import LutMode
 from measure.powermeter.powermeter import PowerMeasurementResult, PowerMeter
@@ -49,6 +49,12 @@ def _mock_input() -> Iterator[None]:
 
 
 @pytest.fixture
+def export_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setattr("measure.cli.main.PROJECT_DIR", tmp_path)
+    return tmp_path / "export"
+
+
+@pytest.fixture
 def mock_average_measurement() -> Iterator[MagicMock]:
     with patch.object(
         PowerSampler,
@@ -70,7 +76,7 @@ def event_factory(*args: str) -> EventGenerator:
     return EventGenerator(*args)
 
 
-def test_wizard(mock_config_factory: MockConfigFactory) -> None:
+def test_wizard(export_dir: Path, mock_config_factory: MockConfigFactory) -> None:
     """Test the CLI wizard, can we actually select certain options"""
     mock_config = mock_config_factory(
         set_question_defaults=False,
@@ -102,12 +108,12 @@ def test_wizard(mock_config_factory: MockConfigFactory) -> None:
         session_id.return_value.hex = "a" * 32
         measure.start()
 
-    output = PROJECT_DIR / "export" / f"session-{'a' * 32}"
+    output = export_dir / f"session-{'a' * 32}"
     assert (output / "brightness.csv.gz").is_file()
     assert (output / "model.json").is_file()
 
 
-def test_run_light(mock_config_factory: MockConfigFactory, caplog: pytest.LogCaptureFixture) -> None:
+def test_run_light(export_dir: Path, mock_config_factory: MockConfigFactory, caplog: pytest.LogCaptureFixture) -> None:
     """Simulate a full run of the light measure using brightness mode"""
     caplog.set_level(logging.INFO, logger="measure")
     mock_config = mock_config_factory()
@@ -116,13 +122,10 @@ def test_run_light(mock_config_factory: MockConfigFactory, caplog: pytest.LogCap
     measure.start()
 
     assert "Measurement output directory:" in caplog.text
-    assert f"uv run powercalc-profile prepare {PROJECT_DIR / 'export/LCT010'}" in caplog.text
+    assert f"uv run powercalc-profile prepare {export_dir / 'LCT010'}" in caplog.text
 
-    assert os.path.exists(os.path.join(PROJECT_DIR, "export/LCT010/brightness.csv.gz"))
-    model_json_path = os.path.join(PROJECT_DIR, "export/LCT010/model.json")
-    assert os.path.exists(model_json_path)
-    with open(model_json_path) as model_json_file:
-        model_json = json.load(model_json_file)
+    assert (export_dir / "LCT010/brightness.csv.gz").is_file()
+    model_json = json.loads((export_dir / "LCT010/model.json").read_text())
     assert model_json[MODEL_JSON_VOLTAGE_RANGE] == {
         MODEL_JSON_VOLTAGE_RANGE_MIN: 233.0,
         MODEL_JSON_VOLTAGE_RANGE_MAX: 233.0,
@@ -132,6 +135,7 @@ def test_run_light(mock_config_factory: MockConfigFactory, caplog: pytest.LogCap
 
 @pytest.mark.parametrize("error", [KeyboardInterrupt(), RuntimeError("Meter disconnected")])
 def test_interrupted_light_prints_recovery(
+    export_dir: Path,
     mock_config_factory: MockConfigFactory,
     caplog: pytest.LogCaptureFixture,
     error: BaseException,
@@ -146,13 +150,14 @@ def test_interrupted_light_prints_recovery(
     with patch("measure.cli.main.MeasurementExecution.run", side_effect=interrupt), pytest.raises(type(error)):
         measure.start()
 
-    assert f"Any saved output is kept in {PROJECT_DIR / 'export/LCT010'}" in caplog.text
+    assert f"Any saved output is kept in {export_dir / 'LCT010'}" in caplog.text
     assert "RESUME=true MODEL_ID=LCT010 uv run --extra cli python -m measure.measure" in caplog.text
     assert "same device and settings" in caplog.text
     assert "Files exported to" not in caplog.text
     assert "powercalc-profile prepare" not in caplog.text
 
 
+@pytest.mark.usefixtures("export_dir")
 def test_failed_average_does_not_print_light_recovery_instructions(
     mock_config_factory: MockConfigFactory,
     caplog: pytest.LogCaptureFixture,
@@ -234,7 +239,9 @@ def test_average_convergence(
     assert PowerSampler.has_average_converged(average_snapshots, convergence) is expected
 
 
-def test_run_smart_speaker(mock_config_factory: MockConfigFactory, mock_average_measurement: MagicMock) -> None:
+def test_run_smart_speaker(
+    export_dir: Path, mock_config_factory: MockConfigFactory, mock_average_measurement: MagicMock
+) -> None:
     """Simulate a full run of the speaker measure"""
     mock_config = mock_config_factory(
         question_defaults={
@@ -250,10 +257,12 @@ def test_run_smart_speaker(mock_config_factory: MockConfigFactory, mock_average_
         measure = _create_measure_instance(config=mock_config)
         measure.start()
 
-    assert os.path.exists(os.path.join(PROJECT_DIR, "export/LCT010/model.json"))
+    assert (export_dir / "LCT010/model.json").is_file()
 
 
-def test_run_charging(mock_config_factory: MockConfigFactory, mock_average_measurement: MagicMock) -> None:
+def test_run_charging(
+    export_dir: Path, mock_config_factory: MockConfigFactory, mock_average_measurement: MagicMock
+) -> None:
     """Simulate a full run of the charging measure"""
     mock_config = mock_config_factory(
         question_defaults={
@@ -265,10 +274,10 @@ def test_run_charging(mock_config_factory: MockConfigFactory, mock_average_measu
     measure = _create_measure_instance(config=mock_config)
     measure.start()
 
-    assert os.path.exists(os.path.join(PROJECT_DIR, "export/LCT010/model.json"))
+    assert (export_dir / "LCT010/model.json").is_file()
 
 
-def test_run_fan(mock_config_factory: MockConfigFactory, mock_average_measurement: MagicMock) -> None:
+def test_run_fan(export_dir: Path, mock_config_factory: MockConfigFactory, mock_average_measurement: MagicMock) -> None:
     """Simulate a full run of the fan measure"""
     mock_config = mock_config_factory(
         question_defaults={
@@ -279,10 +288,10 @@ def test_run_fan(mock_config_factory: MockConfigFactory, mock_average_measuremen
     measure = _create_measure_instance(config=mock_config)
     measure.start()
 
-    assert os.path.exists(os.path.join(PROJECT_DIR, "export/LCT010/model.json"))
+    assert (export_dir / "LCT010/model.json").is_file()
 
 
-def test_run_recorder(mock_config_factory: MockConfigFactory) -> None:
+def test_run_recorder(export_dir: Path, mock_config_factory: MockConfigFactory) -> None:
     """Simulate a full run of the recorder measure"""
     mock_config = mock_config_factory(
         question_defaults={
@@ -303,10 +312,8 @@ def test_run_recorder(mock_config_factory: MockConfigFactory) -> None:
         measure = _create_measure_instance(config=mock_config)
         measure.start()
 
-    csv_filepath = os.path.join(PROJECT_DIR, "export/generic/record.csv")
-    assert os.path.exists(csv_filepath)
-
-    with open(csv_filepath, newline="") as csv_file:
+    csv_filepath = export_dir / "generic/record.csv"
+    with csv_filepath.open(newline="") as csv_file:
         reader = csv.reader(csv_file)
         lines = list(reader)
 
@@ -314,6 +321,7 @@ def test_run_recorder(mock_config_factory: MockConfigFactory) -> None:
 
 
 def test_run_average(
+    export_dir: Path,
     mock_config_factory: MockConfigFactory,
     caplog: pytest.LogCaptureFixture,
     mock_average_measurement: MagicMock,
@@ -333,7 +341,7 @@ def test_run_average(
     mock_average_measurement.assert_called_once()
     assert mock_average_measurement.call_args.args[0] == 30
 
-    assert not os.path.exists(os.path.join(PROJECT_DIR, "export", "generic"))
+    assert not (export_dir / "generic").exists()
     assert "Exporting to" not in caplog.text
     assert "Files exported to" not in caplog.text
 

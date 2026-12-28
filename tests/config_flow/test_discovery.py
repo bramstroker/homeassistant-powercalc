@@ -1,5 +1,5 @@
 from homeassistant import config_entries, data_entry_flow
-from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME
+from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME, CONF_UNIQUE_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.selector import SelectSelector
@@ -55,7 +55,7 @@ async def test_discovery_flow(
     )
 
     source_entity = create_source_entity(DEFAULT_ENTITY_ID, hass)
-    result = await initialize_discovery_flow(hass, source_entity)
+    result = await initialize_discovery_flow(hass, source_entity, unique_id=DEFAULT_UNIQUE_ID)
 
     progress = hass.config_entries.flow.async_get(result["flow_id"])
     assert progress["context"]["title_placeholders"]["name"] == "test - Test Components"
@@ -64,8 +64,13 @@ async def test_discovery_flow(
     result = await confirm_auto_discovered_model(hass, result)
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == DEFAULT_UNIQUE_ID
+    duplicate = await initialize_discovery_flow(hass, source_entity, unique_id=DEFAULT_UNIQUE_ID)
+    assert duplicate["type"] == data_entry_flow.FlowResultType.ABORT
+    assert duplicate["reason"] == "already_configured"
     assert {**result["data"], **result["options"]} == {
         CONF_ENTITY_ID: DEFAULT_ENTITY_ID,
+        CONF_UNIQUE_ID: DEFAULT_UNIQUE_ID,
         CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
         CONF_MANUFACTURER: "signify",
         CONF_MODEL: "LCT010",

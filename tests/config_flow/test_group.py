@@ -488,6 +488,11 @@ async def test_group_error_mandatory(hass: HomeAssistant, members: dict[str, lis
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["errors"]
     assert result["errors"]["base"] == "group_mandatory"
+    result = await submit_form_step(
+        hass, result, {CONF_NAME: "My group sensor", CONF_GROUP_POWER_ENTITIES: ["sensor.balcony_power"]}
+    )
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id
 
 
 async def test_subgroup_selector(hass: HomeAssistant) -> None:
