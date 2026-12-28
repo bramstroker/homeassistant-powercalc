@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "Tehoprofiili ei ole tilapäisesti saatavilla. Home Assistant yrittää uudelleen."
     },
+    "unknown_playbook": {
+      "message": "Playbookia ”{playbook_id}” ei ole määritetty entiteetille {entity_id}. Tarkista playbookin tunnus."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" ei ole tunnettu aliprofiili. Saatavilla olevat aliprofiilit: {known_profiles}."
     }

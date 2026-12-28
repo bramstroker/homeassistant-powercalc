@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "O perfil de potência está temporariamente indisponível. O Home Assistant voltará a tentar."
     },
+    "unknown_playbook": {
+      "message": "A sequência «{playbook_id}» não está configurada para {entity_id}. Verifique o ID da sequência."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" não é um subperfil conhecido. Subperfis disponíveis: {known_profiles}."
     }

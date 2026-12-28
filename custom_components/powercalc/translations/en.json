@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "The power profile is temporarily unavailable. Home Assistant will try again."
     },
+    "unknown_playbook": {
+      "message": "Playbook \"{playbook_id}\" is not configured for {entity_id}. Check the playbook ID."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" is not a known sub profile. Available sub profiles: {known_profiles}."
     }

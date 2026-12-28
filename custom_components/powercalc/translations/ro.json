@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "Profilul de putere este temporar indisponibil. Home Assistant va încerca din nou."
     },
+    "unknown_playbook": {
+      "message": "Playbook-ul „{playbook_id}” nu este configurat pentru {entity_id}. Verificați ID-ul playbook-ului."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" nu este un subprofil cunoscut. Subprofiluri disponibile: {known_profiles}."
     }

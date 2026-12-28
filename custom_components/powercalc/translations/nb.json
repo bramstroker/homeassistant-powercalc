@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "Effektprofilen er midlertidig utilgjengelig. Home Assistant prøver på nytt."
     },
+    "unknown_playbook": {
+      "message": "Playbooken «{playbook_id}» er ikke konfigurert for {entity_id}. Kontroller ID-en til playbooken."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" er ikke en kjent underprofil. Tilgjengelige underprofiler: {known_profiles}."
     }

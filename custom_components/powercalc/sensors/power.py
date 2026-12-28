@@ -938,8 +938,14 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         )
 
     async def async_activate_playbook(self, playbook_id: str) -> None:
-        """Active a playbook"""
+        """Activate a playbook configured for this sensor."""
         strategy_instance = self._ensure_playbook_strategy()
+        if playbook_id not in strategy_instance.registered_playbooks:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="unknown_playbook",
+                translation_placeholders={"playbook_id": playbook_id, "entity_id": self.entity_id},
+            )
         await strategy_instance.activate_playbook(playbook_id)
 
     async def async_stop_playbook(self) -> None:

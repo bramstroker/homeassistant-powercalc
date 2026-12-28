@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "El perfil de potencia no está disponible temporalmente. Home Assistant volverá a intentarlo."
     },
+    "unknown_playbook": {
+      "message": "El playbook «{playbook_id}» no está configurado para {entity_id}. Comprueba el ID del playbook."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" no es un subperfil conocido. Subperfiles disponibles: {known_profiles}."
     }

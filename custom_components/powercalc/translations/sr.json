@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "Профил снаге је привремено недоступан. Home Assistant ће покушати поново."
     },
+    "unknown_playbook": {
+      "message": "Playbook „{playbook_id}“ није подешен за {entity_id}. Проверите ID playbook-а."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" није познат подпрофил. Доступни подпрофили: {known_profiles}."
     }

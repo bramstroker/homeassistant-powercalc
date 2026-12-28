@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "功率配置文件暂时不可用。Home Assistant 将重试。"
     },
+    "unknown_playbook": {
+      "message": "运行方案“{playbook_id}”未配置用于 {entity_id}。请检查运行方案 ID。"
+    },
     "unknown_sub_profile": {
       "message": "“{profile}”不是已知的子配置文件。可用的子配置文件：{known_profiles}。"
     }

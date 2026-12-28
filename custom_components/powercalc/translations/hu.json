@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "A teljesítményprofil átmenetileg nem érhető el. A Home Assistant újra megpróbálja."
     },
+    "unknown_playbook": {
+      "message": "A(z) „{playbook_id}” playbook nincs beállítva a(z) {entity_id} entitáshoz. Ellenőrizze a playbook azonosítóját."
+    },
     "unknown_sub_profile": {
       "message": "A \"{profile}\" nem ismert alprofil. Elérhető alprofilok: {known_profiles}."
     }

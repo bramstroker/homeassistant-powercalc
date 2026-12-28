@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "Профиль мощности временно недоступен. Home Assistant повторит попытку."
     },
+    "unknown_playbook": {
+      "message": "Сценарий «{playbook_id}» не настроен для {entity_id}. Проверьте идентификатор сценария."
+    },
     "unknown_sub_profile": {
       "message": "«{profile}» не является известным подпрофилем. Доступные подпрофили: {known_profiles}."
     }

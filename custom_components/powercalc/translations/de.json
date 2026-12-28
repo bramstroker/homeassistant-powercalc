@@ -656,6 +656,9 @@
     "profile_unavailable": {
       "message": "Das Leistungsprofil ist vorübergehend nicht verfügbar. Home Assistant versucht es erneut."
     },
+    "unknown_playbook": {
+      "message": "Das Playbook „{playbook_id}“ ist für {entity_id} nicht konfiguriert. Überprüfe die Playbook-ID."
+    },
     "unknown_sub_profile": {
       "message": "\"{profile}\" ist kein bekanntes Unterprofil. Verfügbare Unterprofile: {known_profiles}."
     }
