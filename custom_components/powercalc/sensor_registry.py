@@ -1,12 +1,14 @@
 """Shared sensor lookups for Powercalc groups and duplicate detection."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
+from homeassistant.const import CONF_ENTITIES, CONF_ENTITY_ID
 from homeassistant.core import HomeAssistant, split_entity_id
 from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.typing import ConfigType
 
-from .const import DATA_SENSOR_REGISTRY, DOMAIN
+from .const import CONF_COST, CONF_ENERGY_SENSOR_ID, CONF_SENSORS, DATA_SENSOR_REGISTRY, DOMAIN, SensorType
 
 
 @dataclass(slots=True)
@@ -31,6 +33,22 @@ class SensorRegistry:
         self._by_id: dict[str, Entity] = {}
         self._unique_ids: set[str] = set()
         self._by_entry: defaultdict[str, _EntrySensors] = defaultdict(_EntrySensors)
+        self._yaml_sources: Counter[tuple[SensorType, str]] = Counter()
+
+    def index_yaml_sources(self, config: ConfigType) -> None:
+        """Count explicit sources once so naming is independent of platform setup order."""
+        self._yaml_sources.clear()
+        pending = list(config.get(CONF_SENSORS, []))
+        while pending:
+            sensor = pending.pop()
+            pending.extend(sensor.get(CONF_ENTITIES, []))
+            if cost := sensor.get(CONF_COST):
+                self._yaml_sources[SensorType.COST, cost[CONF_ENERGY_SENSOR_ID]] += 1
+            elif entity_id := sensor.get(CONF_ENTITY_ID):
+                self._yaml_sources[SensorType.VIRTUAL_POWER, entity_id] += 1
+
+    def count_yaml_sources(self, sensor_type: SensorType, entity_ids: set[str]) -> int:
+        return sum(self._yaml_sources[sensor_type, entity_id] for entity_id in entity_ids)
 
     def register_source(
         self,
@@ -87,6 +105,7 @@ class SensorRegistry:
         self._by_id.clear()
         self._unique_ids.clear()
         self._by_entry.clear()
+        self._yaml_sources.clear()
 
     def has_source(self, source_id: str) -> bool:
         return source_id in self._by_source

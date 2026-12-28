@@ -121,7 +121,7 @@
               "follow_device_name": "Utiliser le nom de l’appareil"
             },
             "data_description": {
-              "follow_device_name": "Utiliser le nom de l’appareil associé pour les entités générées des capteurs de puissance virtuels pris en charge configurés dans l’interface. Les identifiants et les noms personnalisés des entités restent inchangés. Désactiver cette option rétablit les noms configurés. Les modèles de noms d’affichage personnalisés, y compris les modèles globaux, sont prioritaires : les entrées concernées conservent leurs noms configurés."
+              "follow_device_name": "Utiliser le nom de l’appareil associé pour les capteurs et groupes compatibles. Les identifiants des entités, les noms personnalisés et les modèles de nommage sont conservés. Désactivez cette option pour rétablir les noms configurés."
             }
           },
           "features": {
@@ -695,6 +695,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Puissance totale en veille"
+      },
+      "all_standby_energy": {
+        "name": "Énergie totale en veille"
+      },
+      "all_active_power": {
+        "name": "Puissance totale des appareils allumés"
+      },
+      "all_active_energy": {
+        "name": "Énergie totale des appareils allumés"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -923,7 +935,7 @@
               "follow_device_name": "Utiliser le nom de l’appareil"
             },
             "data_description": {
-              "follow_device_name": "Utiliser le nom de l’appareil associé pour les entités générées des capteurs de puissance virtuels pris en charge configurés dans l’interface. Les identifiants et les noms personnalisés des entités restent inchangés. Désactiver cette option rétablit les noms configurés. Les modèles de noms d’affichage personnalisés, y compris les modèles globaux, sont prioritaires : les entrées concernées conservent leurs noms configurés."
+              "follow_device_name": "Utiliser le nom de l’appareil associé pour les capteurs et groupes compatibles. Les identifiants des entités, les noms personnalisés et les modèles de nommage sont conservés. Désactivez cette option pour rétablir les noms configurés."
             }
           },
           "features": {

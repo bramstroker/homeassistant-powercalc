@@ -121,7 +121,7 @@
               "follow_device_name": "跟随设备名称"
             },
             "data_description": {
-              "follow_device_name": "对于通过用户界面配置且受支持的虚拟功率传感器，使用所关联设备的名称来命名生成的实体。实体 ID 和自定义实体名称保持不变。关闭此选项将恢复配置的名称。自定义显示名称模式（包括全局模式）优先：受影响的配置项将保留其配置的名称。"
+              "follow_device_name": "对支持的传感器和组使用关联设备的名称。实体 ID、自定义名称和命名规则保持不变。关闭此选项可恢复配置的名称。"
             }
           },
           "features": {
@@ -695,6 +695,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "待机总功率"
+      },
+      "all_standby_energy": {
+        "name": "待机总耗电量"
+      },
+      "all_active_power": {
+        "name": "已开启设备总功率"
+      },
+      "all_active_energy": {
+        "name": "已开启设备总耗电量"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -923,7 +935,7 @@
               "follow_device_name": "跟随设备名称"
             },
             "data_description": {
-              "follow_device_name": "对于通过用户界面配置且受支持的虚拟功率传感器，使用所关联设备的名称来命名生成的实体。实体 ID 和自定义实体名称保持不变。关闭此选项将恢复配置的名称。自定义显示名称模式（包括全局模式）优先：受影响的配置项将保留其配置的名称。"
+              "follow_device_name": "对支持的传感器和组使用关联设备的名称。实体 ID、自定义名称和命名规则保持不变。关闭此选项可恢复配置的名称。"
             }
           },
           "features": {

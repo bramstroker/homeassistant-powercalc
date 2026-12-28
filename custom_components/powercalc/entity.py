@@ -24,9 +24,20 @@ class BaseEntity(Entity):
         """Bind configured registry metadata."""
         await super().async_added_to_hass()
 
+        previous_device_id = self.registry_entry.device_id if self.registry_entry else None
         bind_entity_to_registry_metadata(
             self.hass,
             self.entity_id,
             cast(DeviceEntry | None, getattr(self, "_powercalc_device_entry", None)),
             cast(ConfigType | None, getattr(self, "_sensor_config", None)),
         )
+        # HA 2026.6 subscribes with the old registry entry during YAML binding.
+        # Refresh the listener once the new device is visible.
+        if self.has_entity_name and self.registry_entry and self.registry_entry.device_id != previous_device_id:
+            self._async_subscribe_device_updates()
+
+
+def enable_device_naming(entities: list[Entity]) -> None:
+    for entity in entities:
+        if isinstance(entity, BaseEntity):
+            entity.enable_device_naming()

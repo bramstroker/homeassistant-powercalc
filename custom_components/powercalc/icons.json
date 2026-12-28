@@ -10,6 +10,12 @@
       "standby_energy": {
         "default": "mdi:lightning-bolt"
       },
+      "all_standby_energy": {
+        "default": "mdi:lightning-bolt"
+      },
+      "all_active_energy": {
+        "default": "mdi:lightning-bolt"
+      },
       "cost": {
         "default": "mdi:cash"
       },

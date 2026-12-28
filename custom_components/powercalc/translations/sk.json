@@ -121,7 +121,7 @@
               "follow_device_name": "Používať názov zariadenia"
             },
             "data_description": {
-              "follow_device_name": "Použiť názov priradeného zariadenia pre generované entity podporovaných virtuálnych snímačov výkonu nakonfigurovaných v používateľskom rozhraní. ID entít a vlastné názvy entít sa nezmenia. Vypnutím sa obnovia nakonfigurované názvy. Vlastné vzory zobrazovaných názvov vrátane globálnych vzorov majú prednosť: dotknuté položky si ponechajú nakonfigurované názvy."
+              "follow_device_name": "Použiť názov priradeného zariadenia pre podporované senzory a skupiny. ID entít, vlastné názvy a vzory názvov sa zachovajú. Vypnutím obnovíte nastavené názvy."
             }
           },
           "features": {
@@ -695,6 +695,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Celkový príkon v pohotovostnom režime"
+      },
+      "all_standby_energy": {
+        "name": "Celková spotreba v pohotovostnom režime"
+      },
+      "all_active_power": {
+        "name": "Celkový príkon zapnutých zariadení"
+      },
+      "all_active_energy": {
+        "name": "Celková spotreba zapnutých zariadení"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -923,7 +935,7 @@
               "follow_device_name": "Používať názov zariadenia"
             },
             "data_description": {
-              "follow_device_name": "Použiť názov priradeného zariadenia pre generované entity podporovaných virtuálnych snímačov výkonu nakonfigurovaných v používateľskom rozhraní. ID entít a vlastné názvy entít sa nezmenia. Vypnutím sa obnovia nakonfigurované názvy. Vlastné vzory zobrazovaných názvov vrátane globálnych vzorov majú prednosť: dotknuté položky si ponechajú nakonfigurované názvy."
+              "follow_device_name": "Použiť názov priradeného zariadenia pre podporované senzory a skupiny. ID entít, vlastné názvy a vzory názvov sa zachovajú. Vypnutím obnovíte nastavené názvy."
             }
           },
           "features": {

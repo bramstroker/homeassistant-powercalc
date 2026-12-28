@@ -64,6 +64,7 @@ from .const import (
     CONF_ENERGY_UPDATE_INTERVAL,
     CONF_EXCLUDE_DEVICE_TYPES,
     CONF_EXCLUDE_SELF_USAGE,
+    CONF_FOLLOW_DEVICE_NAME,
     CONF_FORCE_UPDATE_FREQUENCY_DEPRECATED,
     CONF_GROUP_ENERGY_UPDATE_INTERVAL,
     CONF_GROUP_HISTORY_IMPORT_ID,
@@ -145,6 +146,7 @@ CONFIG_SCHEMA = vol.Schema(
             vol.Schema(
                 {
                     vol.Optional(CONF_ENABLE_ANALYTICS): cv.boolean,
+                    vol.Optional(CONF_FOLLOW_DEVICE_NAME): cv.boolean,
                     vol.Optional(
                         CONF_FORCE_UPDATE_FREQUENCY_DEPRECATED,
                     ): cv.time_period,

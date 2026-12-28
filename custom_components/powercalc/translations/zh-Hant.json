@@ -121,7 +121,7 @@
               "follow_device_name": "跟隨裝置名稱"
             },
             "data_description": {
-              "follow_device_name": "對於在 UI 中設定且受支援的虛擬功率感測器，其產生的實體會使用所指派的裝置名稱。實體 ID 與自訂實體名稱維持不變。關閉此選項會還原為原先設定的名稱。自訂顯示名稱格式（包含全域格式）具有優先權：受影響的項目會保留其已設定的名稱。"
+              "follow_device_name": "為支援的感測器和群組使用關聯裝置的名稱。實體 ID、自訂名稱和命名規則會保留。關閉此選項可還原設定的名稱。"
             }
           },
           "features": {
@@ -695,6 +695,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "待機總功率"
+      },
+      "all_standby_energy": {
+        "name": "待機總耗電量"
+      },
+      "all_active_power": {
+        "name": "已開啟裝置的總功率"
+      },
+      "all_active_energy": {
+        "name": "已開啟裝置的總耗電量"
+      },
       "measure_session_status": {
         "name": "量測工作階段狀態",
         "state": {
@@ -923,7 +935,7 @@
               "follow_device_name": "跟隨裝置名稱"
             },
             "data_description": {
-              "follow_device_name": "對於在 UI 中設定且受支援的虛擬功率感測器，其產生的實體會使用所指派的裝置名稱。實體 ID 與自訂實體名稱維持不變。關閉此選項會還原為原先設定的名稱。自訂顯示名稱格式（包含全域格式）具有優先權：受影響的項目會保留其已設定的名稱。"
+              "follow_device_name": "為支援的感測器和群組使用關聯裝置的名稱。實體 ID、自訂名稱和命名規則會保留。關閉此選項可還原設定的名稱。"
             }
           },
           "features": {

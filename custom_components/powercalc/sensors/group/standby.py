@@ -32,6 +32,8 @@ from custom_components.powercalc.const import (
     DUMMY_ENTITY_ID,
     SIGNAL_POWER_SENSOR_STATE_CHANGE,
 )
+from custom_components.powercalc.device_naming import DeviceName
+from custom_components.powercalc.sensor_naming import get_entity_id_by_unique_id
 from custom_components.powercalc.sensors.energy import create_energy_sensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
 from custom_components.powercalc.sensors.power import PowerSensor
@@ -69,7 +71,7 @@ def _create_sensors(
         rounding_digits=int(config.get(CONF_POWER_SENSOR_PRECISION, DEFAULT_POWER_SENSOR_PRECISION)),
         entity_category=config.get(CONF_POWER_SENSOR_CATEGORY),
     )
-    power_sensor.entity_id = entity_id
+    power_sensor.entity_id = get_entity_id_by_unique_id(hass, power_sensor.unique_id) or entity_id
     sensors.append(power_sensor)
     if config.get(CONF_CREATE_ENERGY_SENSORS):
         sensor_config = config.copy()
@@ -86,6 +88,9 @@ def _create_sensors(
         )
         sensors.append(energy_sensor)
         sensors.extend(create_energy_related_sensors(hass, sensor_config, energy_sensor, source_entity))
+        # Meter names and IDs must be built from the original name before translation.
+        energy_sensor.device_name = DeviceName(power_sensor.energy_translation_key)
+        energy_sensor.enable_device_naming()
     return sensors
 
 
@@ -98,6 +103,7 @@ class SumPowerSensor(PowerSensor, SensorEntity):
     _attr_has_entity_name = True
 
     data_key: str = ""
+    energy_translation_key: str
 
     def __init__(
         self,
@@ -158,7 +164,8 @@ class StandbyPowerSensor(SumPowerSensor):
     """Sum of the standby power of all devices that are currently turned off."""
 
     _attr_unique_id = "powercalc_standby_group"
-    _attr_name = "All standby power"
+    _attr_translation_key = "all_standby_power"
+    energy_translation_key = "all_standby_energy"
     data_key = DATA_STANDBY_POWER_SENSORS
 
 
@@ -166,5 +173,6 @@ class ActiveGroupPowerSensor(SumPowerSensor):
     """Sum of the power of all devices that are currently switched on."""
 
     _attr_unique_id = "powercalc_active_group"
-    _attr_name = "All active power"
+    _attr_translation_key = "all_active_power"
+    energy_translation_key = "all_active_energy"
     data_key = DATA_ACTIVE_POWER_SENSORS

@@ -121,7 +121,7 @@
               "follow_device_name": "Follow device name"
             },
             "data_description": {
-              "follow_device_name": "Use the assigned device name for generated entities of supported virtual power sensors configured in the UI. Entity IDs and custom entity names stay unchanged. Turning this off restores the configured names. Custom display-name patterns, including global patterns, take precedence: affected entries keep their configured names."
+              "follow_device_name": "Use the linked device name for supported sensors and groups. Entity IDs, custom names and naming patterns are preserved. Turn this off to restore configured names."
             }
           },
           "features": {
@@ -695,6 +695,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "All standby power"
+      },
+      "all_standby_energy": {
+        "name": "All standby energy"
+      },
+      "all_active_power": {
+        "name": "All active power"
+      },
+      "all_active_energy": {
+        "name": "All active energy"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -923,7 +935,7 @@
               "follow_device_name": "Follow device name"
             },
             "data_description": {
-              "follow_device_name": "Use the assigned device name for generated entities of supported virtual power sensors configured in the UI. Entity IDs and custom entity names stay unchanged. Turning this off restores the configured names. Custom display-name patterns, including global patterns, take precedence: affected entries keep their configured names."
+              "follow_device_name": "Use the linked device name for supported sensors and groups. Entity IDs, custom names and naming patterns are preserved. Turn this off to restore configured names."
             }
           },
           "features": {

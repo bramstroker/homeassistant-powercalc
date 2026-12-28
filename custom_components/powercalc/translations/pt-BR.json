@@ -121,7 +121,7 @@
               "follow_device_name": "Usar o nome do dispositivo"
             },
             "data_description": {
-              "follow_device_name": "Usar o nome do dispositivo atribuído para as entidades geradas dos sensores virtuais de potência compatíveis configurados pela interface. Os IDs das entidades e os nomes personalizados permanecem inalterados. Desativar esta opção restaura os nomes configurados. Os padrões personalizados de nomes de exibição, incluindo os globais, têm prioridade: as entradas afetadas mantêm os nomes configurados."
+              "follow_device_name": "Usar o nome do dispositivo vinculado para os sensores e grupos compatíveis. Os IDs das entidades, os nomes personalizados e os padrões de nomes são mantidos. Desative esta opção para restaurar os nomes configurados."
             }
           },
           "features": {
@@ -695,6 +695,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Potência total em espera"
+      },
+      "all_standby_energy": {
+        "name": "Energia total em espera"
+      },
+      "all_active_power": {
+        "name": "Potência total dos dispositivos ligados"
+      },
+      "all_active_energy": {
+        "name": "Energia total dos dispositivos ligados"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -923,7 +935,7 @@
               "follow_device_name": "Usar o nome do dispositivo"
             },
             "data_description": {
-              "follow_device_name": "Usar o nome do dispositivo atribuído para as entidades geradas dos sensores virtuais de potência compatíveis configurados pela interface. Os IDs das entidades e os nomes personalizados permanecem inalterados. Desativar esta opção restaura os nomes configurados. Os padrões personalizados de nomes de exibição, incluindo os globais, têm prioridade: as entradas afetadas mantêm os nomes configurados."
+              "follow_device_name": "Usar o nome do dispositivo vinculado para os sensores e grupos compatíveis. Os IDs das entidades, os nomes personalizados e os padrões de nomes são mantidos. Desative esta opção para restaurar os nomes configurados."
             }
           },
           "features": {

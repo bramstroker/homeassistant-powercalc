@@ -4,16 +4,18 @@ from dataclasses import dataclass
 import logging
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID
+from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME
 from homeassistant.core import HomeAssistant
 import homeassistant.helpers.entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
 from .common import AnyDeviceEntry, SourceEntity
 from .const import (
+    CONF_ENERGY_SENSOR_ID,
     CONF_FOLLOW_DEVICE_NAME,
     CONF_MODE,
     CONF_MULTI_SWITCH,
+    CONF_POWER_SENSOR_ID,
     CONF_SENSOR_TYPE,
     DOMAIN,
     DOMAIN_CONFIG,
@@ -22,6 +24,7 @@ from .const import (
 )
 from .device_binding import get_device_entry
 from .sensor_naming import COST_NAMING, ENERGY_NAMING, POWER_NAMING, STANDBY_ENERGY_NAMING
+from .sensor_registry import get_sensor_registry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -35,12 +38,13 @@ class DeviceName:
 def get_device_naming_error(
     hass: HomeAssistant,
     config: ConfigType,
-    entry: ConfigEntry,
-    source: SourceEntity,
+    entry: ConfigEntry | None,
+    source: SourceEntity | None,
     device: AnyDeviceEntry | None,
 ) -> str | None:
     """Validate the effective configuration without changing existing naming choices."""
-    if config.get(CONF_SENSOR_TYPE) != SensorType.VIRTUAL_POWER:
+    sensor_type = config.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER)
+    if not _supports_device_naming(config, sensor_type):
         return "device_naming_unsupported"
 
     if device is None or not (device.name_by_user or device.name):
@@ -50,27 +54,50 @@ def get_device_naming_error(
         return "device_naming_ambiguous"
 
     # A named channel is not the main feature of a device. Do not discard its qualifier.
-    if source.entity_entry and source.entity_entry.has_entity_name and source.entity_entry.original_name:
-        return "device_naming_ambiguous"
-
-    for naming in [POWER_NAMING, ENERGY_NAMING, COST_NAMING, STANDBY_ENERGY_NAMING]:
-        if naming.friendly_pattern(config) != naming.default_pattern:
+    if sensor_type == SensorType.VIRTUAL_POWER and source:
+        if entry is None and CONF_NAME in config:
             return "device_naming_custom_pattern"
-    if has_other_virtual_power_entry(hass, entry, device.id):
+        if source.entity_entry and source.entity_entry.has_entity_name and source.entity_entry.original_name:
+            return "device_naming_ambiguous"
+
+    patterns = (
+        [COST_NAMING]
+        if sensor_type == SensorType.COST
+        else [POWER_NAMING, ENERGY_NAMING, COST_NAMING, STANDBY_ENERGY_NAMING]
+    )
+    if any(naming.friendly_pattern(config) != naming.default_pattern for naming in patterns):
+        return "device_naming_custom_pattern"
+    if _has_other_device_entry(hass, entry, device.id, sensor_type):
         return "device_naming_ambiguous"
     return None
 
 
-def has_other_virtual_power_entry(hass: HomeAssistant, entry: ConfigEntry, device_id: str) -> bool:
-    """Check whether another virtual power entry is assigned to the device."""
+def _supports_device_naming(config: ConfigType, sensor_type: SensorType) -> bool:
+    if sensor_type == SensorType.GROUP:
+        return bool(config.get(CONF_DEVICE))
+    return sensor_type in [SensorType.VIRTUAL_POWER, SensorType.COST] and CONF_POWER_SENSOR_ID not in config
+
+
+def _has_other_device_entry(
+    hass: HomeAssistant, entry: ConfigEntry | None, device_id: str, sensor_type: SensorType
+) -> bool:
+    """Give virtual sensors priority over groups that would use the same labels."""
+    competing_types = {sensor_type}
+    if sensor_type == SensorType.GROUP:
+        competing_types.add(SensorType.VIRTUAL_POWER)
     source_entity_ids = {entity.entity_id for entity in er.async_entries_for_device(er.async_get(hass), device_id)}
+    registry = get_sensor_registry(hass)
+    yaml_count = sum(registry.count_yaml_sources(kind, source_entity_ids) for kind in competing_types)
+    if yaml_count > (1 if entry is None else 0):
+        return True
+    source_key = CONF_ENERGY_SENSOR_ID if sensor_type == SensorType.COST else CONF_ENTITY_ID
     for other in hass.config_entries.async_entries(DOMAIN):
-        if other.entry_id == entry.entry_id or other.data.get(CONF_SENSOR_TYPE) != SensorType.VIRTUAL_POWER:
+        if other is entry or other.data.get(CONF_SENSOR_TYPE) not in competing_types:
             continue
         configured_device_id = other.data.get(CONF_DEVICE)
         if configured_device_id == device_id:
             return True
-        if configured_device_id is None and other.data.get(CONF_ENTITY_ID) in source_entity_ids:
+        if configured_device_id is None and other.data.get(source_key) in source_entity_ids:
             return True
     return False
 
@@ -79,11 +106,11 @@ def should_follow_device_name(
     hass: HomeAssistant,
     config: ConfigType,
     entry: ConfigEntry | None,
-    source: SourceEntity,
+    source: SourceEntity | None = None,
 ) -> bool:
     """Use the global naming option, retaining configured names for unsupported entries."""
     global_config = hass.data[DOMAIN][DOMAIN_CONFIG]
-    if entry is None or not global_config.get(CONF_FOLLOW_DEVICE_NAME):
+    if not global_config.get(CONF_FOLLOW_DEVICE_NAME):
         return False
     device = get_device_entry(hass, config, source, entry)
     if error := get_device_naming_error(hass, config, entry, source, device):
@@ -91,6 +118,7 @@ def should_follow_device_name(
             error == "device_naming_no_device" and config.get(CONF_DEVICE) is not None and device is None
         )
         log = _LOGGER.warning if configured_device_missing else _LOGGER.debug
-        log("Cannot follow device name for %s: %s; using configured names", entry.title, error)
+        label = entry.title if entry else config.get(CONF_NAME) or config.get(CONF_ENTITY_ID)
+        log("Cannot follow device name for %s: %s; using configured names", label, error)
         return False
     return True

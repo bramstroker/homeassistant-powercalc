@@ -69,7 +69,7 @@ from .device_binding import (
     resolve_source_device,
 )
 from .device_naming import should_follow_device_name
-from .entity import BaseEntity
+from .entity import enable_device_naming
 from .errors import (
     PowercalcSetupError,
     SensorAlreadyConfiguredError,
@@ -365,7 +365,7 @@ async def _create_sensors_for_single_config(
     if sensor_type == SensorType.GROUP:
         return EntitiesBucket(new=await create_group_sensors(hass, merged_sensor_config, config_entry))
 
-    cost_sensor = create_cost_sensor_for_energy_entity(hass, merged_sensor_config)
+    cost_sensor = create_cost_sensor_for_energy_entity(hass, merged_sensor_config, config_entry)
     if config_entry and cost_sensor is None:
         raise ConfigEntryError(translation_domain=DOMAIN, translation_key="cost_price_mandatory")
     return EntitiesBucket(new=[cost_sensor] if cost_sensor else [])
@@ -572,7 +572,7 @@ async def _create_source_sensors(
 
     assign_device_to_entities(hass, config_entry, entities, source_entity, sensor_config)
     if follow_device_name:
-        _enable_device_naming(entities)
+        enable_device_naming(entities)
 
     registry.register_source(
         config_entry.entry_id if config_entry else None,
@@ -582,12 +582,6 @@ async def _create_source_sensors(
     )
     collect_analytics(hass, config_entry).inc(DATA_SOURCE_DOMAINS, source_entity.domain)
     return EntitiesBucket(new=entities)
-
-
-def _enable_device_naming(entities: list[Entity]) -> None:
-    for entity in entities:
-        if isinstance(entity, BaseEntity):
-            entity.enable_device_naming()
 
 
 async def _create_daily_fixed_energy_sensors(

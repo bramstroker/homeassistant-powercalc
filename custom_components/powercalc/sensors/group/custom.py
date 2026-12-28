@@ -98,7 +98,8 @@ from custom_components.powercalc.const import (
     SensorType,
     UnitPrefix,
 )
-from custom_components.powercalc.entity import BaseEntity
+from custom_components.powercalc.device_naming import DeviceName, should_follow_device_name
+from custom_components.powercalc.entity import BaseEntity, enable_device_naming
 from custom_components.powercalc.group_include.filter import (
     AreaFilter,
     CompositeFilter,
@@ -199,6 +200,7 @@ def create_group_sensors_custom(
         sensor_config[CONF_NAME] = group_name
 
     group_type: GroupType = GroupType(sensor_config.get(CONF_GROUP_TYPE, GroupType.CUSTOM))
+    follow_device_name = should_follow_device_name(hass, sensor_config, config_entry)
 
     power_sensor = None
     if power_sensor_ids or force_create:
@@ -226,8 +228,13 @@ def create_group_sensors_custom(
 
         sensor_config[CONF_UTILITY_METER_NET_CONSUMPTION] = True
         group_sensors.extend(
-            create_energy_related_sensors(hass, sensor_config, energy_sensor, config_entry=config_entry)
+            create_energy_related_sensors(
+                hass, sensor_config, energy_sensor, config_entry=config_entry, follow_device_name=follow_device_name
+            )
         )
+
+    if follow_device_name:
+        enable_device_naming(group_sensors)
 
     collect_analytics(hass, None).add(DATA_GROUP_SIZES, len(power_sensor_ids) + len(energy_sensor_ids))
 
@@ -738,6 +745,7 @@ class GroupedSensor(BaseEntity, SensorEntity):
 class GroupedPowerSensor(GroupedSensor, PowerSensor):
     """Grouped power sensor. Sums all values of underlying individual power sensors."""
 
+    device_name = DeviceName("power")
     _attr_device_class = SensorDeviceClass.POWER
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.WATT
@@ -788,6 +796,7 @@ class GroupEnergyExtraStoredData(SensorExtraStoredData):
 class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
     """Grouped energy sensor. Sums all values of underlying individual energy sensors."""
 
+    device_name = DeviceName("energy")
     _attr_device_class = SensorDeviceClass.ENERGY
     _attr_state_class = SensorStateClass.TOTAL
     _is_energy_sensor = True

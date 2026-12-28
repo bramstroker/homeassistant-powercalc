@@ -121,7 +121,7 @@
               "follow_device_name": "Följ enhetens namn"
             },
             "data_description": {
-              "follow_device_name": "Använd namnet på den tilldelade enheten för genererade entiteter till virtuella effektsensorer som stöds och har konfigurerats i användargränssnittet. Entitets-ID:n och anpassade entitetsnamn förblir oförändrade. När inställningen stängs av återställs de konfigurerade namnen. Anpassade mönster för visningsnamn, inklusive globala mönster, har företräde: berörda poster behåller sina konfigurerade namn."
+              "follow_device_name": "Använd namnet på den kopplade enheten för sensorer och grupper som stöds. Entitets-ID:n, egna namn och namnmönster behålls. Stäng av alternativet för att återställa de konfigurerade namnen."
             }
           },
           "features": {
@@ -695,6 +695,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Total standbyeffekt"
+      },
+      "all_standby_energy": {
+        "name": "Total standbyförbrukning"
+      },
+      "all_active_power": {
+        "name": "Total effekt för påslagna enheter"
+      },
+      "all_active_energy": {
+        "name": "Total förbrukning för påslagna enheter"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -923,7 +935,7 @@
               "follow_device_name": "Följ enhetens namn"
             },
             "data_description": {
-              "follow_device_name": "Använd namnet på den tilldelade enheten för genererade entiteter till virtuella effektsensorer som stöds och har konfigurerats i användargränssnittet. Entitets-ID:n och anpassade entitetsnamn förblir oförändrade. När inställningen stängs av återställs de konfigurerade namnen. Anpassade mönster för visningsnamn, inklusive globala mönster, har företräde: berörda poster behåller sina konfigurerade namn."
+              "follow_device_name": "Använd namnet på den kopplade enheten för sensorer och grupper som stöds. Entitets-ID:n, egna namn och namnmönster behålls. Stäng av alternativet för att återställa de konfigurerade namnen."
             }
           },
           "features": {

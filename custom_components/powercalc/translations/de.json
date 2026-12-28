@@ -121,7 +121,7 @@
               "follow_device_name": "Gerätenamen übernehmen"
             },
             "data_description": {
-              "follow_device_name": "Den Namen des zugewiesenen Geräts für erzeugte Entitäten unterstützter virtueller Leistungssensoren verwenden, die über die Benutzeroberfläche konfiguriert wurden. Entitäts-IDs und benutzerdefinierte Entitätsnamen bleiben unverändert. Beim Ausschalten werden die konfigurierten Namen wiederhergestellt. Benutzerdefinierte Muster für Anzeigenamen, einschließlich globaler Muster, haben Vorrang: Betroffene Einträge behalten ihre konfigurierten Namen."
+              "follow_device_name": "Den Namen des zugewiesenen Geräts für unterstützte Sensoren und Gruppen verwenden. Entitäts-IDs, eigene Namen und Namensmuster bleiben erhalten. Deaktiviere diese Option, um die konfigurierten Namen wiederherzustellen."
             }
           },
           "features": {
@@ -695,6 +695,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Gesamte Standby-Leistung"
+      },
+      "all_standby_energy": {
+        "name": "Gesamter Standby-Verbrauch"
+      },
+      "all_active_power": {
+        "name": "Gesamtleistung eingeschalteter Geräte"
+      },
+      "all_active_energy": {
+        "name": "Gesamtverbrauch eingeschalteter Geräte"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -923,7 +935,7 @@
               "follow_device_name": "Gerätenamen übernehmen"
             },
             "data_description": {
-              "follow_device_name": "Den Namen des zugewiesenen Geräts für erzeugte Entitäten unterstützter virtueller Leistungssensoren verwenden, die über die Benutzeroberfläche konfiguriert wurden. Entitäts-IDs und benutzerdefinierte Entitätsnamen bleiben unverändert. Beim Ausschalten werden die konfigurierten Namen wiederhergestellt. Benutzerdefinierte Muster für Anzeigenamen, einschließlich globaler Muster, haben Vorrang: Betroffene Einträge behalten ihre konfigurierten Namen."
+              "follow_device_name": "Den Namen des zugewiesenen Geräts für unterstützte Sensoren und Gruppen verwenden. Entitäts-IDs, eigene Namen und Namensmuster bleiben erhalten. Deaktiviere diese Option, um die konfigurierten Namen wiederherzustellen."
             }
           },
           "features": {

@@ -121,7 +121,7 @@
               "follow_device_name": "Używaj nazwy urządzenia"
             },
             "data_description": {
-              "follow_device_name": "Używaj nazwy przypisanego urządzenia dla generowanych encji obsługiwanych wirtualnych czujników mocy skonfigurowanych w interfejsie. Identyfikatory encji i własne nazwy encji pozostają bez zmian. Wyłączenie przywraca skonfigurowane nazwy. Własne wzorce nazw wyświetlanych, w tym wzorce globalne, mają pierwszeństwo: wpisy, których to dotyczy, zachowują skonfigurowane nazwy."
+              "follow_device_name": "Używaj nazwy powiązanego urządzenia dla obsługiwanych czujników i grup. Identyfikatory encji, własne nazwy i wzorce nazw zostaną zachowane. Wyłącz tę opcję, aby przywrócić skonfigurowane nazwy."
             }
           },
           "features": {
@@ -695,6 +695,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Łączna moc w trybie czuwania"
+      },
+      "all_standby_energy": {
+        "name": "Łączne zużycie energii w trybie czuwania"
+      },
+      "all_active_power": {
+        "name": "Łączna moc włączonych urządzeń"
+      },
+      "all_active_energy": {
+        "name": "Łączne zużycie energii włączonych urządzeń"
+      },
       "measure_session_status": {
         "name": "Status sesji pomiaru",
         "state": {
@@ -923,7 +935,7 @@
               "follow_device_name": "Używaj nazwy urządzenia"
             },
             "data_description": {
-              "follow_device_name": "Używaj nazwy przypisanego urządzenia dla generowanych encji obsługiwanych wirtualnych czujników mocy skonfigurowanych w interfejsie. Identyfikatory encji i własne nazwy encji pozostają bez zmian. Wyłączenie przywraca skonfigurowane nazwy. Własne wzorce nazw wyświetlanych, w tym wzorce globalne, mają pierwszeństwo: wpisy, których to dotyczy, zachowują skonfigurowane nazwy."
+              "follow_device_name": "Używaj nazwy powiązanego urządzenia dla obsługiwanych czujników i grup. Identyfikatory encji, własne nazwy i wzorce nazw zostaną zachowane. Wyłącz tę opcję, aby przywrócić skonfigurowane nazwy."
             }
           },
           "features": {

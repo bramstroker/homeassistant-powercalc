@@ -121,7 +121,7 @@
               "follow_device_name": "Usar el nombre del dispositivo"
             },
             "data_description": {
-              "follow_device_name": "Usar el nombre del dispositivo asignado para las entidades generadas de los sensores virtuales de potencia compatibles configurados en la interfaz. Los ID de entidad y los nombres personalizados no cambian. Al desactivar esta opción se restauran los nombres configurados. Los patrones personalizados de nombres visibles, incluidos los globales, tienen prioridad: las entradas afectadas conservan sus nombres configurados."
+              "follow_device_name": "Usar el nombre del dispositivo vinculado para los sensores y grupos compatibles. Se conservan los ID de entidad, los nombres personalizados y los patrones de nombres. Desactiva esta opción para restaurar los nombres configurados."
             }
           },
           "features": {
@@ -695,6 +695,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Potencia total en espera"
+      },
+      "all_standby_energy": {
+        "name": "Energía total en espera"
+      },
+      "all_active_power": {
+        "name": "Potencia total de dispositivos encendidos"
+      },
+      "all_active_energy": {
+        "name": "Energía total de dispositivos encendidos"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -923,7 +935,7 @@
               "follow_device_name": "Usar el nombre del dispositivo"
             },
             "data_description": {
-              "follow_device_name": "Usar el nombre del dispositivo asignado para las entidades generadas de los sensores virtuales de potencia compatibles configurados en la interfaz. Los ID de entidad y los nombres personalizados no cambian. Al desactivar esta opción se restauran los nombres configurados. Los patrones personalizados de nombres visibles, incluidos los globales, tienen prioridad: las entradas afectadas conservan sus nombres configurados."
+              "follow_device_name": "Usar el nombre del dispositivo vinculado para los sensores y grupos compatibles. Se conservan los ID de entidad, los nombres personalizados y los patrones de nombres. Desactiva esta opción para restaurar los nombres configurados."
             }
           },
           "features": {
