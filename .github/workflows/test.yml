@@ -57,23 +57,24 @@ jobs:
         run: uv sync --locked --group dev --group library
       - name: Prepare test env
         run: bash tests/setup.sh
-      - name: Run release draft engine tests
-        run: uv run --locked pytest .github/scripts/release_draft/tests -qq
-      - name: Run workflow script tests
-        run: uv run --locked pytest .github/scripts/tests -qq
-      - name: Run profile library script tests
-        run: uv run --locked pytest .github/scripts/profile_library/tests -qq
+      - name: Run repository script tests
+        run: |
+          uv run --no-sync --no-build pytest -qq -p no:pytest_homeassistant \
+            .github/scripts/release_draft/tests \
+            .github/scripts/tests \
+            .github/scripts/profile_library/tests
       - name: Run tests
         run: |
-          uv run --locked pytest \
+          uv run --no-sync --no-build pytest \
             -qq \
+            -n 4 --dist=worksteal \
             --timeout=9 \
             --durations=10 \
             --cov custom_components.powercalc \
             --cov-report xml \
             -o console_output_style=count \
             -p no:sugar
-          uv run --locked coverage lcov
+          uv run --no-sync --no-build coverage lcov
       - name: Upload Coverage Results
         uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2
         with:
@@ -145,6 +146,7 @@ jobs:
         run: |
           uv run --no-sync --no-build pytest \
             -qq \
+            -n 4 --dist=worksteal \
             --timeout=9 \
             --durations=10 \
             -o console_output_style=count \

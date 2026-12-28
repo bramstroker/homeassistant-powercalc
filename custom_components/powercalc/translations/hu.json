@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Az érzékelő már be van állítva, adjon meg egy egyedi azonosítót (unique_id)",
+      "already_configured": "Ez az érzékelő már be van állítva. Ugyanahhoz a forráshoz válassz másik nevet.",
       "global_options": "A globális beállításokat a beállítások menüben módosíthatod.",
       "model_not_supported": "A modell nem támogatott",
       "reconfigure_successful": "A beállítások frissítése sikerült."
@@ -21,6 +21,7 @@
       "group_mandatory": "Adjon meg legalább alcsoportokat, illetve energia- vagy teljesítményentitásokat",
       "linear_mandatory": "Adja meg legalább a max_power vagy a calibrate értéket",
       "linear_min_higher_as_max": "A maximális teljesítmény nem lehet kisebb a minimális teljesítménynél",
+      "linear_no_battery_entity": "Nem található akkumulátortöltöttség-érzékelő ehhez az eszközhöz.",
       "linear_unsupported_domain": "Az entitás tartománya lineáris módban nem támogatott. A tartománynak fan, light vagy media_player értékűnek kell lennie. A calibrate beállítás azonban használható",
       "lut_unsupported_color_mode": "A LUT-profil nem támogatja a lámpa egyik színmódját. További információért tekintse meg a naplókat",
       "lut_wrong_domain": "LUT-módot csak light entitások használhatnak",
@@ -777,13 +778,19 @@
       "message": "Érvénytelen „{method}” integrációs metódus. A következők egyikének kell lennie: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Ellenőrizd az érzékelő beállításait. {reason}"
+      "message": "Ellenőrizd az érzékelő beállításait. A részleteket a naplókban találod."
+    },
+    "library_update_failed": {
+      "message": "Nem sikerült frissíteni a teljesítményprofilok könyvtárát. Ellenőrizd a naplókat, és próbáld újra."
     },
     "linear_mandatory": {
       "message": "Add meg a maximális teljesítményt vagy a kalibrációs értékeket."
     },
     "linear_min_higher_as_max": {
       "message": "A maximális teljesítmény nem lehet kisebb a minimális teljesítménynél."
+    },
+    "linear_no_battery_entity": {
+      "message": "Nem található akkumulátortöltöttség-érzékelő ehhez az eszközhöz."
     },
     "linear_unsupported_domain": {
       "message": "A lineáris mód használatához adj meg kalibrációs értékeket ehhez az entitáshoz."
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "A {entity_id} nem playbook-kompatibilis érzékelő. Ez a művelet csak a playbook stratégiát használó érzékelők számára érhető el."
+    },
+    "profile_load_failed": {
+      "message": "Nem sikerült betölteni a teljesítményprofilt. Ellenőrizd a gyártót és a modellt."
     },
     "profile_unavailable": {
       "message": "A teljesítményprofil átmenetileg nem érhető el. A Home Assistant újra megpróbálja."
@@ -822,10 +832,10 @@
       "message": "A Recorder nincs betöltve."
     },
     "history_read_failed": {
-      "message": "A Recorder nem tudta beolvasni a csoport előzményeit. {reason}"
+      "message": "A Recorder nem tudta beolvasni a csoport előzményeit."
     },
     "statistics_read_failed": {
-      "message": "A Recorder nem tudta beolvasni a csoport meglévő statisztikáit. {reason}"
+      "message": "A Recorder nem tudta beolvasni a csoport meglévő statisztikáit."
     },
     "history_import_unconfirmed": {
       "message": "A Recorder nem tudta megerősíteni a(z) {statistic_id} előzményeinek importálását."
@@ -960,6 +970,7 @@
       "group_mandatory": "Meg kell határoznia legalább alcsoportokat vagy teljesítmény- és energia-entitásokat",
       "linear_mandatory": "A max_power vagy a calibrate közül legalább egyet meg kell adnia",
       "linear_min_higher_as_max": "A maximális teljesítmény nem lehet kisebb a minimális teljesítménynél",
+      "linear_no_battery_entity": "Nem található akkumulátortöltöttség-érzékelő ehhez az eszközhöz.",
       "linear_unsupported_domain": "Az entitás tartománya lineáris módban nem támogatott. A tartománynak fan, light vagy media_player értékűnek kell lennie. A calibrate beállítás azonban használható",
       "unknown": "Ismeretlen hiba történt, további információkért tekintse meg a naplókat",
       "history_no_data": "Ehhez a kiválasztáshoz nincs használható statisztika.",

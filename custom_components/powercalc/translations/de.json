@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Der Sensor ist bereits konfiguriert, bitte gib eine einzigartige ID an",
+      "already_configured": "Dieser Sensor ist bereits eingerichtet. Wähle einen anderen Namen, um dieselbe Quelle zu verwenden.",
       "global_options": "Ändere die globalen Einstellungen über die Optionen.",
       "model_not_supported": "Model nicht unterstützt",
       "reconfigure_successful": "Die Konfiguration wurde erfolgreich aktualisiert."
@@ -21,6 +21,7 @@
       "group_mandatory": "Du musst mindestens Untergruppen oder Leistungs- und Energie-Entitäten definieren",
       "linear_mandatory": "Du musst mindestens die minimale Leistung oder den Kalibrierungswert angeben",
       "linear_min_higher_as_max": "Die maximale Leistung kann nicht niedriger als die minimale Leistung sein",
+      "linear_no_battery_entity": "Für dieses Gerät wurde kein Sensor für den Akkustand gefunden.",
       "linear_unsupported_domain": "Die Domäne der Entität wird für den linearen Modus nicht unterstützt. Muss einer der folgenden Werte sein: Ventilator, Licht oder Mediaplayer. Du kannst jedoch die Kalibrierungsoption verwenden",
       "lut_unsupported_color_mode": "Das LUT-Profil unterstützt einen der Farbmodi Ihres Lichts nicht. Siehe in die Logs für weitere Informationen",
       "lut_wrong_domain": "Nur Licht Entitäten können den LUT Modus verwenden",
@@ -777,13 +778,19 @@
       "message": "Ungültige Integrationsmethode \"{method}\". Muss eine der folgenden sein: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Prüfe die Sensoreinstellungen. {reason}"
+      "message": "Überprüfe die Sensoreinstellungen. Weitere Informationen findest du in den Protokollen."
+    },
+    "library_update_failed": {
+      "message": "Die Leistungsprofilbibliothek konnte nicht aktualisiert werden. Überprüfe die Protokolle und versuche es erneut."
     },
     "linear_mandatory": {
       "message": "Gib die maximale Leistung oder Kalibrierungswerte an."
     },
     "linear_min_higher_as_max": {
       "message": "Die maximale Leistung darf nicht unter der minimalen Leistung liegen."
+    },
+    "linear_no_battery_entity": {
+      "message": "Für dieses Gerät wurde kein Sensor für den Akkustand gefunden."
     },
     "linear_unsupported_domain": {
       "message": "Gib Kalibrierungswerte an, um den linearen Modus mit dieser Entität zu verwenden."
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} ist kein Playbook-fähiger Sensor. Diese Aktion ist nur für Sensoren verfügbar, die die Playbook-Strategie verwenden."
+    },
+    "profile_load_failed": {
+      "message": "Das Leistungsprofil konnte nicht geladen werden. Überprüfe Hersteller und Modell."
     },
     "profile_unavailable": {
       "message": "Das Leistungsprofil ist vorübergehend nicht verfügbar. Home Assistant versucht es erneut."
@@ -822,10 +832,10 @@
       "message": "Recorder ist nicht geladen."
     },
     "history_read_failed": {
-      "message": "Recorder konnte den Gruppenverlauf nicht lesen. {reason}"
+      "message": "Recorder konnte den Gruppenverlauf nicht lesen."
     },
     "statistics_read_failed": {
-      "message": "Recorder konnte die vorhandenen Gruppenstatistiken nicht lesen. {reason}"
+      "message": "Recorder konnte die vorhandenen Gruppenstatistiken nicht lesen."
     },
     "history_import_unconfirmed": {
       "message": "Recorder konnte den Verlaufsimport für {statistic_id} nicht bestätigen."
@@ -960,6 +970,7 @@
       "group_mandatory": "Sie müssen mindestens Untergruppen oder Leistung- und Energie-Entitäten definieren",
       "linear_mandatory": "Sie müssen mindestens Maximale Leistung oder Kalibrierung angeben",
       "linear_min_higher_as_max": "Maximale Leistung kann nicht niedriger sein als Minimale Leistung",
+      "linear_no_battery_entity": "Für dieses Gerät wurde kein Sensor für den Akkustand gefunden.",
       "linear_unsupported_domain": "Domäne der Entität wird für den linearen Modus nicht unterstützt. Muss einer der folgenden Werte sein: Ventilator, Licht oder Mediaplayer. Sie können jedoch die Kalibrierungsoption verwenden",
       "unknown": "Unbekannter Fehler aufgetreten, bitte sehe in die Logs für weitere Informationen",
       "history_no_data": "Für diese Auswahl gibt es keine verwendbaren Statistiken.",

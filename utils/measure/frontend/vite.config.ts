@@ -19,6 +19,8 @@ export default defineConfig({
     // collected here by vitest's default *.spec.ts pattern.
     include: ["src/**/*.test.ts"],
     environment: "jsdom",
+    // Reuse jsdom within a worker while keeping a separate VM context for each file.
+    pool: "vmThreads",
     globals: true,
     restoreMocks: true,
   },

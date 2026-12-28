@@ -99,6 +99,45 @@ async def test_create_fixed_sensor_entry(hass: HomeAssistant) -> None:
     assert hass.states.get("sensor.test_energy")
 
 
+async def test_same_source_requires_a_distinct_sensor_name(hass: HomeAssistant) -> None:
+    first = await goto_virtual_power_strategy_step(hass, CalculationStrategy.FIXED)
+    first = await set_virtual_power_configuration(hass, first, fixed_value_choice(CONF_POWER, 20))
+    entry = first["result"]
+    assert entry.unique_id
+
+    for name in [None, "  TEST  "]:
+        values = {CONF_ENTITY_ID: "light.test"}
+        if name:
+            values[CONF_NAME] = name
+        form = await goto_virtual_power_strategy_step(hass, CalculationStrategy.FIXED, values)
+        result = await set_virtual_power_configuration(hass, form, fixed_value_choice(CONF_POWER, 40))
+        assert result["type"] == data_entry_flow.FlowResultType.ABORT
+        assert result["reason"] == "already_configured"
+    assert hass.states.get("sensor.test_power_2") is None
+
+    form = await goto_virtual_power_strategy_step(
+        hass, CalculationStrategy.FIXED, {CONF_ENTITY_ID: "light.test", CONF_NAME: "Fan"}
+    )
+    second = await set_virtual_power_configuration(hass, form, fixed_value_choice(CONF_POWER, 40))
+    assert second["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert second["result"].unique_id
+    assert second["result"].unique_id != entry.unique_id
+    hass.states.async_set("light.test", STATE_ON)
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.test_power").state) == 20
+    assert float(hass.states.get("sensor.fan_power").state) == 40
+
+
+async def test_different_sources_can_share_a_name(hass: HomeAssistant) -> None:
+    for source in ["switch.desk", "switch.bedroom"]:
+        form = await goto_virtual_power_strategy_step(
+            hass, CalculationStrategy.FIXED, {CONF_ENTITY_ID: source, CONF_NAME: "Lamp"}
+        )
+        result = await set_virtual_power_configuration(hass, form, fixed_value_choice(CONF_POWER, 20))
+        assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+        assert result["data"][CONF_ENTITY_ID] == source
+
+
 async def test_virtual_energy_precision(hass: HomeAssistant) -> None:
     result = await goto_virtual_power_strategy_step(hass, CalculationStrategy.FIXED)
     result = await set_virtual_power_configuration(
@@ -402,6 +441,10 @@ async def test_strategy_raises_unknown_error(hass: HomeAssistant) -> None:
         assert result["errors"]["base"] == "unknown"
         assert result["type"] == data_entry_flow.FlowResultType.FORM
 
+    result = await set_virtual_power_configuration(hass, result, fixed_value_choice(CONF_POWER, 20))
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id
+
 
 async def test_advanced_power_configuration_can_be_set(hass: HomeAssistant) -> None:
     result = await goto_virtual_power_strategy_step(hass, CalculationStrategy.FIXED)
@@ -438,6 +481,12 @@ async def test_entity_selection_mandatory(hass: HomeAssistant) -> None:
     )
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["errors"] == {"entity_id": "entity_mandatory"}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_ENTITY_ID: "light.test", CONF_MODE: CalculationStrategy.FIXED}
+    )
+    result = await set_virtual_power_configuration(hass, result, fixed_value_choice(CONF_POWER, 20))
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id
 
 
 async def test_global_configuration_is_applied_to_field_default(

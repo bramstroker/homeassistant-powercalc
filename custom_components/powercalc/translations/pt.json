@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "O sensor já está configurado, especifique um unique_id",
+      "already_configured": "Este sensor já está configurado. Escolha outro nome para utilizar a mesma origem.",
       "global_options": "Utilize as opções para alterar as definições globais.",
       "model_not_supported": "Modelo não suportado",
       "reconfigure_successful": "A configuração foi atualizada com sucesso."
@@ -21,6 +21,7 @@
       "group_mandatory": "Deve definir pelo menos subgrupos ou entidades de poder e energia",
       "linear_mandatory": "Deve fornecer pelo menos um de max_power ou calibrar",
       "linear_min_higher_as_max": "A potência máxima não pode ser inferior à potência mínima",
+      "linear_no_battery_entity": "Não foi encontrado um sensor de nível da bateria para este dispositivo.",
       "linear_unsupported_domain": "O domínio de entidade não é supurtado no modo linear. Deve ser um de: 'fan', 'light' ou 'mediaplayer'. No entanto é possível usar a opção de calibração",
       "lut_unsupported_color_mode": "O perfil LUT não suporta um dos modos de cor da sua luz. Veja os logs para mais informações",
       "lut_wrong_domain": "Apenas entidades de luz podem usar o modo LUT",
@@ -777,13 +778,19 @@
       "message": "Método de integração inválido \"{method}\". Deve ser um dos seguintes: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Verifique as definições do sensor. {reason}"
+      "message": "Verifique as definições do sensor. Consulte os registos para obter mais informações."
+    },
+    "library_update_failed": {
+      "message": "Não foi possível atualizar a biblioteca de perfis de potência. Consulte os registos e tente novamente."
     },
     "linear_mandatory": {
       "message": "Indique a potência máxima ou os valores de calibração."
     },
     "linear_min_higher_as_max": {
       "message": "A potência máxima não pode ser inferior à potência mínima."
+    },
+    "linear_no_battery_entity": {
+      "message": "Não foi encontrado um sensor de nível da bateria para este dispositivo."
     },
     "linear_unsupported_domain": {
       "message": "Indique os valores de calibração para utilizar o modo linear com esta entidade."
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} não é um sensor com playbook. Esta ação só está disponível para sensores que utilizam a estratégia playbook."
+    },
+    "profile_load_failed": {
+      "message": "Não foi possível carregar o perfil de potência. Verifique o fabricante e o modelo."
     },
     "profile_unavailable": {
       "message": "O perfil de potência está temporariamente indisponível. O Home Assistant voltará a tentar."
@@ -822,10 +832,10 @@
       "message": "O Recorder não está carregado."
     },
     "history_read_failed": {
-      "message": "O Recorder não conseguiu ler o histórico do grupo. {reason}"
+      "message": "O Recorder não conseguiu ler o histórico do grupo."
     },
     "statistics_read_failed": {
-      "message": "O Recorder não conseguiu ler as estatísticas existentes do grupo. {reason}"
+      "message": "O Recorder não conseguiu ler as estatísticas existentes do grupo."
     },
     "history_import_unconfirmed": {
       "message": "O Recorder não conseguiu confirmar a importação do histórico de {statistic_id}."
@@ -960,6 +970,7 @@
       "group_mandatory": "Deve definir pelo menos subgrupos ou entidades de poder e energia",
       "linear_mandatory": "Deve fornecer pelo menos um de max_power ou calibrar",
       "linear_min_higher_as_max": "A potência máxima não pode ser inferior à potência mínima",
+      "linear_no_battery_entity": "Não foi encontrado um sensor de nível da bateria para este dispositivo.",
       "linear_unsupported_domain": "O domínio de entidade não é supurtado no modo linear. Deve ser um de: 'fan', 'light' ou 'mediaplayer'. No entanto é possível usar a opção de calibração",
       "unknown": "Ocorreu um erro desconhecido. Consulte os logs para obter informações adicionais",
       "history_no_data": "Não há estatísticas utilizáveis para esta seleção.",

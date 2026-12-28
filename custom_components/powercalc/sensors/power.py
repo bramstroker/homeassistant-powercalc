@@ -678,10 +678,6 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
             state = State(self.source_entity, STATE_UNKNOWN)
 
         if not state or not self._has_valid_state(state):
-            _LOGGER.debug(
-                "%s: Source entity has an invalid state, setting power sensor to unavailable",
-                trigger_entity_id,
-            )
             self._forget_group_contributions(contributed=contributed)
             self._update_power_and_write_state(None)
             return
@@ -719,6 +715,11 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         if self._power == power and self.available == available:
             return
 
+        if self.available != available:
+            if available:
+                _LOGGER.info("%s: Power sensor is available again", self.entity_id)
+            else:
+                _LOGGER.info("%s: Power sensor is unavailable (source: %s)", self.entity_id, self.source_entity)
         self._power = power
         self._attr_available = available
         self.async_write_ha_state()

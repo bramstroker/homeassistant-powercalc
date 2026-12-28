@@ -88,6 +88,16 @@ async def test_cost_flow_requires_a_price(hass: HomeAssistant) -> None:
     )
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["errors"] == {"base": "cost_price_mandatory"}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            CONF_NAME: "Fridge",
+            CONF_ENERGY_SENSOR_ID: "sensor.existing_energy",
+            SECTION_COST_PRICING: {CONF_ENERGY_PRICE: 0.4},
+        },
+    )
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id
 
 
 async def test_cost_flow_creates_sensor_with_own_price(hass: HomeAssistant) -> None:

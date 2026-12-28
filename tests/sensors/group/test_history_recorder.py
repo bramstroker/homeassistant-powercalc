@@ -170,7 +170,7 @@ async def test_backfill_rechecks_the_target_before_updating_recorder(
     change: str,
     warning: str,
 ) -> None:
-    # Keep the five-minute period before cutover clear of statistics compiled at Recorder startup.
+    # After minute 55, Recorder has already compiled this hour's short-term test interval at startup.
     cutover = _next_hour() + timedelta(hours=1)
     entry = await _create_recorded_group(hass, freezer, cutover)
     recorded_end = cutover + timedelta(hours=1)

@@ -1,12 +1,10 @@
 import asyncio
 from collections.abc import Generator
-import contextlib
 from functools import lru_cache
 import gzip
 import inspect
 import json
 import logging
-import os
 from pathlib import Path
 import shutil
 from types import SimpleNamespace
@@ -20,12 +18,10 @@ from homeassistant.components.recorder import Recorder, migration
 from homeassistant.const import CONF_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import recorder as recorder_helper
-from homeassistant.helpers.storage import STORAGE_DIR
 import pytest
 from sqlalchemy.orm import Session
 
 from custom_components.powercalc.const import (
-    BUILT_IN_LIBRARY_DIR,
     CONF_FIXED,
     CONF_POWER,
     CONF_SENSOR_TYPE,
@@ -69,20 +65,23 @@ def set_logging_levels(request: SubRequest) -> None:
         caplog.set_level(logging.DEBUG, logger="custom_components.powercalc")
 
 
+@pytest.fixture(scope="session")
+def powercalc_config_dir(tmp_path_factory: pytest.TempPathFactory) -> str:
+    """Give each worker its own profile cache, shared by tests using the mocked library."""
+    config_dir = tmp_path_factory.mktemp("config")
+    shutil.copyfile(get_test_config_dir("configuration.yaml"), config_dir / "configuration.yaml")
+    shutil.copytree(get_test_config_dir("powercalc"), config_dir / "powercalc")
+    return str(config_dir)
+
+
 @pytest.fixture(autouse=True)
 def configure_hass_config_dir(request: SubRequest) -> None:
     if "hass" not in request.fixturenames:
         return
     hass = request.getfixturevalue("hass")
-    hass.config.config_dir = get_test_config_dir()
+    hass.config.config_dir = request.getfixturevalue("powercalc_config_dir")
     if not USING_OFFICIAL_PLUGIN:
         request.getfixturevalue("enable_custom_integrations")
-
-    # The test .storage directory is scratch that survives between runs. The loader prefers a
-    # cached library.json when there is one, so drop it to keep every test starting from the
-    # same state a clean checkout has. Downloaded profiles are kept, they are only a cache.
-    with contextlib.suppress(FileNotFoundError):
-        os.remove(hass.config.path(STORAGE_DIR, BUILT_IN_LIBRARY_DIR, "library.json"))
 
 
 @pytest.fixture
