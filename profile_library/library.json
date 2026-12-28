@@ -9197,7 +9197,7 @@
           ],
           "id": "H6046",
           "manufacturer": "govee",
-          "updated_at": "2026-12-28T11:40:15",
+          "updated_at": "2026-12-28T12:02:18",
           "max_power": 23.75,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-12-28T11:40:15",
@@ -9213,7 +9213,7 @@
             "score": 98.0,
             "color_temp": 98.0
           },
-          "hash": "e7f3df9d6b3df5cfda82b06ba8bec236"
+          "hash": "df36b23c8af50edb480bb457f0dbdc73"
         },
         {
           "calculation_strategy": "lut",
@@ -10892,6 +10892,68 @@
             "brightness": 98.8
           },
           "hash": "8fb3d416c63ff04df62aa1afc5c1cf51"
+        },
+        {
+          "authors": [
+            {
+              "github": "jan-brinkmann",
+              "name": "Jan Brinkmann"
+            }
+          ],
+          "calculation_strategy": "linear",
+          "allow_manual_power": true,
+          "created_at": "2026-11-18T18:43:36Z",
+          "device_specs": {
+            "form_factor": "led_driver",
+            "max_load_watts": 10,
+            "power_monitoring": false,
+            "connectivity": [
+              "zigbee"
+            ]
+          },
+          "device_type": "smart_dimmer",
+          "mains_voltage": 230,
+          "measure_description": "Measured with Powercalc Measure",
+          "measure_device": "Shelly Plug S",
+          "measure_device_firmware": "1.7.6",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "NUM_LIGHTS": 1,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.2:app"
+          },
+          "name": "TRADFRI LED driver, 10 w (ICPSHC24-10EU-IL-2)",
+          "standby_power": 0.1,
+          "standby_power_on": 0.1,
+          "standby_power_estimated": true,
+          "voltage_range": {
+            "max": 234.9,
+            "min": 233.5
+          },
+          "aliases": [
+            "TRADFRI LED driver, 10 w",
+            "ICPSHC24-10EU-IL-1/ICPSHC24-10EU-IL-2"
+          ],
+          "id": "ICPSHC24-10EU-IL-2",
+          "manufacturer": "ikea",
+          "updated_at": "2026-12-28T13:22:37",
+          "max_power": 6.9,
+          "sub_profile_count": 4,
+          "measurement_updated_at": "2026-12-28T13:22:37",
+          "power_range": {
+            "min": 0.1,
+            "max": 6.9
+          },
+          "color_modes": [
+            "brightness"
+          ],
+          "lut_quality": {
+            "score": 96.1,
+            "brightness": 96.1
+          },
+          "hash": "847903a75258b2be9b11138f0c75137d"
         },
         {
           "aliases": [
