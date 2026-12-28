@@ -120,7 +120,8 @@ async def test_plug_meter_selection_and_hardware_energy(
         hass, TOTAL_ENERGY, "2.5000", {ATTR_ENTITIES: {COUNTER, SELF_ENERGY}, ATTR_UNIT_OF_MEASUREMENT: "kWh"}
     )
     freezer.tick(timedelta(hours=1))
-    await set_states(hass, [(SWITCH, STATE_OFF), (METER, 0), (COUNTER, 2700, counter_attributes)])
+    # HA 2026.6 processes the relay, self-consumption and total updates in separate event loop turns.
+    await set_states(hass, [(SWITCH, STATE_OFF), (METER, 0), (COUNTER, 2700, counter_attributes)], block_count=3)
     assert_entity_state(hass, TOTAL_POWER, "0.30")
     assert_entity_state(hass, TOTAL_ENERGY, "2.7007")
     assert await hass.config_entries.async_reload(entry.entry_id)
@@ -140,7 +141,7 @@ async def test_integrate_total_power_and_group_selection(
     await hass.async_block_till_done()
 
     freezer.tick(timedelta(hours=1))
-    await set_states(hass, [(METER, 0), (SWITCH, STATE_OFF)])
+    await set_states(hass, [(METER, 0), (SWITCH, STATE_OFF)], block_count=3)
     assert_entity_state(hass, TOTAL_ENERGY, "0.1007", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
     await create_mock_group_entry(hass, "Everything", {CONF_DOMAIN: "all", CONF_GROUP_TYPE: GroupType.DOMAIN})
     await create_mock_group_entry(
@@ -255,7 +256,7 @@ async def test_totals_without_self_energy(hass: HomeAssistant, freezer: FrozenDa
     await hass.async_block_till_done()
     assert ENTRY_DATA_ENERGY_ENTITY not in entry.data
     freezer.tick(timedelta(hours=1))
-    await set_states(hass, [(METER, 0)])
+    await set_states(hass, [(METER, 0)], block_count=2)
     assert_entity_state(hass, TOTAL_ENERGY, "0.1007")
 
 
