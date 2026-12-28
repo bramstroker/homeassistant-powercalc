@@ -39,6 +39,7 @@
           "new_group": "Nová skupina"
         },
         "data_description": {
+          "group": "Přidejte senzor do existujících skupin.",
           "new_group": "Pro vytvoření nové skupiny zadejte název skupiny"
         },
         "title": "Přiřadit do skupiny"
@@ -66,8 +67,15 @@
           "value_template": "Šablona hodnoty"
         },
         "data_description": {
+          "create_utility_meters": "Nechat Powercalc vytvořit měřiče spotřeby s denními, hodinovými apod. cykly",
+          "daily_energy_value": "Zvolte pevnou hodnotu nebo šablonu.",
+          "name": "Základ názvu vytvořených senzorů.",
           "on_time": "Pokud ponecháte prázdné, výchozí hodnota je 1 den. Vždy zapnuto",
-          "update_frequency": "čas v sekundách mezi aktualizacemi stavu senzoru"
+          "start_time": "Začátek denní doby provozu.",
+          "unit_of_measurement": "Použijte kWh pro denní spotřebu nebo W pro příkon za provozu.",
+          "update_frequency": "čas v sekundách mezi aktualizacemi stavu senzoru",
+          "value": "Zadejte hodnotu ve zvolené jednotce.",
+          "value_template": "Šablona musí vrátit číslo ve zvolené jednotce."
         },
         "title": "Vytvořit denní fixní senzor"
       },
@@ -81,7 +89,9 @@
           "energy_filter_outlier_max_step": "Maximální krok filtru odlehlých hodnot"
         },
         "data_description": {
+          "energy_integration_method": "Jak vypočítat energii mezi měřeními výkonu.",
           "energy_sensor_precision": "Počet desetinných míst ve stavu senzoru energie. Pro použití globálního nastavení ponechte pole prázdné.",
+          "energy_sensor_unit_prefix": "Zvolte jednotku energie, například Wh nebo kWh.",
           "energy_filter_outlier_enabled": "Povolit filtrování odlehlých hodnot v senzoru energie",
           "energy_filter_outlier_max_step": "Maximální očekávaný krok v hodnotách výkonu (ve wattech) pro filtr odlehlých hodnot"
         }
@@ -95,7 +105,15 @@
           "domain": "Doména entity",
           "exclude_entities": "Vyloučit entity"
         },
-        "title": "Vytvořit skupinový senzor podle domény"
+        "title": "Vytvořit skupinový senzor podle domény",
+        "data_description": {
+          "name": "Základ názvu vytvořených senzorů.",
+          "create_energy_sensor": "Zda má Powercalc vytvořit senzor kWh",
+          "create_cost_sensor": "Vypočítat náklady podle spotřeby a ceny za kWh.",
+          "create_utility_meters": "Nechat Powercalc vytvořit měřiče spotřeby s denními, hodinovými apod. cykly",
+          "domain": "Zahrnout do skupiny entity z této domény.",
+          "exclude_entities": "Vynechat tyto entity ze součtu skupiny."
+        }
       },
       "fixed": {
         "data": {
@@ -121,6 +139,10 @@
               "follow_device_name": "Používat název zařízení"
             },
             "data_description": {
+              "power_sensor_naming": "Zástupný znak určuje polohu zdroje v názvu a ID entity.",
+              "power_sensor_friendly_naming": "Název zdroje nahradí zástupný znak v zobrazovaném názvu.",
+              "power_sensor_category": "Jak Home Assistant seskupí senzor na stránce zařízení.",
+              "power_sensor_precision": "Počet desetinných míst hodnoty senzoru.",
               "follow_device_name": "Použít název přiřazeného zařízení pro generované entity podporovaných virtuálních senzorů výkonu nakonfigurovaných v uživatelském rozhraní. ID entit a vlastní názvy entit se nezmění. Vypnutím se obnoví nakonfigurované názvy. Vlastní vzory zobrazovaných názvů, včetně globálních vzorů, mají přednost: dotčené položky si ponechají nakonfigurované názvy."
             }
           },
@@ -211,6 +233,7 @@
           "exclude_self_usage": "Vyloučit vlastní spotřebu"
         },
         "data_description": {
+          "enabled": "Automaticky vyhledat zařízení s odpovídajícími profily.",
           "exclude_device_types": "Vyloučit jeden nebo více konkrétních typů zařízení z objevování.",
           "exclude_self_usage": "Vyloučit profily vlastní spotřeby pro chytré spínače."
         }
@@ -224,6 +247,14 @@
           "energy_sensor_naming": "Vzor názvu senzoru energie",
           "energy_sensor_precision": "Přesnost senzoru energie",
           "energy_sensor_unit_prefix": "Předpona jednotky senzoru energie"
+        },
+        "data_description": {
+          "energy_integration_method": "Jak vypočítat energii mezi měřeními výkonu.",
+          "energy_sensor_category": "Jak Home Assistant seskupí senzor na stránce zařízení.",
+          "energy_sensor_friendly_naming": "Název zdroje nahradí zástupný znak v zobrazovaném názvu.",
+          "energy_sensor_naming": "Zástupný znak určuje polohu zdroje v názvu a ID entity.",
+          "energy_sensor_precision": "Počet desetinných míst hodnoty senzoru.",
+          "energy_sensor_unit_prefix": "Zvolte jednotku energie, například Wh nebo kWh."
         }
       },
       "global_configuration_throttling": {
@@ -247,7 +278,14 @@
         "data": {
           "utility_meter_net_consumption": "Čistá spotřeba měřiče spotřeby",
           "utility_meter_tariffs": "Tarify měřiče spotřeby",
-          "utility_meter_types": "Typy měřičů spotřeby"
+          "utility_meter_types": "Typy měřičů spotřeby",
+          "utility_meter_offset": "Posun cyklu"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Povolte, pokud chcete zdroj považovat za čistý měřič. Umožní to, aby počítadlo nabývalo kladných i záporných hodnot.",
+          "utility_meter_tariffs": "Seznam podporovaných tarifů, ponechte prázdné, pokud je potřeba pouze jeden tarif.",
+          "utility_meter_types": "Vytvořit měřiče spotřeby pro zadané cykly",
+          "utility_meter_offset": "Posunout začátek každého měřicího cyklu o tento počet dní."
         }
       },
       "group_custom": {
@@ -290,15 +328,20 @@
             },
             "data_description": {
               "device": "Přidat skupinové entity vytvořené Powercalc k existujícímu zařízení",
+              "hide_members": "Skrýt jednotlivé senzory v Home Assistant a ponechat je ve skupině.",
               "include_non_powercalc_sensors": "Určete, zda při použití možnosti oblasti zahrnout i senzory mimo Powercalc",
               "force_calculate_group_energy": "Ve výchozím nastavení Powercalc sčítá senzory energie z členských senzorů. Zapnutím této možnosti vynutíte vytvoření senzoru Riemannova součtu",
               "group_energy_start_at_zero": "Když je povoleno, senzor energie začne při vytvoření na nule. Jinak se sečtou všechny aktuální stavy členských senzorů energie",
               "create_energy_sensor": "Zda má Powercalc vytvořit senzor kWh",
+              "create_utility_meters": "Nechat Powercalc vytvořit měřiče spotřeby s denními, hodinovými apod. cykly",
               "import_history": "Doplňte historii skupiny pomocí dřívějších statistik jejích členů."
             }
           }
         },
-        "title": "Vytvořit skupinový senzor"
+        "title": "Vytvořit skupinový senzor",
+        "data_description": {
+          "name": "Základ názvu vytvořených senzorů."
+        }
       },
       "group_subtract": {
         "data": {
@@ -310,7 +353,11 @@
           "subtract_entities": "Odečíst entity"
         },
         "data_description": {
+          "create_energy_sensor": "Zda má Powercalc vytvořit senzor kWh",
+          "create_cost_sensor": "Vypočítat náklady podle spotřeby a ceny za kWh.",
+          "create_utility_meters": "Nechat Powercalc vytvořit měřiče spotřeby s denními, hodinovými apod. cykly",
           "entity_id": "Základní entita, od které se bude odečítat výkon",
+          "name": "Základ názvu vytvořených senzorů.",
           "subtract_entities": "Vyberte všechny entity které chcete odečíst od základní entity"
         },
         "title": "Skupinový senzor odečítání"
@@ -327,6 +374,7 @@
           "main_power_sensor": "Vyberte senzor výkonu obsahující vaši celkovou spotřebu. Pokud zůstane prázdné, vytvoří se pouze senzor sledovaného výkonu",
           "group_tracked_auto": "Powercalc automaticky přidá všechny senzory výkonu do sledované skupiny a přeskočí skupiny Powercalc. Zakažte tuto možnost, pokud chcete sledované entity definovat ručně",
           "create_energy_sensor": "Zda má Powercalc vytvořit senzor kWh",
+          "create_cost_sensor": "Vypočítat náklady podle spotřeby a ceny za kWh.",
           "create_utility_meters": "Nechat Powercalc vytvořit měřiče spotřeby s denními, hodinovými apod. cykly"
         },
         "description": "Vytvořit skupinový senzor pro veškerý sledovaný i nesledovaný výkon",
@@ -337,14 +385,20 @@
           "group_tracked_entities": "Sledované entity"
         },
         "description": "Vyberte všechny senzory výkonu, které jsou součástí sledované spotřeby. Seznam je již automaticky vyplněn, ale můžete ho ručně upravit",
-        "title": "Vybrat entity výkonu"
+        "title": "Vybrat entity výkonu",
+        "data_description": {
+          "group_tracked_entities": "Vyberte senzory výkonu zahrnuté do sledované spotřeby."
+        }
       },
       "group_tracked_untracked_auto": {
         "data": {
           "exclude_entities": "Vyloučit entity"
         },
         "description": "Vyloučit konkrétní entity z automaticky sledované skupiny",
-        "title": "Konfigurace automatického sledování"
+        "title": "Konfigurace automatického sledování",
+        "data_description": {
+          "exclude_entities": "Vynechat tyto entity ze součtu skupiny."
+        }
       },
       "library": {
         "data": {
@@ -370,7 +424,10 @@
           "model": "Vybrat model"
         },
         "description": "Výrobce \"{manufacturer}\" a model \"{model}\" byly pro vaše zařízení automaticky rozpoznány. Pro entitu bylo nalezeno více profilů, které lze potenciálně použít. Vyhledejte přesný model svého zařízení v [knihovně Powercalc]({library_link}) a vyberte správný profil",
-        "title": "Knihovna"
+        "title": "Knihovna",
+        "data_description": {
+          "model": "Vyberte ID modelu ze štítku zařízení."
+        }
       },
       "linear": {
         "data": {
@@ -382,7 +439,10 @@
         },
         "data_description": {
           "attribute": "Zadejte atribut. Pokud zůstane prázdný, pro světla se použije brightness, pro reproduktory volume a pro ventilátory percentage",
-          "calibrate": "Na každý řádek vložte jednu kalibrační hodnotu. Příklad\n\n1: 20"
+          "calibrate": "Na každý řádek vložte jednu kalibrační hodnotu. Příklad\n\n1: 20",
+          "gamma_curve": "Pro lineární průběh použijte 1.",
+          "max_power": "Výkon ve wattech při nejvyšším nastavení.",
+          "min_power": "Výkon ve wattech při nejnižším aktivním nastavení."
         },
         "description": "Definujte možnosti lineárního výpočtu výkonu. Další informace najdete v [dokumentaci]({docs_uri}). Použijte buď minimální/maximální výkon, nebo kalibrační hodnoty, které umožňují více kontrolních bodů.",
         "title": "Lineární konfigurace"
@@ -392,14 +452,20 @@
           "manufacturer": "Výrobce"
         },
         "description": "Vyberte výrobce zařízení",
-        "title": "Nastavení výrobce"
+        "title": "Nastavení výrobce",
+        "data_description": {
+          "manufacturer": "Vyberte značku uvedenou na zařízení."
+        }
       },
       "model": {
         "data": {
           "model": "ID modelu"
         },
         "description": "Vyberte model zařízení. Viz [list]({supported_models_link}) podporovaných modelů pro více informací",
-        "title": "Nastavení modelu"
+        "title": "Nastavení modelu",
+        "data_description": {
+          "model": "Vyberte ID modelu ze štítku zařízení."
+        }
       },
       "select_device": {
         "data": {
@@ -440,12 +506,13 @@
           "autostart": "Automatické spuštění",
           "playbooks": "Playbooky",
           "repeat": "Opakovat",
-          "states_trigger": "Spouštěč stavu"
+          "state_trigger": "Spouštěč stavu"
         },
         "data_description": {
           "autostart": "Určete, který playbook se má spustit při startu HA, např. 'program1'",
+          "playbooks": "Každému souboru playbooku přiřaďte jedinečné ID.",
           "repeat": "Zapněte, pokud chcete playbook po dokončení opakovat",
-          "states_trigger": "Spustit playbook na základě změny stavu. Příklad\n\nplaying: program1"
+          "state_trigger": "Spustit playbook na základě změny stavu. Příklad\n\nplaying: program1"
         },
         "description": "Definujte možnosti playbooku. Další informace najdete v [dokumentaci]({docs_uri}).",
         "title": "Konfigurace playbooku"
@@ -465,7 +532,9 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Konfigurovaná strategie výpočtu spotřeby bude aplikováná, pouze pokud se tato šablona vyhodnotí jako true nebo 1. Jinak bude senzor zobrazovat 0",
+          "energy_integration_method": "Jak vypočítat energii mezi měřeními výkonu.",
           "energy_sensor_precision": "Počet desetinných míst ve stavu senzoru energie. Pro použití globálního nastavení ponechte pole prázdné.",
+          "energy_sensor_unit_prefix": "Zvolte jednotku energie, například Wh nebo kWh.",
           "energy_filter_outlier_enabled": "Povolit filtrování odlehlých hodnot v senzoru energie",
           "energy_filter_outlier_max_step": "Maximální očekávaný krok hodnot výkonu (ve wattech) pro filtr odlehlých hodnot",
           "ignore_unavailable_state": "Přepněte toto nastavení, pokud chcete, aby byl senzor energie k dispozici i v případě, že zdrojová entita není dostupná",
@@ -485,6 +554,7 @@
         },
         "data_description": {
           "create_utility_meters": "Nechat Powercalc vytvořit měřiče spotřeby s denními, hodinovými apod. cykly",
+          "entity_id": "Vyberte senzor výkonu, z jehož hodnot se vypočítá energie.",
           "name": "Základní název pro energii a měřič spotřeby. Úplný název entity bude nastaven podle nastavení energy_sensor_naming",
           "device": "Přidat vytvořený senzor energie ke konkrétnímu zařízení"
         },
@@ -525,14 +595,20 @@
           "sub_profile": "Podprofil"
         },
         "description": "Toto zařízení má model s více podprofily. Vyberte ten, který odpovídá následující entitě tohoto zařízení:\n\n\"{entity_id}\"{remarks}",
-        "title": "Konfigurace podprofilu"
+        "title": "Konfigurace podprofilu",
+        "data_description": {
+          "sub_profile": "Vyberte variantu odpovídající vašemu zařízení."
+        }
       },
       "sub_profile_per_device": {
         "data": {
           "sub_profile": "Podprofil"
         },
         "description": "Toto zařízení má model s více podprofily. {remarks}",
-        "title": "Konfigurace podprofilu"
+        "title": "Konfigurace podprofilu",
+        "data_description": {
+          "sub_profile": "Vyberte variantu odpovídající vašemu zařízení."
+        }
       },
       "smart_switch": {
         "data": {
@@ -560,7 +636,10 @@
           "real_power": "Energie ze senzoru skutečného výkonu",
           "virtual_power": "Virtuální výkon (ručně)"
         },
-        "title": "Zvolte typ senzoru"
+        "title": "Zvolte typ senzoru",
+        "data_description": {
+          "sensor_type": "Vyberte, co chcete měřit."
+        }
       },
       "utility_meter_options": {
         "title": "Možnosti měřičů spotřeby",
@@ -568,12 +647,14 @@
         "data": {
           "utility_meter_net_consumption": "Čistá spotřeba",
           "utility_meter_types": "Cykly",
-          "utility_meter_tariffs": "Tarify"
+          "utility_meter_tariffs": "Tarify",
+          "utility_meter_offset": "Posun cyklu"
         },
         "data_description": {
           "utility_meter_net_consumption": "Povolte, pokud chcete zdroj považovat za čistý měřič. Umožní to, aby počítadlo nabývalo kladných i záporných hodnot.",
           "utility_meter_types": "Vytvořit měřiče spotřeby pro zadané cykly",
-          "utility_meter_tariffs": "Seznam podporovaných tarifů, ponechte prázdné, pokud je potřeba pouze jeden tarif."
+          "utility_meter_tariffs": "Seznam podporovaných tarifů, ponechte prázdné, pokud je potřeba pouze jeden tarif.",
+          "utility_meter_offset": "Posunout začátek každého měřicího cyklu o tento počet dní."
         }
       },
       "virtual_power": {
@@ -590,8 +671,10 @@
         "data_description": {
           "create_energy_sensor": "Zda má Powercalc vytvořit senzor kWh",
           "create_standby_energy_sensor": "Zda má Powercalc vytvořit senzor kWh, který sleduje pouze spotřebu v pohotovostním režimu",
+          "create_cost_sensor": "Vypočítat náklady podle spotřeby a ceny za kWh.",
           "create_utility_meters": "Nechat Powercalc vytvořit měřiče spotřeby s denními, hodinovými apod. cykly",
           "entity_id": "Entita, na které je virtuální výkon založen. Senzor výkonu bude poslouchat změny stavu této entity, aby se aktualizoval",
+          "mode": "Vyberte způsob odhadu výkonu podle stavu entity.",
           "name": "Při ponechání prázdné hodnoty se použije název ze zdrojové entity",
           "standby_power": "Definujte množství výkonu, které zařízení spotřebovává ve vypnutém stavu"
         },
@@ -607,13 +690,18 @@
         "description": "Ujistěte se, že je v softwaru WLED povolen omezovač jasu. Viz také {docs_uri}",
         "title": "Konfigurace WLED",
         "data_description": {
-          "current_entity": "Volitelně vyberte senzor poskytující odhadovaný proud v mA. Je potřeba pouze tehdy, když Powercalc nemůže automaticky najít senzor odhadovaného proudu WLED, například když je omezovač jasu nastaven pro jednotlivé výstupy."
+          "current_entity": "Volitelně vyberte senzor poskytující odhadovaný proud v mA. Je potřeba pouze tehdy, když Powercalc nemůže automaticky najít senzor odhadovaného proudu WLED, například když je omezovač jasu nastaven pro jednotlivé výstupy.",
+          "power_factor": "Pro odhad výkonu vynásobte napětí a proud tímto koeficientem.",
+          "voltage": "Napájecí napětí LED pásku ve voltech."
         }
       },
       "group_history": {
         "title": "Historie energie",
         "data": {
           "import_history": "Importovat historii energie"
+        },
+        "data_description": {
+          "import_history": "Doplňte historii skupiny pomocí dřívějších statistik jejích členů."
         }
       },
       "group_history_preview": {
@@ -621,6 +709,9 @@
         "description": "**Energie k importu**\n{total}\n\n**Období**\n{start} – {end}\n\n**Zdrojové senzory**\n\n{sources}\n\n**Zdroje s mezerami**\n\n{gaps}",
         "data": {
           "import_history": "Importovat historii energie"
+        },
+        "data_description": {
+          "import_history": "Doplňte historii skupiny pomocí dřívějších statistik jejích členů."
         }
       }
     }
@@ -791,6 +882,9 @@
         "title": "Historie energie",
         "data": {
           "import_history": "Importovat historii energie"
+        },
+        "data_description": {
+          "import_history": "Doplňte historii skupiny pomocí dřívějších statistik jejích členů."
         }
       },
       "group_history_preview": {
@@ -798,6 +892,9 @@
         "description": "Pro toto období PowerCalc použije aktuální členy skupiny.\n\n**Energie k importu**\n{total}\n\n**Období**\n{start} – {end}\n\n**Zdrojové senzory**\n\n{sources}\n\n**Zdroje s mezerami**\n\n{gaps}",
         "data": {
           "import_history": "Importovat historii energie"
+        },
+        "data_description": {
+          "import_history": "Doplňte historii skupiny pomocí dřívějších statistik jejích členů."
         }
       },
       "advanced_options": {
@@ -812,6 +909,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Nakonfigurovaná strategie výpočtu výkonu se spustí pouze tehdy, když se tato šablona vyhodnotí jako true nebo 1, jinak bude senzor výkonu zobrazovat 0",
+          "energy_integration_method": "Jak vypočítat energii mezi měřeními výkonu.",
           "ignore_unavailable_state": "Zapněte toto nastavení, pokud má senzor výkonu zůstat dostupný, i když je zdrojová entita nedostupná",
           "multiply_factor": "Vynásobí vypočtený výkon tímto poměrem. Může být užitečné pro skupiny světel",
           "multiply_factor_standby": "Zda použít násobicí faktor také na výkon v pohotovostním režimu",
@@ -832,6 +930,7 @@
         "data_description": {
           "create_energy_sensor": "Zda má Powercalc vytvořit senzor kWh",
           "create_standby_energy_sensor": "Zda má Powercalc vytvořit senzor kWh, který sleduje pouze spotřebu v pohotovostním režimu",
+          "create_cost_sensor": "Vypočítat náklady podle spotřeby a ceny za kWh.",
           "create_utility_meters": "Nechat Powercalc vytvořit měřiče spotřeby s denními, hodinovými apod. cykly",
           "entity_id": "Entita, na které je virtuální výkon založen. Senzor výkonu bude poslouchat změny stavu této entity, aby se aktualizoval",
           "name": "Při ponechání prázdné hodnoty se použije název ze zdrojové entity",
@@ -851,8 +950,14 @@
           "value_template": "Šablona hodnoty"
         },
         "data_description": {
+          "daily_energy_value": "Zvolte pevnou hodnotu nebo šablonu.",
+          "name": "Základ názvu vytvořených senzorů.",
           "on_time": "Pokud zůstane prázdné, výchozí hodnota je 1 den. Vždy zapnuto",
-          "update_frequency": "čas v sekundách mezi aktualizacemi stavu senzoru"
+          "start_time": "Začátek denní doby provozu.",
+          "unit_of_measurement": "Použijte kWh pro denní spotřebu nebo W pro příkon za provozu.",
+          "update_frequency": "čas v sekundách mezi aktualizacemi stavu senzoru",
+          "value": "Zadejte hodnotu ve zvolené jednotce.",
+          "value_template": "Šablona musí vrátit číslo ve zvolené jednotce."
         }
       },
       "energy_options": {
@@ -865,7 +970,9 @@
           "energy_filter_outlier_max_step": "Maximální krok filtru odlehlých hodnot"
         },
         "data_description": {
+          "energy_integration_method": "Jak vypočítat energii mezi měřeními výkonu.",
           "energy_sensor_precision": "Počet desetinných míst ve stavu senzoru energie. Pro použití globálního nastavení ponechte pole prázdné.",
+          "energy_sensor_unit_prefix": "Zvolte jednotku energie, například Wh nebo kWh.",
           "energy_filter_outlier_enabled": "Povolit filtrování odlehlých hodnot v senzoru energie",
           "energy_filter_outlier_max_step": "Maximální očekávaný krok hodnot výkonu (ve wattech) pro filtr odlehlých hodnot"
         }
@@ -877,6 +984,7 @@
           "self_usage_included": "Vlastní spotřeba zahrnuta"
         },
         "data_description": {
+          "fixed_value": "Hodnota výkonu ve wattech, když je entita zapnutá",
           "self_usage_included": "Zda hodnota výkonu zahrnuje výkon spotřebovaný samotným chytrým spínačem."
         }
       },
@@ -893,6 +1001,10 @@
               "follow_device_name": "Používat název zařízení"
             },
             "data_description": {
+              "power_sensor_naming": "Zástupný znak určuje polohu zdroje v názvu a ID entity.",
+              "power_sensor_friendly_naming": "Název zdroje nahradí zástupný znak v zobrazovaném názvu.",
+              "power_sensor_category": "Jak Home Assistant seskupí senzor na stránce zařízení.",
+              "power_sensor_precision": "Počet desetinných míst hodnoty senzoru.",
               "follow_device_name": "Použít název přiřazeného zařízení pro generované entity podporovaných virtuálních senzorů výkonu nakonfigurovaných v uživatelském rozhraní. ID entit a vlastní názvy entit se nezmění. Vypnutím se obnoví nakonfigurované názvy. Vlastní vzory zobrazovaných názvů, včetně globálních vzorů, mají přednost: dotčené položky si ponechají nakonfigurované názvy."
             }
           },
@@ -983,6 +1095,7 @@
           "exclude_self_usage": "Vyloučit vlastní spotřebu"
         },
         "data_description": {
+          "enabled": "Automaticky vyhledat zařízení s odpovídajícími profily.",
           "exclude_device_types": "Vyloučit jeden nebo více konkrétních typů zařízení z objevování.",
           "exclude_self_usage": "Vyloučit profily vlastní spotřeby pro chytré spínače."
         }
@@ -997,6 +1110,14 @@
           "energy_sensor_naming": "Vzor názvu senzoru energie",
           "energy_sensor_precision": "Přesnost senzoru energie",
           "energy_sensor_unit_prefix": "Předpona jednotky senzoru energie"
+        },
+        "data_description": {
+          "energy_integration_method": "Jak vypočítat energii mezi měřeními výkonu.",
+          "energy_sensor_category": "Jak Home Assistant seskupí senzor na stránce zařízení.",
+          "energy_sensor_friendly_naming": "Název zdroje nahradí zástupný znak v zobrazovaném názvu.",
+          "energy_sensor_naming": "Zástupný znak určuje polohu zdroje v názvu a ID entity.",
+          "energy_sensor_precision": "Počet desetinných míst hodnoty senzoru.",
+          "energy_sensor_unit_prefix": "Zvolte jednotku energie, například Wh nebo kWh."
         }
       },
       "global_configuration_throttling": {
@@ -1021,7 +1142,14 @@
         "data": {
           "utility_meter_net_consumption": "Čistá spotřeba měřiče spotřeby",
           "utility_meter_tariffs": "Tarify měřiče spotřeby",
-          "utility_meter_types": "Typy měřičů spotřeby"
+          "utility_meter_types": "Typy měřičů spotřeby",
+          "utility_meter_offset": "Posun cyklu"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Povolte, pokud chcete zdroj považovat za čistý měřič. Umožní to, aby počítadlo nabývalo kladných i záporných hodnot.",
+          "utility_meter_tariffs": "Seznam podporovaných tarifů, ponechte prázdné, pokud je potřeba pouze jeden tarif.",
+          "utility_meter_types": "Vytvořit měřiče spotřeby pro zadané cykly",
+          "utility_meter_offset": "Posunout začátek každého měřicího cyklu o tento počet dní."
         }
       },
       "group_custom": {
@@ -1058,6 +1186,7 @@
             },
             "data_description": {
               "device": "Přidat skupinové entity vytvořené Powercalc k existujícímu zařízení",
+              "hide_members": "Skrýt jednotlivé senzory v Home Assistant a ponechat je ve skupině.",
               "include_non_powercalc_sensors": "Určete, zda při použití možnosti oblasti zahrnout i senzory mimo Powercalc",
               "force_calculate_group_energy": "Ve výchozím nastavení Powercalc sčítá senzory energie z členských senzorů. Zapnutím této možnosti vynutíte vytvoření senzoru Riemannova součtu"
             }
@@ -1081,13 +1210,18 @@
           "group_tracked_auto": "Automaticky přidané entity",
           "create_energy_sensor": "Vytvořit senzor energie",
           "create_cost_sensor": "Vytvořit senzor nákladů",
-          "create_utility_meters": "Vytvořit měřiče spotřeby"
+          "create_utility_meters": "Vytvořit měřiče spotřeby",
+          "exclude_entities": "Vyloučit entity",
+          "group_tracked_entities": "Sledované entity"
         },
         "data_description": {
           "main_power_sensor": "Vyberte senzor výkonu obsahující vaši celkovou spotřebu. Pokud zůstane prázdné, vytvoří se pouze senzor sledovaného výkonu",
           "group_tracked_auto": "Powercalc automaticky přidá všechny senzory výkonu do sledované skupiny a přeskočí skupiny Powercalc. Zakažte tuto možnost, pokud chcete sledované entity definovat ručně",
           "create_energy_sensor": "Zda má Powercalc vytvořit senzor kWh",
-          "create_utility_meters": "Nechat Powercalc vytvořit měřiče spotřeby s denními, hodinovými apod. cykly"
+          "create_cost_sensor": "Vypočítat náklady podle spotřeby a ceny za kWh.",
+          "create_utility_meters": "Nechat Powercalc vytvořit měřiče spotřeby s denními, hodinovými apod. cykly",
+          "exclude_entities": "Vynechat tyto entity ze součtu skupiny.",
+          "group_tracked_entities": "Vyberte senzory výkonu zahrnuté do sledované spotřeby."
         },
         "title": "Možnosti sledované/nesledované skupiny"
       },
@@ -1095,7 +1229,10 @@
         "data": {
           "group_tracked_entities": "Sledované entity"
         },
-        "title": "Vybrat entity výkonu"
+        "title": "Vybrat entity výkonu",
+        "data_description": {
+          "group_tracked_entities": "Vyberte senzory výkonu zahrnuté do sledované spotřeby."
+        }
       },
       "init": {
         "menu_options": {
@@ -1147,7 +1284,10 @@
         },
         "data_description": {
           "attribute": "Zadejte atribut. Pokud zůstane prázdný, pro světla se použije brightness a pro ventilátory percentage",
-          "calibrate": "Kalibrační hodnoty uveďte na samostatné řádky. Příklad\n\n1: 20"
+          "calibrate": "Kalibrační hodnoty uveďte na samostatné řádky. Příklad\n\n1: 20",
+          "gamma_curve": "Pro lineární průběh použijte 1.",
+          "max_power": "Výkon ve wattech při nejvyšším nastavení.",
+          "min_power": "Výkon ve wattech při nejnižším aktivním nastavení."
         }
       },
       "multi_switch": {
@@ -1169,12 +1309,13 @@
           "autostart": "Automatické spuštění",
           "playbooks": "Playbooky",
           "repeat": "Opakovat",
-          "states_trigger": "Spouštěč stavu"
+          "state_trigger": "Spouštěč stavu"
         },
         "data_description": {
           "autostart": "Určete, který playbook se má spustit při startu HA, např. 'program1'",
+          "playbooks": "Každému souboru playbooku přiřaďte jedinečné ID.",
           "repeat": "Zapněte, pokud chcete playbook po dokončení opakovat",
-          "states_trigger": "Spustit playbook na základě změny stavu. Příklad\n\nplaying: program1"
+          "state_trigger": "Spustit playbook na základě změny stavu. Příklad\n\nplaying: program1"
         }
       },
       "real_power": {
@@ -1217,12 +1358,14 @@
         "data": {
           "utility_meter_net_consumption": "Čistá spotřeba",
           "utility_meter_types": "Cykly",
-          "utility_meter_tariffs": "Tarify měřiče spotřeby"
+          "utility_meter_tariffs": "Tarify měřiče spotřeby",
+          "utility_meter_offset": "Posun cyklu"
         },
         "data_description": {
           "utility_meter_net_consumption": "Povolte, pokud chcete zdroj považovat za čistý měřič. Umožní to, aby počítadlo nabývalo kladných i záporných hodnot.",
           "utility_meter_types": "Vytvořit měřiče spotřeby pro zadané cykly",
-          "utility_meter_tariffs": "Seznam podporovaných tarifů, ponechte prázdné, pokud je potřeba pouze jeden tarif."
+          "utility_meter_tariffs": "Seznam podporovaných tarifů, ponechte prázdné, pokud je potřeba pouze jeden tarif.",
+          "utility_meter_offset": "Posunout začátek každého měřicího cyklu o tento počet dní."
         }
       },
       "wled": {
@@ -1233,7 +1376,9 @@
           "voltage": "Napětí"
         },
         "data_description": {
-          "current_entity": "Volitelně vyberte senzor poskytující odhadovaný proud v mA. Je potřeba pouze tehdy, když Powercalc nemůže automaticky najít senzor odhadovaného proudu WLED, například když je omezovač jasu nastaven pro jednotlivé výstupy."
+          "current_entity": "Volitelně vyberte senzor poskytující odhadovaný proud v mA. Je potřeba pouze tehdy, když Powercalc nemůže automaticky najít senzor odhadovaného proudu WLED, například když je omezovač jasu nastaven pro jednotlivé výstupy.",
+          "power_factor": "Pro odhad výkonu vynásobte napětí a proud tímto koeficientem.",
+          "voltage": "Napájecí napětí LED pásku ve voltech."
         }
       },
       "cost_options": {
@@ -1251,6 +1396,17 @@
         },
         "description": "Přepsat globálně nakonfigurovanou cenu energie pouze pro tento senzor. Ponechte všechna pole prázdná, pokud chcete nadále používat globální cenu. Další informace najdete v [dokumentaci]({docs_uri})",
         "title": "Možnosti nákladů"
+      },
+      "group_domain": {
+        "title": "Možnosti skupiny",
+        "data": {
+          "domain": "Doména entity",
+          "exclude_entities": "Vyloučit entity"
+        },
+        "data_description": {
+          "domain": "Zahrnout do skupiny entity z této domény.",
+          "exclude_entities": "Vynechat tyto entity ze součtu skupiny."
+        }
       }
     }
   },

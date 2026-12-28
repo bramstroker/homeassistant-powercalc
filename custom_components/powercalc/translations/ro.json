@@ -39,6 +39,7 @@
           "new_group": "Grup nou"
         },
         "data_description": {
+          "group": "Adaugă senzorul la grupuri existente.",
           "new_group": "Completați un nume de grup personalizat pentru a crea un grup nou"
         },
         "title": "Atribuiți grupului"
@@ -66,8 +67,15 @@
           "value_template": "Șablon de valoare"
         },
         "data_description": {
+          "create_utility_meters": "Permiteți Powercalc să creeze contoare care se resetează zilnic, orar etc.",
+          "daily_energy_value": "Alege o valoare fixă sau un șablon.",
+          "name": "Numele de bază al senzorilor creați.",
           "on_time": "Când este lăsat gol, valoarea implicită este 1 zi. mereu pornit",
-          "update_frequency": "timpul în secunde între actualizările stării senzorului"
+          "start_time": "Începutul perioadei zilnice de funcționare.",
+          "unit_of_measurement": "Folosește kWh pentru energia zilnică sau W pentru puterea în timpul funcționării.",
+          "update_frequency": "timpul în secunde între actualizările stării senzorului",
+          "value": "Introdu valoarea în unitatea aleasă.",
+          "value_template": "Șablonul trebuie să returneze un număr în unitatea aleasă."
         },
         "title": "Creați un senzor fix zilnic"
       },
@@ -81,7 +89,9 @@
           "energy_filter_outlier_max_step": "Pasul maxim al filtrului de valori aberante"
         },
         "data_description": {
+          "energy_integration_method": "Cum se calculează energia între citirile de putere.",
           "energy_sensor_precision": "Numărul de zecimale din starea senzorului de energie. Lăsați câmpul gol pentru a utiliza setarea globală.",
+          "energy_sensor_unit_prefix": "Alege unitatea de energie, de exemplu Wh sau kWh.",
           "energy_filter_outlier_enabled": "Activați filtrarea valorilor aberante în senzorul de energie",
           "energy_filter_outlier_max_step": "Pasul maxim așteptat în valorile de putere (în wați) pentru filtrul de valori aberante"
         }
@@ -95,7 +105,15 @@
           "domain": "Domeniul entității",
           "exclude_entities": "Excludeți entitățile"
         },
-        "title": "Creați un senzor de grup bazat pe domeniu"
+        "title": "Creați un senzor de grup bazat pe domeniu",
+        "data_description": {
+          "name": "Numele de bază al senzorilor creați.",
+          "create_energy_sensor": "Dacă powercalc trebuie să creeze un senzor kWh",
+          "create_cost_sensor": "Calculează costul pe baza consumului și a prețului pe kWh.",
+          "create_utility_meters": "Permiteți Powercalc să creeze contoare care se resetează zilnic, orar etc.",
+          "domain": "Include în grup entitățile din acest domeniu.",
+          "exclude_entities": "Exclude aceste entități din totalul grupului."
+        }
       },
       "fixed": {
         "data": {
@@ -121,6 +139,10 @@
               "follow_device_name": "Folosește numele dispozitivului"
             },
             "data_description": {
+              "power_sensor_naming": "Marcajul indică poziția sursei în nume și în ID-ul entității.",
+              "power_sensor_friendly_naming": "Numele sursei înlocuiește marcajul din numele afișat.",
+              "power_sensor_category": "Cum grupează Home Assistant senzorul pe pagina dispozitivului.",
+              "power_sensor_precision": "Numărul de zecimale ale valorii senzorului.",
               "follow_device_name": "Folosește numele dispozitivului asociat pentru entitățile generate ale senzorilor virtuali de putere acceptați, configurați în interfață. ID-urile entităților și numele personalizate rămân neschimbate. Dezactivarea restabilește numele configurate. Modelele personalizate pentru numele afișate, inclusiv cele globale, au prioritate: intrările afectate își păstrează numele configurate."
             }
           },
@@ -211,6 +233,7 @@
           "exclude_self_usage": "Excludeți utilizarea proprie"
         },
         "data_description": {
+          "enabled": "Detectează automat dispozitivele cu profiluri compatibile.",
           "exclude_device_types": "Excludeți unul sau mai multe tipuri specifice de dispozitive de la descoperire.",
           "exclude_self_usage": "Excludeți profilurile de utilizare proprie pentru întrerupătoarele inteligente."
         }
@@ -224,6 +247,14 @@
           "energy_sensor_naming": "Modelul numelui senzorului de energie",
           "energy_sensor_precision": "Precizia senzorului de energie",
           "energy_sensor_unit_prefix": "Prefixul unității senzorului de energie"
+        },
+        "data_description": {
+          "energy_integration_method": "Cum se calculează energia între citirile de putere.",
+          "energy_sensor_category": "Cum grupează Home Assistant senzorul pe pagina dispozitivului.",
+          "energy_sensor_friendly_naming": "Numele sursei înlocuiește marcajul din numele afișat.",
+          "energy_sensor_naming": "Marcajul indică poziția sursei în nume și în ID-ul entității.",
+          "energy_sensor_precision": "Numărul de zecimale ale valorii senzorului.",
+          "energy_sensor_unit_prefix": "Alege unitatea de energie, de exemplu Wh sau kWh."
         }
       },
       "global_configuration_throttling": {
@@ -247,7 +278,14 @@
         "data": {
           "utility_meter_net_consumption": "Consum net contor utilitar",
           "utility_meter_tariffs": "Tarifele contoarelor de utilitati",
-          "utility_meter_types": "Tipuri de contoare de utilitate"
+          "utility_meter_types": "Tipuri de contoare de utilitate",
+          "utility_meter_offset": "Decalajul ciclului"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Activați acest lucru dacă doriți să tratați sursa ca un contor net. Acest lucru va permite contorului dvs. să fie atât pozitiv, cât și negativ.",
+          "utility_meter_tariffs": "O listă de tarife acceptate, lăsați necompletat dacă este necesar doar un singur tarif.",
+          "utility_meter_types": "Creați contoare pentru ciclurile specificate",
+          "utility_meter_offset": "Amână începutul fiecărui ciclu al contorului cu acest număr de zile."
         }
       },
       "group_custom": {
@@ -290,15 +328,20 @@
             },
             "data_description": {
               "device": "Adăugați entitățile de grup pe care powercalc le creează pe un dispozitiv existent",
+              "hide_members": "Ascunde senzorii individuali în Home Assistant fără a-i scoate din grup.",
               "include_non_powercalc_sensors": "Controlați dacă includeți senzori non-powercalc atunci când utilizați opțiunea zonă",
               "force_calculate_group_energy": "În mod implicit, Powercalc însumează senzorii de energie ai senzorilor membri. Activați această opțiune pentru a forța crearea unui senzor Riemann Sum",
               "group_energy_start_at_zero": "Când este activat, senzorul de energie va porni la zero când senzorul este creat. În caz contrar, va însuma toate stările actuale ale senzorilor de energie membri",
               "create_energy_sensor": "Dacă Powercalc trebuie să creeze un senzor kWh",
+              "create_utility_meters": "Permiteți Powercalc să creeze contoare care se resetează zilnic, orar etc.",
               "import_history": "Completează istoricul grupului cu statisticile anterioare ale membrilor săi."
             }
           }
         },
-        "title": "Creați un senzor de grup"
+        "title": "Creați un senzor de grup",
+        "data_description": {
+          "name": "Numele de bază al senzorilor creați."
+        }
       },
       "group_subtract": {
         "data": {
@@ -310,7 +353,11 @@
           "subtract_entities": "Scăderea entităților"
         },
         "data_description": {
+          "create_energy_sensor": "Dacă powercalc trebuie să creeze un senzor kWh",
+          "create_cost_sensor": "Calculează costul pe baza consumului și a prețului pe kWh.",
+          "create_utility_meters": "Permiteți Powercalc să creeze contoare care se resetează zilnic, orar etc.",
           "entity_id": "Entitatea de bază din care scade puterea",
+          "name": "Numele de bază al senzorilor creați.",
           "subtract_entities": "Selectați toate entitățile pe care doriți să le scădeți din entitatea de bază"
         },
         "title": "Senzor de grup de scădere"
@@ -327,6 +374,7 @@
           "main_power_sensor": "Selectați senzorul de putere care conține consumul total de energie. Când este lăsat gol, va fi creat doar un senzor de putere urmărit",
           "group_tracked_auto": "Powercalc va adăuga automat toți senzorii de putere la grupul urmărit, omitând grupurile Powercalc. Dezactivați această opțiune când doriți să definiți manual entitățile urmărite",
           "create_energy_sensor": "Dacă Powercalc trebuie să creeze un senzor kWh",
+          "create_cost_sensor": "Calculează costul pe baza consumului și a prețului pe kWh.",
           "create_utility_meters": "Permiteți Powercalc să creeze contoare de utilitate care se resetează zilnic, orar etc."
         },
         "description": "Creați un senzor de grup pentru toată puterea urmărită și neurmăritată",
@@ -337,14 +385,20 @@
           "group_tracked_entities": "Entități urmărite"
         },
         "description": "Selectați toți senzorii de putere care fac parte din consumul urmărit. Este deja populat automat, dar îl puteți ajusta manual",
-        "title": "Selectați entitățile de putere"
+        "title": "Selectați entitățile de putere",
+        "data_description": {
+          "group_tracked_entities": "Alege senzorii de putere incluși în consumul monitorizat."
+        }
       },
       "group_tracked_untracked_auto": {
         "data": {
           "exclude_entities": "Excludeți entitățile"
         },
         "description": "Excludeți anumite entități din grupul urmărit automat",
-        "title": "Configurație urmărită automat"
+        "title": "Configurație urmărită automat",
+        "data_description": {
+          "exclude_entities": "Exclude aceste entități din totalul grupului."
+        }
       },
       "library": {
         "data": {
@@ -370,7 +424,10 @@
           "model": "Selectați modelul"
         },
         "description": "Producătorul „{manufacturer}” și modelul „{model}” au fost detectate automat pentru dispozitivul dvs. S-au găsit mai multe profiluri pentru entitate care pot fi utilizate. Căutați modelul exact al dispozitivului dvs. în [Biblioteca Powercalc]({library_link}) și selectați-l pe cel corect",
-        "title": "Bibliotecă"
+        "title": "Bibliotecă",
+        "data_description": {
+          "model": "Alege codul modelului de pe eticheta dispozitivului."
+        }
       },
       "linear": {
         "data": {
@@ -382,7 +439,10 @@
         },
         "data_description": {
           "attribute": "Specificați atributul. Când este lăsat gol, va fi luminozitate pentru lumini și procent pentru ventilatoare",
-          "calibrate": "Pune o valoare de calibrare pe fiecare linie. Exemplu\n\n1: 20"
+          "calibrate": "Pune o valoare de calibrare pe fiecare linie. Exemplu\n\n1: 20",
+          "gamma_curve": "Folosește 1 pentru un răspuns liniar.",
+          "max_power": "Puterea în wați la nivelul maxim.",
+          "min_power": "Puterea în wați la nivelul minim activ."
         },
         "description": "Definiți opțiunile de calcul al puterii liniare. Consultați [documentația]({docs_uri}) pentru mai multe informații. Utilizați fie puterea min/max, fie valorile de calibrare, care permite mai multe puncte de control.",
         "title": "Configurație liniară"
@@ -392,14 +452,20 @@
           "manufacturer": "Producător"
         },
         "description": "Selectați producătorul dispozitivului",
-        "title": "Configurare Producător"
+        "title": "Configurare Producător",
+        "data_description": {
+          "manufacturer": "Alege marca indicată pe dispozitiv."
+        }
       },
       "model": {
         "data": {
           "model": "ID Model"
         },
         "description": "Selectați modelul dispozitivului. Consultați [list]({supported_models_link}) modelelor acceptate pentru mai multe informații",
-        "title": "Configurare Model"
+        "title": "Configurare Model",
+        "data_description": {
+          "model": "Alege codul modelului de pe eticheta dispozitivului."
+        }
       },
       "select_device": {
         "data": {
@@ -440,12 +506,13 @@
           "autostart": "Pornire automată",
           "playbooks": "Playbook-uri",
           "repeat": "Repeta",
-          "states_trigger": "Starea declanșatoare"
+          "state_trigger": "Starea declanșatoare"
         },
         "data_description": {
           "autostart": "Indicați începerea unui anumit manual de joc când începe HA. adică 'program1'",
+          "playbooks": "Atribuie un ID unic fiecărui fișier playbook.",
           "repeat": "Comutați când doriți să continuați să repetați manualul după finalizarea acestuia",
-          "states_trigger": "Declanșează un manual bazat pe o schimbare de stare. Exemplu\n\nredare: program1"
+          "state_trigger": "Declanșează un manual bazat pe o schimbare de stare. Exemplu\n\nredare: program1"
         },
         "description": "Definiți opțiunile playbookului. Consultați [documentația]({docs_uri}) pentru mai multe informații.",
         "title": "Configurare Playbook"
@@ -465,7 +532,9 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Strategia configurată de calcul al puterii va fi executată numai atunci când acest șablon este evaluat la adevărat sau la 1, altfel senzorul de putere va afișa 0",
+          "energy_integration_method": "Cum se calculează energia între citirile de putere.",
           "energy_sensor_precision": "Numărul de zecimale din starea senzorului de energie. Lăsați câmpul gol pentru a utiliza setarea globală.",
+          "energy_sensor_unit_prefix": "Alege unitatea de energie, de exemplu Wh sau kWh.",
           "energy_filter_outlier_enabled": "Activați filtrarea valorilor aberante în senzorul de energie",
           "energy_filter_outlier_max_step": "Pasul maxim așteptat în valorile puterii (în wați) pentru filtrul de valori aberante",
           "ignore_unavailable_state": "Comutați această setare atunci când doriți ca senzorul de putere să rămână disponibil chiar dacă entitatea sursă nu este disponibilă",
@@ -485,6 +554,7 @@
         },
         "data_description": {
           "create_utility_meters": "Permiteți Powercalc să creeze contoare de utilitate care se resetează zilnic, orar etc.",
+          "entity_id": "Alege senzorul de putere folosit pentru calculul energiei.",
           "name": "Numele de bază pentru contorul de energie și utilități. Numele complet al entității va fi setat în consecință cu setarea energy_sensor_naming",
           "device": "Adăugați senzorul de energie creat la un anumit dispozitiv"
         },
@@ -525,14 +595,20 @@
           "sub_profile": "Subprofil"
         },
         "description": "Acest model are mai multe subprofiluri. Selectați unul care se potrivește dispozitivului dvs\n\n\"{entity_id}\"{remarks}",
-        "title": "Configurare subprofil"
+        "title": "Configurare subprofil",
+        "data_description": {
+          "sub_profile": "Alege varianta care corespunde dispozitivului."
+        }
       },
       "sub_profile_per_device": {
         "data": {
           "sub_profile": "Subprofil"
         },
         "description": "Acest dispozitiv are un model cu mai multe subprofile. {remarks}",
-        "title": "Configurare subprofil"
+        "title": "Configurare subprofil",
+        "data_description": {
+          "sub_profile": "Alege varianta care corespunde dispozitivului."
+        }
       },
       "smart_switch": {
         "data": {
@@ -560,7 +636,10 @@
           "real_power": "Energie de la senzorul de putere reală",
           "virtual_power": "Putere virtuală (manual)"
         },
-        "title": "Alegeți tipul dvs. de senzor"
+        "title": "Alegeți tipul dvs. de senzor",
+        "data_description": {
+          "sensor_type": "Alege ce vrei să măsori."
+        }
       },
       "utility_meter_options": {
         "title": "Opțiuni de contor",
@@ -568,12 +647,14 @@
         "data": {
           "utility_meter_net_consumption": "Consum net",
           "utility_meter_types": "Cicluri",
-          "utility_meter_tariffs": "Tarife"
+          "utility_meter_tariffs": "Tarife",
+          "utility_meter_offset": "Decalajul ciclului"
         },
         "data_description": {
           "utility_meter_net_consumption": "Activați acest lucru dacă doriți să tratați sursa ca un contor net. Acest lucru va permite contorului dvs. să fie atât pozitiv, cât și negativ.",
           "utility_meter_types": "Creați contoare pentru ciclurile specificate",
-          "utility_meter_tariffs": "O listă de tarife acceptate, lăsați necompletat dacă este necesar doar un singur tarif."
+          "utility_meter_tariffs": "O listă de tarife acceptate, lăsați necompletat dacă este necesar doar un singur tarif.",
+          "utility_meter_offset": "Amână începutul fiecărui ciclu al contorului cu acest număr de zile."
         }
       },
       "virtual_power": {
@@ -590,8 +671,10 @@
         "data_description": {
           "create_energy_sensor": "Dacă powercalc trebuie să creeze un senzor kWh",
           "create_standby_energy_sensor": "Dacă Powercalc trebuie să creeze un senzor kWh care urmărește doar consumul în standby",
+          "create_cost_sensor": "Calculează costul pe baza consumului și a prețului pe kWh.",
           "create_utility_meters": "Permiteți Powercalc să creeze contoare care se resetează zilnic, orar etc.",
           "entity_id": "entitate pe care se bazează puterea virtuală, senzorul de putere va asculta modificările de stare ale acestei entități pentru a fi actualizate",
+          "mode": "Alege cum se estimează puterea din starea entității.",
           "name": "Dacă lăsați necompletat, numele va fi preluat de la entitatea sursă",
           "standby_power": "Definiți cantitatea de energie pe care o consumă dispozitivul în starea OPRIT"
         },
@@ -607,13 +690,18 @@
         "description": "Asigurați-vă că activați limitatorul de luminozitate în software-ul WLED. Vedeți și {docs_uri}",
         "title": "Configurare WLED",
         "data_description": {
-          "current_entity": "Selectați opțional un senzor care furnizează curentul estimat în mA. Necesar doar atunci când Powercalc nu poate găsi automat senzorul WLED pentru curentul estimat, de exemplu atunci când limitatorul de luminozitate este configurat pentru fiecare ieșire."
+          "current_entity": "Selectați opțional un senzor care furnizează curentul estimat în mA. Necesar doar atunci când Powercalc nu poate găsi automat senzorul WLED pentru curentul estimat, de exemplu atunci când limitatorul de luminozitate este configurat pentru fiecare ieșire.",
+          "power_factor": "Înmulțește tensiunea și curentul cu acest factor pentru a estima puterea.",
+          "voltage": "Tensiunea de alimentare a benzii LED în volți."
         }
       },
       "group_history": {
         "title": "Istoricul energiei",
         "data": {
           "import_history": "Importă istoricul energiei"
+        },
+        "data_description": {
+          "import_history": "Completează istoricul grupului cu statisticile anterioare ale membrilor săi."
         }
       },
       "group_history_preview": {
@@ -621,6 +709,9 @@
         "description": "**Energie de importat**\n{total}\n\n**Perioadă**\n{start} – {end}\n\n**Senzori sursă**\n\n{sources}\n\n**Surse cu date lipsă**\n\n{gaps}",
         "data": {
           "import_history": "Importă istoricul energiei"
+        },
+        "data_description": {
+          "import_history": "Completează istoricul grupului cu statisticile anterioare ale membrilor săi."
         }
       }
     }
@@ -791,6 +882,9 @@
         "title": "Istoricul energiei",
         "data": {
           "import_history": "Importă istoricul energiei"
+        },
+        "data_description": {
+          "import_history": "Completează istoricul grupului cu statisticile anterioare ale membrilor săi."
         }
       },
       "group_history_preview": {
@@ -798,6 +892,9 @@
         "description": "PowerCalc folosește membrii actuali ai grupului pentru această perioadă.\n\n**Energie de importat**\n{total}\n\n**Perioadă**\n{start} – {end}\n\n**Senzori sursă**\n\n{sources}\n\n**Surse cu date lipsă**\n\n{gaps}",
         "data": {
           "import_history": "Importă istoricul energiei"
+        },
+        "data_description": {
+          "import_history": "Completează istoricul grupului cu statisticile anterioare ale membrilor săi."
         }
       },
       "advanced_options": {
@@ -812,6 +909,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Strategia configurată de calcul al puterii va fi executată numai când acest șablon este evaluat la adevărat sau la 1, altfel senzorul de putere va afișa 0",
+          "energy_integration_method": "Cum se calculează energia între citirile de putere.",
           "ignore_unavailable_state": "Comutați această setare atunci când doriți ca senzorul de putere să rămână disponibil chiar dacă entitatea sursă nu este disponibilă",
           "multiply_factor": "Înmulțiți puterea calculată cu acest raport. Poate fi util pentru grupuri luminoase",
           "multiply_factor_standby": "Dacă se aplică și factorul de multiplicare la puterea de așteptare",
@@ -832,6 +930,7 @@
         "data_description": {
           "create_energy_sensor": "Dacă Powercalc trebuie să creeze un senzor kWh",
           "create_standby_energy_sensor": "Dacă Powercalc trebuie să creeze un senzor kWh care urmărește doar consumul în standby",
+          "create_cost_sensor": "Calculează costul pe baza consumului și a prețului pe kWh.",
           "create_utility_meters": "Permiteți Powercalc să creeze contoare de utilitate care se resetează zilnic, orar etc.",
           "entity_id": "entitatea pe care se bazează puterea virtuală; senzorul de putere va asculta modificările de stare ale acestei entități pentru a se actualiza",
           "name": "Dacă lăsați necompletat, numele va fi preluat de la entitatea sursă",
@@ -851,8 +950,14 @@
           "value_template": "șablon valoare"
         },
         "data_description": {
+          "daily_energy_value": "Alege o valoare fixă sau un șablon.",
+          "name": "Numele de bază al senzorilor creați.",
           "on_time": "Când este lăsat gol, valoarea implicită este 1 zi. mereu aprins",
-          "update_frequency": "timpul în secunde între actualizările stării senzorului"
+          "start_time": "Începutul perioadei zilnice de funcționare.",
+          "unit_of_measurement": "Folosește kWh pentru energia zilnică sau W pentru puterea în timpul funcționării.",
+          "update_frequency": "timpul în secunde între actualizările stării senzorului",
+          "value": "Introdu valoarea în unitatea aleasă.",
+          "value_template": "Șablonul trebuie să returneze un număr în unitatea aleasă."
         }
       },
       "energy_options": {
@@ -865,7 +970,9 @@
           "energy_filter_outlier_max_step": "Pasul maxim al filtrului outlier"
         },
         "data_description": {
+          "energy_integration_method": "Cum se calculează energia între citirile de putere.",
           "energy_sensor_precision": "Numărul de zecimale din starea senzorului de energie. Lăsați câmpul gol pentru a utiliza setarea globală.",
+          "energy_sensor_unit_prefix": "Alege unitatea de energie, de exemplu Wh sau kWh.",
           "energy_filter_outlier_enabled": "Activați filtrarea valorilor aberante în senzorul de energie",
           "energy_filter_outlier_max_step": "Pasul maxim așteptat în valorile puterii (în wați) pentru filtrul de valori aberante"
         }
@@ -877,6 +984,7 @@
           "self_usage_included": "Autoutilizare inclusă"
         },
         "data_description": {
+          "fixed_value": "Valoare fixă în wați când entitatea este pornită",
           "self_usage_included": "Dacă valoarea puterii include puterea consumată de comutatorul inteligent în sine."
         }
       },
@@ -893,6 +1001,10 @@
               "follow_device_name": "Folosește numele dispozitivului"
             },
             "data_description": {
+              "power_sensor_naming": "Marcajul indică poziția sursei în nume și în ID-ul entității.",
+              "power_sensor_friendly_naming": "Numele sursei înlocuiește marcajul din numele afișat.",
+              "power_sensor_category": "Cum grupează Home Assistant senzorul pe pagina dispozitivului.",
+              "power_sensor_precision": "Numărul de zecimale ale valorii senzorului.",
               "follow_device_name": "Folosește numele dispozitivului asociat pentru entitățile generate ale senzorilor virtuali de putere acceptați, configurați în interfață. ID-urile entităților și numele personalizate rămân neschimbate. Dezactivarea restabilește numele configurate. Modelele personalizate pentru numele afișate, inclusiv cele globale, au prioritate: intrările afectate își păstrează numele configurate."
             }
           },
@@ -983,6 +1095,7 @@
           "exclude_self_usage": "Excludeți utilizarea proprie"
         },
         "data_description": {
+          "enabled": "Detectează automat dispozitivele cu profiluri compatibile.",
           "exclude_device_types": "Excludeți unul sau mai multe tipuri specifice de dispozitive de la descoperire.",
           "exclude_self_usage": "Excludeți profilurile de utilizare proprie pentru întrerupătoarele inteligente."
         }
@@ -997,6 +1110,14 @@
           "energy_sensor_naming": "Modelul numelui senzorului de energie",
           "energy_sensor_precision": "Precizia senzorului de energie",
           "energy_sensor_unit_prefix": "Prefixul unității senzorului de energie"
+        },
+        "data_description": {
+          "energy_integration_method": "Cum se calculează energia între citirile de putere.",
+          "energy_sensor_category": "Cum grupează Home Assistant senzorul pe pagina dispozitivului.",
+          "energy_sensor_friendly_naming": "Numele sursei înlocuiește marcajul din numele afișat.",
+          "energy_sensor_naming": "Marcajul indică poziția sursei în nume și în ID-ul entității.",
+          "energy_sensor_precision": "Numărul de zecimale ale valorii senzorului.",
+          "energy_sensor_unit_prefix": "Alege unitatea de energie, de exemplu Wh sau kWh."
         }
       },
       "global_configuration_throttling": {
@@ -1021,7 +1142,14 @@
         "data": {
           "utility_meter_net_consumption": "Consum net contor utilitar",
           "utility_meter_tariffs": "Tarifele contoarelor de utilitati",
-          "utility_meter_types": "Tipuri de contoare de utilitate"
+          "utility_meter_types": "Tipuri de contoare de utilitate",
+          "utility_meter_offset": "Decalajul ciclului"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Activați acest lucru dacă doriți să tratați sursa ca un contor net. Acest lucru va permite contorului dvs. să fie atât pozitiv, cât și negativ.",
+          "utility_meter_tariffs": "O listă de tarife acceptate, lăsați necompletat dacă este necesar doar un singur tarif.",
+          "utility_meter_types": "Creați contoare pentru ciclurile specificate",
+          "utility_meter_offset": "Amână începutul fiecărui ciclu al contorului cu acest număr de zile."
         }
       },
       "group_custom": {
@@ -1058,6 +1186,7 @@
             },
             "data_description": {
               "device": "Adăugați entitățile de grup pe care powercalc le creează pe un dispozitiv existent",
+              "hide_members": "Ascunde senzorii individuali în Home Assistant fără a-i scoate din grup.",
               "include_non_powercalc_sensors": "Controlați dacă includeți senzori non-powercalc atunci când utilizați opțiunea zonă",
               "force_calculate_group_energy": "În mod implicit, Powercalc însumează senzorii de energie ai senzorilor membri. Activați această opțiune pentru a forța crearea unui senzor Riemann Sum"
             }
@@ -1081,13 +1210,18 @@
           "group_tracked_auto": "Entități adăugate automat",
           "create_energy_sensor": "Creați un senzor de energie",
           "create_cost_sensor": "Creați un senzor de cost",
-          "create_utility_meters": "Creați contoare de utilitate"
+          "create_utility_meters": "Creați contoare de utilitate",
+          "exclude_entities": "Excludeți entitățile",
+          "group_tracked_entities": "Entități urmărite"
         },
         "data_description": {
           "main_power_sensor": "Selectați senzorul de putere care conține consumul total de energie. Când este lăsat gol, va fi creat doar un senzor de putere urmărit",
           "group_tracked_auto": "Powercalc va adăuga automat toți senzorii de putere la grupul urmărit, omitând grupurile Powercalc. Dezactivați această opțiune când doriți să definiți manual entitățile urmărite",
           "create_energy_sensor": "Dacă Powercalc trebuie să creeze un senzor kWh",
-          "create_utility_meters": "Permiteți Powercalc să creeze contoare de utilitate care se resetează zilnic, orar etc."
+          "create_cost_sensor": "Calculează costul pe baza consumului și a prețului pe kWh.",
+          "create_utility_meters": "Permiteți Powercalc să creeze contoare de utilitate care se resetează zilnic, orar etc.",
+          "exclude_entities": "Exclude aceste entități din totalul grupului.",
+          "group_tracked_entities": "Alege senzorii de putere incluși în consumul monitorizat."
         },
         "title": "Opțiuni grup monitorizat/nemonitorizat"
       },
@@ -1095,7 +1229,10 @@
         "data": {
           "group_tracked_entities": "Entități urmărite"
         },
-        "title": "Selectați entitățile de putere"
+        "title": "Selectați entitățile de putere",
+        "data_description": {
+          "group_tracked_entities": "Alege senzorii de putere incluși în consumul monitorizat."
+        }
       },
       "init": {
         "menu_options": {
@@ -1147,7 +1284,10 @@
         },
         "data_description": {
           "attribute": "Specificați atributul. Când este lăsat gol, va fi luminozitate pentru lumini și procent pentru ventilatoare",
-          "calibrate": "Pune o valoare de calibrare pe fiecare linie. Exemplu\n\n1: 20"
+          "calibrate": "Pune o valoare de calibrare pe fiecare linie. Exemplu\n\n1: 20",
+          "gamma_curve": "Folosește 1 pentru un răspuns liniar.",
+          "max_power": "Puterea în wați la nivelul maxim.",
+          "min_power": "Puterea în wați la nivelul minim activ."
         }
       },
       "multi_switch": {
@@ -1169,12 +1309,13 @@
           "autostart": "Pornire automată",
           "playbooks": "Playbook-uri",
           "repeat": "Repeta",
-          "states_trigger": "Starea declanșatoare"
+          "state_trigger": "Starea declanșatoare"
         },
         "data_description": {
           "autostart": "Indicați începerea unui anumit manual de joc când începe HA. adică 'program1'",
+          "playbooks": "Atribuie un ID unic fiecărui fișier playbook.",
           "repeat": "Comutați când doriți să continuați să repetați manualul după finalizarea acestuia",
-          "states_trigger": "Declanșează un manual bazat pe o schimbare de stare. Exemplu\n\nredare: program1"
+          "state_trigger": "Declanșează un manual bazat pe o schimbare de stare. Exemplu\n\nredare: program1"
         }
       },
       "real_power": {
@@ -1217,12 +1358,14 @@
         "data": {
           "utility_meter_net_consumption": "Consum net",
           "utility_meter_types": "Cicluri",
-          "utility_meter_tariffs": "Tarifele contoarelor"
+          "utility_meter_tariffs": "Tarifele contoarelor",
+          "utility_meter_offset": "Decalajul ciclului"
         },
         "data_description": {
           "utility_meter_net_consumption": "Activați acest lucru dacă doriți să tratați sursa ca un contor net. Acest lucru va permite contorului dvs. să fie atât pozitiv, cât și negativ.",
           "utility_meter_types": "Creați contoare de utilitate pentru ciclurile specificate",
-          "utility_meter_tariffs": "O listă de tarife acceptate, lăsați necompletat dacă este necesar doar un singur tarif."
+          "utility_meter_tariffs": "O listă de tarife acceptate, lăsați necompletat dacă este necesar doar un singur tarif.",
+          "utility_meter_offset": "Amână începutul fiecărui ciclu al contorului cu acest număr de zile."
         }
       },
       "wled": {
@@ -1233,7 +1376,9 @@
           "voltage": "Voltaj"
         },
         "data_description": {
-          "current_entity": "Selectați opțional un senzor care furnizează curentul estimat în mA. Necesar doar atunci când Powercalc nu poate găsi automat senzorul WLED pentru curentul estimat, de exemplu atunci când limitatorul de luminozitate este configurat pentru fiecare ieșire."
+          "current_entity": "Selectați opțional un senzor care furnizează curentul estimat în mA. Necesar doar atunci când Powercalc nu poate găsi automat senzorul WLED pentru curentul estimat, de exemplu atunci când limitatorul de luminozitate este configurat pentru fiecare ieșire.",
+          "power_factor": "Înmulțește tensiunea și curentul cu acest factor pentru a estima puterea.",
+          "voltage": "Tensiunea de alimentare a benzii LED în volți."
         }
       },
       "cost_options": {
@@ -1251,6 +1396,17 @@
         },
         "description": "Ignorați prețul la energie configurat global numai pentru acest senzor. Lăsați toate câmpurile goale pentru a continua să utilizați prețul global. Consultați [documentația]({docs_uri}) pentru mai multe informații",
         "title": "Opțiuni de cost"
+      },
+      "group_domain": {
+        "title": "Opțiuni de grup",
+        "data": {
+          "domain": "Domeniul entității",
+          "exclude_entities": "Excludeți entitățile"
+        },
+        "data_description": {
+          "domain": "Include în grup entitățile din acest domeniu.",
+          "exclude_entities": "Exclude aceste entități din totalul grupului."
+        }
       }
     }
   },

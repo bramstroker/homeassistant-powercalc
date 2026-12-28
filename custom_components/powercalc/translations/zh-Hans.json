@@ -39,6 +39,7 @@
           "new_group": "新建组"
         },
         "data_description": {
+          "group": "将此传感器添加到已有组。",
           "new_group": "填写自定义组名以创建新组"
         },
         "title": "分配到组"
@@ -66,8 +67,15 @@
           "value_template": "值模板"
         },
         "data_description": {
+          "create_utility_meters": "让 Powercalc 创建按日、按小时等周期计量的公用事业计量表",
+          "daily_energy_value": "选择固定值或模板。",
+          "name": "用于生成传感器名称的基础名称。",
           "on_time": "留空时默认为 1 天，即始终开启",
-          "update_frequency": "传感器状态更新之间的时间（秒）"
+          "start_time": "每天开始运行的时间。",
+          "unit_of_measurement": "每日用电量用 kWh 表示，运行功率用 W 表示。",
+          "update_frequency": "传感器状态更新之间的时间（秒）",
+          "value": "以所选单位输入数值。",
+          "value_template": "模板应返回以所选单位表示的数字。"
         },
         "title": "创建每日固定传感器"
       },
@@ -81,7 +89,9 @@
           "energy_filter_outlier_max_step": "异常值过滤器最大步长"
         },
         "data_description": {
+          "energy_integration_method": "两次功率读数之间的电量计算方法。",
           "energy_sensor_precision": "能源传感器状态保留的小数位数。留空以使用全局设置。",
+          "energy_sensor_unit_prefix": "选择电量单位，例如 Wh 或 kWh。",
           "energy_filter_outlier_enabled": "启用能源传感器异常值过滤",
           "energy_filter_outlier_max_step": "异常值过滤器允许的功率值最大步长（瓦）"
         }
@@ -95,7 +105,15 @@
           "domain": "实体域",
           "exclude_entities": "排除实体"
         },
-        "title": "创建基于域的组传感器"
+        "title": "创建基于域的组传感器",
+        "data_description": {
+          "name": "用于生成传感器名称的基础名称。",
+          "create_energy_sensor": "是否让 Powercalc 创建 kWh 传感器",
+          "create_cost_sensor": "根据用电量和每千瓦时电价计算费用。",
+          "create_utility_meters": "让 Powercalc 创建按日、按小时等周期计量的公用事业计量表",
+          "domain": "将此域的实体加入组。",
+          "exclude_entities": "计算组总量时排除这些实体。"
+        }
       },
       "fixed": {
         "data": {
@@ -121,6 +139,10 @@
               "follow_device_name": "跟随设备名称"
             },
             "data_description": {
+              "power_sensor_naming": "占位符指定来源在名称和实体 ID 中的位置。",
+              "power_sensor_friendly_naming": "显示名称中的占位符会替换为来源名称。",
+              "power_sensor_category": "Home Assistant 在设备页面上对此传感器的分组方式。",
+              "power_sensor_precision": "传感器数值保留的小数位数。",
               "follow_device_name": "对于通过用户界面配置且受支持的虚拟功率传感器，使用所关联设备的名称来命名生成的实体。实体 ID 和自定义实体名称保持不变。关闭此选项将恢复配置的名称。自定义显示名称模式（包括全局模式）优先：受影响的配置项将保留其配置的名称。"
             }
           },
@@ -211,6 +233,7 @@
           "exclude_self_usage": "排除自身功耗"
         },
         "data_description": {
+          "enabled": "自动查找有匹配配置文件的设备。",
           "exclude_device_types": "从发现中排除一个或多个指定的设备类型。",
           "exclude_self_usage": "排除智能开关的自身功耗配置文件。"
         }
@@ -224,6 +247,14 @@
           "energy_sensor_naming": "能源传感器名称模式",
           "energy_sensor_precision": "能源传感器精度",
           "energy_sensor_unit_prefix": "能源传感器单位前缀"
+        },
+        "data_description": {
+          "energy_integration_method": "两次功率读数之间的电量计算方法。",
+          "energy_sensor_category": "Home Assistant 在设备页面上对此传感器的分组方式。",
+          "energy_sensor_friendly_naming": "显示名称中的占位符会替换为来源名称。",
+          "energy_sensor_naming": "占位符指定来源在名称和实体 ID 中的位置。",
+          "energy_sensor_precision": "传感器数值保留的小数位数。",
+          "energy_sensor_unit_prefix": "选择电量单位，例如 Wh 或 kWh。"
         }
       },
       "global_configuration_throttling": {
@@ -247,7 +278,14 @@
         "data": {
           "utility_meter_net_consumption": "公用事业计量表净消耗量",
           "utility_meter_tariffs": "公用事业计量表费率",
-          "utility_meter_types": "公用事业计量表类型"
+          "utility_meter_types": "公用事业计量表类型",
+          "utility_meter_offset": "周期偏移"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "如果要将源视为净计量表，请启用此选项。这样计数器便可同时采用正值和负值。",
+          "utility_meter_tariffs": "支持的费率列表。如果只需要一种费率，请留空。",
+          "utility_meter_types": "为指定周期创建公用事业计量表",
+          "utility_meter_offset": "每个计量周期推迟指定天数开始。"
         }
       },
       "group_custom": {
@@ -290,15 +328,20 @@
             },
             "data_description": {
               "device": "将 Powercalc 创建的组实体添加到现有设备",
+              "hide_members": "在 Home Assistant 中隐藏各个传感器，同时保留其组成员身份。",
               "include_non_powercalc_sensors": "控制使用区域选项时是否包括非 Powercalc 传感器",
               "force_calculate_group_energy": "默认情况下，Powercalc 会汇总成员的能源传感器。启用此选项可强制创建黎曼和积分传感器",
               "group_energy_start_at_zero": "启用后，能源传感器在创建时将从零开始。否则，它会汇总所有成员能源传感器的当前状态值",
               "create_energy_sensor": "是否让 Powercalc 创建 kWh 传感器",
+              "create_utility_meters": "让 Powercalc 创建按日、按小时等周期计量的公用事业计量表",
               "import_history": "使用分组成员以往的统计数据补录分组历史记录。"
             }
           }
         },
-        "title": "创建组传感器"
+        "title": "创建组传感器",
+        "data_description": {
+          "name": "用于生成传感器名称的基础名称。"
+        }
       },
       "group_subtract": {
         "data": {
@@ -310,7 +353,11 @@
           "subtract_entities": "减去实体"
         },
         "data_description": {
+          "create_energy_sensor": "是否让 Powercalc 创建 kWh 传感器",
+          "create_cost_sensor": "根据用电量和每千瓦时电价计算费用。",
+          "create_utility_meters": "让 Powercalc 创建按日、按小时等周期计量的公用事业计量表",
           "entity_id": "要从中减去功率的基础实体",
+          "name": "用于生成传感器名称的基础名称。",
           "subtract_entities": "选择要从基础实体中减去的所有实体"
         },
         "title": "创建相减组传感器"
@@ -327,6 +374,7 @@
           "main_power_sensor": "选择包含总功耗的功率传感器。留空时只会创建已跟踪功率传感器",
           "group_tracked_auto": "Powercalc 会自动将所有功率传感器添加到已跟踪组，并跳过 Powercalc 组。如需手动定义已跟踪实体，请禁用此选项",
           "create_energy_sensor": "是否让 Powercalc 创建 kWh 传感器",
+          "create_cost_sensor": "根据用电量和每千瓦时电价计算费用。",
           "create_utility_meters": "让 Powercalc 创建按日、按小时等周期计量的公用事业计量表"
         },
         "description": "为所有已跟踪和未跟踪功率创建组传感器",
@@ -337,14 +385,20 @@
           "group_tracked_entities": "已跟踪实体"
         },
         "description": "选择属于已跟踪用电量的所有功率传感器。此列表已自动填充，但可以手动调整",
-        "title": "选择功率实体"
+        "title": "选择功率实体",
+        "data_description": {
+          "group_tracked_entities": "选择计入已跟踪用电量的功率传感器。"
+        }
       },
       "group_tracked_untracked_auto": {
         "data": {
           "exclude_entities": "排除实体"
         },
         "description": "从自动跟踪组中排除指定实体",
-        "title": "自动跟踪配置"
+        "title": "自动跟踪配置",
+        "data_description": {
+          "exclude_entities": "计算组总量时排除这些实体。"
+        }
       },
       "library": {
         "data": {
@@ -370,7 +424,10 @@
           "model": "选择型号"
         },
         "description": "已自动检测到设备的制造商“{manufacturer}”和型号“{model}”。找到多个可能适用于此实体的配置文件。请在 [Powercalc 配置文件库]({library_link})中查找设备的确切型号并选择正确的配置文件",
-        "title": "配置文件库"
+        "title": "配置文件库",
+        "data_description": {
+          "model": "选择设备标签上的型号。"
+        }
       },
       "linear": {
         "data": {
@@ -382,7 +439,10 @@
         },
         "data_description": {
           "attribute": "指定属性。留空时，灯具使用亮度，扬声器使用音量，风扇使用百分比",
-          "calibrate": "每行输入一个校准值。例如\n\n1: 20"
+          "calibrate": "每行输入一个校准值。例如\n\n1: 20",
+          "gamma_curve": "设为 1 表示线性关系。",
+          "max_power": "最高档位的功率，单位为瓦。",
+          "min_power": "最低运行档位的功率，单位为瓦。"
         },
         "description": "定义线性功率计算选项。详情请参阅[文档]({docs_uri})。可以使用最小/最大功率，也可以使用能提供更多控制点的校准值。",
         "title": "线性配置"
@@ -392,14 +452,20 @@
           "manufacturer": "制造商"
         },
         "description": "选择设备制造商",
-        "title": "制造商配置"
+        "title": "制造商配置",
+        "data_description": {
+          "manufacturer": "选择设备上标注的品牌。"
+        }
       },
       "model": {
         "data": {
           "model": "型号 ID"
         },
         "description": "选择设备型号。详情请参阅支持型号[列表]({supported_models_link})",
-        "title": "型号配置"
+        "title": "型号配置",
+        "data_description": {
+          "model": "选择设备标签上的型号。"
+        }
       },
       "select_device": {
         "data": {
@@ -440,12 +506,13 @@
           "autostart": "自动启动",
           "playbooks": "运行方案",
           "repeat": "重复",
-          "states_trigger": "状态触发器"
+          "state_trigger": "状态触发器"
         },
         "data_description": {
           "autostart": "指定 Home Assistant 启动时要运行的方案，例如“program1”",
+          "playbooks": "为每个剧本文件指定唯一 ID。",
           "repeat": "如需在运行方案完成后继续重复运行，请启用此选项",
-          "states_trigger": "根据状态变化触发运行方案。例如\n\nplaying: program1"
+          "state_trigger": "根据状态变化触发运行方案。例如\n\nplaying: program1"
         },
         "description": "定义运行方案选项。详情请参阅[文档]({docs_uri})。",
         "title": "运行方案配置"
@@ -465,7 +532,9 @@
         },
         "data_description": {
           "calculation_enabled_condition": "仅当此模板的计算结果为 true 或 1 时，才会执行已配置的功率计算策略；否则功率传感器将显示 0",
+          "energy_integration_method": "两次功率读数之间的电量计算方法。",
           "energy_sensor_precision": "能源传感器状态保留的小数位数。留空以使用全局设置。",
+          "energy_sensor_unit_prefix": "选择电量单位，例如 Wh 或 kWh。",
           "energy_filter_outlier_enabled": "启用能源传感器异常值过滤",
           "energy_filter_outlier_max_step": "异常值过滤器允许的功率值最大步长（瓦）",
           "ignore_unavailable_state": "如需在源实体不可用时仍让功率传感器保持可用，请启用此设置",
@@ -485,6 +554,7 @@
         },
         "data_description": {
           "create_utility_meters": "让 Powercalc 创建按日、按小时等周期计量的公用事业计量表",
+          "entity_id": "选择用于计算电量的功率传感器。",
           "name": "能源传感器和公用事业计量表的基础名称。完整实体名称将根据 energy_sensor_naming 设置生成",
           "device": "将创建的能源传感器添加到指定设备"
         },
@@ -525,14 +595,20 @@
           "sub_profile": "子配置文件"
         },
         "description": "此设备型号有多个子配置文件。请选择与此设备的以下实体对应的子配置文件：\n\n“{entity_id}”{remarks}",
-        "title": "子配置文件设置"
+        "title": "子配置文件设置",
+        "data_description": {
+          "sub_profile": "选择与设备匹配的版本。"
+        }
       },
       "sub_profile_per_device": {
         "data": {
           "sub_profile": "子配置文件"
         },
         "description": "此设备型号有多个子配置文件。{remarks}",
-        "title": "子配置文件设置"
+        "title": "子配置文件设置",
+        "data_description": {
+          "sub_profile": "选择与设备匹配的版本。"
+        }
       },
       "smart_switch": {
         "data": {
@@ -560,7 +636,10 @@
           "real_power": "基于实际功率传感器的能源",
           "virtual_power": "虚拟功率（手动）"
         },
-        "title": "选择传感器类型"
+        "title": "选择传感器类型",
+        "data_description": {
+          "sensor_type": "选择要测量的项目。"
+        }
       },
       "utility_meter_options": {
         "title": "公用事业计量表选项",
@@ -568,12 +647,14 @@
         "data": {
           "utility_meter_net_consumption": "净消耗量",
           "utility_meter_types": "周期",
-          "utility_meter_tariffs": "费率"
+          "utility_meter_tariffs": "费率",
+          "utility_meter_offset": "周期偏移"
         },
         "data_description": {
           "utility_meter_net_consumption": "如果要将源视为净计量表，请启用此选项。这样计数器便可同时采用正值和负值。",
           "utility_meter_types": "为指定周期创建公用事业计量表",
-          "utility_meter_tariffs": "支持的费率列表。如果只需要一种费率，请留空。"
+          "utility_meter_tariffs": "支持的费率列表。如果只需要一种费率，请留空。",
+          "utility_meter_offset": "每个计量周期推迟指定天数开始。"
         }
       },
       "virtual_power": {
@@ -590,8 +671,10 @@
         "data_description": {
           "create_energy_sensor": "是否让 Powercalc 创建 kWh 传感器",
           "create_standby_energy_sensor": "是否让 Powercalc 创建一个仅跟踪待机能耗的 kWh 传感器",
+          "create_cost_sensor": "根据用电量和每千瓦时电价计算费用。",
           "create_utility_meters": "让 Powercalc 创建按日、按小时等周期计量的公用事业计量表",
           "entity_id": "虚拟功率所基于的实体。功率传感器会监听此实体的状态变化并随之更新",
+          "mode": "选择如何根据实体状态估算功率。",
           "name": "留空则使用源实体的名称",
           "standby_power": "定义设备处于关闭状态时消耗的功率"
         },
@@ -607,13 +690,18 @@
         "description": "请确保在 WLED 软件中启用亮度限制器。另请参阅 {docs_uri}",
         "title": "WLED 配置",
         "data_description": {
-          "current_entity": "可选取一个提供估算电流（mA）的传感器。仅当 Powercalc 无法自动找到 WLED 估算电流传感器时才需要，例如亮度限制器按输出进行配置时。"
+          "current_entity": "可选取一个提供估算电流（mA）的传感器。仅当 Powercalc 无法自动找到 WLED 估算电流传感器时才需要，例如亮度限制器按输出进行配置时。",
+          "power_factor": "将电压、电流和此系数相乘以估算功率。",
+          "voltage": "LED 灯带的供电电压，单位为伏。"
         }
       },
       "group_history": {
         "title": "能源历史",
         "data": {
           "import_history": "导入能源历史"
+        },
+        "data_description": {
+          "import_history": "使用分组成员以往的统计数据补录分组历史记录。"
         }
       },
       "group_history_preview": {
@@ -621,6 +709,9 @@
         "description": "**将导入的电量**\n{total}\n\n**时段**\n{start} – {end}\n\n**来源传感器**\n\n{sources}\n\n**有数据缺口的来源**\n\n{gaps}",
         "data": {
           "import_history": "导入能源历史"
+        },
+        "data_description": {
+          "import_history": "使用分组成员以往的统计数据补录分组历史记录。"
         }
       }
     }
@@ -791,6 +882,9 @@
         "title": "能源历史",
         "data": {
           "import_history": "导入能源历史"
+        },
+        "data_description": {
+          "import_history": "使用分组成员以往的统计数据补录分组历史记录。"
         }
       },
       "group_history_preview": {
@@ -798,6 +892,9 @@
         "description": "PowerCalc 会使用分组的当前成员来补录此时段的数据。\n\n**将导入的电量**\n{total}\n\n**时段**\n{start} – {end}\n\n**来源传感器**\n\n{sources}\n\n**有数据缺口的来源**\n\n{gaps}",
         "data": {
           "import_history": "导入能源历史"
+        },
+        "data_description": {
+          "import_history": "使用分组成员以往的统计数据补录分组历史记录。"
         }
       },
       "advanced_options": {
@@ -812,6 +909,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "仅当此模板的计算结果为 true 或 1 时，才会执行已配置的功率计算策略；否则功率传感器将显示 0",
+          "energy_integration_method": "两次功率读数之间的电量计算方法。",
           "ignore_unavailable_state": "如需在源实体不可用时仍让功率传感器保持可用，请启用此设置",
           "multiply_factor": "将计算出的功率乘以此系数。可用于灯具组",
           "multiply_factor_standby": "是否也将乘数应用于待机功率",
@@ -832,6 +930,7 @@
         "data_description": {
           "create_energy_sensor": "是否让 Powercalc 创建 kWh 传感器",
           "create_standby_energy_sensor": "是否让 Powercalc 创建一个仅跟踪待机能耗的 kWh 传感器",
+          "create_cost_sensor": "根据用电量和每千瓦时电价计算费用。",
           "create_utility_meters": "让 Powercalc 创建按日、按小时等周期计量的公用事业计量表",
           "entity_id": "虚拟功率所基于的实体。功率传感器会监听此实体的状态变化并随之更新",
           "name": "留空则使用源实体的名称",
@@ -851,8 +950,14 @@
           "value_template": "值模板"
         },
         "data_description": {
+          "daily_energy_value": "选择固定值或模板。",
+          "name": "用于生成传感器名称的基础名称。",
           "on_time": "留空时默认为 1 天，即始终开启",
-          "update_frequency": "传感器状态更新之间的时间（秒）"
+          "start_time": "每天开始运行的时间。",
+          "unit_of_measurement": "每日用电量用 kWh 表示，运行功率用 W 表示。",
+          "update_frequency": "传感器状态更新之间的时间（秒）",
+          "value": "以所选单位输入数值。",
+          "value_template": "模板应返回以所选单位表示的数字。"
         }
       },
       "energy_options": {
@@ -865,7 +970,9 @@
           "energy_filter_outlier_max_step": "异常值过滤器最大步长"
         },
         "data_description": {
+          "energy_integration_method": "两次功率读数之间的电量计算方法。",
           "energy_sensor_precision": "能源传感器状态保留的小数位数。留空以使用全局设置。",
+          "energy_sensor_unit_prefix": "选择电量单位，例如 Wh 或 kWh。",
           "energy_filter_outlier_enabled": "启用能源传感器异常值过滤",
           "energy_filter_outlier_max_step": "异常值过滤器允许的功率值最大步长（瓦）"
         }
@@ -877,6 +984,7 @@
           "self_usage_included": "包括自身功耗"
         },
         "data_description": {
+          "fixed_value": "实体开启时的功率值（瓦）",
           "self_usage_included": "功率值是否包括智能开关自身消耗的功率。"
         }
       },
@@ -893,6 +1001,10 @@
               "follow_device_name": "跟随设备名称"
             },
             "data_description": {
+              "power_sensor_naming": "占位符指定来源在名称和实体 ID 中的位置。",
+              "power_sensor_friendly_naming": "显示名称中的占位符会替换为来源名称。",
+              "power_sensor_category": "Home Assistant 在设备页面上对此传感器的分组方式。",
+              "power_sensor_precision": "传感器数值保留的小数位数。",
               "follow_device_name": "对于通过用户界面配置且受支持的虚拟功率传感器，使用所关联设备的名称来命名生成的实体。实体 ID 和自定义实体名称保持不变。关闭此选项将恢复配置的名称。自定义显示名称模式（包括全局模式）优先：受影响的配置项将保留其配置的名称。"
             }
           },
@@ -983,6 +1095,7 @@
           "exclude_self_usage": "排除自身功耗"
         },
         "data_description": {
+          "enabled": "自动查找有匹配配置文件的设备。",
           "exclude_device_types": "从发现中排除一个或多个指定的设备类型。",
           "exclude_self_usage": "排除智能开关的自身功耗配置文件。"
         }
@@ -997,6 +1110,14 @@
           "energy_sensor_naming": "能源传感器名称模式",
           "energy_sensor_precision": "能源传感器精度",
           "energy_sensor_unit_prefix": "能源传感器单位前缀"
+        },
+        "data_description": {
+          "energy_integration_method": "两次功率读数之间的电量计算方法。",
+          "energy_sensor_category": "Home Assistant 在设备页面上对此传感器的分组方式。",
+          "energy_sensor_friendly_naming": "显示名称中的占位符会替换为来源名称。",
+          "energy_sensor_naming": "占位符指定来源在名称和实体 ID 中的位置。",
+          "energy_sensor_precision": "传感器数值保留的小数位数。",
+          "energy_sensor_unit_prefix": "选择电量单位，例如 Wh 或 kWh。"
         }
       },
       "global_configuration_throttling": {
@@ -1021,7 +1142,14 @@
         "data": {
           "utility_meter_net_consumption": "公用事业计量表净消耗量",
           "utility_meter_tariffs": "公用事业计量表费率",
-          "utility_meter_types": "公用事业计量表类型"
+          "utility_meter_types": "公用事业计量表类型",
+          "utility_meter_offset": "周期偏移"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "如果要将源视为净计量表，请启用此选项。这样计数器便可同时采用正值和负值。",
+          "utility_meter_tariffs": "支持的费率列表。如果只需要一种费率，请留空。",
+          "utility_meter_types": "为指定周期创建公用事业计量表",
+          "utility_meter_offset": "每个计量周期推迟指定天数开始。"
         }
       },
       "group_custom": {
@@ -1058,6 +1186,7 @@
             },
             "data_description": {
               "device": "将 Powercalc 创建的组实体添加到现有设备",
+              "hide_members": "在 Home Assistant 中隐藏各个传感器，同时保留其组成员身份。",
               "include_non_powercalc_sensors": "控制使用区域选项时是否包括非 Powercalc 传感器",
               "force_calculate_group_energy": "默认情况下，Powercalc 会汇总成员的能源传感器。启用此选项可强制创建黎曼和积分传感器"
             }
@@ -1081,13 +1210,18 @@
           "group_tracked_auto": "自动添加实体",
           "create_energy_sensor": "创建能源传感器",
           "create_cost_sensor": "创建费用传感器",
-          "create_utility_meters": "创建公用事业计量表"
+          "create_utility_meters": "创建公用事业计量表",
+          "exclude_entities": "排除实体",
+          "group_tracked_entities": "已跟踪实体"
         },
         "data_description": {
           "main_power_sensor": "选择包含总功耗的功率传感器。留空时只会创建已跟踪功率传感器",
           "group_tracked_auto": "Powercalc 会自动将所有功率传感器添加到已跟踪组，并跳过 Powercalc 组。如需手动定义已跟踪实体，请禁用此选项",
           "create_energy_sensor": "是否让 Powercalc 创建 kWh 传感器",
-          "create_utility_meters": "让 Powercalc 创建按日、按小时等周期计量的公用事业计量表"
+          "create_cost_sensor": "根据用电量和每千瓦时电价计算费用。",
+          "create_utility_meters": "让 Powercalc 创建按日、按小时等周期计量的公用事业计量表",
+          "exclude_entities": "计算组总量时排除这些实体。",
+          "group_tracked_entities": "选择计入已跟踪用电量的功率传感器。"
         },
         "title": "已跟踪/未跟踪组选项"
       },
@@ -1095,7 +1229,10 @@
         "data": {
           "group_tracked_entities": "已跟踪实体"
         },
-        "title": "选择功率实体"
+        "title": "选择功率实体",
+        "data_description": {
+          "group_tracked_entities": "选择计入已跟踪用电量的功率传感器。"
+        }
       },
       "init": {
         "menu_options": {
@@ -1147,7 +1284,10 @@
         },
         "data_description": {
           "attribute": "指定属性。留空时，灯具使用亮度，风扇使用百分比",
-          "calibrate": "每行输入一个校准值。例如\n\n1: 20"
+          "calibrate": "每行输入一个校准值。例如\n\n1: 20",
+          "gamma_curve": "设为 1 表示线性关系。",
+          "max_power": "最高档位的功率，单位为瓦。",
+          "min_power": "最低运行档位的功率，单位为瓦。"
         }
       },
       "multi_switch": {
@@ -1169,12 +1309,13 @@
           "autostart": "自动启动",
           "playbooks": "运行方案",
           "repeat": "重复",
-          "states_trigger": "状态触发器"
+          "state_trigger": "状态触发器"
         },
         "data_description": {
           "autostart": "指定 Home Assistant 启动时要运行的方案，例如“program1”",
+          "playbooks": "为每个剧本文件指定唯一 ID。",
           "repeat": "如需在运行方案完成后继续重复运行，请启用此选项",
-          "states_trigger": "根据状态变化触发运行方案。例如\n\nplaying: program1"
+          "state_trigger": "根据状态变化触发运行方案。例如\n\nplaying: program1"
         }
       },
       "real_power": {
@@ -1217,12 +1358,14 @@
         "data": {
           "utility_meter_net_consumption": "净消耗量",
           "utility_meter_types": "周期",
-          "utility_meter_tariffs": "费率"
+          "utility_meter_tariffs": "费率",
+          "utility_meter_offset": "周期偏移"
         },
         "data_description": {
           "utility_meter_net_consumption": "如果要将源视为净计量表，请启用此选项。这样计数器便可同时采用正值和负值。",
           "utility_meter_types": "为指定周期创建公用事业计量表",
-          "utility_meter_tariffs": "支持的费率列表。如果只需要一种费率，请留空。"
+          "utility_meter_tariffs": "支持的费率列表。如果只需要一种费率，请留空。",
+          "utility_meter_offset": "每个计量周期推迟指定天数开始。"
         }
       },
       "wled": {
@@ -1233,7 +1376,9 @@
           "voltage": "电压"
         },
         "data_description": {
-          "current_entity": "可选取一个提供估算电流（mA）的传感器。仅当 Powercalc 无法自动找到 WLED 估算电流传感器时才需要，例如亮度限制器按输出进行配置时。"
+          "current_entity": "可选取一个提供估算电流（mA）的传感器。仅当 Powercalc 无法自动找到 WLED 估算电流传感器时才需要，例如亮度限制器按输出进行配置时。",
+          "power_factor": "将电压、电流和此系数相乘以估算功率。",
+          "voltage": "LED 灯带的供电电压，单位为伏。"
         }
       },
       "cost_options": {
@@ -1251,6 +1396,17 @@
         },
         "description": "仅为此传感器覆盖全局能源价格。将所有字段留空可继续使用全局价格。详情请参阅[文档]({docs_uri})",
         "title": "费用选项"
+      },
+      "group_domain": {
+        "title": "组选项",
+        "data": {
+          "domain": "实体域",
+          "exclude_entities": "排除实体"
+        },
+        "data_description": {
+          "domain": "将此域的实体加入组。",
+          "exclude_entities": "计算组总量时排除这些实体。"
+        }
       }
     }
   },

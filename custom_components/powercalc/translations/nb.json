@@ -39,6 +39,7 @@
           "new_group": "Ny gruppe"
         },
         "data_description": {
+          "group": "Legg sensoren til i eksisterende grupper.",
           "new_group": "Skriv inn et egendefinert gruppenavn for å opprette en ny gruppe"
         },
         "title": "Tildel til gruppe"
@@ -66,8 +67,15 @@
           "value_template": "Verdimal"
         },
         "data_description": {
+          "create_utility_meters": "La Powercalc opprette forbruksmålere med daglige, timebaserte osv. sykluser",
+          "daily_energy_value": "Velg en fast verdi eller en mal.",
+          "name": "Grunnnavn for sensorene som opprettes.",
           "on_time": "Hvis feltet er tomt, er standarden én dag, altså alltid på",
-          "update_frequency": "Tid i sekunder mellom tilstandsoppdateringer av sensoren"
+          "start_time": "Start på den daglige driftstiden.",
+          "unit_of_measurement": "Bruk kWh for daglig energiforbruk eller W for effekt under drift.",
+          "update_frequency": "Tid i sekunder mellom tilstandsoppdateringer av sensoren",
+          "value": "Angi verdien i valgt enhet.",
+          "value_template": "Malen skal returnere et tall i valgt enhet."
         },
         "title": "Opprett en daglig fast sensor"
       },
@@ -81,7 +89,9 @@
           "energy_filter_outlier_max_step": "Maksimal trinnstørrelse for avviksfilter"
         },
         "data_description": {
+          "energy_integration_method": "Slik beregnes energi mellom effektmålinger.",
           "energy_sensor_precision": "Antall desimaler i energisensorens tilstand. La feltet stå tomt for å bruke den globale innstillingen.",
+          "energy_sensor_unit_prefix": "Velg energienhet, for eksempel Wh eller kWh.",
           "energy_filter_outlier_enabled": "Aktiver filtrering av avviksverdier i energisensoren",
           "energy_filter_outlier_max_step": "Største forventede trinn i effektverdier (i watt) for avviksfilteret"
         }
@@ -95,7 +105,15 @@
           "domain": "Entitetsdomene",
           "exclude_entities": "Ekskluder entiteter"
         },
-        "title": "Opprett en domenebasert gruppesensor"
+        "title": "Opprett en domenebasert gruppesensor",
+        "data_description": {
+          "name": "Grunnnavn for sensorene som opprettes.",
+          "create_energy_sensor": "Om Powercalc trenger å lage en kWh-sensor",
+          "create_cost_sensor": "Beregn kostnader ut fra forbruk og pris per kWh.",
+          "create_utility_meters": "La Powercalc opprette forbruksmålere med daglige, timebaserte osv. sykluser",
+          "domain": "Ta med entiteter fra dette domenet i gruppen.",
+          "exclude_entities": "Utelat disse entitetene fra gruppens total."
+        }
       },
       "fixed": {
         "data": {
@@ -121,6 +139,10 @@
               "follow_device_name": "Følg enhetsnavnet"
             },
             "data_description": {
+              "power_sensor_naming": "Plassholderen angir hvor kilden settes inn i navn og entitets-ID.",
+              "power_sensor_friendly_naming": "Kildenavnet erstatter plassholderen i visningsnavnet.",
+              "power_sensor_category": "Slik grupperer Home Assistant sensoren på enhetssiden.",
+              "power_sensor_precision": "Antall desimaler i sensorverdien.",
               "follow_device_name": "Bruk navnet på den tilordnede enheten for genererte entiteter til støttede virtuelle effektsensorer konfigurert i brukergrensesnittet. Entitets-ID-er og egendefinerte entitetsnavn forblir uendret. Når innstillingen slås av, gjenopprettes de konfigurerte navnene. Egendefinerte mønstre for visningsnavn, inkludert globale mønstre, har forrang: berørte oppføringer beholder de konfigurerte navnene."
             }
           },
@@ -211,6 +233,7 @@
           "exclude_self_usage": "Ekskluder selvbruk"
         },
         "data_description": {
+          "enabled": "Finn automatisk enheter med passende profiler.",
           "exclude_device_types": "Ekskluder én eller flere spesifikke enhetstyper fra oppdagelse.",
           "exclude_self_usage": "Ekskluder selvbruksprofiler for smarte brytere."
         }
@@ -224,6 +247,14 @@
           "energy_sensor_naming": "Navnemønster for energisensor",
           "energy_sensor_precision": "Presisjon for energisensor",
           "energy_sensor_unit_prefix": "Enhetsprefiks for energisensor"
+        },
+        "data_description": {
+          "energy_integration_method": "Slik beregnes energi mellom effektmålinger.",
+          "energy_sensor_category": "Slik grupperer Home Assistant sensoren på enhetssiden.",
+          "energy_sensor_friendly_naming": "Kildenavnet erstatter plassholderen i visningsnavnet.",
+          "energy_sensor_naming": "Plassholderen angir hvor kilden settes inn i navn og entitets-ID.",
+          "energy_sensor_precision": "Antall desimaler i sensorverdien.",
+          "energy_sensor_unit_prefix": "Velg energienhet, for eksempel Wh eller kWh."
         }
       },
       "global_configuration_throttling": {
@@ -247,7 +278,14 @@
         "data": {
           "utility_meter_net_consumption": "Bruksmåler netto forbruk",
           "utility_meter_tariffs": "Tariffer for forbruksmåler",
-          "utility_meter_types": "Bruksmålertyper"
+          "utility_meter_types": "Bruksmålertyper",
+          "utility_meter_offset": "Syklusforskyvning"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Aktiver dette for å behandle kilden som en nettomåler. Da kan telleren gå både i positiv og negativ retning.",
+          "utility_meter_tariffs": "En liste over støttede tariffer, la stå tom hvis bare en enkelt tariff er nødvendig.",
+          "utility_meter_types": "Opprett forbruksmålere for spesifiserte sykluser",
+          "utility_meter_offset": "Utsett starten på hver målesyklus med dette antallet dager."
         }
       },
       "group_custom": {
@@ -290,15 +328,20 @@
             },
             "data_description": {
               "device": "Legg til gruppeentitetene Powercalc oppretter, på en eksisterende enhet",
+              "hide_members": "Skjul de enkelte sensorene i Home Assistant og behold dem i gruppen.",
               "include_non_powercalc_sensors": "Kontroller om ikke-Powercalc-sensorer skal inkluderes når du bruker områdealternativet",
               "force_calculate_group_energy": "Som standard summerer Powercalc energisensorene fra medlemssensorene. Slå på dette alternativet for å tvinge frem en Riemann-sum-sensor",
               "group_energy_start_at_zero": "Når dette er aktivert, starter energisensoren på null når den opprettes. Ellers summeres de gjeldende tilstandene til alle energisensorene som er medlemmer",
               "create_energy_sensor": "Om Powercalc trenger å lage en kWh-sensor",
+              "create_utility_meters": "La Powercalc opprette forbruksmålere med daglige, timebaserte osv. sykluser",
               "import_history": "Bruk tidligere statistikk fra gruppens medlemmer til å fylle ut gruppens historikk."
             }
           }
         },
-        "title": "Opprett en gruppesensor"
+        "title": "Opprett en gruppesensor",
+        "data_description": {
+          "name": "Grunnnavn for sensorene som opprettes."
+        }
       },
       "group_subtract": {
         "data": {
@@ -310,7 +353,11 @@
           "subtract_entities": "Trekk fra entiteter"
         },
         "data_description": {
+          "create_energy_sensor": "Om Powercalc trenger å lage en kWh-sensor",
+          "create_cost_sensor": "Beregn kostnader ut fra forbruk og pris per kWh.",
+          "create_utility_meters": "La Powercalc opprette forbruksmålere med daglige, timebaserte osv. sykluser",
           "entity_id": "Grunnentiteten å trekke effekten fra",
+          "name": "Grunnnavn for sensorene som opprettes.",
           "subtract_entities": "Velg alle entitetene du vil trekke fra basisentiteten"
         },
         "title": "Trekk fra gruppesensor"
@@ -327,6 +374,7 @@
           "main_power_sensor": "Velg effektsensoren som inneholder ditt totale effektforbruk. Når den står tom, vil bare en sporet effektsensor opprettes",
           "group_tracked_auto": "Powercalc vil automatisk legge til alle effektsensorer til den sporede gruppen, og hoppe over Powercalc-grupper. Deaktiver dette når du ønsker å manuelt definere de sporede entitetene",
           "create_energy_sensor": "Om Powercalc trenger å lage en kWh-sensor",
+          "create_cost_sensor": "Beregn kostnader ut fra forbruk og pris per kWh.",
           "create_utility_meters": "La Powercalc opprette forbruksmålere med daglige, timebaserte osv. sykluser"
         },
         "description": "Opprett en gruppesensor for all sporet og usporet effekt",
@@ -337,14 +385,20 @@
           "group_tracked_entities": "Sporede entiteter"
         },
         "description": "Velg alle effektsensorene som inngår i det sporede forbruket. Listen fylles ut automatisk, men kan justeres manuelt",
-        "title": "Velg effektentiteter"
+        "title": "Velg effektentiteter",
+        "data_description": {
+          "group_tracked_entities": "Velg effektsensorene som skal inngå i det registrerte forbruket."
+        }
       },
       "group_tracked_untracked_auto": {
         "data": {
           "exclude_entities": "Ekskluder entiteter"
         },
         "description": "Ekskluder spesifikke entiteter fra den automatisk sporede gruppen",
-        "title": "Autosporet konfigurasjon"
+        "title": "Autosporet konfigurasjon",
+        "data_description": {
+          "exclude_entities": "Utelat disse entitetene fra gruppens total."
+        }
       },
       "library": {
         "data": {
@@ -370,7 +424,10 @@
           "model": "Velg modell"
         },
         "description": "Produsenten «{manufacturer}» og modellen «{model}» ble oppdaget automatisk for enheten din. Det finnes flere profiler som kanskje kan brukes. Slå opp den nøyaktige enhetsmodellen i [Powercalc-biblioteket]({library_link}), og velg riktig profil",
-        "title": "Bibliotek"
+        "title": "Bibliotek",
+        "data_description": {
+          "model": "Velg modell-ID-en på enhetens etikett."
+        }
       },
       "linear": {
         "data": {
@@ -382,7 +439,10 @@
         },
         "data_description": {
           "attribute": "Spesifiser attributtet. Når det står tomt, vil lysstyrken for lysene, volum for høyttalerne og prosentandelen for viftene være",
-          "calibrate": "Sett en kalibreringsverdi på hver linje. Eksempel\n\n1:20"
+          "calibrate": "Sett en kalibreringsverdi på hver linje. Eksempel\n\n1:20",
+          "gamma_curve": "Bruk 1 for en lineær sammenheng.",
+          "max_power": "Effekt i watt på høyeste nivå.",
+          "min_power": "Effekt i watt på laveste aktive nivå."
         },
         "description": "Definer alternativene for lineær effektberegning. Se [dokumentasjonen]({docs_uri}) for mer informasjon. Bruk enten min/maks effekt eller kalibreringsverdier som gir mulighet for flere kontrollpunkter.",
         "title": "Lineær konfigurasjon"
@@ -392,14 +452,20 @@
           "manufacturer": "Produsent"
         },
         "description": "Velg enhetsprodusenten",
-        "title": "Produsentkonfigurasjon"
+        "title": "Produsentkonfigurasjon",
+        "data_description": {
+          "manufacturer": "Velg merket som står på enheten."
+        }
       },
       "model": {
         "data": {
           "model": "Modell-ID"
         },
         "description": "Velg enhetsmodell. Se [listen]({supported_models_link}) over støttede modeller for mer informasjon",
-        "title": "Modellkonfigurasjon"
+        "title": "Modellkonfigurasjon",
+        "data_description": {
+          "model": "Velg modell-ID-en på enhetens etikett."
+        }
       },
       "select_device": {
         "data": {
@@ -440,12 +506,13 @@
           "autostart": "Autostart",
           "playbooks": "Playbooker",
           "repeat": "Gjenta",
-          "states_trigger": "Tilstandsutløser"
+          "state_trigger": "Tilstandsutløser"
         },
         "data_description": {
           "autostart": "Angir at en bestemt playbook skal startes når HA starter, for eksempel 'program1'",
+          "playbooks": "Gi hver playbook-fil en unik ID.",
           "repeat": "Aktiver dette for å gjenta playbooken etter at den er fullført",
-          "states_trigger": "Utløs en playbook basert på en tilstandsendring. Eksempel\n\nplaying: program1"
+          "state_trigger": "Utløs en playbook basert på en tilstandsendring. Eksempel\n\nplaying: program1"
         },
         "description": "Definer playbook-alternativene. Se [dokumentasjonen]({docs_uri}) for mer informasjon.",
         "title": "Playbook-konfigurasjon"
@@ -465,7 +532,9 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Den konfigurerte effektberegningsstrategien kjøres bare når denne malen evalueres til true eller 1. Ellers viser effektsensoren 0",
+          "energy_integration_method": "Slik beregnes energi mellom effektmålinger.",
           "energy_sensor_precision": "Antall desimaler i energisensorens tilstand. La feltet stå tomt for å bruke den globale innstillingen.",
+          "energy_sensor_unit_prefix": "Velg energienhet, for eksempel Wh eller kWh.",
           "energy_filter_outlier_enabled": "Aktiver filtrering av avviksverdier i energisensoren",
           "energy_filter_outlier_max_step": "Største forventede trinn i effektverdier (i watt) for avviksfilteret",
           "ignore_unavailable_state": "Aktiver dette hvis effektsensoren skal forbli tilgjengelig selv om kildeentiteten er utilgjengelig",
@@ -485,6 +554,7 @@
         },
         "data_description": {
           "create_utility_meters": "La Powercalc opprette forbruksmålere med daglige, timebaserte osv. sykluser",
+          "entity_id": "Velg effektsensoren som skal brukes til å beregne energi.",
           "name": "Basisnavn for energi- og forbruksmåleren. Det fullstendige entitetsnavnet angis i henhold til innstillingen energy_sensor_naming",
           "device": "Legg til den opprettede energisensoren til en bestemt enhet"
         },
@@ -525,14 +595,20 @@
           "sub_profile": "Underprofil"
         },
         "description": "Denne enheten har en modell med flere underprofiler. Velg den som samsvarer med følgende entitet for denne enheten:\n\n\"{entity_id}\"{remarks}",
-        "title": "Konfigurasjon av underprofil"
+        "title": "Konfigurasjon av underprofil",
+        "data_description": {
+          "sub_profile": "Velg varianten som passer til enheten."
+        }
       },
       "sub_profile_per_device": {
         "data": {
           "sub_profile": "Underprofil"
         },
         "description": "Denne enheten har en modell med flere underprofiler. {remarks}",
-        "title": "Konfigurasjon av underprofil"
+        "title": "Konfigurasjon av underprofil",
+        "data_description": {
+          "sub_profile": "Velg varianten som passer til enheten."
+        }
       },
       "smart_switch": {
         "data": {
@@ -560,7 +636,10 @@
           "real_power": "Energi fra målt effektsensor",
           "virtual_power": "Virtuell effekt (manuell)"
         },
-        "title": "Velg sensortype"
+        "title": "Velg sensortype",
+        "data_description": {
+          "sensor_type": "Velg hva du vil måle."
+        }
       },
       "utility_meter_options": {
         "title": "Innstillinger for forbruksmåler",
@@ -568,12 +647,14 @@
         "data": {
           "utility_meter_net_consumption": "Netto forbruk",
           "utility_meter_types": "Sykluser",
-          "utility_meter_tariffs": "Tariffer"
+          "utility_meter_tariffs": "Tariffer",
+          "utility_meter_offset": "Syklusforskyvning"
         },
         "data_description": {
           "utility_meter_net_consumption": "Aktiver dette for å behandle kilden som en nettomåler. Da kan telleren gå både i positiv og negativ retning.",
           "utility_meter_types": "Opprett forbruksmålere for spesifiserte sykluser",
-          "utility_meter_tariffs": "En liste over støttede tariffer, la stå tom hvis bare en enkelt tariff er nødvendig."
+          "utility_meter_tariffs": "En liste over støttede tariffer, la stå tom hvis bare en enkelt tariff er nødvendig.",
+          "utility_meter_offset": "Utsett starten på hver målesyklus med dette antallet dager."
         }
       },
       "virtual_power": {
@@ -590,8 +671,10 @@
         "data_description": {
           "create_energy_sensor": "Om Powercalc trenger å lage en kWh-sensor",
           "create_standby_energy_sensor": "Om Powercalc skal opprette en kWh-sensor som bare sporer forbruk i standby",
+          "create_cost_sensor": "Beregn kostnader ut fra forbruk og pris per kWh.",
           "create_utility_meters": "La Powercalc opprette forbruksmålere med daglige, timebaserte osv. sykluser",
           "entity_id": "Entiteten den virtuelle effekten er basert på. Effektsensoren oppdateres når tilstanden til denne entiteten endres",
+          "mode": "Velg hvordan effekten anslås ut fra entitetens tilstand.",
           "name": "Hvis du lar det stå tomt, hentes navnet fra kildeentiteten",
           "standby_power": "Definer mengden effekt enheten bruker når den er i AV-tilstand"
         },
@@ -607,13 +690,18 @@
         "description": "Sørg for å aktivere lysstyrkebegrenser i WLED-programvaren. Se også {docs_uri}",
         "title": "WLED-konfigurasjon",
         "data_description": {
-          "current_entity": "Velg eventuelt en sensor som oppgir beregnet strøm i mA. Bare nødvendig når Powercalc ikke finner WLED-sensoren for beregnet strøm automatisk, for eksempel når lysstyrkebegrenseren er konfigurert per utgang."
+          "current_entity": "Velg eventuelt en sensor som oppgir beregnet strøm i mA. Bare nødvendig når Powercalc ikke finner WLED-sensoren for beregnet strøm automatisk, for eksempel når lysstyrkebegrenseren er konfigurert per utgang.",
+          "power_factor": "Multipliser spenning og strømstyrke med denne faktoren for å anslå effekten.",
+          "voltage": "LED-stripens forsyningsspenning i volt."
         }
       },
       "group_history": {
         "title": "Energihistorikk",
         "data": {
           "import_history": "Importer energihistorikk"
+        },
+        "data_description": {
+          "import_history": "Bruk tidligere statistikk fra gruppens medlemmer til å fylle ut gruppens historikk."
         }
       },
       "group_history_preview": {
@@ -621,6 +709,9 @@
         "description": "**Energi som skal importeres**\n{total}\n\n**Periode**\n{start} – {end}\n\n**Kildesensorer**\n\n{sources}\n\n**Kilder med hull**\n\n{gaps}",
         "data": {
           "import_history": "Importer energihistorikk"
+        },
+        "data_description": {
+          "import_history": "Bruk tidligere statistikk fra gruppens medlemmer til å fylle ut gruppens historikk."
         }
       }
     }
@@ -791,6 +882,9 @@
         "title": "Energihistorikk",
         "data": {
           "import_history": "Importer energihistorikk"
+        },
+        "data_description": {
+          "import_history": "Bruk tidligere statistikk fra gruppens medlemmer til å fylle ut gruppens historikk."
         }
       },
       "group_history_preview": {
@@ -798,6 +892,9 @@
         "description": "PowerCalc bruker gruppens nåværende medlemmer for denne perioden.\n\n**Energi som skal importeres**\n{total}\n\n**Periode**\n{start} – {end}\n\n**Kildesensorer**\n\n{sources}\n\n**Kilder med hull**\n\n{gaps}",
         "data": {
           "import_history": "Importer energihistorikk"
+        },
+        "data_description": {
+          "import_history": "Bruk tidligere statistikk fra gruppens medlemmer til å fylle ut gruppens historikk."
         }
       },
       "advanced_options": {
@@ -812,6 +909,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Den konfigurerte effektberegningsstrategien kjøres bare når denne malen evalueres til true eller 1. Ellers viser effektsensoren 0",
+          "energy_integration_method": "Slik beregnes energi mellom effektmålinger.",
           "ignore_unavailable_state": "Aktiver dette hvis effektsensoren skal forbli tilgjengelig selv om kildeentiteten er utilgjengelig",
           "multiply_factor": "Multipliserer den beregnede effekten med denne faktoren. Kan være nyttig for lysgrupper",
           "multiply_factor_standby": "Om du også skal bruke multiplikasjonsfaktor på standbyeffekt",
@@ -832,6 +930,7 @@
         "data_description": {
           "create_energy_sensor": "Om Powercalc trenger å lage en kWh-sensor",
           "create_standby_energy_sensor": "Om Powercalc skal opprette en kWh-sensor som bare sporer forbruk i standby",
+          "create_cost_sensor": "Beregn kostnader ut fra forbruk og pris per kWh.",
           "create_utility_meters": "La Powercalc opprette forbruksmålere med daglige, timebaserte osv. sykluser",
           "entity_id": "Entiteten den virtuelle effekten er basert på. Effektsensoren oppdateres når tilstanden til denne entiteten endres",
           "name": "Hvis du lar det stå tomt, hentes navnet fra kildeentiteten",
@@ -851,8 +950,14 @@
           "value_template": "Verdimal"
         },
         "data_description": {
+          "daily_energy_value": "Velg en fast verdi eller en mal.",
+          "name": "Grunnnavn for sensorene som opprettes.",
           "on_time": "Hvis feltet står tomt, brukes én dag som standard, altså alltid på",
-          "update_frequency": "tid i sekunder mellom tilstandsoppdateringer av sensoren"
+          "start_time": "Start på den daglige driftstiden.",
+          "unit_of_measurement": "Bruk kWh for daglig energiforbruk eller W for effekt under drift.",
+          "update_frequency": "tid i sekunder mellom tilstandsoppdateringer av sensoren",
+          "value": "Angi verdien i valgt enhet.",
+          "value_template": "Malen skal returnere et tall i valgt enhet."
         }
       },
       "energy_options": {
@@ -865,7 +970,9 @@
           "energy_filter_outlier_max_step": "Maksimalt trinn for avviksfilter"
         },
         "data_description": {
+          "energy_integration_method": "Slik beregnes energi mellom effektmålinger.",
           "energy_sensor_precision": "Antall desimaler i energisensorens tilstand. La feltet stå tomt for å bruke den globale innstillingen.",
+          "energy_sensor_unit_prefix": "Velg energienhet, for eksempel Wh eller kWh.",
           "energy_filter_outlier_enabled": "Aktiver filtrering av avviksverdier i energisensoren",
           "energy_filter_outlier_max_step": "Største forventede trinn i effektverdier (i watt) for avviksfilteret"
         }
@@ -877,6 +984,7 @@
           "self_usage_included": "Selvbruk inkludert"
         },
         "data_description": {
+          "fixed_value": "Effektverdi i watt når entiteten er PÅ",
           "self_usage_included": "Om effektverdien inkluderer effekten som forbrukes av selve smartbryteren."
         }
       },
@@ -893,6 +1001,10 @@
               "follow_device_name": "Følg enhetsnavnet"
             },
             "data_description": {
+              "power_sensor_naming": "Plassholderen angir hvor kilden settes inn i navn og entitets-ID.",
+              "power_sensor_friendly_naming": "Kildenavnet erstatter plassholderen i visningsnavnet.",
+              "power_sensor_category": "Slik grupperer Home Assistant sensoren på enhetssiden.",
+              "power_sensor_precision": "Antall desimaler i sensorverdien.",
               "follow_device_name": "Bruk navnet på den tilordnede enheten for genererte entiteter til støttede virtuelle effektsensorer konfigurert i brukergrensesnittet. Entitets-ID-er og egendefinerte entitetsnavn forblir uendret. Når innstillingen slås av, gjenopprettes de konfigurerte navnene. Egendefinerte mønstre for visningsnavn, inkludert globale mønstre, har forrang: berørte oppføringer beholder de konfigurerte navnene."
             }
           },
@@ -983,6 +1095,7 @@
           "exclude_self_usage": "Ekskluder selvbruk"
         },
         "data_description": {
+          "enabled": "Finn automatisk enheter med passende profiler.",
           "exclude_device_types": "Ekskluder én eller flere spesifikke enhetstyper fra oppdagelse.",
           "exclude_self_usage": "Ekskluder selvbruksprofiler for smarte brytere."
         }
@@ -997,6 +1110,14 @@
           "energy_sensor_naming": "Navnemønster for energisensor",
           "energy_sensor_precision": "Presisjon for energisensor",
           "energy_sensor_unit_prefix": "Enhetsprefiks for energisensor"
+        },
+        "data_description": {
+          "energy_integration_method": "Slik beregnes energi mellom effektmålinger.",
+          "energy_sensor_category": "Slik grupperer Home Assistant sensoren på enhetssiden.",
+          "energy_sensor_friendly_naming": "Kildenavnet erstatter plassholderen i visningsnavnet.",
+          "energy_sensor_naming": "Plassholderen angir hvor kilden settes inn i navn og entitets-ID.",
+          "energy_sensor_precision": "Antall desimaler i sensorverdien.",
+          "energy_sensor_unit_prefix": "Velg energienhet, for eksempel Wh eller kWh."
         }
       },
       "global_configuration_throttling": {
@@ -1021,7 +1142,14 @@
         "data": {
           "utility_meter_net_consumption": "Bruksmåler netto forbruk",
           "utility_meter_tariffs": "Tariffer for forbruksmåler",
-          "utility_meter_types": "Bruksmålertyper"
+          "utility_meter_types": "Bruksmålertyper",
+          "utility_meter_offset": "Syklusforskyvning"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Aktiver dette for å behandle kilden som en nettomåler. Da kan telleren gå både i positiv og negativ retning.",
+          "utility_meter_tariffs": "En liste over støttede tariffer, la stå tom hvis bare en enkelt tariff er nødvendig.",
+          "utility_meter_types": "Opprett forbruksmålere for spesifiserte sykluser",
+          "utility_meter_offset": "Utsett starten på hver målesyklus med dette antallet dager."
         }
       },
       "group_custom": {
@@ -1058,6 +1186,7 @@
             },
             "data_description": {
               "device": "Legg til gruppeentitetene Powercalc oppretter, på en eksisterende enhet",
+              "hide_members": "Skjul de enkelte sensorene i Home Assistant og behold dem i gruppen.",
               "include_non_powercalc_sensors": "Kontroller om ikke-Powercalc-sensorer skal inkluderes når du bruker områdealternativet",
               "force_calculate_group_energy": "Som standard summerer Powercalc energisensorene fra medlemssensorene. Slå på dette alternativet for å tvinge frem en Riemann-sum-sensor"
             }
@@ -1081,13 +1210,18 @@
           "group_tracked_auto": "Entiteter automatisk lagt til",
           "create_energy_sensor": "Opprett energisensor",
           "create_cost_sensor": "Opprett kostnadssensor",
-          "create_utility_meters": "Opprett forbruksmålere"
+          "create_utility_meters": "Opprett forbruksmålere",
+          "exclude_entities": "Ekskluder entiteter",
+          "group_tracked_entities": "Sporede entiteter"
         },
         "data_description": {
           "main_power_sensor": "Velg effektsensoren som inneholder ditt totale effektforbruk. Når den står tom, vil bare en sporet effektsensor opprettes",
           "group_tracked_auto": "Powercalc vil automatisk legge til alle effektsensorer til den sporede gruppen, og hoppe over Powercalc-grupper. Deaktiver dette når du ønsker å manuelt definere de sporede entitetene",
           "create_energy_sensor": "Om Powercalc trenger å lage en kWh-sensor",
-          "create_utility_meters": "La Powercalc opprette forbruksmålere med daglige, timebaserte osv. sykluser"
+          "create_cost_sensor": "Beregn kostnader ut fra forbruk og pris per kWh.",
+          "create_utility_meters": "La Powercalc opprette forbruksmålere med daglige, timebaserte osv. sykluser",
+          "exclude_entities": "Utelat disse entitetene fra gruppens total.",
+          "group_tracked_entities": "Velg effektsensorene som skal inngå i det registrerte forbruket."
         },
         "title": "Alternativer for sporede/usporede grupper"
       },
@@ -1095,7 +1229,10 @@
         "data": {
           "group_tracked_entities": "Sporede entiteter"
         },
-        "title": "Velg effektentiteter"
+        "title": "Velg effektentiteter",
+        "data_description": {
+          "group_tracked_entities": "Velg effektsensorene som skal inngå i det registrerte forbruket."
+        }
       },
       "init": {
         "menu_options": {
@@ -1147,7 +1284,10 @@
         },
         "data_description": {
           "attribute": "Spesifiser attributtet. Når det står tomt vil lysstyrken for lys og prosentandel for vifter være",
-          "calibrate": "Sett en kalibreringsverdi på hver linje. Eksempel\n\n1:20"
+          "calibrate": "Sett en kalibreringsverdi på hver linje. Eksempel\n\n1:20",
+          "gamma_curve": "Bruk 1 for en lineær sammenheng.",
+          "max_power": "Effekt i watt på høyeste nivå.",
+          "min_power": "Effekt i watt på laveste aktive nivå."
         }
       },
       "multi_switch": {
@@ -1169,12 +1309,13 @@
           "autostart": "Autostart",
           "playbooks": "Playbooker",
           "repeat": "Gjenta",
-          "states_trigger": "Tilstandsutløser"
+          "state_trigger": "Tilstandsutløser"
         },
         "data_description": {
           "autostart": "Angir at en bestemt playbook skal startes når HA starter, for eksempel 'program1'",
+          "playbooks": "Gi hver playbook-fil en unik ID.",
           "repeat": "Aktiver dette for å gjenta playbooken etter at den er fullført",
-          "states_trigger": "Utløs en playbook basert på en tilstandsendring. Eksempel\n\nplaying: program1"
+          "state_trigger": "Utløs en playbook basert på en tilstandsendring. Eksempel\n\nplaying: program1"
         }
       },
       "real_power": {
@@ -1217,12 +1358,14 @@
         "data": {
           "utility_meter_net_consumption": "Netto forbruk",
           "utility_meter_types": "Sykluser",
-          "utility_meter_tariffs": "Tariffer"
+          "utility_meter_tariffs": "Tariffer",
+          "utility_meter_offset": "Syklusforskyvning"
         },
         "data_description": {
           "utility_meter_net_consumption": "Aktiver dette for å behandle kilden som en nettomåler. Da kan telleren gå både i positiv og negativ retning.",
           "utility_meter_types": "Opprett forbruksmålere for spesifiserte sykluser",
-          "utility_meter_tariffs": "En liste over støttede tariffer, la stå tom hvis bare en enkelt tariff er nødvendig."
+          "utility_meter_tariffs": "En liste over støttede tariffer, la stå tom hvis bare en enkelt tariff er nødvendig.",
+          "utility_meter_offset": "Utsett starten på hver målesyklus med dette antallet dager."
         }
       },
       "wled": {
@@ -1233,7 +1376,9 @@
           "voltage": "Spenning"
         },
         "data_description": {
-          "current_entity": "Velg eventuelt en sensor som oppgir beregnet strøm i mA. Bare nødvendig når Powercalc ikke finner WLED-sensoren for beregnet strøm automatisk, for eksempel når lysstyrkebegrenseren er konfigurert per utgang."
+          "current_entity": "Velg eventuelt en sensor som oppgir beregnet strøm i mA. Bare nødvendig når Powercalc ikke finner WLED-sensoren for beregnet strøm automatisk, for eksempel når lysstyrkebegrenseren er konfigurert per utgang.",
+          "power_factor": "Multipliser spenning og strømstyrke med denne faktoren for å anslå effekten.",
+          "voltage": "LED-stripens forsyningsspenning i volt."
         }
       },
       "cost_options": {
@@ -1251,6 +1396,17 @@
         },
         "description": "Overstyr den globalt konfigurerte energiprisen kun for denne sensoren. La alle feltene stå tomme for å fortsette å bruke den globale prisen. Se [dokumentasjon]({docs_uri}) for mer informasjon",
         "title": "Kostnadsalternativer"
+      },
+      "group_domain": {
+        "title": "Gruppealternativer",
+        "data": {
+          "domain": "Entitetsdomene",
+          "exclude_entities": "Ekskluder entiteter"
+        },
+        "data_description": {
+          "domain": "Ta med entiteter fra dette domenet i gruppen.",
+          "exclude_entities": "Utelat disse entitetene fra gruppens total."
+        }
       }
     }
   },

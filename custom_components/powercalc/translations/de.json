@@ -39,6 +39,7 @@
           "new_group": "Neue Gruppe"
         },
         "data_description": {
+          "group": "Füge diesen Sensor bestehenden Gruppen hinzu.",
           "new_group": "Geben Sie einen benutzerdefinierten Gruppennamen ein, um eine neue Gruppe zu erstellen"
         },
         "title": "Einer Gruppe zuweisen"
@@ -66,8 +67,15 @@
           "value_template": "Wert-Template"
         },
         "data_description": {
+          "create_utility_meters": "Powercalc soll utility-Meter erstellen, die täglich, stündlich usw. zyklisch sind",
+          "daily_energy_value": "Wähle einen festen Wert oder eine Vorlage.",
+          "name": "Basisname für die erzeugten Sensoren.",
           "on_time": "Wenn leer, ist der Standardwert 1 Tag, d.h. immer an",
-          "update_frequency": "Zeit in Sekunden zwischen den Zustandsaktualisierungen des Sensors"
+          "start_time": "Beginn der täglichen Betriebszeit.",
+          "unit_of_measurement": "kWh für den Tagesverbrauch oder W für die Leistung im Betrieb.",
+          "update_frequency": "Zeit in Sekunden zwischen den Zustandsaktualisierungen des Sensors",
+          "value": "Gib den Wert in der gewählten Einheit ein.",
+          "value_template": "Die Vorlage muss eine Zahl in der gewählten Einheit liefern."
         },
         "title": "Einen daily fixed-Sensor erstellen"
       },
@@ -81,7 +89,9 @@
           "energy_filter_outlier_max_step": "Maximaler Schritt für Ausreißerfilter"
         },
         "data_description": {
+          "energy_integration_method": "Berechnung der Energie zwischen Leistungsmessungen.",
           "energy_sensor_precision": "Anzahl der Nachkommastellen im Zustand des Energiesensors. Leer lassen, um die globale Einstellung zu verwenden.",
+          "energy_sensor_unit_prefix": "Wähle die Energieeinheit, z. B. Wh oder kWh.",
           "energy_filter_outlier_enabled": "Aktivieren Sie die Filterung von Ausreißerwerten im Energiesensor",
           "energy_filter_outlier_max_step": "Maximaler erwarteter Schritt in Leistungswerten (in Watt) für den Ausreißerfilter"
         }
@@ -95,7 +105,15 @@
           "domain": "Entitäten-Domäne",
           "exclude_entities": "Ausgeschlossene Entitäten"
         },
-        "title": "Einen Domain-basierten Gruppensensor erstellen"
+        "title": "Einen Domain-basierten Gruppensensor erstellen",
+        "data_description": {
+          "name": "Basisname für die erzeugten Sensoren.",
+          "create_energy_sensor": "Ob Powercalc einen kWh Sensor erstellen soll",
+          "create_cost_sensor": "Berechne die Kosten aus Verbrauch und Preis pro kWh.",
+          "create_utility_meters": "Powercalc soll utility-Meter erstellen, die täglich, stündlich usw. zyklisch sind",
+          "domain": "Nimm Entitäten dieser Domäne in die Gruppe auf.",
+          "exclude_entities": "Diese Entitäten bei der Gruppenberechnung auslassen."
+        }
       },
       "fixed": {
         "data": {
@@ -121,6 +139,10 @@
               "follow_device_name": "Gerätenamen übernehmen"
             },
             "data_description": {
+              "power_sensor_naming": "Der Platzhalter steht für die Quelle in Name und Entitäts-ID.",
+              "power_sensor_friendly_naming": "Der Platzhalter steht für den Quellnamen im Anzeigenamen.",
+              "power_sensor_category": "Gruppierung des Sensors auf der Geräteseite in Home Assistant.",
+              "power_sensor_precision": "Anzahl der Nachkommastellen des Sensorwerts.",
               "follow_device_name": "Den Namen des zugewiesenen Geräts für erzeugte Entitäten unterstützter virtueller Leistungssensoren verwenden, die über die Benutzeroberfläche konfiguriert wurden. Entitäts-IDs und benutzerdefinierte Entitätsnamen bleiben unverändert. Beim Ausschalten werden die konfigurierten Namen wiederhergestellt. Benutzerdefinierte Muster für Anzeigenamen, einschließlich globaler Muster, haben Vorrang: Betroffene Einträge behalten ihre konfigurierten Namen."
             }
           },
@@ -211,6 +233,7 @@
           "exclude_self_usage": "Eigenverbrauch ausschließen"
         },
         "data_description": {
+          "enabled": "Geräte mit passenden Profilen automatisch finden.",
           "exclude_device_types": "Schließen Sie einen oder mehrere bestimmte Gerätetypen von der Entdeckung aus.",
           "exclude_self_usage": "Schließen Sie Eigenverbrauchsprofile für Smart-Switches aus."
         }
@@ -224,6 +247,14 @@
           "energy_sensor_naming": "Muster für den Namen des Energiesensors",
           "energy_sensor_precision": "Genauigkeit des Energiesensors",
           "energy_sensor_unit_prefix": "Präfix für Energiesensoren-Einheit"
+        },
+        "data_description": {
+          "energy_integration_method": "Berechnung der Energie zwischen Leistungsmessungen.",
+          "energy_sensor_category": "Gruppierung des Sensors auf der Geräteseite in Home Assistant.",
+          "energy_sensor_friendly_naming": "Der Platzhalter steht für den Quellnamen im Anzeigenamen.",
+          "energy_sensor_naming": "Der Platzhalter steht für die Quelle in Name und Entitäts-ID.",
+          "energy_sensor_precision": "Anzahl der Nachkommastellen des Sensorwerts.",
+          "energy_sensor_unit_prefix": "Wähle die Energieeinheit, z. B. Wh oder kWh."
         }
       },
       "global_configuration_throttling": {
@@ -247,7 +278,14 @@
         "data": {
           "utility_meter_net_consumption": "Verbrauchszähler Nettoverbrauch",
           "utility_meter_tariffs": "Verbrauchszähler Tarife",
-          "utility_meter_types": "Verbrauchszähler Typen"
+          "utility_meter_types": "Verbrauchszähler Typen",
+          "utility_meter_offset": "Zyklusversatz"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Aktivieren Sie dies, wenn Sie die Quelle als Nettometer behandeln möchten. Dadurch kann Ihr Zähler sowohl positiv als auch negativ werden",
+          "utility_meter_tariffs": "Eine Liste der unterstützten Tarife, leer lassen, wenn nur ein einziger Tarif benötigt wird.",
+          "utility_meter_types": "Erstelle Verbrauchszähler für bestimmte Zeitintervalle",
+          "utility_meter_offset": "Verschiebe den Beginn jedes Zählerzyklus um diese Anzahl Tage."
         }
       },
       "group_custom": {
@@ -290,15 +328,20 @@
             },
             "data_description": {
               "device": "Füge die von Powercalc erstellten Gruppenentitäten einem bestehenden Gerät hinzu",
+              "hide_members": "Einzelne Sensoren in Home Assistant ausblenden und in der Gruppe behalten.",
               "include_non_powercalc_sensors": "Lege fest, ob nicht-powercalc-Sensoren bei Verwendung der Bereichs-Option mit einbezogen werden sollen",
               "force_calculate_group_energy": "Standardmäßig summiert Powercalc die Energiesensoren der Mitgliedssensoren. Schalten Sie diese Option um, um die Erstellung eines Riemann Summen Sensors zu erzwingen",
               "group_energy_start_at_zero": "Wenn aktiviert, wird der Energiesensor bei Null gestartet, wenn der Sensor erstellt wird. Andernfalls wird er den Status aller aktuellen Energiesensoren Mitglieder summieren",
               "create_energy_sensor": "Ob powercalc einen kWh Sensor erstellen muss",
+              "create_utility_meters": "Powercalc soll utility-Meter erstellen, die täglich, stündlich usw. zyklisch sind",
               "import_history": "Ergänze den Gruppenverlauf mit früheren Statistiken der Gruppenmitglieder."
             }
           }
         },
-        "title": "Einen Gruppensensor erstellen"
+        "title": "Einen Gruppensensor erstellen",
+        "data_description": {
+          "name": "Basisname für die erzeugten Sensoren."
+        }
       },
       "group_subtract": {
         "data": {
@@ -310,7 +353,11 @@
           "subtract_entities": "Abzuziehende Entitäten"
         },
         "data_description": {
+          "create_energy_sensor": "Ob Powercalc einen kWh Sensor erstellen soll",
+          "create_cost_sensor": "Berechne die Kosten aus Verbrauch und Preis pro kWh.",
+          "create_utility_meters": "Powercalc soll utility-Meter erstellen, die täglich, stündlich usw. zyklisch sind",
           "entity_id": "Die Basis-Entität, von der die Leistung abgezogen wird",
+          "name": "Basisname für die erzeugten Sensoren.",
           "subtract_entities": "Wählen Sie alle Entitäten aus, die Sie von der Basiseinheit abziehen möchten"
         },
         "title": "Gruppensensor zum Subtrahieren"
@@ -327,6 +374,7 @@
           "main_power_sensor": "Wählen Sie den Stromsensor aus, der Ihren gesamten Stromverbrauch erfasst. Wenn das Feld leer bleibt, wird nur ein verfolgter Leistungssensor erzeugt",
           "group_tracked_auto": "Powercalc fügt der verfolgten Gruppe automatisch alle Leistungssensoren hinzu und überspringt Powercalc-Gruppen. Deaktivieren Sie dies, wenn Sie die verfolgten Entitäten manuell definieren möchten",
           "create_energy_sensor": "Ob Powercalc einen kWh Sensor erstellen soll",
+          "create_cost_sensor": "Berechne die Kosten aus Verbrauch und Preis pro kWh.",
           "create_utility_meters": "Powercalc soll Utility-Meter erstellen, die den Verbrauch täglich, stündlich usw. festhalten."
         },
         "description": "Erstellen Sie einen Gruppensensor für alle verfolgten und nicht verfolgten Leistungen",
@@ -337,14 +385,20 @@
           "group_tracked_entities": "Geräte überwachen"
         },
         "description": "Wählen Sie alle Leistungssensoren aus, die Teil des verfolgten Verbrauchs sind. Es ist bereits automatisch ausgefüllt, aber Sie können es manuell anpassen",
-        "title": "Wähle Leistungs-Entitäten"
+        "title": "Wähle Leistungs-Entitäten",
+        "data_description": {
+          "group_tracked_entities": "Wähle die Leistungssensoren für den erfassten Verbrauch."
+        }
       },
       "group_tracked_untracked_auto": {
         "data": {
           "exclude_entities": "Entitäten ausschließen"
         },
         "description": "Bestimmte Entitäten aus der automatisch erfassten Gruppe ausschließen",
-        "title": "Automatische verfolgte Konfiguration"
+        "title": "Automatische verfolgte Konfiguration",
+        "data_description": {
+          "exclude_entities": "Diese Entitäten bei der Gruppenberechnung auslassen."
+        }
       },
       "library": {
         "data": {
@@ -370,7 +424,10 @@
           "model": "Modell wählen"
         },
         "description": "Hersteller \"{manufacturer}\" und Modell \"{model}\" wurden automatisch für dein Gerät erkannt. Für die Entität wurden mehrere Profile gefunden, die möglicherweise verwendet werden können. Suche bitte das genaue Modell deines Geräts in der [Powercalc-Bibliothek]({library_link}) und wähle das richtige aus",
-        "title": "Bibliothek"
+        "title": "Bibliothek",
+        "data_description": {
+          "model": "Wähle die Modell-ID auf dem Typenschild."
+        }
       },
       "linear": {
         "data": {
@@ -382,7 +439,10 @@
         },
         "data_description": {
           "attribute": "Gib das Attribut an. Wenn es leer bleibt, wird für Lichter brightness, für Lautsprecher volume und für Ventilatoren percentage verwendet",
-          "calibrate": "Geben Sie in jeder Zeile einen Kalibrierungswert an. Beispiel\n\n1: 20"
+          "calibrate": "Geben Sie in jeder Zeile einen Kalibrierungswert an. Beispiel\n\n1: 20",
+          "gamma_curve": "Verwende 1 für einen linearen Verlauf.",
+          "max_power": "Leistung in Watt auf höchster Stufe.",
+          "min_power": "Leistung in Watt auf niedrigster aktiver Stufe."
         },
         "description": "Definiere die Optionen für die lineare Leistungsberechnung. Weitere Informationen findest du in der [Dokumentation]({docs_uri}). Verwende entweder Min-/Max-Leistung oder Kalibrierungswerte, wodurch mehr Kontrollpunkte möglich sind.",
         "title": "Linear Konfiguration"
@@ -392,14 +452,20 @@
           "manufacturer": "Hersteller"
         },
         "description": "Wählen Sie den Gerätehersteller",
-        "title": "Hersteller Konfiguration"
+        "title": "Hersteller Konfiguration",
+        "data_description": {
+          "manufacturer": "Wähle die Marke auf dem Gerät."
+        }
       },
       "model": {
         "data": {
           "model": "Modelnummer"
         },
         "description": "Wählen Sie das Gerätemodell. Siehe in der [list]({supported_models_link}) der unterstützten Modelle für weitere Informationen",
-        "title": "Modelnummer Konfiguration"
+        "title": "Modelnummer Konfiguration",
+        "data_description": {
+          "model": "Wähle die Modell-ID auf dem Typenschild."
+        }
       },
       "select_device": {
         "data": {
@@ -440,12 +506,13 @@
           "autostart": "Automatischer Start",
           "playbooks": "Playbook",
           "repeat": "Wiederholen",
-          "states_trigger": "Status Auslöser"
+          "state_trigger": "Status Auslöser"
         },
         "data_description": {
           "autostart": "Geben Sie an, wenn ein bestimmtes Playbook beim Start von HA gestartet werden soll. i.e. 'program1'",
+          "playbooks": "Gib jeder Playbook-Datei eine eindeutige ID.",
           "repeat": "Umschalten, wenn Sie das Playbook nach Abschluss wiederholen möchten",
-          "states_trigger": "Auslösen eines Playbooks auf der Grundlage einer Zustandsänderung. Beispiel\n\nplaying: program1"
+          "state_trigger": "Auslösen eines Playbooks auf der Grundlage einer Zustandsänderung. Beispiel\n\nplaying: program1"
         },
         "description": "Definiere die Playbook-Optionen. Weitere Informationen findest du in der [Dokumentation]({docs_uri}).",
         "title": "Playbook-Konfiguration"
@@ -465,7 +532,9 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Die konfigurierte Leistungsberechnungsstrategie wird nur ausgeführt, wenn diese Vorlage den Wert true oder 1 ergibt, andernfalls zeigt der Leistungssensor 0 an",
+          "energy_integration_method": "Berechnung der Energie zwischen Leistungsmessungen.",
           "energy_sensor_precision": "Anzahl der Nachkommastellen im Zustand des Energiesensors. Leer lassen, um die globale Einstellung zu verwenden.",
+          "energy_sensor_unit_prefix": "Wähle die Energieeinheit, z. B. Wh oder kWh.",
           "energy_filter_outlier_enabled": "Ermöglichung der Filterung von Ausreißer werten im Energiesensor",
           "energy_filter_outlier_max_step": "Maximal erwarteter Schritt der Leistungswerte (in watts) für den Ausreißer filter",
           "ignore_unavailable_state": "Schalten Sie diese Einstellung um, wenn Sie möchten, dass der Leistungssensor auch dann verfügbar bleibt, wenn die Quell-Entität nicht verfügbar ist",
@@ -485,6 +554,7 @@
         },
         "data_description": {
           "create_utility_meters": "Powercalc soll Utility-Meter erstellen, die täglich, stündlich usw. zyklisch sind",
+          "entity_id": "Wähle den Leistungssensor zur Berechnung der Energie.",
           "name": "Basisname für den Energie- und Versorgungszähler. Der vollständige Name der Entität wird entsprechend der Einstellung energy_sensor_naming festgelegt",
           "device": "Fügen Sie den erzeugten Energiesensor zu einem bestimmten Gerät hinzu"
         },
@@ -525,14 +595,20 @@
           "sub_profile": "Unterprofil"
         },
         "description": "Dieses Gerät besitzt ein Modell mit mehreren Unterprofilen. Wählen Sie das Unterprofil aus, welches zu der folgenden Entität gehört:\n\n\"{entity_id}\"{remarks}",
-        "title": "Unterprofil Konfiguration"
+        "title": "Unterprofil Konfiguration",
+        "data_description": {
+          "sub_profile": "Wähle die passende Variante für dein Gerät."
+        }
       },
       "sub_profile_per_device": {
         "data": {
           "sub_profile": "Unterprofil"
         },
         "description": "Dieses Gerät hat ein Modell mit mehreren Unterprofilen. {remarks}",
-        "title": "Unterprofil-Konfiguration"
+        "title": "Unterprofil-Konfiguration",
+        "data_description": {
+          "sub_profile": "Wähle die passende Variante für dein Gerät."
+        }
       },
       "smart_switch": {
         "data": {
@@ -560,7 +636,10 @@
           "real_power": "Energie des Quell-Leistungssensors",
           "virtual_power": "Virtuelle Leistung (manuell)"
         },
-        "title": "Wählen Sie Ihren Sensortyp"
+        "title": "Wählen Sie Ihren Sensortyp",
+        "data_description": {
+          "sensor_type": "Was soll gemessen werden?"
+        }
       },
       "utility_meter_options": {
         "title": "Verbrauchszähler Einstellungen",
@@ -568,12 +647,14 @@
         "data": {
           "utility_meter_net_consumption": "Nettoverbrauch",
           "utility_meter_types": "Intervalle",
-          "utility_meter_tariffs": "Tarife"
+          "utility_meter_tariffs": "Tarife",
+          "utility_meter_offset": "Zyklusversatz"
         },
         "data_description": {
           "utility_meter_net_consumption": "Aktivieren Sie dies, wenn Sie die Quelle als Nettometer behandeln möchten. Dadurch kann Ihr Zähler sowohl positiv als auch negativ werden",
           "utility_meter_types": "Erstelle Verbrauchszähler für bestimmte Zeitintervalle",
-          "utility_meter_tariffs": "Eine Liste der unterstützten Tarife, leer lassen, wenn nur ein einziger Tarif benötigt wird."
+          "utility_meter_tariffs": "Eine Liste der unterstützten Tarife, leer lassen, wenn nur ein einziger Tarif benötigt wird.",
+          "utility_meter_offset": "Verschiebe den Beginn jedes Zählerzyklus um diese Anzahl Tage."
         }
       },
       "virtual_power": {
@@ -590,8 +671,10 @@
         "data_description": {
           "create_energy_sensor": "Ob Powercalc einen kWh Sensor erstellen soll",
           "create_standby_energy_sensor": "Ob Powercalc einen kWh-Sensor erstellen soll, der nur den Standby-Verbrauch erfasst",
+          "create_cost_sensor": "Berechne die Kosten aus Verbrauch und Preis pro kWh.",
           "create_utility_meters": "Powercalc soll utility-Meter erstellen, die täglich, stündlich usw. zyklisch sind",
           "entity_id": "Entität, auf der die virtuelle Leistung basiert; der Leistungssensor wird auf Zustandsänderungen dieser Entität reagieren, um aktualisiert zu werden",
+          "mode": "Wähle, wie die Leistung aus dem Entitätszustand geschätzt wird.",
           "name": "Leer lassen wird den Namen von der Quell-Entität übernehmen",
           "standby_power": "Definieren Sie die Leistung, die das Gerät im ausgeschalteten Zustand verbraucht"
         },
@@ -607,13 +690,18 @@
         "description": "Stelle sicher, dass der Helligkeitsbegrenzer in der WLED-Software aktiviert ist. Siehe auch {docs_uri}",
         "title": "WLED Konfiguration",
         "data_description": {
-          "current_entity": "Optional einen Sensor auswählen, der den geschätzten Strom in mA bereitstellt. Nur erforderlich, wenn Powercalc den WLED-Sensor für den geschätzten Strom nicht automatisch finden kann, z. B. wenn der Helligkeitsbegrenzer pro Ausgang konfiguriert ist."
+          "current_entity": "Optional einen Sensor auswählen, der den geschätzten Strom in mA bereitstellt. Nur erforderlich, wenn Powercalc den WLED-Sensor für den geschätzten Strom nicht automatisch finden kann, z. B. wenn der Helligkeitsbegrenzer pro Ausgang konfiguriert ist.",
+          "power_factor": "Multipliziere Spannung und Stromstärke mit diesem Faktor, um die Leistung zu schätzen.",
+          "voltage": "Versorgungsspannung des LED-Streifens in Volt."
         }
       },
       "group_history": {
         "title": "Energieverlauf",
         "data": {
           "import_history": "Energieverlauf importieren"
+        },
+        "data_description": {
+          "import_history": "Ergänze den Gruppenverlauf mit früheren Statistiken der Gruppenmitglieder."
         }
       },
       "group_history_preview": {
@@ -621,6 +709,9 @@
         "description": "**Zu importierende Energie**\n{total}\n\n**Zeitraum**\n{start} – {end}\n\n**Quellsensoren**\n\n{sources}\n\n**Quellen mit Lücken**\n\n{gaps}",
         "data": {
           "import_history": "Energieverlauf importieren"
+        },
+        "data_description": {
+          "import_history": "Ergänze den Gruppenverlauf mit früheren Statistiken der Gruppenmitglieder."
         }
       }
     }
@@ -791,6 +882,9 @@
         "title": "Energieverlauf",
         "data": {
           "import_history": "Energieverlauf importieren"
+        },
+        "data_description": {
+          "import_history": "Ergänze den Gruppenverlauf mit früheren Statistiken der Gruppenmitglieder."
         }
       },
       "group_history_preview": {
@@ -798,6 +892,9 @@
         "description": "PowerCalc verwendet für diesen Zeitraum die aktuellen Gruppenmitglieder.\n\n**Zu importierende Energie**\n{total}\n\n**Zeitraum**\n{start} – {end}\n\n**Quellsensoren**\n\n{sources}\n\n**Quellen mit Lücken**\n\n{gaps}",
         "data": {
           "import_history": "Energieverlauf importieren"
+        },
+        "data_description": {
+          "import_history": "Ergänze den Gruppenverlauf mit früheren Statistiken der Gruppenmitglieder."
         }
       },
       "advanced_options": {
@@ -812,6 +909,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Die konfigurierte Leistungsberechnungsstrategie wird nur ausgeführt, wenn diese Vorlage den Wert true oder 1 ergibt, andernfalls zeigt der Leistungssensor 0 an",
+          "energy_integration_method": "Berechnung der Energie zwischen Leistungsmessungen.",
           "ignore_unavailable_state": "Schalten Sie diese Einstellung um, wenn Sie möchten, dass der Leistungssensor auch dann verfügbar bleibt, wenn die Quell-Entität nicht verfügbar ist",
           "multiply_factor": "Multipliziert die berechnete Leistung mit diesem Faktor. Kann für Licht-Gruppen nützlich sein",
           "multiply_factor_standby": "ob der Multiplikationsfaktor auch auf die Standby-Leistung angewendet werden sollte",
@@ -832,6 +930,7 @@
         "data_description": {
           "create_energy_sensor": "Ob Powercalc einen kWh Sensor erstellen soll",
           "create_standby_energy_sensor": "Ob Powercalc einen kWh-Sensor erstellen soll, der nur den Standby-Verbrauch erfasst",
+          "create_cost_sensor": "Berechne die Kosten aus Verbrauch und Preis pro kWh.",
           "create_utility_meters": "Powercalc soll Utility-Meter erstellen, die den Verbrauch täglich, stündlich usw. festhalten.",
           "entity_id": "Entität, auf der die virtuelle Leistung basiert; der Leistungssensor wird auf Zustandsänderungen dieser Entität reagieren, um aktualisiert zu werden",
           "name": "Leer lassen wird den Namen von der Quell-Entität übernehmen",
@@ -851,8 +950,14 @@
           "value_template": "Wert-Template"
         },
         "data_description": {
+          "daily_energy_value": "Wähle einen festen Wert oder eine Vorlage.",
+          "name": "Basisname für die erzeugten Sensoren.",
           "on_time": "Wenn leer, ist der Standardwert 1 Tag, d.h. immer an",
-          "update_frequency": "Zeit in Sekunden zwischen den Zustandsaktualisierungen des Sensors"
+          "start_time": "Beginn der täglichen Betriebszeit.",
+          "unit_of_measurement": "kWh für den Tagesverbrauch oder W für die Leistung im Betrieb.",
+          "update_frequency": "Zeit in Sekunden zwischen den Zustandsaktualisierungen des Sensors",
+          "value": "Gib den Wert in der gewählten Einheit ein.",
+          "value_template": "Die Vorlage muss eine Zahl in der gewählten Einheit liefern."
         }
       },
       "energy_options": {
@@ -865,7 +970,9 @@
           "energy_filter_outlier_max_step": "Maximaler Schritt des Ausreißerfilters"
         },
         "data_description": {
+          "energy_integration_method": "Berechnung der Energie zwischen Leistungsmessungen.",
           "energy_sensor_precision": "Anzahl der Nachkommastellen im Zustand des Energiesensors. Leer lassen, um die globale Einstellung zu verwenden.",
+          "energy_sensor_unit_prefix": "Wähle die Energieeinheit, z. B. Wh oder kWh.",
           "energy_filter_outlier_enabled": "Filterung von Ausreißerwerten im Energiesensor aktivieren",
           "energy_filter_outlier_max_step": "Maximal erwarteter Schritt der Leistungswerte (in Watt) für den Ausreißerfilter"
         }
@@ -877,6 +984,7 @@
           "self_usage_included": "Eigenverbrauch inklusive"
         },
         "data_description": {
+          "fixed_value": "Leistungswert in Watt, wenn die Entität eingeschaltet ist",
           "self_usage_included": "Ob der Leistungswert die vom intelligenten Schalter selbst verbrauchte Leistung enthält."
         }
       },
@@ -893,6 +1001,10 @@
               "follow_device_name": "Gerätenamen übernehmen"
             },
             "data_description": {
+              "power_sensor_naming": "Der Platzhalter steht für die Quelle in Name und Entitäts-ID.",
+              "power_sensor_friendly_naming": "Der Platzhalter steht für den Quellnamen im Anzeigenamen.",
+              "power_sensor_category": "Gruppierung des Sensors auf der Geräteseite in Home Assistant.",
+              "power_sensor_precision": "Anzahl der Nachkommastellen des Sensorwerts.",
               "follow_device_name": "Den Namen des zugewiesenen Geräts für erzeugte Entitäten unterstützter virtueller Leistungssensoren verwenden, die über die Benutzeroberfläche konfiguriert wurden. Entitäts-IDs und benutzerdefinierte Entitätsnamen bleiben unverändert. Beim Ausschalten werden die konfigurierten Namen wiederhergestellt. Benutzerdefinierte Muster für Anzeigenamen, einschließlich globaler Muster, haben Vorrang: Betroffene Einträge behalten ihre konfigurierten Namen."
             }
           },
@@ -983,6 +1095,7 @@
           "exclude_self_usage": "Eigenverbrauch ausschließen"
         },
         "data_description": {
+          "enabled": "Geräte mit passenden Profilen automatisch finden.",
           "exclude_device_types": "Schließen Sie einen oder mehrere bestimmte Gerätetypen von der Entdeckung aus.",
           "exclude_self_usage": "Schließen Sie Eigenverbrauchsprofile für Smart-Switches aus."
         }
@@ -997,6 +1110,14 @@
           "energy_sensor_naming": "Muster für den Namen des Energiesensors",
           "energy_sensor_precision": "Genauigkeit des Energiesensors",
           "energy_sensor_unit_prefix": "Präfix für Energiesensoren-Einheit"
+        },
+        "data_description": {
+          "energy_integration_method": "Berechnung der Energie zwischen Leistungsmessungen.",
+          "energy_sensor_category": "Gruppierung des Sensors auf der Geräteseite in Home Assistant.",
+          "energy_sensor_friendly_naming": "Der Platzhalter steht für den Quellnamen im Anzeigenamen.",
+          "energy_sensor_naming": "Der Platzhalter steht für die Quelle in Name und Entitäts-ID.",
+          "energy_sensor_precision": "Anzahl der Nachkommastellen des Sensorwerts.",
+          "energy_sensor_unit_prefix": "Wähle die Energieeinheit, z. B. Wh oder kWh."
         }
       },
       "global_configuration_throttling": {
@@ -1021,7 +1142,14 @@
         "data": {
           "utility_meter_net_consumption": "Verbrauchszähler Nettoverbrauch",
           "utility_meter_tariffs": "Verbrauchszähler Tarife",
-          "utility_meter_types": "Verbrauchszähler Typen"
+          "utility_meter_types": "Verbrauchszähler Typen",
+          "utility_meter_offset": "Zyklusversatz"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Aktivieren Sie dies, wenn Sie die Quelle als Nettometer behandeln möchten. Dadurch kann Ihr Zähler sowohl positiv als auch negativ werden",
+          "utility_meter_tariffs": "Eine Liste der unterstützten Tarife, leer lassen, wenn nur ein einziger Tarif benötigt wird.",
+          "utility_meter_types": "Erstelle Verbrauchszähler für bestimmte Zeitintervalle",
+          "utility_meter_offset": "Verschiebe den Beginn jedes Zählerzyklus um diese Anzahl Tage."
         }
       },
       "group_custom": {
@@ -1058,6 +1186,7 @@
             },
             "data_description": {
               "device": "Füge die von Powercalc erstellten Gruppenentitäten einem bestehenden Gerät hinzu",
+              "hide_members": "Einzelne Sensoren in Home Assistant ausblenden und in der Gruppe behalten.",
               "include_non_powercalc_sensors": "Legen Sie fest, ob bei Verwendung der Bereichsoption auch NichtPowercalcSensoren berücksichtigt werden sollen",
               "force_calculate_group_energy": "Standardmäßig summiert Powercalc die Energiesensoren der Mitgliedssensoren. Schalten Sie diese Option um, um die Erstellung eines Riemann Summen Sensors zu erzwingen"
             }
@@ -1081,13 +1210,18 @@
           "group_tracked_auto": "Automatisch hinzugefügte Entitäten",
           "create_energy_sensor": "Energiesensor erstellen",
           "create_cost_sensor": "Kostensensor erstellen",
-          "create_utility_meters": "Verbrauchszähler erstellen"
+          "create_utility_meters": "Verbrauchszähler erstellen",
+          "exclude_entities": "Entitäten ausschließen",
+          "group_tracked_entities": "Geräte überwachen"
         },
         "data_description": {
           "main_power_sensor": "Wählen Sie den Stromsensor aus, der Ihren gesamten Stromverbrauch enthält. Wenn sie leer bleiben, wird nur ein verfolgter Leistungssensor erzeugt",
           "group_tracked_auto": "Powercalc fügt der verfolgten Gruppe automatisch alle Leistungssensoren hinzu und überspringt Powercalc-Gruppen. Deaktivieren Sie dies, wenn Sie die verfolgten Entitäten manuell definieren möchten",
           "create_energy_sensor": "Ob Powercalc einen kWh Sensor erstellen soll",
-          "create_utility_meters": "Powercalc soll Utility-Meter erstellen, die den Verbrauch täglich, stündlich usw. festhalten."
+          "create_cost_sensor": "Berechne die Kosten aus Verbrauch und Preis pro kWh.",
+          "create_utility_meters": "Powercalc soll Utility-Meter erstellen, die den Verbrauch täglich, stündlich usw. festhalten.",
+          "exclude_entities": "Diese Entitäten bei der Gruppenberechnung auslassen.",
+          "group_tracked_entities": "Wähle die Leistungssensoren für den erfassten Verbrauch."
         },
         "title": "Verfolgte/nicht verfolgte Gruppeneinstellungen"
       },
@@ -1095,7 +1229,10 @@
         "data": {
           "group_tracked_entities": "Überwachte Geräte"
         },
-        "title": "Wählen Sie den Verbraucher"
+        "title": "Wählen Sie den Verbraucher",
+        "data_description": {
+          "group_tracked_entities": "Wähle die Leistungssensoren für den erfassten Verbrauch."
+        }
       },
       "init": {
         "menu_options": {
@@ -1147,7 +1284,10 @@
         },
         "data_description": {
           "attribute": "Geben Sie das Attribut an. Bleibt es leer, wird die Helligkeit für Lichter und der Prozentsatz für Ventilatoren angegeben",
-          "calibrate": "Geben Sie in jeder Zeile einen Kalibrierungswert an. Beispiel\n\n1: 20"
+          "calibrate": "Geben Sie in jeder Zeile einen Kalibrierungswert an. Beispiel\n\n1: 20",
+          "gamma_curve": "Verwende 1 für einen linearen Verlauf.",
+          "max_power": "Leistung in Watt auf höchster Stufe.",
+          "min_power": "Leistung in Watt auf niedrigster aktiver Stufe."
         }
       },
       "multi_switch": {
@@ -1169,12 +1309,13 @@
           "autostart": "Automatisch starten",
           "playbooks": "Playbook",
           "repeat": "Wiederholen",
-          "states_trigger": "Status Auslöser"
+          "state_trigger": "Status Auslöser"
         },
         "data_description": {
           "autostart": "Geben Sie an, dass ein bestimmtes Playbook beim Start von HA gestartet werden soll. i.e. 'program1'",
+          "playbooks": "Gib jeder Playbook-Datei eine eindeutige ID.",
           "repeat": "Umschalten, wenn Sie das Playbook nach Abschluss wiederholen möchten",
-          "states_trigger": "Auslösen eines Playbooks auf der Grundlage einer Zustandsänderung. Beispiel\n\nplaying: program1"
+          "state_trigger": "Auslösen eines Playbooks auf der Grundlage einer Zustandsänderung. Beispiel\n\nplaying: program1"
         }
       },
       "real_power": {
@@ -1217,12 +1358,14 @@
         "data": {
           "utility_meter_net_consumption": "Nettoverbrauch",
           "utility_meter_types": "Zyklen",
-          "utility_meter_tariffs": "Verbrauchszähler Tarife"
+          "utility_meter_tariffs": "Verbrauchszähler Tarife",
+          "utility_meter_offset": "Zyklusversatz"
         },
         "data_description": {
           "utility_meter_net_consumption": "Aktivieren Sie diese Option, wenn Sie die Quelle als Nettozähler behandeln möchten. Dadurch kann Ihr Zähler sowohl positiv als auch negativ werden.",
           "utility_meter_types": "Verbrauchszähler für die angegebenen Zyklen erstellen",
-          "utility_meter_tariffs": "Eine Liste der unterstützten Tarife, leer lassen, wenn nur ein einziger Tarif benötigt wird."
+          "utility_meter_tariffs": "Eine Liste der unterstützten Tarife, leer lassen, wenn nur ein einziger Tarif benötigt wird.",
+          "utility_meter_offset": "Verschiebe den Beginn jedes Zählerzyklus um diese Anzahl Tage."
         }
       },
       "wled": {
@@ -1233,7 +1376,9 @@
           "voltage": "Spannung"
         },
         "data_description": {
-          "current_entity": "Optional einen Sensor auswählen, der den geschätzten Strom in mA bereitstellt. Nur erforderlich, wenn Powercalc den WLED-Sensor für den geschätzten Strom nicht automatisch finden kann, z. B. wenn der Helligkeitsbegrenzer pro Ausgang konfiguriert ist."
+          "current_entity": "Optional einen Sensor auswählen, der den geschätzten Strom in mA bereitstellt. Nur erforderlich, wenn Powercalc den WLED-Sensor für den geschätzten Strom nicht automatisch finden kann, z. B. wenn der Helligkeitsbegrenzer pro Ausgang konfiguriert ist.",
+          "power_factor": "Multipliziere Spannung und Stromstärke mit diesem Faktor, um die Leistung zu schätzen.",
+          "voltage": "Versorgungsspannung des LED-Streifens in Volt."
         }
       },
       "cost_options": {
@@ -1251,6 +1396,17 @@
         },
         "description": "Überschreibe den global konfigurierten Energiepreis nur für diesen Sensor. Lasse alle Felder leer, um weiterhin den globalen Preis zu verwenden. Weitere Informationen findest du in der [Dokumentation]({docs_uri})",
         "title": "Kostenoptionen"
+      },
+      "group_domain": {
+        "title": "Gruppeneinstellungen",
+        "data": {
+          "domain": "Entitäten-Domäne",
+          "exclude_entities": "Ausgeschlossene Entitäten"
+        },
+        "data_description": {
+          "domain": "Nimm Entitäten dieser Domäne in die Gruppe auf.",
+          "exclude_entities": "Diese Entitäten bei der Gruppenberechnung auslassen."
+        }
       }
     }
   },
