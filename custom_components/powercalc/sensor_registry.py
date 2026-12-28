@@ -8,7 +8,39 @@ from homeassistant.core import HomeAssistant, split_entity_id
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.typing import ConfigType
 
-from .const import CONF_COST, CONF_ENERGY_SENSOR_ID, CONF_SENSORS, DATA_SENSOR_REGISTRY, DOMAIN, SensorType
+from .common import get_merged_sensor_configuration
+from .const import (
+    CONF_COST,
+    CONF_CREATE_COST_SENSOR,
+    CONF_CREATE_ENERGY_SENSOR,
+    CONF_CREATE_GROUP,
+    CONF_DAILY_FIXED_ENERGY,
+    CONF_ENERGY_PRICE,
+    CONF_ENERGY_PRICE_SENSOR,
+    CONF_ENERGY_SENSOR_ID,
+    CONF_FORCE_ENERGY_SENSOR_CREATION,
+    CONF_GROUP_TYPE,
+    CONF_POWER_SENSOR_ID,
+    CONF_SENSORS,
+    DATA_SENSOR_REGISTRY,
+    DOMAIN,
+    GroupType,
+    SensorType,
+)
+
+
+def creates_cost_sensor(config: ConfigType) -> bool:
+    """Check whether the effective settings provide both an energy source and a price."""
+    return bool(
+        config.get(CONF_CREATE_COST_SENSOR)
+        and (
+            config.get(CONF_CREATE_ENERGY_SENSOR)
+            or config.get(CONF_FORCE_ENERGY_SENSOR_CREATION)
+            or CONF_DAILY_FIXED_ENERGY in config
+            or CONF_ENERGY_SENSOR_ID in config
+        )
+        and (config.get(CONF_ENERGY_PRICE) is not None or config.get(CONF_ENERGY_PRICE_SENSOR))
+    )
 
 
 @dataclass(slots=True)
@@ -36,17 +68,43 @@ class SensorRegistry:
         self._by_entry: defaultdict[str, _EntrySensors] = defaultdict(_EntrySensors)
         self._yaml_sources: Counter[tuple[SensorType, str]] = Counter()
 
-    def index_yaml_sources(self, config: ConfigType) -> None:
-        """Count explicit sources once so naming is independent of platform setup order."""
+    def index_yaml_sources(self, hass: HomeAssistant, config: ConfigType) -> None:
+        """Count definitions before setup, independently of the order of the groups."""
         self._yaml_sources.clear()
+        references: set[str] = set()
         pending = list(config.get(CONF_SENSORS, []))
         while pending:
             sensor = pending.pop()
-            pending.extend(sensor.get(CONF_ENTITIES, []))
+            for child in sensor.get(CONF_ENTITIES, []):
+                if CONF_CREATE_GROUP in sensor and child.keys() == {CONF_ENTITY_ID}:
+                    references.add(child[CONF_ENTITY_ID])
+                else:
+                    pending.append(child)
             if cost := sensor.get(CONF_COST):
                 self._yaml_sources[SensorType.COST, cost[CONF_ENERGY_SENSOR_ID]] += 1
-            elif entity_id := sensor.get(CONF_ENTITY_ID):
-                self._yaml_sources[SensorType.VIRTUAL_POWER, entity_id] += 1
+            elif (
+                (entity_id := sensor.get(CONF_ENTITY_ID))
+                and CONF_POWER_SENSOR_ID not in sensor
+                and sensor.get(CONF_GROUP_TYPE) != GroupType.SUBTRACT
+            ):
+                self._index_virtual_source(entity_id, get_merged_sensor_configuration(config, sensor, validate=False))
+
+        # A bare group member only creates a sensor when there is no existing definition.
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            if source := entry.data.get(CONF_ENTITY_ID):
+                references.discard(source)
+        self.index_included_sources(references, get_merged_sensor_configuration(config, validate=False))
+
+    def index_included_sources(self, entity_ids: set[str], config: ConfigType) -> None:
+        """Index all new matches before naming the first channel of a shared device."""
+        for entity_id in entity_ids:
+            if not self._yaml_sources[SensorType.VIRTUAL_POWER, entity_id]:
+                self._index_virtual_source(entity_id, config)
+
+    def _index_virtual_source(self, entity_id: str, config: ConfigType) -> None:
+        self._yaml_sources[SensorType.VIRTUAL_POWER, entity_id] += 1
+        if creates_cost_sensor(config):
+            self._yaml_sources[SensorType.COST, entity_id] += 1
 
     def count_yaml_sources(self, sensor_type: SensorType, entity_ids: set[str]) -> int:
         return sum(self._yaml_sources[sensor_type, entity_id] for entity_id in entity_ids)

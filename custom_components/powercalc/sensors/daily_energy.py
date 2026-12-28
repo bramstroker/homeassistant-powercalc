@@ -41,6 +41,7 @@ from custom_components.powercalc.const import (
     DEFAULT_ENERGY_SENSOR_PRECISION,
     UnitPrefix,
 )
+from custom_components.powercalc.device_naming import DeviceName
 from custom_components.powercalc.sensor_naming import ENERGY_NAMING
 from custom_components.powercalc.unit import ENERGY_UNIT_PREFIX_MAPPING, evaluate_to_decimal, parse_decimal
 from custom_components.powercalc.validation import vol
@@ -149,6 +150,7 @@ async def create_daily_fixed_energy_power_sensor(
 
 # Home Assistant allows live properties to override its writable cached properties.
 class DailyEnergySensor(EnergySensor, RestoreEntity, SensorEntity):
+    device_name = DeviceName("energy")
     _attr_device_class = SensorDeviceClass.ENERGY
     _attr_state_class = SensorStateClass.TOTAL
     _attr_should_poll = False

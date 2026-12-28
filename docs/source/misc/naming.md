@@ -79,6 +79,7 @@ sensors, run the `powercalc.reload` action or restart Home Assistant.
 | Configuration | Device used for naming |
 | --- | --- |
 | Virtual power sensor (UI or YAML) | The assigned device or the source entity's device |
+| Daily fixed energy sensor | The assigned device or the source entity's device |
 | Custom group (UI) | The device you explicitly assign to the group. Powercalc never picks a group member's device automatically. |
 | Standalone cost sensor (UI or YAML) | The tracked energy sensor's device |
 
@@ -92,11 +93,14 @@ the device name as a prefix.
 ### When Powercalc keeps the configured name
 
 - The device is missing or unnamed. If an explicitly assigned device is missing, Powercalc logs a warning and tries again on the next reload.
+- The entity has no unique ID. Home Assistant needs one to link it to a device. For example, give a YAML `daily_fixed_energy` sensor a `unique_id` so its energy sensor and utility meters can follow a device rename.
 - A virtual sensor has an explicit YAML `name`, a named source channel or a multi-switch configuration.
 - Multiple virtual sensors, multiple groups or multiple standalone cost sensors share the same device. If a group shares a device with a virtual sensor, the group keeps its own name.
 - A custom display-name pattern applies, including one inherited from the global configuration. You can customize the entity ID independently by keeping the standard display pattern, for example `power_sensor_friendly_naming: "{} power"`.
+- A standalone cost sensor shares a device with a virtual sensor or group that also calculates costs. If the standalone sensor already uses the device name when you add a second cost sensor, the new sensor keeps its configured name until the next reload.
 
-Powercalc checks for shared devices at setup using UI entries and explicit YAML sources.
+Powercalc checks for shared devices at setup. It counts sensors discovered together through
+`include` and counts a sensor only once when a YAML group refers to its existing configuration.
 After adding or removing a sensor on a shared device, run `powercalc.reload` or restart Home Assistant.
 
 ## Automatic group names

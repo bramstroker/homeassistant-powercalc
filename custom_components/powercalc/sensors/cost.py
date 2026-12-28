@@ -264,7 +264,7 @@ def create_cost_sensor_for_energy_entity(
 class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
     """Cost sensor, accumulating the cost of the energy consumed at price-at-consumption."""
 
-    device_name = DeviceName("cost")
+    device_name: DeviceName | None = DeviceName("cost")
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_state_class: SensorStateClass | None = SensorStateClass.TOTAL
     _attr_should_poll = False

@@ -439,6 +439,10 @@ async def add_discovered_entities(
         entity_filter = create_composite_filter(include_config, hass, FilterOperator.AND)
         found_entities = await find_entities(hass, entity_filter, include_non_powercalc)
         entities_to_add.existing.extend(found_entities.resolved)
+        get_sensor_registry(hass).index_included_sources(
+            set(found_entities.discoverable),
+            get_merged_sensor_configuration(hass.data[DOMAIN][DOMAIN_CONFIG], config, validate=False),
+        )
         for entity_id in found_entities.discoverable:
             sensor_configs[entity_id] = {CONF_ENTITY_ID: entity_id}
 

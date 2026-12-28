@@ -13,7 +13,8 @@ class BaseEntity(Entity):
 
     def enable_device_naming(self) -> None:
         """Use a translated relative name after legacy names and IDs have been consumed."""
-        if self.device_name is None:
+        # Without a registry entry HA cannot prefix a relative name with the device.
+        if self.device_name is None or not self.unique_id:
             return
         self._attr_has_entity_name = True
         self._attr_translation_key = self.device_name.translation_key

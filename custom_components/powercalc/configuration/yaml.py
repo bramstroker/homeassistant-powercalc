@@ -52,7 +52,7 @@ async def async_reload_config(hass: HomeAssistant) -> None:
 
     # Reload YAML sensors if any
     if DOMAIN in reload_config:
-        get_sensor_registry(hass).index_yaml_sources(reload_config[DOMAIN])
+        get_sensor_registry(hass).index_yaml_sources(hass, hass.data[DOMAIN][DOMAIN_CONFIG])
         for sensor_config in reload_config[DOMAIN].get(CONF_SENSORS, []):
             sensor_config.update({DISCOVERY_TYPE: PowercalcDiscoveryType.USER_YAML})
             await _async_load_yaml_sensor(hass, sensor_config, reload_config)
@@ -125,7 +125,7 @@ async def setup_yaml_sensors(
     domain_config: ConfigType,
 ) -> None:
     sensors: list[ConfigType] = domain_config.get(CONF_SENSORS, [])
-    get_sensor_registry(hass).index_yaml_sources(domain_config)
+    get_sensor_registry(hass).index_yaml_sources(hass, domain_config)
     primary_sensors = []
     secondary_sensors = []
 

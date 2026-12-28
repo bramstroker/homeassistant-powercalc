@@ -1,4 +1,5 @@
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.typing import ConfigType
 
@@ -6,8 +7,9 @@ from custom_components.powercalc.common import SourceEntity
 from custom_components.powercalc.const import CONF_CREATE_COST_SENSOR
 from custom_components.powercalc.device_binding import get_device_entry
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry
+from custom_components.powercalc.sensor_registry import get_sensor_registry
 
-from .cost import create_cost_sensor
+from .cost import CostSensor, create_cost_sensor
 from .energy import EnergySensor
 from .utility_meter import create_utility_meters
 
@@ -45,6 +47,14 @@ def create_energy_related_sensors(
 
     cost_sensor = create_cost_sensor_if_needed(hass, sensor_config, energy_sensor, source_entity, cost_name)
     if cost_sensor:
+        # A standalone cost sensor may already be live when a new entry is added.
+        # Keep the new cost's configured name without affecting the other sensors.
+        if (
+            follow_device_name
+            and device_entry
+            and _has_active_device_cost(hass, device_entry.id, cost_sensor.entity_id)
+        ):
+            cost_sensor.device_name = None
         entities.append(cost_sensor)
         # A cost sensor per utility meter, so each meter cycle (daily, monthly, ...) is priced individually.
         for utility_meter in utility_meters:
@@ -64,13 +74,24 @@ def create_energy_related_sensors(
     return entities
 
 
+def _has_active_device_cost(hass: HomeAssistant, device_id: str, entity_id: str) -> bool:
+    registry = get_sensor_registry(hass)
+    for entry in er.async_entries_for_device(er.async_get(hass), device_id):
+        if entry.entity_id == entity_id:
+            continue
+        sensor = registry.get_by_entity_id(entry.entity_id)
+        if isinstance(sensor, CostSensor) and sensor.has_entity_name and sensor.translation_key == "cost":
+            return True
+    return False
+
+
 def create_cost_sensor_if_needed(
     hass: HomeAssistant,
     sensor_config: ConfigType,
     energy_sensor: EnergySensor,
     source_entity: SourceEntity | None = None,
     name: str | None = None,
-) -> Entity | None:
+) -> CostSensor | None:
     """Create a cost sensor when enabled and configured."""
     if not sensor_config.get(CONF_CREATE_COST_SENSOR):
         return None

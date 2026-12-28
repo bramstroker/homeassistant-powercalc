@@ -4,7 +4,7 @@ from unittest.mock import PropertyMock, patch
 
 from freezegun import freeze_time
 from homeassistant.components.recorder import Recorder
-from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME, CONF_UNIQUE_ID
+from homeassistant.const import CONF_DEVICE, CONF_DOMAIN, CONF_ENTITIES, CONF_ENTITY_ID, CONF_NAME, CONF_UNIQUE_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry, DeviceRegistry
 import homeassistant.helpers.entity_registry as er
@@ -14,11 +14,14 @@ import pytest
 
 from custom_components.powercalc.common import create_source_entity
 from custom_components.powercalc.const import (
+    ATTR_ENTITIES,
     CONF_COST,
     CONF_COST_SENSOR_FRIENDLY_NAMING,
     CONF_CREATE_ACTIVE_GROUP,
     CONF_CREATE_COST_SENSOR,
+    CONF_CREATE_COST_SENSORS,
     CONF_CREATE_ENERGY_SENSOR,
+    CONF_CREATE_GROUP,
     CONF_CREATE_STANDBY_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_DAILY_FIXED_ENERGY,
@@ -30,16 +33,20 @@ from custom_components.powercalc.const import (
     CONF_GROUP_ENERGY_ENTITIES,
     CONF_GROUP_MEMBER_SENSORS,
     CONF_GROUP_POWER_ENTITIES,
+    CONF_GROUP_TYPE,
+    CONF_INCLUDE,
     CONF_MANUFACTURER,
     CONF_MODE,
     CONF_MODEL,
     CONF_POWER,
     CONF_POWER_SENSOR_FRIENDLY_NAMING,
+    CONF_POWER_SENSOR_ID,
     CONF_POWER_SENSOR_NAMING,
     CONF_SENSOR_TYPE,
     CONF_SENSORS,
     CONF_STANDBY_ENERGY_SENSOR_NAMING,
     CONF_STANDBY_POWER,
+    CONF_SUBTRACT_ENTITIES,
     CONF_UTILITY_METER_TARIFFS,
     CONF_UTILITY_METER_TYPES,
     CONF_VALUE,
@@ -49,6 +56,7 @@ from custom_components.powercalc.const import (
     SERVICE_RELOAD,
     SERVICE_RESET_ENERGY,
     CalculationStrategy,
+    GroupType,
     SensorType,
 )
 from custom_components.powercalc.device_binding import get_device_entry
@@ -741,3 +749,216 @@ async def test_totals_and_statistics_survive_naming_changes(
             final_energy - initial_energy
         )
         assert hass.states.get(energy_id).name == "Garden Energy"
+
+
+async def test_yaml_group_reference_reuses_ui_sensor(
+    hass: HomeAssistant, source_device: DeviceEntry, device_registry: DeviceRegistry
+) -> None:
+    await create_mock_global_config_entry(hass, {CONF_FOLLOW_DEVICE_NAME: True})
+    await create_mock_config_entry(hass, entry_config())
+    assert hass.states.get("sensor.patio_power").name == "Patio Power"
+    await reload_yaml(hass, {CONF_CREATE_GROUP: "Outdoor", CONF_ENTITIES: [{CONF_ENTITY_ID: "light.patio"}]}, True)
+    assert er.async_get(hass).async_get("sensor.patio_power").has_entity_name
+    device_registry.async_update_device(source_device.id, name_by_user="Terrace")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.patio_power").name == "Terrace Power"
+    assert hass.states.get("sensor.patio_energy").name == "Terrace Energy"
+
+
+async def test_included_channels_keep_distinct_names(
+    hass: HomeAssistant, source_device: DeviceEntry, device_registry: DeviceRegistry, entity_registry: er.EntityRegistry
+) -> None:
+    device_registry.async_update_device(source_device.id, manufacturer="lidl", model="HG06462A")
+    second = entity_registry.async_get_or_create(
+        "light", "test", "second", device_id=source_device.id, suggested_object_id="second"
+    )
+    hass.states.async_set(second.entity_id, "on", {"brightness": 255})
+    await run_powercalc_setup(hass, {CONF_INCLUDE: {CONF_DOMAIN: "light"}}, {CONF_FOLLOW_DEVICE_NAME: True})
+    for suffix in ["power", "energy"]:
+        assert hass.states.get(f"sensor.patio_{suffix}").name != hass.states.get(f"sensor.second_{suffix}").name
+
+
+async def test_unregistered_daily_meters_keep_full_names(hass: HomeAssistant, source_device: DeviceEntry) -> None:
+    await run_powercalc_setup(
+        hass,
+        {
+            CONF_ENTITY_ID: "light.patio",
+            CONF_DAILY_FIXED_ENERGY: {CONF_VALUE: 1},
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: ["daily", "weekly"],
+        },
+        {CONF_FOLLOW_DEVICE_NAME: True},
+    )
+    for cycle in ["daily", "weekly"]:
+        assert hass.states.get(f"sensor.patio_energy_{cycle}").name == f"Patio energy {cycle}"
+
+
+@pytest.mark.parametrize("kind", ["virtual", "group", "yaml"])
+async def test_standalone_cost_keeps_name_with_generated_cost(
+    hass: HomeAssistant, source_device: DeviceEntry, entity_registry: er.EntityRegistry, kind: str
+) -> None:
+    meter = entity_registry.async_get_or_create("sensor", "test", "meter", device_id=source_device.id)
+    if kind == "yaml":
+        await run_powercalc_setup(
+            hass,
+            {
+                CONF_ENTITY_ID: "light.patio",
+                CONF_FIXED: {CONF_POWER: 50},
+                CONF_CREATE_COST_SENSOR: True,
+                CONF_ENERGY_PRICE: 0.25,
+            },
+            {CONF_FOLLOW_DEVICE_NAME: True},
+        )
+    else:
+        await create_mock_global_config_entry(hass, {CONF_FOLLOW_DEVICE_NAME: True})
+        if kind == "group":
+            await create_mock_group_entry(
+                hass,
+                "Patio",
+                {
+                    CONF_DEVICE: source_device.id,
+                    CONF_GROUP_ENERGY_ENTITIES: [meter.entity_id],
+                    CONF_CREATE_COST_SENSOR: True,
+                    CONF_ENERGY_PRICE: 0.25,
+                },
+            )
+        else:
+            await create_mock_config_entry(hass, entry_config())
+    await create_mock_config_entry(
+        hass,
+        {
+            CONF_SENSOR_TYPE: SensorType.COST,
+            CONF_NAME: "Consumption",
+            CONF_ENERGY_SENSOR_ID: meter.entity_id,
+            CONF_ENERGY_PRICE: 0.25,
+        },
+    )
+    assert hass.states.get("sensor.patio_cost").name == "Patio Cost"
+    assert entity_registry.async_get("sensor.consumption_cost").original_name == "Consumption cost"
+    assert hass.states.get("sensor.consumption_cost").name.endswith("Consumption cost")
+
+
+@pytest.mark.parametrize("subtract", [True, False], ids=["subtract", "physical"])
+async def test_non_virtual_yaml_sources_do_not_block_naming(
+    hass: HomeAssistant, source_device: DeviceEntry, entity_registry: er.EntityRegistry, subtract: bool
+) -> None:
+    meter = entity_registry.async_get_or_create("sensor", "test", "meter", device_id=source_device.id)
+    hass.states.async_set(meter.entity_id, "20", {"unit_of_measurement": "W"})
+    other = {CONF_ENTITY_ID: meter.entity_id}
+    if subtract:
+        other.update(
+            {
+                CONF_CREATE_GROUP: "Difference",
+                CONF_GROUP_TYPE: GroupType.SUBTRACT,
+                CONF_SUBTRACT_ENTITIES: ["sensor.other"],
+            }
+        )
+    else:
+        other[CONF_POWER_SENSOR_ID] = meter.entity_id
+    await run_powercalc_setup(
+        hass, [other, {CONF_ENTITY_ID: "light.patio", CONF_FIXED: {CONF_POWER: 50}}], {CONF_FOLLOW_DEVICE_NAME: True}
+    )
+    assert entity_registry.async_get("sensor.patio_power").has_entity_name
+    assert hass.states.get("sensor.patio_power").name == "Patio Power"
+
+
+@pytest.mark.parametrize("yaml", [True, False])
+async def test_daily_energy_follows_device_with_its_meters(
+    hass: HomeAssistant, source_device: DeviceEntry, device_registry: DeviceRegistry, yaml: bool
+) -> None:
+    config = {
+        CONF_ENTITY_ID: "light.patio",
+        CONF_DAILY_FIXED_ENERGY: {CONF_VALUE: 1},
+        CONF_CREATE_UTILITY_METERS: True,
+        CONF_UTILITY_METER_TYPES: ["daily"],
+    }
+    if yaml:
+        await run_powercalc_setup(hass, {**config, CONF_UNIQUE_ID: "daily_patio"}, {CONF_FOLLOW_DEVICE_NAME: True})
+    else:
+        await create_mock_global_config_entry(hass, {CONF_FOLLOW_DEVICE_NAME: True})
+        await create_mock_config_entry(hass, {**config, CONF_SENSOR_TYPE: SensorType.DAILY_ENERGY, CONF_NAME: "Patio"})
+    assert er.async_get(hass).async_get("sensor.patio_energy").has_entity_name
+    device_registry.async_update_device(source_device.id, name_by_user="Terrace")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.patio_energy").name == "Terrace Energy"
+    assert hass.states.get("sensor.patio_energy_daily").name == "Terrace Energy daily"
+
+
+@pytest.mark.parametrize("create_cost", [True, False])
+async def test_standalone_yaml_cost_respects_inherited_cost_setting(
+    hass: HomeAssistant, source_device: DeviceEntry, entity_registry: er.EntityRegistry, create_cost: bool
+) -> None:
+    meter = entity_registry.async_get_or_create("sensor", "test", "consumption", device_id=source_device.id)
+    await run_powercalc_setup(
+        hass,
+        [
+            {CONF_NAME: "Consumption", CONF_COST: {CONF_ENERGY_SENSOR_ID: meter.entity_id}},
+            {CONF_ENTITY_ID: "light.patio", CONF_FIXED: {CONF_POWER: 50}},
+        ],
+        {CONF_FOLLOW_DEVICE_NAME: True, CONF_CREATE_COST_SENSORS: create_cost, CONF_ENERGY_PRICE: 0.25},
+    )
+    if create_cost:
+        assert hass.states.get("sensor.consumption_cost").name.endswith("Consumption cost")
+    else:
+        assert hass.states.get("sensor.consumption_cost").name == "Patio Cost"
+
+
+async def test_standalone_cost_ignores_sensor_without_cost(
+    hass: HomeAssistant, source_device: DeviceEntry, entity_registry: er.EntityRegistry
+) -> None:
+    meter = entity_registry.async_get_or_create("sensor", "test", "meter", device_id=source_device.id)
+    await create_mock_global_config_entry(hass, {CONF_FOLLOW_DEVICE_NAME: True})
+    await create_mock_group_entry(
+        hass,
+        "Unassigned",
+        {CONF_GROUP_ENERGY_ENTITIES: [meter.entity_id], CONF_CREATE_COST_SENSOR: True, CONF_ENERGY_PRICE: 0.25},
+    )
+    await create_mock_config_entry(hass, {**entry_config(), CONF_CREATE_COST_SENSOR: False})
+    await create_mock_config_entry(
+        hass,
+        {
+            CONF_SENSOR_TYPE: SensorType.COST,
+            CONF_NAME: "Consumption",
+            CONF_ENERGY_SENSOR_ID: meter.entity_id,
+            CONF_ENERGY_PRICE: 0.25,
+        },
+    )
+    assert hass.states.get("sensor.consumption_cost").name == "Patio Cost"
+
+
+async def test_yaml_group_reuses_explicit_yaml_sensor(
+    hass: HomeAssistant, source_device: DeviceEntry, device_registry: DeviceRegistry
+) -> None:
+    await run_powercalc_setup(
+        hass,
+        [
+            {CONF_ENTITY_ID: "light.patio", CONF_FIXED: {CONF_POWER: 50}},
+            {CONF_CREATE_GROUP: "Outdoor", CONF_ENTITIES: [{CONF_ENTITY_ID: "light.patio"}]},
+        ],
+        {CONF_FOLLOW_DEVICE_NAME: True},
+    )
+    device_registry.async_update_device(source_device.id, name_by_user="Terrace")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.patio_power").name == "Terrace Power"
+    assert hass.states.get("sensor.outdoor_power").attributes[ATTR_ENTITIES] == {"sensor.patio_power"}
+
+
+async def test_generated_cost_does_not_duplicate_active_standalone_name(
+    hass: HomeAssistant, source_device: DeviceEntry, entity_registry: er.EntityRegistry
+) -> None:
+    meter = entity_registry.async_get_or_create("sensor", "test", "meter", device_id=source_device.id)
+    await create_mock_global_config_entry(hass, {CONF_FOLLOW_DEVICE_NAME: True})
+    await create_mock_config_entry(
+        hass,
+        {
+            CONF_SENSOR_TYPE: SensorType.COST,
+            CONF_NAME: "Consumption",
+            CONF_ENERGY_SENSOR_ID: meter.entity_id,
+            CONF_ENERGY_PRICE: 0.25,
+        },
+    )
+    await create_mock_config_entry(hass, {**entry_config(), CONF_NAME: "Lighting"})
+    assert hass.states.get("sensor.consumption_cost").name == "Patio Cost"
+    assert entity_registry.async_get("sensor.lighting_cost").original_name == "Lighting cost"
+    assert hass.states.get("sensor.lighting_cost").name.endswith("Lighting cost")
+    assert hass.states.get("sensor.lighting_power").name == "Patio Power"
