@@ -1,6 +1,7 @@
 {
   "aliases": [
-    "PMR100"
+    "PMR100",
+    "Blaupunkt PMR100"
   ],
   "authors": [
     {
@@ -50,5 +51,6 @@
   "voltage_range": {
     "max": 236.13,
     "min": 234.82
-  }
+  },
+  "description": "Select this profile manually if Google Cast reports “Unknown manufacturer” for the Blaupunkt PMR100. Powercalc cannot discover the speaker automatically with that manufacturer."
 }
