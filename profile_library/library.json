@@ -25077,7 +25077,7 @@
           ],
           "id": "EF3PL-00112EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 1.1,
           "sub_profile_count": 8,
           "power_range": {
@@ -25085,7 +25085,7 @@
             "max": 1.1
           },
           "standby_power": 0.82,
-          "hash": "279f43a3cec4aa4de91363990b606cac"
+          "hash": "d654cbbb3c510d19501e851ffdc1bf7e"
         },
         {
           "min_version": "v1.28.0",
@@ -25124,7 +25124,7 @@
           "mains_voltage": 230,
           "id": "S3BL-C010007AEU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 9.56,
           "sub_profile_count": 4,
           "measurement_updated_at": "2026-12-28T08:44:04",
@@ -25140,7 +25140,7 @@
             "score": 97.9,
             "color_temp": 97.9
           },
-          "hash": "0cf32c9ac8dc911e84efe3a484a73a48"
+          "hash": "5dad0173dd39a172781e2569ee11ddfc"
         },
         {
           "min_version": "v1.28.0",
@@ -25178,7 +25178,7 @@
           "mains_voltage": 230,
           "id": "S3BL-D010009AEU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 8.58,
           "sub_profile_count": 4,
           "measurement_updated_at": "2026-12-28T08:44:04",
@@ -25193,7 +25193,7 @@
             "score": 97.2,
             "color_temp": 97.2
           },
-          "hash": "4bf05769dc4bfe2cbb11f12228c80cf4"
+          "hash": "54900fd11198d3b58e1a11067347704e"
         },
         {
           "aliases": [
@@ -25248,7 +25248,7 @@
           ],
           "id": "S3PL-00112EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 1.1,
           "sub_profile_count": 8,
           "power_range": {
@@ -25256,7 +25256,7 @@
             "max": 1.1
           },
           "standby_power": 0.82,
-          "hash": "0b111341c28434e475d76a56c1c9977c"
+          "hash": "1e47dc6f34f893ad203cce51df259592"
         },
         {
           "min_version": "v1.28.0",
@@ -25301,7 +25301,7 @@
           ],
           "id": "S3PL-30110EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 1.22,
           "sub_profile_count": 8,
           "power_range": {
@@ -25309,7 +25309,7 @@
             "max": 1.22
           },
           "standby_power": 0.68,
-          "hash": "bb9204f4118f48288de9619655b52be9"
+          "hash": "7b005bacd90de7c38f216f7882cd04ba"
         },
         {
           "aliases": [
@@ -25396,14 +25396,14 @@
           ],
           "id": "S3SN-0024X",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 0.52,
           "sub_profile_count": 3,
           "power_range": {
             "min": 0.15,
             "max": 0.52
           },
-          "hash": "439c729f025180884b085059094a95c8"
+          "hash": "bbc215a9c25a2ba3b75539f75b86a555"
         },
         {
           "min_version": "v1.28.0",
@@ -25447,7 +25447,7 @@
           ],
           "id": "S3SW-001P16EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 0.87,
           "sub_profile_count": 4,
           "power_range": {
@@ -25455,7 +25455,7 @@
             "max": 0.87
           },
           "standby_power": 0.62,
-          "hash": "24efe473b35e4bafcee590a1ca69adc6"
+          "hash": "5d5670140190e1f1e088b6e0f2ead798"
         },
         {
           "min_version": "v1.28.0",
@@ -25502,7 +25502,7 @@
           ],
           "id": "S3SW-001P8EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 0.86,
           "sub_profile_count": 3,
           "power_range": {
@@ -25510,7 +25510,7 @@
             "max": 0.86
           },
           "standby_power": 0.58,
-          "hash": "7bb6029edb503c858b228ce347be1248"
+          "hash": "4a7fdd1e5f26a1d03ce8cd489819d139"
         },
         {
           "measure_description": "The measured device fw: 1.7.1. The result represents the average value of measurements collected from the measuring device API for the following scenarios: dumb device/baseline consumption (~3.8W) and several device configurations. See sub-profiles.",
@@ -25559,7 +25559,7 @@
           ],
           "id": "S3SW-001X16EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-11-03T00:05:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 1.332,
           "sub_profile_count": 16,
           "power_range": {
@@ -25567,7 +25567,7 @@
             "max": 1.332
           },
           "standby_power": 1.087,
-          "hash": "14d31a7feedd6fa9c3af31628a74f7ca"
+          "hash": "ef1e96a588ffd293c1a3a39f00ad1053"
         },
         {
           "min_version": "v1.28.0",
@@ -25612,7 +25612,7 @@
           ],
           "id": "S3SW-001X8EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 0.81,
           "sub_profile_count": 3,
           "power_range": {
@@ -25620,7 +25620,7 @@
             "max": 0.81
           },
           "standby_power": 0.53,
-          "hash": "5c9f99a5164bf878482b8da227c9ee58"
+          "hash": "4560bdc6611ac7db06209ea8ac38a8eb"
         },
         {
           "min_version": "v1.28.0",
@@ -25659,10 +25659,10 @@
           ],
           "id": "S3SW-002P16EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": null,
           "sub_profile_count": 8,
-          "hash": "778ed89185b749b33e253de8982ef0f5"
+          "hash": "72d94ad77b5f5fa39273a761a80504be"
         },
         {
           "min_version": "v1.28.0",
@@ -25711,7 +25711,7 @@
           ],
           "id": "S3SW-0A1X1EUL",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 2.366,
           "sub_profile_count": 5,
           "power_range": {
@@ -25719,7 +25719,7 @@
             "max": 2.366
           },
           "standby_power": 0.15,
-          "hash": "33fff14247fb8a03c68550ae42c70167"
+          "hash": "adaa05eee44e33c10cd6591879adf105"
         },
         {
           "aliases": [
@@ -25764,11 +25764,11 @@
           ],
           "id": "S4EM-001PXCEU16",
           "manufacturer": "shelly",
-          "updated_at": "2026-10-29T07:19:25",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 0.0,
           "sub_profile_count": 4,
           "standby_power": 0.63,
-          "hash": "5efa8090595618c9b11ab393cad72912"
+          "hash": "b1240d8281f6c77168be200f64a86cf7"
         },
         {
           "authors": [
@@ -25816,11 +25816,11 @@
           },
           "id": "S4PL-00416EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": null,
           "sub_profile_count": 8,
           "standby_power": 0.686,
-          "hash": "5ec89cf76b1529555a2f94b385e76ab2"
+          "hash": "7d0d179cd6d0b92de92200558d888c1d"
         },
         {
           "aliases": [
@@ -25867,7 +25867,7 @@
           ],
           "id": "S4SW-001P16EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-11-27T10:45:35",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 0.84,
           "sub_profile_count": 4,
           "power_range": {
@@ -25875,7 +25875,7 @@
             "max": 0.84
           },
           "standby_power": 0.59,
-          "hash": "6bdc06380f52c0aeb4386c00506c839f"
+          "hash": "b20ad9322a7341486dfe64899b3471fd"
         },
         {
           "min_version": "v1.28.0",
@@ -25925,7 +25925,7 @@
           ],
           "id": "S4SW-001P8EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 0.996,
           "sub_profile_count": 4,
           "power_range": {
@@ -25933,7 +25933,7 @@
             "max": 0.996
           },
           "standby_power": 0.732,
-          "hash": "d16c1b9f6edac8d0074b8d3b6bf86d96"
+          "hash": "e543b6e56de1ab1bc5a2e11c0e4c1587"
         },
         {
           "aliases": [
@@ -25978,7 +25978,7 @@
           ],
           "id": "S4SW-001X16EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-11-03T00:05:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 0.86,
           "sub_profile_count": 8,
           "power_range": {
@@ -25986,7 +25986,7 @@
             "max": 0.86
           },
           "standby_power": 0.6,
-          "hash": "8f5c024f19ad13108c6f6231e1fea70f"
+          "hash": "8b666c56669962c778cedcd4f61fb468"
         },
         {
           "min_version": "v1.28.0",
@@ -26035,7 +26035,7 @@
           ],
           "id": "S4SW-001X8EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 0.94,
           "sub_profile_count": 4,
           "power_range": {
@@ -26043,7 +26043,7 @@
             "max": 0.94
           },
           "standby_power": 0.655,
-          "hash": "241789a56dfb5df69befc6b438661a49"
+          "hash": "8115fb64707a6e007097612a6b654a5b"
         },
         {
           "min_version": "v1.28.0",
@@ -26089,11 +26089,11 @@
           ],
           "id": "S4SW-002P16EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": null,
           "sub_profile_count": 4,
           "standby_power": 0.62,
-          "hash": "42efa1ccb0b56c5d2a9158c4d11f118b"
+          "hash": "cafcb27a800f503abe209fb4bd1770fb"
         },
         {
           "aliases": [
@@ -26264,51 +26264,68 @@
           "aliases": [
             "Shelly 3EM"
           ],
-          "legacy_ids": [
-            "Shelly 3EM"
-          ],
-          "calculation_strategy": "fixed",
-          "description": "Smart Wi-Fi Three-Phase Energy Meter",
-          "created_at": "2024-12-01T18:27:00Z",
-          "device_type": "smart_switch",
-          "device_specs": {
-            "form_factor": "din_rail",
-            "power_monitoring": true,
-            "rated_power": 1.0,
-            "connectivity": [
-              "wifi"
-            ]
-          },
-          "gtin": [
-            "3800235262214"
-          ],
-          "discovery_by": "entity",
-          "measure_description": "Manually measured. Transcribed from https://www.youtube.com/watch?v=RlSCe9xaUPE",
-          "measure_device": "GW Instek GPM-8310",
-          "measure_method": "manual",
-          "mains_voltage": 230,
-          "name": "3EM",
-          "only_self_usage": true,
-          "product_url": "https://us.shelly.com/products/shelly-3em",
-          "standby_power": 1.22,
-          "standby_power_on": 1.22,
           "authors": [
             {
               "name": "RubenKelevra",
               "email": "cyrond@gmail.com",
               "github": "RubenKelevra"
+            },
+            {
+              "name": "Maxik933",
+              "github": "Maxik933"
             }
           ],
+          "calculation_strategy": "fixed",
+          "created_at": "2024-12-01T18:27:00Z",
+          "description": "Smart Wi-Fi Three-Phase Energy Meter",
+          "device_specs": {
+            "connectivity": [
+              "wifi"
+            ],
+            "form_factor": "din_rail",
+            "power_monitoring": true,
+            "rated_power": 1.0
+          },
+          "device_type": "smart_switch",
+          "discovery_by": "entity",
+          "gtin": [
+            "3800235262214"
+          ],
+          "legacy_ids": [
+            "Shelly 3EM"
+          ],
+          "mains_voltage": 230,
+          "measure_description": "Setup: a Shelly Plug S Gen3 reference meter sits between the wall socket and the 3EM. A calibrated resistive dummy load (about 34.8 W, 1594.0 Ohm) is connected in parallel to the same mains input and never to the potential-free contact output, so the reference meter always reads the meter plus roughly 35 W and can resolve its sub-watt self consumption. The dummy load contribution is subtracted per sample as V^2/R instead of a fixed offset, because it follows the mains voltage. The potential-free contact output is rated for 10 A and switches an external load that the meter does not measure itself.\n\nRecordings: four runs on a Shelly 3EM with firmware 1.14.0, one per configuration (ECO mode and LED indication on or off, Wi-Fi enabled throughout). Each run measures the contact output open and closed in three cycles, with 12 samples per state at a 2 s interval, using measure app 0.14.3. That is 24 state means (288 samples) in total.\n\nCoverage:\n- Contact open: 0.875 W (ECO on) up to 0.925 W (ECO off). With ECO mode off the LED indication does not change the reading beyond the run-to-run drift (0.919 W with LED, 0.925 W without).\n- Contact closed: 1.194 W (ECO on) up to 1.241 W (ECO off, LED on).\n- Closing the contact adds 0.311 W to 0.322 W, independent of the ECO and LED setting.\n\nThe profile uses the measured factory state of the LED indication (on): 0.919 W with the contact open and 1.241 W with it closed. Earlier versions of this profile used a single 1.22 W value for both states, transcribed from https://www.youtube.com/watch?v=RlSCe9xaUPE.\n\nLimitations:\n- ECO mode and the LED indication change the reading by at most 0.05 W and not consistently across both pairs (the LED pair differs by 0.036 W with ECO on and -0.006 W with ECO off, the ECO pair by -0.050 W with the LED off and -0.008 W with it on). The cycle-to-cycle drift within one run reaches 0.06 W, so only the contact delta is clearly resolved. The other configurations are recorded for completeness, not as precise values.\n- All values were recorded at mains voltages between 234.6 V and 236.2 V, on firmware 1.14.0.",
+          "measure_device": "Shelly Plug S Gen3",
+          "measure_device_firmware": "v2.2.2",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": true,
+            "DUMMY_LOAD_POWER": 34.8,
+            "DUMMY_LOAD_RESISTANCE": 1594.03,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.3:app"
+          },
+          "name": "3EM",
+          "only_self_usage": false,
+          "product_url": "https://us.shelly.com/products/shelly-3em",
+          "standby_power": 0.919,
+          "standby_power_on": 1.241,
+          "voltage_range": {
+            "max": 236.2,
+            "min": 234.6
+          },
           "id": "SHEM-3",
           "manufacturer": "shelly",
-          "updated_at": "2026-09-13T09:41:49",
-          "max_power": 1.22,
+          "updated_at": "2026-12-28T11:27:15",
+          "max_power": 1.241,
           "sub_profile_count": 0,
           "power_range": {
-            "min": 1.22,
-            "max": 1.22
+            "min": 0.919,
+            "max": 1.241
           },
-          "hash": "0c5580a2cf6a52c113154eb1077cd884"
+          "hash": "7ec6547fd8d2139d4a063a0ae61abae5"
         },
         {
           "name": "Gas",
@@ -26439,7 +26456,7 @@
           ],
           "id": "SHPLG-S",
           "manufacturer": "shelly",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 0.8,
           "sub_profile_count": 2,
           "power_range": {
@@ -26447,7 +26464,7 @@
             "max": 0.8
           },
           "standby_power": 0.5,
-          "hash": "8d86b977d0323e12b0cfc3dfc0e1b5d2"
+          "hash": "3ef94764daf0e71958f84d7404406bd4"
         },
         {
           "aliases": [
@@ -26698,14 +26715,14 @@
           "standby_power_on": 1.01,
           "id": "SNPL-00112EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 1.021,
           "sub_profile_count": 8,
           "power_range": {
             "min": 0.133,
             "max": 1.021
           },
-          "hash": "2b5d55749fe059b8a1d9561263613698"
+          "hash": "62f5589bac31a400899932dcb1840959"
         },
         {
           "aliases": [
@@ -26747,7 +26764,7 @@
           ],
           "id": "SNPL-00116US",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 1.021,
           "sub_profile_count": 8,
           "power_range": {
@@ -26755,7 +26772,7 @@
             "max": 1.021
           },
           "standby_power": 0.606,
-          "hash": "f10a02b46a28f959e1c55a4a77b6ba19"
+          "hash": "8fdf5e56a992f5be8e9594b61ca41112"
         },
         {
           "min_version": "v1.28.0",
@@ -26802,7 +26819,7 @@
           ],
           "id": "SNSW-001P16EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 1.0,
           "sub_profile_count": 3,
           "power_range": {
@@ -26810,7 +26827,7 @@
             "max": 1.0
           },
           "standby_power": 0.78,
-          "hash": "6c44b7123ddbc7b7fd42925209e0a087"
+          "hash": "46a03040de848b1113e76328cbf85661"
         },
         {
           "name": "Plus 2PM",
@@ -26864,10 +26881,10 @@
           ],
           "id": "SNSW-102P16EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": null,
           "sub_profile_count": 16,
-          "hash": "8ef8ff2a560de2289dadd6276292f5db"
+          "hash": "3d00e15bd5d6676c7bdc2a91e78edf3a"
         },
         {
           "min_version": "v1.28.0",
@@ -26914,11 +26931,11 @@
           ],
           "id": "SPEM-003CEBEU63",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": 0.0,
           "sub_profile_count": 6,
           "standby_power": 1.379,
-          "hash": "0efb6ee0c4659e4becf30b6ef6407063"
+          "hash": "38587f03a2cc52d0923c22951a40f374"
         },
         {
           "min_version": "v1.28.0",
@@ -26970,11 +26987,11 @@
           },
           "id": "SPSW-204PE16EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T08:44:04",
+          "updated_at": "2026-12-28T11:27:21",
           "max_power": null,
           "sub_profile_count": 24,
           "standby_power": 1.37,
-          "hash": "bf18923a92e85b4783b4883e093f2c0b"
+          "hash": "df29694a2bdb0779369e9915df1e04f8"
         }
       ],
       "device_types": [
