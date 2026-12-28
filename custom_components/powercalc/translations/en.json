@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "You must supply either an energy price or an energy price sensor",
+      "daily_energy_mandatory": "You must supply at least one of Value or Value template",
       "fixed_mandatory": "You must supply at least one of Power, Power template or States power",
       "group_mandatory": "You must define at least subgroups or power and energy-entities",
       "linear_mandatory": "You must supply at least one of max_power or calibrate",

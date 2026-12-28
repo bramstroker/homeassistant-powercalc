@@ -1,6 +1,6 @@
 from homeassistant import data_entry_flow
 from homeassistant.components.utility_meter.const import DAILY
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import (
     CONF_NAME,
     CONF_UNIT_OF_MEASUREMENT,
@@ -8,6 +8,7 @@ from homeassistant.const import (
     UnitOfPower,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.translation import async_get_translations
 import pytest
 import voluptuous as vol
 
@@ -28,6 +29,7 @@ from custom_components.powercalc.const import (
     CONF_UTILITY_METER_TYPES,
     CONF_VALUE,
     CONF_VALUE_TEMPLATE,
+    DOMAIN,
     GroupType,
 )
 from custom_components.powercalc.flow_helper.flows.daily_energy import (
@@ -157,6 +159,36 @@ async def test_daily_energy_options_flow(
     await hass.async_block_till_done()
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert entry.data[CONF_DAILY_FIXED_ENERGY][updated_choice] == updated_value
+
+
+@pytest.mark.parametrize("user_input", [{}, _daily_energy_value_choice(CONF_VALUE_TEMPLATE, "  ")])
+async def test_daily_energy_options_require_value(hass: HomeAssistant, user_input: dict[str, object]) -> None:
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_NAME: "Daily",
+            CONF_SENSOR_TYPE: SensorType.DAILY_ENERGY,
+            CONF_DAILY_FIXED_ENERGY: {CONF_VALUE: 50},
+        },
+    )
+    form = await initialize_options_flow(hass, entry, Step.DAILY_ENERGY)
+    result = await hass.config_entries.options.async_configure(form["flow_id"], user_input)
+    await hass.async_block_till_done()
+    assert result["type"] == data_entry_flow.FlowResultType.FORM
+    assert result["errors"] == {"base": "daily_energy_mandatory"}
+    translations = await async_get_translations(hass, "en", "options", {DOMAIN})
+    assert translations[f"component.{DOMAIN}.options.error.daily_energy_mandatory"]
+    assert entry.data[CONF_DAILY_FIXED_ENERGY] == {CONF_VALUE: 50}
+    assert entry.state is ConfigEntryState.LOADED
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], _daily_energy_value_choice(CONF_VALUE, 0)
+    )
+    await hass.async_block_till_done()
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert entry.data[CONF_DAILY_FIXED_ENERGY][CONF_VALUE] == 0
+    assert CONF_UPDATE_FREQUENCY not in entry.data
+    assert entry.state is ConfigEntryState.LOADED
 
 
 async def test_on_time_option(hass: HomeAssistant) -> None:

@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "Du musst entweder einen Energiepreis oder einen Energiepreissensor angeben",
+      "daily_energy_mandatory": "Du musst mindestens einen Wert oder ein Werte-Template angeben",
       "fixed_mandatory": "Sie müssen mindestens eines von Leistung, Leistung-Template oder Leistung je Zustand angeben",
       "group_mandatory": "Sie müssen mindestens Untergruppen oder Leistung- und Energie-Entitäten definieren",
       "linear_mandatory": "Sie müssen mindestens Maximale Leistung oder Kalibrierung angeben",

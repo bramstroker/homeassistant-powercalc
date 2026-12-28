@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "U moet een energieprijs of een energieprijssensor aanleveren",
+      "daily_energy_mandatory": "Je moet minimaal waarde of waarde template opgeven",
       "fixed_mandatory": "Je dient minimaal een van de volgende velden te definieren: vermogen, vermogen template of vermogen per status",
       "group_mandatory": "Je dient minimaal een van de volgende velden te definieren: sub groepen, vermogen entiteiten of energie entiteiten",
       "linear_mandatory": "Je moet mimimaal max vermogen of kalibratie waardes instellen",

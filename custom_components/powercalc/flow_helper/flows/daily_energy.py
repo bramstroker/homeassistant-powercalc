@@ -118,7 +118,7 @@ def build_daily_energy_config(user_input: dict[str, Any], schema: vol.Schema) ->
 
 def validate_daily_energy(user_input: dict[str, Any], schema: vol.Schema) -> dict[str, Any]:
     unwrapped = unwrap_daily_energy_value(user_input)
-    if CONF_VALUE not in unwrapped and CONF_VALUE_TEMPLATE not in unwrapped:
+    if unwrapped.get(CONF_VALUE) is None and not unwrapped.get(CONF_VALUE_TEMPLATE, "").strip():
         raise SchemaFlowError("daily_energy_mandatory")
     return build_daily_energy_config(unwrapped, schema)
 
@@ -189,6 +189,12 @@ class DailyEnergyOptionsFlow:
         )
         schema = build_daily_energy_options_schema(form_data)
         schema = fill_schema_defaults(schema, form_data)
+        errors = {}
         if user_input is not None:
-            user_input = unwrap_daily_energy_value(user_input)
-        return await self.flow.async_handle_options_step(user_input, schema, Step.DAILY_ENERGY)
+            try:
+                self.flow.sensor_config.update(validate_daily_energy(user_input, schema))
+            except SchemaFlowError as exc:
+                errors["base"] = str(exc)
+            else:
+                return self.flow.persist_config_entry()
+        return self.flow.async_show_form(step_id=Step.DAILY_ENERGY, data_schema=schema, errors=errors)

@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "Musíte zadat buď cenu energie, nebo senzor ceny energie",
+      "daily_energy_mandatory": "Musíte zadat alespoň jednu z možností „Hodnota“ nebo „Šablona hodnoty“",
       "fixed_mandatory": "Musíte zadat alespoň jednu z možností Výkon, šablona výkonu nebo výkon podle stavů",
       "group_mandatory": "Musíte definovat alespoň podskupiny nebo entity výkonu a energie",
       "linear_mandatory": "Musíte zadat alespoň jednu z možností max_power nebo calibrate",

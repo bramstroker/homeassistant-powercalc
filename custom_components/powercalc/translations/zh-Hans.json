@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "必须提供能源价格或能源价格传感器",
+      "daily_energy_mandatory": "必须至少提供“值”或“值模板”中的一项",
       "fixed_mandatory": "必须至少提供功率、功率模板或状态功率中的一项",
       "group_mandatory": "必须至少定义一个子组，或定义功率和能源实体",
       "linear_mandatory": "必须至少提供 max_power 或 calibrate 中的一项",

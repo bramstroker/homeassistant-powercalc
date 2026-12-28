@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "Anna joko energian hinta tai energian hinta-anturi",
+      "daily_energy_mandatory": "Anna vähintään value tai value_template",
       "fixed_mandatory": "Anna vähintään power-, power_template- tai states_power-arvo",
       "group_mandatory": "Sinun on määritettävä vähintään alaryhmät tai teho- ja energiaentiteetit",
       "linear_mandatory": "Anna vähintään max_power tai calibrate",

@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "您必須提供電價或電價感測器",
+      "daily_energy_mandatory": "您必須至少提供「數值」或「數值模板」其中之一",
       "fixed_mandatory": "您必須至少提供「功率」、「功率模板」或「狀態功率」其中之一",
       "group_mandatory": "您必須至少定義子群組，或功率與能源實體",
       "linear_mandatory": "您必須至少提供 max_power 或 calibrate 其中之一",

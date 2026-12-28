@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "Du måste ange antingen ett energipris eller en energiprissensor",
+      "daily_energy_mandatory": "Du måste ange minst ett värde eller en värdemall",
       "fixed_mandatory": "Du måste ange minst en av Effekt, Effektmall eller effekttillstånd",
       "group_mandatory": "Du måste ange minst en subgrupp eller effekt och energi entititeter",
       "linear_mandatory": "Du måste ange minst en av max_effekt eller kalibrera",

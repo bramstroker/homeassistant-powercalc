@@ -953,6 +953,7 @@
     },
     "error": {
       "cost_price_mandatory": "Należy podać cenę energii lub czujnik ceny energii",
+      "daily_energy_mandatory": "Musisz podać co najmniej jedną Wartość lub Szablon wartości",
       "fixed_mandatory": "Musisz podać co najmniej jedno z: Moc, Szablon mocy lub Moce stanów",
       "group_mandatory": "Musisz zdefiniować przynajmniej podgrupy lub encje mocy i energii",
       "linear_mandatory": "Musisz dostarczyć co najmniej jedno z: Maksymalna moc lub Kalibracja",
