@@ -1308,7 +1308,7 @@
       "fields": {
         "field": {
           "description": "Randul pe care doriți să îl schimbați",
-          "name": "Valoare"
+          "name": "Câmp"
         },
         "value": {
           "description": "Valoarea de setat.",
@@ -1364,6 +1364,10 @@
         }
       },
       "name": "Comutați la alt profil secundar"
+    },
+    "update_library": {
+      "description": "Actualizați biblioteca de profiluri și reluați căutarea dispozitivelor.",
+      "name": "Actualizați biblioteca de profiluri"
     }
   }
 }

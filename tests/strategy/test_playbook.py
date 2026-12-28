@@ -443,7 +443,4 @@ async def _get_active_playbook(hass: HomeAssistant) -> str | None:
         return_response=True,
     )
 
-    data = next(iter(result.values()))
-    if data:
-        return data.get("id")
-    return None
+    return result[POWER_SENSOR_ID].get("id")

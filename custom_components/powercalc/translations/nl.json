@@ -1364,6 +1364,10 @@
         }
       },
       "name": "Schakel over naar ander subprofiel"
+    },
+    "update_library": {
+      "description": "Werk de profielbibliotheek bij en zoek opnieuw naar apparaten.",
+      "name": "Profielbibliotheek bijwerken"
     }
   }
 }

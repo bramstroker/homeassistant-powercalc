@@ -1364,6 +1364,10 @@
         }
       },
       "name": "Prebaci na drugi podprofil"
+    },
+    "update_library": {
+      "description": "Ažuriraj biblioteku profila i ponovo pokreni otkrivanje uređaja.",
+      "name": "Ažuriraj biblioteku profila"
     }
   }
 }

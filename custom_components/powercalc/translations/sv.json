@@ -1308,7 +1308,7 @@
       "fields": {
         "field": {
           "description": "Fält som du önskar att ändra",
-          "name": "Värde"
+          "name": "Fält"
         },
         "value": {
           "description": "Värdet att sätta.",
@@ -1364,6 +1364,10 @@
         }
       },
       "name": "Byt till en annan underprofil"
+    },
+    "update_library": {
+      "description": "Uppdatera profilbiblioteket och sök efter enheter igen.",
+      "name": "Uppdatera profilbiblioteket"
     }
   }
 }

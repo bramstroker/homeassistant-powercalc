@@ -1308,7 +1308,7 @@
       "fields": {
         "field": {
           "description": "Det felt, du gerne vil ændre",
-          "name": "Værdi"
+          "name": "Felt"
         },
         "value": {
           "description": "Værdien, der skal indstilles.",
@@ -1364,6 +1364,10 @@
         }
       },
       "name": "Skift til en anden underprofil"
+    },
+    "update_library": {
+      "description": "Opdater profilbiblioteket, og søg efter enheder igen.",
+      "name": "Opdater profilbibliotek"
     }
   }
 }

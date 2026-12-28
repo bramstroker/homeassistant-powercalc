@@ -9,8 +9,6 @@ It only works with virtual power sensors having the [playbook strategy](../strat
 
 ```yaml
 action: powercalc.stop_playbook
-data:
-  playbook_id: program1
 target:
-  entity_id: sensor.waching_machine_power
+  entity_id: sensor.washing_machine_power
 ```

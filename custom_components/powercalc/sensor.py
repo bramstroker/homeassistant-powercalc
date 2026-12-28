@@ -2,23 +2,19 @@
 
 from dataclasses import dataclass, field, replace
 import logging
-from typing import Any, cast
+from typing import cast
 import uuid
 
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorEntity
 from homeassistant.components.utility_meter.sensor import UtilityMeterSensor
 from homeassistant.const import (
-    ATTR_ENTITY_ID,
-    ATTR_UNIT_OF_MEASUREMENT,
     CONF_ENTITIES,
     CONF_ENTITY_ID,
     CONF_NAME,
     CONF_UNIQUE_ID,
 )
-from homeassistant.core import Event, HomeAssistant, ServiceCall, SupportsResponse, callback
-from homeassistant.exceptions import ConfigEntryError, ServiceValidationError
-from homeassistant.helpers import entity_platform
-import homeassistant.helpers.config_validation as cv
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 import homeassistant.helpers.entity_registry as er
@@ -30,22 +26,16 @@ from homeassistant.helpers.entity_registry import (
 from homeassistant.helpers.issue_registry import IssueSeverity, async_create_issue
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
-from custom_components.powercalc.validation import vol
-
 from .analytics.analytics import collect_analytics
 from .common import (
     SourceEntity,
     create_source_entity,
     get_merged_sensor_configuration,
-    validate_is_number,
 )
 from .configuration.config_entry_conversion import convert_config_entry_to_sensor_config
 from .configuration.discovery_info import convert_discovery_info_to_sensor_config
 from .configuration.sensor_config import PLATFORM_SCHEMA as PLATFORM_SCHEMA
 from .const import (
-    ATTR_SOURCE_ENTITY,
-    ATTR_SOURCE_GROUP,
-    ATTR_STATE,
     CONF_COST,
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_GROUP,
@@ -57,7 +47,6 @@ from .const import (
     CONF_INCLUDE,
     CONF_INCLUDE_NON_POWERCALC_SENSORS,
     CONF_SENSOR_TYPE,
-    CONF_VALUE,
     DATA_CONFIG_TYPES,
     DATA_ENTITY_TYPES,
     DATA_HAS_GROUP_INCLUDE,
@@ -70,18 +59,6 @@ from .const import (
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
     ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
-    SERVICE_ACTIVATE_PLAYBOOK,
-    SERVICE_CALIBRATE_COST,
-    SERVICE_CALIBRATE_ENERGY,
-    SERVICE_CALIBRATE_UTILITY_METER,
-    SERVICE_DEBUG_GROUP,
-    SERVICE_GET_ACTIVE_PLAYBOOK,
-    SERVICE_GET_GROUP_ENTITIES,
-    SERVICE_INCREASE_DAILY_ENERGY,
-    SERVICE_RESET_COST,
-    SERVICE_RESET_ENERGY,
-    SERVICE_STOP_PLAYBOOK,
-    SERVICE_SWITCH_SUB_PROFILE,
     EntityType,
     GroupType,
     PowercalcDiscoveryType,
@@ -108,7 +85,7 @@ from .sensors.daily_energy import (
     create_daily_fixed_energy_power_sensor,
     create_daily_fixed_energy_sensor,
 )
-from .sensors.energy import EnergySensor, VirtualEnergySensor, create_energy_sensor, create_standby_energy_sensor
+from .sensors.energy import EnergySensor, create_energy_sensor, create_standby_energy_sensor
 from .sensors.energy_related import create_energy_related_sensors
 from .sensors.group.config_entry_utils import add_to_associated_groups
 from .sensors.group.custom import GroupedSensor
@@ -161,7 +138,6 @@ async def async_setup_platform(
     if CONF_CREATE_GROUP in config:
         config[CONF_NAME] = config[CONF_CREATE_GROUP]
 
-    register_entity_services()
     try:
         sensors = await _prepare_sensors(
             hass,
@@ -194,7 +170,6 @@ async def async_setup_entry(
     if entry.unique_id == ENTRY_GLOBAL_CONFIG_UNIQUE_ID:
         return
 
-    register_entity_services()
     async_add_entities(entry.runtime_data.pending_sensors)
     entry.runtime_data.pending_sensors = []
     await add_to_associated_groups(hass, entry)
@@ -329,122 +304,6 @@ def save_entity_ids_on_config_entry(
         config_entry,
         data=new_data,
     )
-
-
-@callback
-def register_entity_services() -> None:
-    """Register the different entity services."""
-    platform = entity_platform.async_get_current_platform()
-    platform.async_register_entity_service(
-        SERVICE_RESET_ENERGY,
-        {},
-        "async_reset",
-    )
-
-    platform.async_register_entity_service(
-        SERVICE_RESET_COST,
-        {},
-        "async_reset",
-    )
-
-    platform.async_register_entity_service(
-        SERVICE_CALIBRATE_UTILITY_METER,
-        {vol.Required(CONF_VALUE): validate_is_number},
-        "async_calibrate",
-    )
-
-    platform.async_register_entity_service(
-        SERVICE_CALIBRATE_COST,
-        {vol.Required(CONF_VALUE): validate_is_number},
-        "async_calibrate",
-    )
-
-    platform.async_register_entity_service(
-        SERVICE_CALIBRATE_ENERGY,
-        {vol.Required(CONF_VALUE): validate_is_number},
-        "async_calibrate",
-    )
-
-    platform.async_register_entity_service(
-        SERVICE_INCREASE_DAILY_ENERGY,
-        {vol.Required(CONF_VALUE): validate_is_number},
-        "async_increase",
-    )
-
-    platform.async_register_entity_service(
-        SERVICE_ACTIVATE_PLAYBOOK,
-        {vol.Required("playbook_id"): cv.string},
-        "async_activate_playbook",
-    )
-
-    platform.async_register_entity_service(
-        SERVICE_STOP_PLAYBOOK,
-        {},
-        "async_stop_playbook",
-    )
-
-    platform.async_register_entity_service(
-        SERVICE_GET_ACTIVE_PLAYBOOK,
-        {},
-        "get_active_playbook",
-        supports_response=SupportsResponse.ONLY,
-    )
-
-    platform.async_register_entity_service(
-        SERVICE_SWITCH_SUB_PROFILE,
-        {vol.Required("profile"): cv.string},
-        "async_switch_sub_profile",
-    )
-
-    platform.async_register_entity_service(
-        SERVICE_GET_GROUP_ENTITIES,
-        {},
-        async_get_group_entities,
-        supports_response=SupportsResponse.ONLY,
-    )
-
-    platform.async_register_entity_service(
-        SERVICE_DEBUG_GROUP,
-        {},
-        async_debug_group,
-        supports_response=SupportsResponse.ONLY,
-    )
-
-
-def _resolve_group_sensor(entity: SensorEntity) -> GroupedSensor | SumPowerSensor:
-    """Resolve the group itself or the source power group of an integrated energy sensor."""
-    if isinstance(entity, GroupedSensor | SumPowerSensor):
-        return entity
-    if isinstance(entity, VirtualEnergySensor):
-        source = entity.platform.entities.get(entity.source_entity_id)
-        if isinstance(source, GroupedSensor | SumPowerSensor):
-            return source
-        raise ServiceValidationError(f"Entity {entity.entity_id} does not integrate a loaded Powercalc power group")
-    raise ServiceValidationError(f"Entity {entity.entity_id} is not a Powercalc group sensor")
-
-
-# Home Assistant needs a coroutine to return a service response on its event loop.
-async def async_get_group_entities(entity: SensorEntity, _call: ServiceCall) -> dict[str, Any]:  # NOSONAR
-    """List members, identifying the source when an energy sensor integrates a power group."""
-    group = _resolve_group_sensor(entity)
-    response: dict[str, Any] = group.get_group_entities()
-    if isinstance(entity, VirtualEnergySensor):
-        response = {**response, ATTR_SOURCE_ENTITY: group.entity_id}
-    return response
-
-
-# Home Assistant needs a coroutine to return a service response on its event loop.
-async def async_debug_group(entity: SensorEntity, _call: ServiceCall) -> dict[str, Any]:  # NOSONAR
-    """Keep an integrated energy total separate from its source group's power readings."""
-    group = _resolve_group_sensor(entity)
-    response = group.debug_group()
-    if isinstance(entity, VirtualEnergySensor):
-        return {
-            ATTR_STATE: str(entity.state),
-            ATTR_UNIT_OF_MEASUREMENT: entity.native_unit_of_measurement,
-            ATTR_SOURCE_GROUP: {ATTR_ENTITY_ID: group.entity_id, **response},
-        }
-    return response
 
 
 async def create_sensors(
