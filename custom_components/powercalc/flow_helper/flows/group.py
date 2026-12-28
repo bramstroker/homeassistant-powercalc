@@ -402,7 +402,7 @@ class GroupFlow:
         if isinstance(err, HistoryPlanError):
             _LOGGER.debug("Group history selection is not usable: %s", err)
             return err.error_key
-        _LOGGER.warning("Could not read the group history: %s", str(err) or type(err).__name__)
+        _LOGGER.warning("Could not read the group history: %s", err.__cause__ or str(err) or type(err).__name__)
         if isinstance(err, TimeoutError):
             return "history_read_timeout"
         return "history_read_failed"

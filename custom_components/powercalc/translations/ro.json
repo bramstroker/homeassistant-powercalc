@@ -21,6 +21,7 @@
       "group_mandatory": "Trebuie să definiți cel puțin subgrupuri sau entități de putere și energie",
       "linear_mandatory": "Trebuie să furnizați cel puțin unul dintre max_power sau să calibrați",
       "linear_min_higher_as_max": "Puterea maximă nu poate fi mai mică decât puterea minimă",
+      "linear_no_battery_entity": "Nu a fost găsit niciun senzor pentru nivelul bateriei acestui dispozitiv.",
       "linear_unsupported_domain": "Domeniul entității nu este acceptat pentru modul liniar. Trebuie să fie unul dintre: fan, light sau mediaplayer. Cu toate acestea, puteți utiliza opțiunea de calibrare",
       "lut_unsupported_color_mode": "Profilul LUT nu acceptă unul dintre modurile de culoare ale luminii dumneavoastră. Consultați jurnalele pentru mai multe informații",
       "lut_wrong_domain": "Numai entitățile luminoase pot folosi modul LUT",
@@ -777,13 +778,19 @@
       "message": "Metodă de integrare nevalidă \"{method}\". Trebuie să fie una dintre: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Verifică setările senzorului. {reason}"
+      "message": "Verificați setările senzorului. Consultați jurnalele pentru detalii."
+    },
+    "library_update_failed": {
+      "message": "Biblioteca de profiluri de putere nu a putut fi actualizată. Verificați jurnalele și încercați din nou."
     },
     "linear_mandatory": {
       "message": "Specifică puterea maximă sau valorile de calibrare."
     },
     "linear_min_higher_as_max": {
       "message": "Puterea maximă nu poate fi mai mică decât puterea minimă."
+    },
+    "linear_no_battery_entity": {
+      "message": "Nu a fost găsit niciun senzor pentru nivelul bateriei acestui dispozitiv."
     },
     "linear_unsupported_domain": {
       "message": "Specifică valorile de calibrare pentru a folosi modul liniar cu această entitate."
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} nu este un senzor cu playbook. Această acțiune este disponibilă doar pentru senzorii care folosesc strategia playbook."
+    },
+    "profile_load_failed": {
+      "message": "Profilul de putere nu a putut fi încărcat. Verificați producătorul și modelul."
     },
     "profile_unavailable": {
       "message": "Profilul de putere este temporar indisponibil. Home Assistant va încerca din nou."
@@ -822,10 +832,10 @@
       "message": "Recorder nu este încărcat."
     },
     "history_read_failed": {
-      "message": "Recorder nu a putut citi istoricul grupului. {reason}"
+      "message": "Recorder nu a putut citi istoricul grupului."
     },
     "statistics_read_failed": {
-      "message": "Recorder nu a putut citi statisticile existente ale grupului. {reason}"
+      "message": "Recorder nu a putut citi statisticile existente ale grupului."
     },
     "history_import_unconfirmed": {
       "message": "Recorder nu a putut confirma importul istoricului pentru {statistic_id}."
@@ -960,6 +970,7 @@
       "group_mandatory": "Trebuie să definiți cel puțin subgrupuri sau entități de putere și energie",
       "linear_mandatory": "Trebuie să furnizați cel puțin unul dintre max_power sau să calibrați",
       "linear_min_higher_as_max": "Puterea maximă nu poate fi mai mică decât puterea minimă",
+      "linear_no_battery_entity": "Nu a fost găsit niciun senzor pentru nivelul bateriei acestui dispozitiv.",
       "linear_unsupported_domain": "Domeniul entității nu este acceptat pentru modul liniar. Trebuie să fie unul dintre: fan, light sau mediaplayer. Cu toate acestea, puteți utiliza opțiunea de calibrare",
       "unknown": "A apărut o eroare necunoscută, vă rugăm să consultați jurnalele pentru informații suplimentare",
       "history_no_data": "Nu există statistici utilizabile pentru această selecție.",

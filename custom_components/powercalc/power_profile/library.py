@@ -60,11 +60,11 @@ class ProfileLibrary:
         self._sub_profile_data: dict[str, list[tuple[str, dict[str, Any]]]] = {}
         self._found_models: dict[ModelInfo, list[ModelInfo]] = {}
 
-    async def initialize(self, prefer_cached: bool = False) -> None:
+    async def initialize(self, prefer_cached: bool = False, *, raise_on_failure: bool = False) -> None:
         """Initialize the underlying loaders, see `Loader.initialize` for `prefer_cached`."""
         self._sub_profile_data.clear()
         self._found_models.clear()
-        await self._loader.initialize(prefer_cached)
+        await self._loader.initialize(prefer_cached, raise_on_failure=raise_on_failure)
 
     @property
     def discovery_low_priority_domains(self) -> set[str]:

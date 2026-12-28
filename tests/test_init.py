@@ -142,7 +142,7 @@ async def test_unload_entry(hass: HomeAssistant, entity_registry: EntityRegistry
     assert entry.state is ConfigEntryState.NOT_LOADED
 
 
-async def test_unknown_strategy_reports_setup_error(hass: HomeAssistant) -> None:
+async def test_unknown_strategy_reports_setup_error(hass: HomeAssistant, caplog: pytest.LogCaptureFixture) -> None:
     entry = await create_mock_config_entry(
         hass,
         {CONF_ENTITY_ID: "switch.desk", CONF_MODE: "unknown_strategy"},
@@ -151,7 +151,8 @@ async def test_unknown_strategy_reports_setup_error(hass: HomeAssistant) -> None
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_ERROR
     assert entry.error_reason_translation_key == "invalid_sensor_config"
-    assert "unknown_strategy" in entry.error_reason_translation_placeholders["reason"]
+    assert "unknown_strategy" in caplog.text
+    assert not entry.error_reason_translation_placeholders
 
 
 async def test_config_entry_with_energy_disabled_globally(hass: HomeAssistant) -> None:

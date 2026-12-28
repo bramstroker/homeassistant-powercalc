@@ -145,7 +145,6 @@ async def async_plan_history(
         raise HomeAssistantError(
             translation_domain=DOMAIN,
             translation_key="history_read_failed",
-            translation_placeholders={"reason": str(err)},
         ) from err
     if not plan.energy_points and not plan.power_points:
         raise HistoryPlanError("No usable statistics")
@@ -168,7 +167,6 @@ async def async_plan_backfill(
         raise HomeAssistantError(
             translation_domain=DOMAIN,
             translation_key="statistics_read_failed",
-            translation_placeholders={"reason": str(err)},
         ) from err
     if not starts:
         raise HistoryPlanError("The group has no recorded statistics to backfill", "history_no_existing_statistics")

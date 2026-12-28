@@ -21,6 +21,7 @@
       "group_mandatory": "必须定义至少一个子组，或功率和能源实体",
       "linear_mandatory": "必须至少提供 max_power 或 calibrate 其中一项",
       "linear_min_higher_as_max": "最大功率不能低于最小功率",
+      "linear_no_battery_entity": "未找到此设备的电池电量传感器。",
       "linear_unsupported_domain": "线性模式不支持此实体域。必须是 fan、light 或 mediaplayer 之一，但仍可使用校准选项",
       "lut_unsupported_color_mode": "LUT 配置文件不支持灯具的一种颜色模式。详情请查看日志",
       "lut_wrong_domain": "只有 light 实体可以使用 LUT 模式",
@@ -777,13 +778,19 @@
       "message": "积分方法“{method}”无效。必须是以下值之一：{allowed_methods}。"
     },
     "invalid_sensor_config": {
-      "message": "请检查传感器设置。{reason}"
+      "message": "请检查传感器设置。详情请查看日志。"
+    },
+    "library_update_failed": {
+      "message": "无法更新功率配置文件库。请检查日志并重试。"
     },
     "linear_mandatory": {
       "message": "请设置最大功率或提供校准值。"
     },
     "linear_min_higher_as_max": {
       "message": "最大功率不能低于最小功率。"
+    },
+    "linear_no_battery_entity": {
+      "message": "未找到此设备的电池电量传感器。"
     },
     "linear_unsupported_domain": {
       "message": "如需对此实体使用线性模式，请提供校准值。"
@@ -793,6 +800,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} 不是已启用运行方案的传感器。此操作仅适用于使用运行方案策略的传感器。"
+    },
+    "profile_load_failed": {
+      "message": "无法加载功率配置文件。请检查制造商和型号。"
     },
     "profile_unavailable": {
       "message": "功率配置文件暂时不可用。Home Assistant 将重试。"
@@ -822,10 +832,10 @@
       "message": "Recorder 尚未加载。"
     },
     "history_read_failed": {
-      "message": "Recorder 无法读取组历史记录。{reason}"
+      "message": "Recorder 无法读取组历史记录。"
     },
     "statistics_read_failed": {
-      "message": "Recorder 无法读取组的现有统计数据。{reason}"
+      "message": "Recorder 无法读取组的现有统计数据。"
     },
     "history_import_unconfirmed": {
       "message": "Recorder 无法确认是否已导入 {statistic_id} 的历史记录。"
@@ -960,6 +970,7 @@
       "group_mandatory": "必须至少定义一个子组，或定义功率和能源实体",
       "linear_mandatory": "必须至少提供 max_power 或 calibrate 中的一项",
       "linear_min_higher_as_max": "最大功率不能低于最小功率",
+      "linear_no_battery_entity": "未找到此设备的电池电量传感器。",
       "linear_unsupported_domain": "线性模式不支持此实体域。必须是 fan、light 或 mediaplayer 之一，但仍可使用 calibrate 选项",
       "unknown": "发生未知错误，详情请查看日志",
       "history_no_data": "此选择没有可用的统计数据。",
