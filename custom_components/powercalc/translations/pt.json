@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "Deve fornecer um preço de energia ou um sensor de preço da energia"
+    },
+    "fixed_mandatory": {
+      "message": "Indique uma potência fixa, um modelo de potência ou a potência por estado."
+    },
     "invalid_integration_method": {
       "message": "Método de integração inválido \"{method}\". Deve ser um dos seguintes: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Verifique as definições do sensor. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Indique a potência máxima ou os valores de calibração."
+    },
+    "linear_min_higher_as_max": {
+      "message": "A potência máxima não pode ser inferior à potência mínima."
+    },
+    "linear_unsupported_domain": {
+      "message": "Indique os valores de calibração para utilizar o modo linear com esta entidade."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} não suporta a mudança de subperfis. Esta ação só está disponível para sensores que tenham subperfis e sem seleção automática de subperfil."
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} não é um sensor com playbook. Esta ação só está disponível para sensores que utilizam a estratégia playbook."
+    },
+    "profile_unavailable": {
+      "message": "O perfil de potência está temporariamente indisponível. O Home Assistant voltará a tentar."
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" não é um subperfil conhecido. Subperfis disponíveis: {known_profiles}."

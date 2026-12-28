@@ -95,9 +95,7 @@ from custom_components.powercalc.device_naming import DeviceName
 from custom_components.powercalc.discovery import get_discovery_manager
 from custom_components.powercalc.errors import (
     ModelNotSupportedError,
-    StrategyConfigurationError,
     SubProfileNotFoundError,
-    UnsupportedStrategyError,
 )
 from custom_components.powercalc.issues import async_create_config_entry_issue
 from custom_components.powercalc.power_profile.factory import get_power_profile
@@ -143,57 +141,48 @@ async def create_virtual_power_sensor(
     config_entry: ConfigEntry | None,
 ) -> VirtualPowerSensor:
     """Create the power sensor entity."""
-    try:
-        power_profile = await _get_power_profile(hass, sensor_config, source_entity)
-        strategy = await _configure_calculation_strategy(hass, sensor_config, power_profile, config_entry)
+    power_profile = await _get_power_profile(hass, sensor_config, source_entity)
+    strategy = await _configure_calculation_strategy(hass, sensor_config, power_profile, config_entry)
 
-        name = POWER_NAMING.generate_name(sensor_config, source_entity)
-        unique_id = sensor_config.get(CONF_UNIQUE_ID) or source_entity.unique_id
-        entity_id = POWER_NAMING.generate_entity_id(hass, sensor_config, source_entity, unique_id=unique_id)
-        entity_category: str | None = sensor_config.get(CONF_POWER_SENSOR_CATEGORY) or None
-        calculation_strategy_factory = PowerCalculatorStrategyFactory.get_instance(hass)
+    name = POWER_NAMING.generate_name(sensor_config, source_entity)
+    unique_id = sensor_config.get(CONF_UNIQUE_ID) or source_entity.unique_id
+    entity_id = POWER_NAMING.generate_entity_id(hass, sensor_config, source_entity, unique_id=unique_id)
+    entity_category: str | None = sensor_config.get(CONF_POWER_SENSOR_CATEGORY) or None
+    calculation_strategy_factory = PowerCalculatorStrategyFactory.get_instance(hass)
 
-        standby_power, standby_power_on = _get_standby_power(hass, sensor_config, power_profile)
+    standby_power, standby_power_on = _get_standby_power(hass, sensor_config, power_profile)
 
-        _collect_power_sensor_analytics(hass, config_entry, strategy, power_profile)
+    _collect_power_sensor_analytics(hass, config_entry, strategy, power_profile)
 
-        _LOGGER.debug(
-            "Creating power sensor (entity_id=%s entity_category=%s, sensor_name=%s strategy=%s "
-            "manufacturer=%s model=%s unique_id=%s)",
-            source_entity.entity_id,
-            entity_category,
-            name,
-            strategy,
-            power_profile.manufacturer if power_profile else "",
-            power_profile.model if power_profile else "",
-            unique_id,
-        )
+    _LOGGER.debug(
+        "Creating power sensor (entity_id=%s entity_category=%s, sensor_name=%s strategy=%s "
+        "manufacturer=%s model=%s unique_id=%s)",
+        source_entity.entity_id,
+        entity_category,
+        name,
+        strategy,
+        power_profile.manufacturer if power_profile else "",
+        power_profile.model if power_profile else "",
+        unique_id,
+    )
 
-        power_sensor = VirtualPowerSensor(
-            hass=hass,
-            calculation_strategy_factory=calculation_strategy_factory,
-            calculation_strategy=strategy,
-            entity_id=entity_id,
-            entity_category=entity_category,
-            name=name,
-            source_entity=source_entity,
-            unique_id=unique_id,
-            standby_power=standby_power,
-            standby_power_on=standby_power_on,
-            sensor_config=sensor_config,
-            power_profile=power_profile,
-            config_entry=config_entry,
-        )
-        await power_sensor.validate()
-        return power_sensor
-
-    except (StrategyConfigurationError, UnsupportedStrategyError) as err:
-        _LOGGER.error(
-            "%s: Skipping sensor setup: %s",
-            source_entity.entity_id,
-            err,
-        )
-        raise
+    power_sensor = VirtualPowerSensor(
+        hass=hass,
+        calculation_strategy_factory=calculation_strategy_factory,
+        calculation_strategy=strategy,
+        entity_id=entity_id,
+        entity_category=entity_category,
+        name=name,
+        source_entity=source_entity,
+        unique_id=unique_id,
+        standby_power=standby_power,
+        standby_power_on=standby_power_on,
+        sensor_config=sensor_config,
+        power_profile=power_profile,
+        config_entry=config_entry,
+    )
+    await power_sensor.validate()
+    return power_sensor
 
 
 async def _configure_calculation_strategy(
@@ -272,6 +261,7 @@ async def _get_power_profile(
                 sensor_config,
                 source_entity,
                 model_info=model_info,
+                log_errors=False,
             )
         except SubProfileNotFoundError as err:
             power_profile = await _get_power_profile_without_sub_profile(hass, sensor_config, source_entity, err)
@@ -279,13 +269,8 @@ async def _get_power_profile(
             selector = SubProfileSelector(hass, selection, source_entity)
             initial_state = State(source_entity.entity_id, STATE_UNKNOWN)
             await power_profile.select_sub_profile(selector.select_sub_profile(initial_state))
-    except ModelNotSupportedError as err:
+    except ModelNotSupportedError:
         if not is_fully_configured(sensor_config):
-            _LOGGER.error(
-                "%s: Skipping sensor setup: %s",
-                source_entity.entity_id,
-                err,
-            )
             raise
     return power_profile
 

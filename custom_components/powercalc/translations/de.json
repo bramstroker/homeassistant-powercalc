@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "Du musst entweder einen Energiepreis oder einen Energiepreissensor angeben"
+    },
+    "fixed_mandatory": {
+      "message": "Gib eine feste Leistung, ein Leistungs-Template oder die Leistung je Zustand an."
+    },
     "invalid_integration_method": {
       "message": "Ungültige Integrationsmethode \"{method}\". Muss eine der folgenden sein: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Prüfe die Sensoreinstellungen. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Gib die maximale Leistung oder Kalibrierungswerte an."
+    },
+    "linear_min_higher_as_max": {
+      "message": "Die maximale Leistung darf nicht unter der minimalen Leistung liegen."
+    },
+    "linear_unsupported_domain": {
+      "message": "Gib Kalibrierungswerte an, um den linearen Modus mit dieser Entität zu verwenden."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} unterstützt das Wechseln von Unterprofilen nicht. Diese Aktion ist nur für Sensoren mit Unterprofilen und ohne automatische Unterprofilauswahl verfügbar."
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} ist kein Playbook-fähiger Sensor. Diese Aktion ist nur für Sensoren verfügbar, die die Playbook-Strategie verwenden."
+    },
+    "profile_unavailable": {
+      "message": "Das Leistungsprofil ist vorübergehend nicht verfügbar. Home Assistant versucht es erneut."
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" ist kein bekanntes Unterprofil. Verfügbare Unterprofile: {known_profiles}."

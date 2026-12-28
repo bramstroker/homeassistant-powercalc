@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from homeassistant import data_entry_flow
 from homeassistant.components.sensor import SensorDeviceClass
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -210,7 +211,12 @@ async def test_library_options_flow_raises_error_on_non_existing_power_profile(
             CONF_MANUFACTURER: "foo",
             CONF_MODEL: "bar",
         },
+        setup=False,
     )
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert entry.error_reason_translation_key == "invalid_sensor_config"
+    assert "Model foo bar not found" in entry.error_reason_translation_placeholders["reason"]
 
     result = await hass.config_entries.options.async_init(
         entry.entry_id,

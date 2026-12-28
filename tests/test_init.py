@@ -34,11 +34,13 @@ from custom_components.powercalc.const import (
     ATTR_ENTITIES,
     CONF_CREATE_DOMAIN_GROUPS,
     CONF_CREATE_ENERGY_SENSOR,
+    CONF_CREATE_ENERGY_SENSORS,
     CONF_CREATE_UTILITY_METERS,
     CONF_FIXED,
     CONF_GROUP_MEMBER_SENSORS,
     CONF_GROUP_TYPE,
     CONF_MANUFACTURER,
+    CONF_MODE,
     CONF_MODEL,
     CONF_POWER,
     CONF_POWER_TEMPLATE,
@@ -138,6 +140,34 @@ async def test_unload_entry(hass: HomeAssistant, entity_registry: EntityRegistry
 
     await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_unknown_strategy_reports_setup_error(hass: HomeAssistant) -> None:
+    entry = await create_mock_config_entry(
+        hass,
+        {CONF_ENTITY_ID: "switch.desk", CONF_MODE: "unknown_strategy"},
+        setup=False,
+    )
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert entry.error_reason_translation_key == "invalid_sensor_config"
+    assert "unknown_strategy" in entry.error_reason_translation_placeholders["reason"]
+
+
+async def test_config_entry_with_energy_disabled_globally(hass: HomeAssistant) -> None:
+    await run_powercalc_setup(hass, domain_config={CONF_CREATE_ENERGY_SENSORS: False})
+    entry = await create_mock_config_entry(hass, get_simple_fixed_config("switch.desk"))
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.desk_power")
+    assert not hass.states.get("sensor.desk_energy")
+
+
+async def test_global_configuration_does_not_load_inactive_sensors(hass: HomeAssistant) -> None:
+    await run_powercalc_setup(hass)
+    entry = await create_mock_config_entry(hass, get_simple_fixed_config("switch.desk"), setup=False)
+    await create_mock_config_entry(hass, {}, unique_id=ENTRY_GLOBAL_CONFIG_UNIQUE_ID)
+    assert entry.state is ConfigEntryState.NOT_LOADED
+    assert not hass.states.get("sensor.desk_power")
 
 
 async def test_sensor_registry_survives_global_entry_reload(hass: HomeAssistant) -> None:
@@ -282,11 +312,11 @@ async def test_powercalc_initialized_on_global_config_entry(hass: HomeAssistant)
     await create_mock_config_entry(
         hass,
         {
-            CONF_UNIQUE_ID: ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
             CONF_DISCOVERY: {
                 CONF_ENABLED: True,
             },
         },
+        unique_id=ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
     )
 
     assert isinstance(hass.data[DOMAIN][DATA_DISCOVERY_MANAGER], DiscoveryManager)

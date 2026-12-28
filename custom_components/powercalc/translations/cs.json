@@ -626,14 +626,35 @@
     }
   },
   "exceptions": {
+    "cost_price_mandatory": {
+      "message": "Musíte zadat buď cenu energie, nebo senzor ceny energie"
+    },
+    "fixed_mandatory": {
+      "message": "Zadejte pevný příkon, šablonu příkonu nebo příkon pro jednotlivé stavy."
+    },
     "invalid_integration_method": {
       "message": "Neplatná metoda integrace \"{method}\". Musí být jedna z: {allowed_methods}."
+    },
+    "invalid_sensor_config": {
+      "message": "Zkontrolujte nastavení senzoru. {reason}"
+    },
+    "linear_mandatory": {
+      "message": "Zadejte maximální příkon nebo kalibrační hodnoty."
+    },
+    "linear_min_higher_as_max": {
+      "message": "Maximální příkon nesmí být nižší než minimální příkon."
+    },
+    "linear_unsupported_domain": {
+      "message": "Pro použití lineárního režimu s touto entitou zadejte kalibrační hodnoty."
     },
     "no_sub_profile_support": {
       "message": "{entity_id} nepodporuje přepínání podprofilů. Tato akce je dostupná pouze pro senzory, které mají podprofily a nemají automatický výběr podprofilu."
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} není senzor s podporou playbooku. Tato akce je dostupná pouze pro senzory používající strategii playbook."
+    },
+    "profile_unavailable": {
+      "message": "Profil příkonu je dočasně nedostupný. Home Assistant to zkusí znovu."
     },
     "unknown_sub_profile": {
       "message": "\"{profile}\" není známý podprofil. Dostupné podprofily: {known_profiles}."

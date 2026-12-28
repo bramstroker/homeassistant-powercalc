@@ -2,6 +2,7 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 from homeassistant import data_entry_flow
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import ATTR_FRIENDLY_NAME, ATTR_ICON, CONF_ENTITY_ID, CONF_NAME, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.selector import ChooseSelector
@@ -45,6 +46,30 @@ from tests.config_flow.common import (
     select_menu_item,
     set_virtual_power_configuration,
 )
+
+
+async def test_correct_invalid_fixed_entry_in_options(hass: HomeAssistant) -> None:
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_ENTITY_ID: "switch.invalid",
+            CONF_MODE: CalculationStrategy.FIXED,
+            CONF_FIXED: {},
+        },
+        setup=False,
+    )
+
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    assert entry.error_reason_translation_key == "fixed_mandatory"
+    assert not hass.states.get("sensor.invalid_power")
+
+    await handle_options_flow_update(hass, entry, Step.FIXED, fixed_value_choice(CONF_POWER, 50))
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.invalid_power")
+    assert hass.states.get("sensor.invalid_energy")
 
 
 def serialize_fixed_selector(schema: vol.Schema) -> dict[str, Any]:

@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 
 from homeassistant.components.select import SelectEntity
+from homeassistant.components.sensor import SensorEntity
 from homeassistant.components.utility_meter.const import DATA_UTILITY, MeterInformation
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -13,9 +14,10 @@ from .const import DATA_YAML_RUNTIME, DOMAIN
 
 @dataclass(slots=True)
 class PowercalcRuntimeData:
-    """Utility meters and tariff selects owned by this entry or the YAML platform."""
+    """Entities awaiting platform setup and utility meters owned by this configuration."""
 
     meters: dict[str, MeterInformation] = field(default_factory=dict)
+    pending_sensors: list[SensorEntity] = field(default_factory=list)
     pending_selects: list[SelectEntity] = field(default_factory=list)
     add_selects: AddEntitiesCallback | None = None
 

@@ -16,7 +16,7 @@ from homeassistant.const import (
     CONF_UNIQUE_ID,
 )
 from homeassistant.core import Event, HomeAssistant, ServiceCall, SupportsResponse, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import ConfigEntryError, ServiceValidationError
 from homeassistant.helpers import entity_platform
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.entity import Entity
@@ -161,13 +161,28 @@ async def async_setup_platform(
     if CONF_CREATE_GROUP in config:
         config[CONF_NAME] = config[CONF_CREATE_GROUP]
 
-    await _async_setup_entities(
-        hass,
-        config,
-        async_add_entities,
-        is_yaml=True,
-        discovery_type=discovery_info.get(DISCOVERY_TYPE) if discovery_info else None,
-    )
+    register_entity_services()
+    try:
+        sensors = await _prepare_sensors(
+            hass,
+            config,
+            discovery_type=discovery_info.get(DISCOVERY_TYPE) if discovery_info else None,
+        )
+    except SensorConfigurationError as err:
+        _LOGGER.error(err)
+        return
+    async_add_entities(sensors)
+
+
+async def async_prepare_entry_sensors(hass: HomeAssistant, entry: PowercalcConfigEntry) -> list[SensorEntity]:
+    """Build sensors before forwarding so setup errors reach the config entry."""
+    sensor_config = convert_config_entry_to_sensor_config(entry, hass)
+    sensor_config.setdefault(CONF_UNIQUE_ID, entry.unique_id)
+    sensors = await _prepare_sensors(hass, sensor_config, entry)
+
+    if CONF_ENTITY_ID in sensor_config:
+        _register_entity_id_change_listener(hass, entry, str(sensor_config[CONF_ENTITY_ID]))
+    return sensors
 
 
 async def async_setup_entry(
@@ -175,59 +190,32 @@ async def async_setup_entry(
     entry: PowercalcConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Setup sensors from config entry (GUI config flow)."""
-
+    """Add the sensors prepared during config entry setup."""
     if entry.unique_id == ENTRY_GLOBAL_CONFIG_UNIQUE_ID:
         return
 
-    sensor_config = convert_config_entry_to_sensor_config(entry, hass)
-
-    if CONF_UNIQUE_ID not in sensor_config:
-        sensor_config[CONF_UNIQUE_ID] = entry.unique_id
-
-    if CONF_ENTITY_ID in sensor_config:
-        _register_entity_id_change_listener(
-            hass,
-            entry,
-            str(sensor_config.get(CONF_ENTITY_ID)),
-        )
-
-    await _async_setup_entities(
-        hass,
-        sensor_config,
-        async_add_entities,
-        config_entry=entry,
-    )
-
-    # Add entry to an existing group
+    register_entity_services()
+    async_add_entities(entry.runtime_data.pending_sensors)
+    entry.runtime_data.pending_sensors = []
     await add_to_associated_groups(hass, entry)
 
 
-async def _async_setup_entities(
+async def _prepare_sensors(
     hass: HomeAssistant,
-    config: dict[str, Any],
-    async_add_entities: AddEntitiesCallback,
+    config: ConfigType,
     config_entry: PowercalcConfigEntry | None = None,
-    is_yaml: bool = False,
     discovery_type: PowercalcDiscoveryType | None = None,
-) -> None:
-    """Main routine to setup power/energy sensors from provided configuration."""
-
-    register_entity_services()
-
-    try:
-        context = CreationContext(
-            group=CONF_CREATE_GROUP in config,
-            entity_config=config,
-            is_yaml=is_yaml,
-            discovery_type=discovery_type,
-        )
-        entities = await create_sensors(hass, config, context, config_entry)
-        if config_entry:
-            save_entity_ids_on_config_entry(hass, config_entry, entities)
-    except SensorConfigurationError as err:
-        _LOGGER.error(err)
-        return
+) -> list[SensorEntity]:
+    """Create and register the sensors for one config entry or YAML platform."""
+    context = CreationContext(
+        group=CONF_CREATE_GROUP in config,
+        entity_config=config,
+        is_yaml=config_entry is None,
+        discovery_type=discovery_type,
+    )
+    entities = await create_sensors(hass, config, context, config_entry)
+    if config_entry:
+        save_entity_ids_on_config_entry(hass, config_entry, entities)
 
     assign_device_to_entities(hass, config_entry, entities.new, None, config)
 
@@ -245,7 +233,7 @@ async def _async_setup_entities(
     # `async_added_to_hass` will not be called, so BaseEntity cannot repair registry metadata.
     # This causes the powercalc entity to never be rebound and to stay disabled.
     entity_reg = er.async_get(hass)
-    entities_to_add = [
+    return [
         entity
         for entity in entities_to_add
         if not (
@@ -253,8 +241,6 @@ async def _async_setup_entities(
             and existing_entry.disabled_by == RegistryEntryDisabler.DEVICE
         )
     ]
-
-    async_add_entities(entities_to_add)
 
 
 def _register_entity_id_change_listener(
@@ -331,12 +317,8 @@ def save_entity_ids_on_config_entry(
         _LOGGER.debug("Setting power entity_id %s on config entry %s", power_entities[0], config_entry.entry_id)
         new_data.update({ENTRY_DATA_POWER_ENTITY: power_entities[0]})
 
-    if bool(config_entry.data.get(CONF_CREATE_ENERGY_SENSOR, True)):
-        energy_entities = [e.entity_id for e in entities.all() if isinstance(e, EnergySensor)]
-        if not energy_entities:
-            raise SensorConfigurationError(  # pragma: no cover
-                f"No energy sensor created for config_entry {config_entry.entry_id}",
-            )
+    energy_entities = [e.entity_id for e in entities.all() if isinstance(e, EnergySensor)]
+    if energy_entities and config_entry.data.get(CONF_CREATE_ENERGY_SENSOR, True):
         new_data.update({ENTRY_DATA_ENERGY_ENTITY: energy_entities[0]})
         _LOGGER.debug("Setting energy entity_id %s on config entry %s", energy_entities[0], config_entry.entry_id)
     elif ENTRY_DATA_ENERGY_ENTITY in new_data:
@@ -525,6 +507,8 @@ async def _create_sensors_for_single_config(
         return EntitiesBucket(new=await create_group_sensors(hass, merged_sensor_config, config_entry))
 
     cost_sensor = create_cost_sensor_for_energy_entity(hass, merged_sensor_config)
+    if config_entry and cost_sensor is None:
+        raise ConfigEntryError(translation_domain=DOMAIN, translation_key="cost_price_mandatory")
     return EntitiesBucket(new=[cost_sensor] if cost_sensor else [])
 
 
@@ -705,7 +689,10 @@ async def _create_source_sensors(
     else:
         try:
             power_sensor = await create_power_sensor(hass, sensor_config, source_entity, config_entry)
-        except PowercalcSetupError:
+        except PowercalcSetupError as err:
+            if config_entry:
+                raise
+            _LOGGER.error("%s: Skipping sensor setup: %s", source_entity.entity_id, err)
             return EntitiesBucket()
         energy_sensor = _add_power_sensors(hass, sensor_config, source_entity, power_sensor, entities)
 

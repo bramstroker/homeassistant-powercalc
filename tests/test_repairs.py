@@ -1,5 +1,5 @@
 from homeassistant.components.repairs import RepairsFlowManager
-from homeassistant.config_entries import ConfigEntry, ConfigEntryDisabler
+from homeassistant.config_entries import ConfigEntry, ConfigEntryDisabler, ConfigEntryState
 from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
@@ -28,6 +28,7 @@ async def test_sub_profile_repair(hass: HomeAssistant, issue_registry: ir.IssueR
             CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
             CONF_ENTITY_ID: "light.test",
             CONF_MANUFACTURER: "test",
+            CONF_FIXED: {CONF_POWER: 5},
             CONF_MODEL: "sub_profile",
         },
     )
@@ -52,6 +53,31 @@ async def test_sub_profile_repair(hass: HomeAssistant, issue_registry: ir.IssueR
     assert config_entry.data[CONF_MODEL] == "sub_profile/a"
 
 
+async def test_sub_profile_repair_recovers_failed_entry(hass: HomeAssistant) -> None:
+    """Only the camera's sub profiles define the power consumption."""
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_ENTITY_ID: "camera.test",
+            CONF_MANUFACTURER: "test",
+            CONF_MODEL: "sub_profile_camera",
+        },
+        setup=False,
+    )
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+
+    assert await async_setup_component(hass, "repairs", {})
+    flow_manager = RepairsFlowManager(hass)
+    result = await flow_manager.async_init(DOMAIN, data={"issue_id": f"sub_profile_{entry.entry_id}"})
+    await flow_manager.async_configure(result["flow_id"], user_input={"sub_profile": "default"})
+    await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.test_power")
+
+
 async def test_no_sub_profile_repair_raised(hass: HomeAssistant, issue_registry: ir.IssueRegistry) -> None:
     config_entry = await create_mock_config_entry(
         hass,
@@ -59,6 +85,7 @@ async def test_no_sub_profile_repair_raised(hass: HomeAssistant, issue_registry:
             CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
             CONF_ENTITY_ID: "light.test",
             CONF_MANUFACTURER: "test",
+            CONF_FIXED: {CONF_POWER: 5},
             CONF_MODEL: "sub_profile_matchers",
         },
     )
@@ -77,6 +104,7 @@ async def test_sub_profile_repair_stays_ignored_on_reload(
             CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
             CONF_ENTITY_ID: "light.test",
             CONF_MANUFACTURER: "test",
+            CONF_FIXED: {CONF_POWER: 5},
             CONF_MODEL: "sub_profile",
         },
     )
@@ -103,6 +131,7 @@ async def test_sub_profile_repair_is_hidden_when_entry_disabled(
             CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
             CONF_ENTITY_ID: "light.test",
             CONF_MANUFACTURER: "test",
+            CONF_FIXED: {CONF_POWER: 5},
             CONF_MODEL: "sub_profile",
         },
     )
