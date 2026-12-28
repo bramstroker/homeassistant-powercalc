@@ -1308,7 +1308,7 @@
       "fields": {
         "field": {
           "description": "Le champ que vous souhaitez modifier",
-          "name": "Valeur"
+          "name": "Champ"
         },
         "value": {
           "description": "La valeur à définir.",
@@ -1364,6 +1364,10 @@
         }
       },
       "name": "Passer à un autre sous-profil"
+    },
+    "update_library": {
+      "description": "Mettre à jour la bibliothèque de profils et relancer la détection des appareils.",
+      "name": "Mettre à jour la bibliothèque de profils"
     }
   }
 }

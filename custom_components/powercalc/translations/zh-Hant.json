@@ -1308,7 +1308,7 @@
       "fields": {
         "field": {
           "description": "要變更的欄位",
-          "name": "數值"
+          "name": "欄位"
         },
         "value": {
           "description": "要設定的數值。",
@@ -1364,6 +1364,10 @@
         }
       },
       "name": "切換到另一個子設定檔"
+    },
+    "update_library": {
+      "description": "更新設定檔資料庫並重新搜尋裝置。",
+      "name": "更新設定檔資料庫"
     }
   }
 }

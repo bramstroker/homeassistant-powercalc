@@ -116,6 +116,7 @@ In this example, different power consumption profiles will be activated automati
 ## Manual Playbook Control
 
 To manually control playbook execution, you can use Home Assistant automations with the [`activate_playbook`](../actions/activate-playbook.md) and [`stop_playbook`](../actions/stop-playbook.md) actions.
+Use [`get_active_playbook`](../actions/get-active-playbook.md) to check which playbook is running.
 
 Example automation to start a specific washing machine program:
 

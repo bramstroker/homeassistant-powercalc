@@ -1308,7 +1308,7 @@
       "fields": {
         "field": {
           "description": "Pole, które chcesz zmienić",
-          "name": "Wartość"
+          "name": "Pole"
         },
         "value": {
           "description": "Wartość do ustawienia.",
@@ -1364,6 +1364,10 @@
         }
       },
       "name": "Przełącz na inny podprofil"
+    },
+    "update_library": {
+      "description": "Zaktualizuj bibliotekę profili i ponownie wyszukaj urządzenia.",
+      "name": "Zaktualizuj bibliotekę profili"
     }
   }
 }

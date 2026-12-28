@@ -1308,7 +1308,7 @@
       "fields": {
         "field": {
           "description": "要更改的字段",
-          "name": "值"
+          "name": "字段"
         },
         "value": {
           "description": "要设置的值。",
@@ -1364,6 +1364,10 @@
         }
       },
       "name": "切换到其他子配置文件"
+    },
+    "update_library": {
+      "description": "更新配置文件库并重新搜索设备。",
+      "name": "更新配置文件库"
     }
   }
 }

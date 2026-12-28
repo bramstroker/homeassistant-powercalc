@@ -1308,7 +1308,7 @@
       "fields": {
         "field": {
           "description": "Das zu ändernde Feld",
-          "name": "Wert"
+          "name": "Feld"
         },
         "value": {
           "description": "Der Wert, den das Feld erhalten soll",
@@ -1364,6 +1364,10 @@
         }
       },
       "name": "Unterprofil wechseln"
+    },
+    "update_library": {
+      "description": "Profilbibliothek aktualisieren und die Gerätesuche erneut starten.",
+      "name": "Profilbibliothek aktualisieren"
     }
   }
 }

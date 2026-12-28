@@ -1308,7 +1308,7 @@
       "fields": {
         "field": {
           "description": "The field you'd like to change",
-          "name": "Value"
+          "name": "Field"
         },
         "value": {
           "description": "The value to set.",
@@ -1364,6 +1364,10 @@
         }
       },
       "name": "Switch to another sub profile"
+    },
+    "update_library": {
+      "description": "Update the profile library and run device discovery again.",
+      "name": "Update profile library"
     }
   }
 }

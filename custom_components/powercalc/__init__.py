@@ -1,35 +1,28 @@
 """The PowerCalc integration."""
 
-import asyncio
 from functools import partial
 import logging
 import random
 import time
-from typing import Any
 
 from awesomeversion.awesomeversion import AwesomeVersion
-from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
 from homeassistant.components.utility_meter import max_28_days
 from homeassistant.components.utility_meter.const import METER_TYPES
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import (
     CONF_DEVICE,
-    CONF_DOMAIN,
     CONF_ENABLED,
     EVENT_HOMEASSISTANT_STARTED,
     Platform,
     __version__ as HA_VERSION,  # noqa: N812
 )
-from homeassistant.core import Event, HassJob, HomeAssistant, ServiceCall, callback
+from homeassistant.core import Event, HassJob, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
 from homeassistant.helpers import issue_registry as ir
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.discovery import async_load_platform
-from homeassistant.helpers.entity_platform import async_get_platforms
 import homeassistant.helpers.entity_registry as er
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
-from homeassistant.helpers.reload import async_integration_yaml_config
-from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.validation import vol
@@ -41,6 +34,7 @@ from .configuration.global_config import (
     get_global_configuration,
 )
 from .configuration.sensor_config import SENSOR_CONFIG
+from .configuration.yaml import setup_domain_groups, setup_standby_group, setup_yaml_sensors
 from .const import (
     CONF_COST_SENSOR_FRIENDLY_NAMING,
     CONF_COST_SENSOR_NAMING,
@@ -76,7 +70,6 @@ from .const import (
     CONF_GROUP_POWER_UPDATE_INTERVAL,
     CONF_GROUP_UPDATE_INTERVAL_DEPRECATED,
     CONF_IGNORE_UNAVAILABLE_STATE,
-    CONF_INCLUDE,
     CONF_INCLUDE_NON_POWERCALC_SENSORS,
     CONF_POWER_SENSOR_CATEGORY,
     CONF_POWER_SENSOR_FRIENDLY_NAMING,
@@ -97,7 +90,6 @@ from .const import (
     DATA_STANDBY_POWER_SENSORS,
     DATA_YAML_CONFIG,
     DATA_YAML_RUNTIME,
-    DISCOVERY_TYPE,
     DOMAIN,
     DOMAIN_CONFIG,
     ENERGY_INTEGRATION_METHODS,
@@ -105,10 +97,6 @@ from .const import (
     ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
     ISSUE_COMPOSITE_DEVICE_ID,
     MIN_HA_VERSION,
-    SERVICE_CHANGE_GUI_CONFIGURATION,
-    SERVICE_RELOAD,
-    SERVICE_UPDATE_LIBRARY,
-    PowercalcDiscoveryType,
     SensorType,
     UnitPrefix,
 )
@@ -129,7 +117,7 @@ from .sensors.group.config_entry_utils import (
     get_entries_having_subgroup,
     remove_power_sensor_from_associated_groups,
 )
-from .service.gui_configuration import SERVICE_SCHEMA, change_gui_configuration
+from .services import async_setup_services
 
 PLATFORMS = [Platform.SENSOR, Platform.SELECT]
 
@@ -243,7 +231,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     discovery_manager.setup()
     measure_app_coordinator.async_setup()
 
-    register_services(hass)
+    async_setup_services(hass)
 
     await async_load_platform(hass, Platform.SELECT, DOMAIN, {}, config)
     await setup_yaml_sensors(hass, config, global_config)
@@ -309,162 +297,6 @@ def create_discovery_manager_instance(
         exclude_self_usage_profiles=exclude_self_usage,
         enabled=enable_autodiscovery,
     )
-
-
-def register_services(hass: HomeAssistant) -> None:
-    """Register generic services"""
-
-    async def _handle_change_gui_service(call: ServiceCall) -> None:
-        await change_gui_configuration(hass, call)
-
-    async_register_admin_service(
-        hass,
-        DOMAIN,
-        SERVICE_CHANGE_GUI_CONFIGURATION,
-        _handle_change_gui_service,
-        schema=SERVICE_SCHEMA,
-    )
-
-    async def _handle_update_library_service(_: ServiceCall) -> None:
-        _LOGGER.info("Updating library and rediscovering devices")
-        discovery_manager = get_discovery_manager(hass)
-        await discovery_manager.update_library_and_rediscover()
-
-    async_register_admin_service(
-        hass,
-        DOMAIN,
-        SERVICE_UPDATE_LIBRARY,
-        _handle_update_library_service,
-    )
-
-    async def _reload_config(_: ServiceCall) -> None:
-        """Reload powercalc."""
-        reload_config = await async_integration_yaml_config(hass, DOMAIN)
-        reset_platforms = async_get_platforms(hass, DOMAIN)
-        for reset_platform in reset_platforms:
-            await reset_platform.async_reset()
-        hass.data[DOMAIN][DATA_YAML_RUNTIME].clear_meters(hass)
-        get_sensor_registry(hass).clear()
-        if not reload_config:
-            return  # pragma: nocover
-
-        hass.data[DOMAIN][DATA_ANALYTICS] = {}
-        hass.data[DOMAIN][DATA_YAML_CONFIG] = reload_config.get(DOMAIN, {})
-        hass.data[DOMAIN][DOMAIN_CONFIG] = get_global_configuration(hass, reload_config)
-
-        # Reload YAML sensors if any
-        if DOMAIN in reload_config:
-            for sensor_config in reload_config[DOMAIN].get(CONF_SENSORS, []):
-                sensor_config.update({DISCOVERY_TYPE: PowercalcDiscoveryType.USER_YAML})
-                await _async_load_yaml_sensor(hass, sensor_config, reload_config)
-
-        # Reload all config entries
-        for entry in hass.config_entries.async_entries(DOMAIN):
-            _LOGGER.debug("Reloading config entry %s", entry.entry_id)
-            await hass.config_entries.async_reload(entry.entry_id)
-
-        global_config = hass.data[DOMAIN][DOMAIN_CONFIG]
-        setup_domain_groups(hass, global_config)
-        await create_standby_group(hass, global_config)
-
-    async_register_admin_service(
-        hass,
-        DOMAIN,
-        SERVICE_RELOAD,
-        _reload_config,
-    )
-
-
-async def create_standby_group(
-    hass: HomeAssistant,
-    domain_config: ConfigType,
-    event: Event[Any] | None = None,
-) -> None:
-    create_standby_group_enabled = bool(domain_config.get(CONF_CREATE_STANDBY_GROUP, True))
-    create_active_group_enabled = bool(domain_config.get(CONF_CREATE_ACTIVE_GROUP, False))
-    if not create_standby_group_enabled and not create_active_group_enabled:
-        return
-    hass.async_create_task(
-        async_load_platform(
-            hass,
-            SENSOR_DOMAIN,
-            DOMAIN,
-            {
-                DISCOVERY_TYPE: PowercalcDiscoveryType.STANDBY_GROUP,
-                CONF_CREATE_STANDBY_GROUP: create_standby_group_enabled,
-                CONF_CREATE_ACTIVE_GROUP: create_active_group_enabled,
-            },
-            domain_config,
-        ),
-    )
-
-
-def setup_standby_group(hass: HomeAssistant, domain_config: ConfigType) -> None:
-    hass.bus.async_listen_once(
-        EVENT_HOMEASSISTANT_STARTED,
-        partial(create_standby_group, hass, domain_config),
-    )
-
-
-def setup_domain_groups(hass: HomeAssistant, global_config: ConfigType) -> None:
-    domain_groups: list[str] | None = global_config.get(CONF_CREATE_DOMAIN_GROUPS)
-    if not domain_groups:
-        return
-
-    _LOGGER.debug("Setting up domain based group sensors..")
-    for domain in domain_groups:
-        hass.async_create_task(
-            async_load_platform(
-                hass,
-                SENSOR_DOMAIN,
-                DOMAIN,
-                {
-                    DISCOVERY_TYPE: PowercalcDiscoveryType.DOMAIN_GROUP,
-                    CONF_DOMAIN: domain,
-                },
-                global_config,
-            ),
-        )
-
-
-async def setup_yaml_sensors(
-    hass: HomeAssistant,
-    config: ConfigType,
-    domain_config: ConfigType,
-) -> None:
-    sensors: list[ConfigType] = domain_config.get(CONF_SENSORS, [])
-    primary_sensors = []
-    secondary_sensors = []
-
-    for sensor_config in sensors:
-        sensor_config.update({DISCOVERY_TYPE: PowercalcDiscoveryType.USER_YAML})
-
-        if CONF_INCLUDE in sensor_config:
-            secondary_sensors.append(sensor_config)
-        else:
-            primary_sensors.append(sensor_config)
-
-    async def _load_secondary_sensors(_: Event) -> None:
-        """Load secondary sensors after primary sensors."""
-        await asyncio.gather(
-            *(
-                hass.async_create_task(_async_load_yaml_sensor(hass, sensor_config, config))
-                for sensor_config in secondary_sensors
-            ),
-        )
-
-    hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _load_secondary_sensors)
-
-    await asyncio.gather(
-        *(
-            hass.async_create_task(_async_load_yaml_sensor(hass, sensor_config, config))
-            for sensor_config in primary_sensors
-        ),
-    )
-
-
-async def _async_load_yaml_sensor(hass: HomeAssistant, sensor_config: ConfigType, config: ConfigType) -> None:
-    await async_load_platform(hass, Platform.SENSOR, DOMAIN, sensor_config, config)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) -> bool:

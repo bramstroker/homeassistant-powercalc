@@ -31,7 +31,7 @@ SERVICE_SCHEMA = vol.Schema(
 )
 
 
-async def change_gui_configuration(hass: HomeAssistant, call: ServiceCall) -> None:
+async def change_gui_configuration(call: ServiceCall) -> None:
     field = call.data["field"]
     value = call.data["value"]
 
@@ -54,7 +54,7 @@ async def change_gui_configuration(hass: HomeAssistant, call: ServiceCall) -> No
             },
         )
 
-    apply_field_to_config_entries(hass, field, value)
+    apply_field_to_config_entries(call.hass, field, value)
 
 
 def apply_field_to_config_entries(hass: HomeAssistant, field: str, value: object) -> None:

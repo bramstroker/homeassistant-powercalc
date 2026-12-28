@@ -1308,7 +1308,7 @@
       "fields": {
         "field": {
           "description": "O campo que você gostaria de alterar",
-          "name": "Valor"
+          "name": "Campo"
         },
         "value": {
           "description": "O valor a ser definido.",
@@ -1364,6 +1364,10 @@
         }
       },
       "name": "Trocar para outro subperfil"
+    },
+    "update_library": {
+      "description": "Atualize a biblioteca de perfis e execute novamente a descoberta de dispositivos.",
+      "name": "Atualizar a biblioteca de perfis"
     }
   }
 }

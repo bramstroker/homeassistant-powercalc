@@ -33,7 +33,6 @@ import pytest
 from custom_components.powercalc import (
     CONF_DISCOVERY,
     CONF_ENABLE_AUTODISCOVERY_DEPRECATED,
-    SERVICE_UPDATE_LIBRARY,
     DeviceType,
     DiscoveryManager,
 )
@@ -55,6 +54,7 @@ from custom_components.powercalc.const import (
     DISCOVERY_SOURCE_ENTITY,
     DOMAIN,
     DUMMY_ENTITY_ID,
+    SERVICE_UPDATE_LIBRARY,
     SensorType,
 )
 from custom_components.powercalc.discovery import (
