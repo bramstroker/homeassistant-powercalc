@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Senzor je již nastaven, zadejte unikátní ID",
+      "already_configured": "Tento senzor už je nastavený. Chcete-li použít stejný zdroj, zvolte jiný název.",
       "global_options": "Globální nastavení změňte v možnostech.",
       "model_not_supported": "Model není podporován",
       "reconfigure_successful": "Konfigurace byla úspěšně aktualizována."

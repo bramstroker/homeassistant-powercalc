@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Senzor je već konfigurisan, navedite unique_id",
+      "already_configured": "Ovaj senzor je već podešen. Izaberite drugo ime da biste koristili isti izvor.",
       "global_options": "Koristite opcije da promenite globalna podešavanja.",
       "model_not_supported": "Model nije podržan",
       "reconfigure_successful": "Konfiguracija je uspešno ažurirana."

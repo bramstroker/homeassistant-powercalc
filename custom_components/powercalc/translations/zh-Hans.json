@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "传感器已配置，请指定唯一 ID（unique_id）",
+      "already_configured": "此传感器已配置。如需使用同一来源，请选择其他名称。",
       "global_options": "请通过选项更改全局设置。",
       "model_not_supported": "不支持此型号",
       "reconfigure_successful": "配置已成功更新。"

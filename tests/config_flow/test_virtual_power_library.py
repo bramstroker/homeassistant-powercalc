@@ -153,6 +153,22 @@ async def test_manual_composite_profile_reports_missing_related_entity(
     assert result["step_id"] == Step.MODEL
     assert result["errors"] == {"base": "unknown"}
     assert "Could not find related entity for translation key mop_drying" in caplog.text
+    mock_entities_in_registry(
+        hass,
+        {
+            "vacuum.test": {"device_id": "vacuum-device", "platform": "test"},
+            "switch.test_mop_drying": {
+                "device_id": "vacuum-device",
+                "platform": "test",
+                "translation_key": "mop_drying",
+            },
+        },
+    )
+    result = await submit_form_step(hass, result, {CONF_MODEL: "vacuum_dock"})
+    assert result["step_id"] == Step.POWER_ADVANCED
+    result = await submit_form_step(hass, result, {})
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id
 
 
 @pytest.mark.parametrize(

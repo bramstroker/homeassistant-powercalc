@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "El sensor ya está configurado, especifique un identificador único",
+      "already_configured": "Este sensor ya está configurado. Elige otro nombre para usar la misma fuente.",
       "global_options": "Usa las opciones para cambiar la configuración global.",
       "model_not_supported": "Modelo no soportado",
       "reconfigure_successful": "La configuración se ha actualizado correctamente."

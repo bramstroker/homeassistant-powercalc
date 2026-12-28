@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Senzorul este deja configurat, specificați un ID unic",
+      "already_configured": "Acest senzor este deja configurat. Alegeți alt nume pentru a folosi aceeași sursă.",
       "global_options": "Folosește opțiunile pentru a schimba setările globale.",
       "model_not_supported": "Modelul nu este acceptat",
       "reconfigure_successful": "Configurația a fost actualizată cu succes."

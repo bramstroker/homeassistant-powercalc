@@ -67,6 +67,11 @@ async def test_daily_energy_mandatory_fields_not_supplied(hass: HomeAssistant) -
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["errors"]
     assert result["errors"] == {"base": "daily_energy_mandatory"}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_NAME: "My daily energy sensor", **_daily_energy_value_choice(CONF_VALUE, 0)}
+    )
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id
 
 
 @pytest.mark.parametrize("choice, value", [(CONF_VALUE, 0.5), (CONF_VALUE, 0), (CONF_VALUE_TEMPLATE, "{{ 0.5 }}")])

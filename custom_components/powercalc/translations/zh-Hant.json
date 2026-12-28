@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "感測器已設定過，請指定一個 unique_id",
+      "already_configured": "此感測器已設定。若要使用相同來源，請選擇其他名稱。",
       "global_options": "請透過選項變更全域設定。",
       "model_not_supported": "不支援此型號",
       "reconfigure_successful": "設定已成功更新。"

@@ -74,6 +74,10 @@ async def test_create_linear_sensor_error_mandatory_fields(hass: HomeAssistant) 
     assert result["errors"]["base"] == "linear_mandatory"
     assert result["type"] == data_entry_flow.FlowResultType.FORM
 
+    result = await set_virtual_power_configuration(hass, result, {CONF_MIN_POWER: 20, CONF_MAX_POWER: 50})
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id
+
 
 async def test_linear_options_flow(hass: HomeAssistant) -> None:
     entry = await create_mock_config_entry(
@@ -153,3 +157,8 @@ async def test_linear_options_flow_error(hass: HomeAssistant) -> None:
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["errors"]
     assert result["errors"]["base"] == "linear_min_higher_as_max"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_MIN_POWER: 30, CONF_MAX_POWER: 50}
+    )
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert entry.data[CONF_LINEAR][CONF_MIN_POWER] == 30

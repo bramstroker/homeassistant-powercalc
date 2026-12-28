@@ -8,7 +8,7 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Sensor is reeds geconfigureerd, specifieer een uniek ID",
+      "already_configured": "Deze sensor is al ingesteld. Kies een andere naam om dezelfde bron te gebruiken.",
       "global_options": "Wijzig de algemene instellingen via Opties.",
       "model_not_supported": "Model niet ondersteund",
       "reconfigure_successful": "De configuratie is bijgewerkt."
