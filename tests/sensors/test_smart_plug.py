@@ -19,6 +19,8 @@ import pytest
 from custom_components.powercalc.const import (
     ATTR_ENTITIES,
     CONF_APPLIANCE_POWER_SENSOR,
+    CONF_ENERGY_FILTER_OUTLIER_ENABLED,
+    CONF_ENERGY_FILTER_OUTLIER_MAX,
     CONF_GROUP_ENERGY_ENTITIES,
     CONF_GROUP_MEMBER_DEVICES,
     CONF_GROUP_POWER_ENTITIES,
@@ -101,6 +103,24 @@ async def test_integrate_total_power_without_unique_counter(
 ) -> None:
     await _run_plug_for_one_hour(hass, freezer, counters)
     assert_entity_state(hass, TOTAL_ENERGY, "0.1007", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
+
+
+@pytest.mark.parametrize("enabled, expected_kwh", [(True, "0.0006"), (False, "0.0027")])
+async def test_integrated_total_respects_outlier_settings(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, enabled: bool, expected_kwh: str
+) -> None:
+    entry = await enable_plug_totals(hass)
+    hass.config_entries.async_update_entry(
+        entry,
+        options={**entry.options, CONF_ENERGY_FILTER_OUTLIER_ENABLED: enabled, CONF_ENERGY_FILTER_OUTLIER_MAX: 200},
+    )
+    await hass.async_block_till_done()
+
+    # Warm up the filter, then inject a spike above the configured limit but below the default of 1000 W.
+    for watts in [4.4, 4.1, 4.6, 4.2, 4.5, 4.4, 4.5, 4.1, 4.0, 4.2, 505, 4]:
+        freezer.tick(timedelta(seconds=15))
+        await set_states(hass, [(METER, watts, {ATTR_UNIT_OF_MEASUREMENT: "W"})], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, expected_kwh)
 
 
 @pytest.mark.parametrize("counters", [{}, {COUNTER: ENERGY}, {COUNTER: ENERGY, "sensor.second_energy": ENERGY}])
