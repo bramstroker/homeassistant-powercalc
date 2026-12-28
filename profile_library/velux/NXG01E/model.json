@@ -22,7 +22,7 @@
     "SLEEP_TIME": 1.0,
     "VERSION": "v0.14.2:app"
   },
-  "name": "Gateway",
+  "name": "ACTIVE Gateway",
   "voltage_range": {
     "max": 235.6,
     "min": 229.6
