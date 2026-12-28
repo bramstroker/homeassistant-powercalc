@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from decimal import Decimal
+import logging
 from typing import Any, override
 
 from homeassistant.components.sensor import RestoreSensor, SensorDeviceClass, SensorStateClass
@@ -9,8 +10,13 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, CONF_NAME, STATE_UNAVAILABLE, UnitOfEnergy
 from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.entity import Entity
-from homeassistant.helpers.event import EventStateChangedData, async_track_state_change_event
+from homeassistant.helpers.event import (
+    EventStateChangedData,
+    async_track_entity_registry_updated_event,
+    async_track_state_change_event,
+)
 from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.configuration.plug_meters import get_configured_energy_counter
@@ -41,6 +47,7 @@ from custom_components.powercalc.sensors.group.custom import GroupedPowerSensor
 from custom_components.powercalc.sensors.power import VirtualPowerSensor
 from custom_components.powercalc.unit import convert_to_decimal, parse_decimal
 
+_LOGGER = logging.getLogger(__name__)
 _SELF_USAGE_KEY = "self"
 
 
@@ -55,7 +62,34 @@ def create_plug_totals(
     config = _build_plug_total_config(entry, sensor_config)
     total_power = _create_total_power_sensor(hass, entry, config, plug_power_sensor)
     total_energy = _create_total_energy_sensor(hass, entry, config, total_power, plug_energy_sensor)
+    inputs = {plug_power_sensor.entity_id}
+    if isinstance(plug_energy_sensor, VirtualEnergySensor):
+        inputs.add(plug_energy_sensor.entity_id)
+    if isinstance(total_energy, VirtualEnergySensor):
+        inputs.add(total_power.entity_id)
+    _watch_plug_inputs(hass, entry, inputs)
     return [total_power, total_energy]
+
+
+def _watch_plug_inputs(hass: HomeAssistant, entry: ConfigEntry, inputs: set[str]) -> None:
+    """Rebuild dependencies after a rename or disable. HA already reloads on enable."""
+
+    @callback
+    def reload_entry() -> None:
+        hass.config_entries.async_schedule_reload(entry.entry_id)
+
+    reload_debouncer = Debouncer(hass, _LOGGER, cooldown=1, immediate=False, function=reload_entry)
+    entry.async_on_unload(reload_debouncer.async_shutdown)
+
+    @callback
+    def input_changed(event: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        data = event.data
+        if data["action"] == "update" and (
+            "old_entity_id" in data or ("disabled_by" in data["changes"] and data["changes"]["disabled_by"] is None)
+        ):
+            reload_debouncer.async_schedule_call()
+
+    entry.async_on_unload(async_track_entity_registry_updated_event(hass, inputs, input_changed))
 
 
 def _build_plug_total_config(entry: ConfigEntry, sensor_config: ConfigType) -> ConfigType:
