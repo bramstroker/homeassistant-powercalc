@@ -3644,14 +3644,14 @@
           "description": "Select this profile manually if Google Cast reports \u201cUnknown manufacturer\u201d for the Blaupunkt PMR100. Powercalc cannot discover the speaker automatically with that manufacturer.",
           "id": "PMR 100",
           "manufacturer": "blaupunkt",
-          "updated_at": "2026-12-28T13:25:00",
+          "updated_at": "2026-12-28T13:26:37",
           "max_power": 1.63,
           "sub_profile_count": 0,
           "power_range": {
             "min": 1.41,
             "max": 1.63
           },
-          "hash": "334ca98717ce9cc63a766d208d25818d"
+          "hash": "69d35c894ca93e5e54e00500473bfa57"
         }
       ],
       "device_types": [
@@ -9610,6 +9610,62 @@
           "hash": "1c7d693f8118bc7d84e471dc6f4da0df"
         },
         {
+          "authors": [
+            {
+              "github": "TDIspeed",
+              "name": "Seth Letterly"
+            }
+          ],
+          "calculation_strategy": "lut",
+          "created_at": "2026-10-29T18:48:03Z",
+          "device_specs": {
+            "connectivity": [
+              "bluetooth",
+              "wifi"
+            ]
+          },
+          "device_type": "light",
+          "mains_voltage": 120,
+          "measure_description": "Measured with Powercalc Measure",
+          "measure_device": "Shelly Plug US Gen4",
+          "measure_device_firmware": "20260923-075613/2.0.1-ge1a198b",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "NUM_LIGHTS": 2,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.1:app"
+          },
+          "name": "RGBIC Outdoor LED Strip Lights 32.8 ft (10 m)",
+          "product_url": "https://us.govee.com/products/govee-wi-fi-rgbic-outdoor-strip-lights",
+          "standby_power": 1.0,
+          "voltage_range": {
+            "max": 125.4,
+            "min": 122.0
+          },
+          "id": "H6173",
+          "manufacturer": "govee",
+          "updated_at": "2026-12-28T13:30:48",
+          "max_power": 16.25,
+          "sub_profile_count": 0,
+          "measurement_updated_at": "2026-12-28T13:29:00",
+          "power_range": {
+            "min": 1.83,
+            "max": 16.25
+          },
+          "color_modes": [
+            "color_temp",
+            "effect",
+            "hs"
+          ],
+          "lut_quality": {
+            "score": 99.1,
+            "color_temp": 99.1
+          },
+          "hash": "d58e94e233be2b65817f3215e95b18f4"
+        },
+        {
           "calculation_strategy": "lut",
           "created_at": "2025-12-05T03:49:20Z",
           "measure_description": "Measured with utils/measure script",
@@ -9773,6 +9829,50 @@
             "color_temp": 67.4
           },
           "hash": "d47957551e4e75b139c81e873a4197cf"
+        },
+        {
+          "name": "AI Gaming Sync Box Kit (27-34 inch)",
+          "device_type": "light",
+          "device_specs": {
+            "form_factor": "strip",
+            "connectivity": [
+              "wifi",
+              "bluetooth"
+            ]
+          },
+          "calculation_strategy": "lut",
+          "standby_power": 3.08,
+          "measure_method": "script",
+          "measure_device": "Shelly Plus Plug US",
+          "measure_device_firmware": "1.7.6",
+          "measure_description": "Sync box kit for 27-34 inch monitors, with its 1.8 m LED strip as the only light attached (hardware 3.04.12 and 2.01.01/1.00.36, firmware 1.01.03.13, as shown in the Govee app). Measured with a custom script that set each colour through Home Assistant and the Govee cloud API, because this model has no LAN control, and read the plug over its local API once the reading had settled. The table has 19 brightness levels and 21 colour temperatures for color_temp, and the usual 9 brightness levels for hs, measured in two runs on the same day, each after a warm-up. The lowest level was set to 1%. Values are for solid colours; scenes and video sync were not measured. Standby is the plug's energy counter with the light off.",
+          "mains_voltage": 120,
+          "created_at": "2026-12-27T15:48:45Z",
+          "authors": [
+            {
+              "name": "Brian Egge",
+              "github": "brianegge"
+            }
+          ],
+          "id": "H6602",
+          "manufacturer": "govee",
+          "updated_at": "2026-12-28T13:34:17",
+          "max_power": 27.6,
+          "sub_profile_count": 0,
+          "measurement_updated_at": "2026-12-28T13:34:17",
+          "power_range": {
+            "min": 4.13,
+            "max": 27.6
+          },
+          "color_modes": [
+            "color_temp",
+            "hs"
+          ],
+          "lut_quality": {
+            "score": 99.4,
+            "color_temp": 99.4
+          },
+          "hash": "9c49482968468bc510c9f175e13ec521"
         },
         {
           "calculation_strategy": "lut",
@@ -10937,7 +11037,7 @@
           ],
           "id": "ICPSHC24-10EU-IL-1",
           "manufacturer": "ikea",
-          "updated_at": "2026-12-28T13:24:02",
+          "updated_at": "2026-12-28T13:26:37",
           "max_power": 8.3,
           "sub_profile_count": 2,
           "measurement_updated_at": "2026-12-28T13:24:02",
@@ -10952,7 +11052,7 @@
             "score": 75.9,
             "brightness": 75.9
           },
-          "hash": "15c7ab911d532b987a5409269893d2ec"
+          "hash": "360f25a8d823a8f3684505a1e83a1052"
         },
         {
           "authors": [
@@ -17567,6 +17667,73 @@
             "color_temp": 94.0
           },
           "hash": "e0bd54b15297c398aabb9fda206f6f1c"
+        },
+        {
+          "aliases": [
+            "PAR16 DIM T"
+          ],
+          "authors": [
+            {
+              "github": "BatteryBoxx",
+              "name": "Tijmen"
+            }
+          ],
+          "calculation_strategy": "lut",
+          "created_at": "2026-12-07T18:07:08Z",
+          "device_specs": {
+            "connectivity": [
+              "zigbee"
+            ],
+            "form_factor": "spot",
+            "lumens": 350,
+            "rated_power": 4.7,
+            "socket": "GU10"
+          },
+          "device_type": "light",
+          "gtin": [
+            "4099854461804",
+            "4099854461811"
+          ],
+          "mains_voltage": 230,
+          "measure_description": "Measured brightness with Powercalc Measure. The 0.38 W standby estimate from the original OSRAM submission (#5287) matches the rounded median of eight OSRAM Zigbee light profiles with measured standby power (0.375 W).",
+          "measure_device": "HomeWizard Energy Socket",
+          "measure_device_firmware": "4.08",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": true,
+            "DUMMY_LOAD_POWER": 36.8,
+            "DUMMY_LOAD_RESISTANCE": 1412.18,
+            "NUM_LIGHTS": 1,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.3:app"
+          },
+          "name": "SMART+ ZIGBEE Dimmable Spot PAR16 50 45\u00b0 4.7W GU10",
+          "product_url": "https://data.ledvance.com/ledvance.global/en-int/home-lighting/products/smart-home/smart-lamps/smart-zigbee/smart-spot-lamps-with-zigbee-technology/par16-spot-with-zigbee-technology-c6401?productId=344044",
+          "standby_power": 0.38,
+          "standby_power_estimated": true,
+          "voltage_range": {
+            "max": 228.68,
+            "min": 226.65
+          },
+          "id": "AC41289",
+          "manufacturer": "ledvance",
+          "updated_at": "2026-12-28T13:30:48",
+          "max_power": 4.51,
+          "sub_profile_count": 0,
+          "measurement_updated_at": "2026-12-28T13:26:43",
+          "power_range": {
+            "min": 0.32,
+            "max": 4.51
+          },
+          "color_modes": [
+            "brightness"
+          ],
+          "lut_quality": {
+            "score": 98.3,
+            "brightness": 98.3
+          },
+          "hash": "c8dfcca4983b9a7f586958720e90a0cb"
         },
         {
           "aliases": [
@@ -24781,7 +24948,7 @@
           "created_at": "2026-12-08T19:56:33Z",
           "device_type": "vacuum_robot",
           "mains_voltage": 120,
-          "measure_description": "Measured with Powercalc Measure. Charging calibration includes raw measurements from 14% to 100%. Fully charged standby power measured at 3.2 W. Values below 14% are estimated. Drying updated from a separate 5003-sample recording: drying on, washing and dust emptying off; 2215 samples at 100% average 59.05 W; 1629 samples at 64-99% provide combined drying and charging calibration, grouped by battery percentage. Below 64% combined draw is estimated using the 64% mean; during drying, the power sensor may become unavailable when the battery level is unknown, until a valid battery reading returns. One cycle only; automatic held-out validation insufficient; updated profile not runtime validated. Physical model labels confirmed in PR #5298: robot RRE0VPC, dock EWFD68LRR. Original 63.86 W drying value could not be reproduced exactly. Charging-only calibration and all other original operating branches are unchanged.",
+          "measure_description": "Measured with Powercalc Measure. Charging calibration includes raw measurements from 14% to 100%. Fully charged standby power measured at 3.2 W. Values below 14% are estimated. Drying updated from a separate 5003-sample recording: drying on, washing and dust emptying off; 2215 samples at 100% average 59.05 W; 1629 samples at 64-99% provide combined drying and charging calibration, grouped by battery percentage. Below 64% combined draw is estimated using the 64% mean; during drying, the power sensor may become unavailable when the battery level is unknown, until a valid battery reading returns. One cycle only; automatic held-out validation insufficient; updated profile not runtime validated. Physical model labels confirmed in PR #5298: robot RRE0VPC, dock EWFD68LRR. Original 63.86 W drying value could not be reproduced exactly. Charging-only calibration and all other original operating branches are unchanged.\n\nThe same profile also covers the Qrevo Edge 2 EU (RRE0VPC) with the 230 V EWFD68HRR dock. In PR #5349, an Eve Energy Matter plug (firmware 3.5.0) recorded 213.899\u2013227.8 V. Of 245 charging-only samples at 48\u201398% battery, stable readings through 95% were about 28.1\u201330.6 W. Charging with mop drying drew 85.4\u201387.2 W over 149 samples. During drying at 99\u2013100% battery, 41 samples had a median of 58.2 W. Home Assistant recorded power changes about 60 seconds apart (median), too infrequently to estimate cycle averages for dust emptying or mop washing. Both docks use the original 120 V calibration.",
           "measure_device": "TP-Link Tapo P115",
           "measure_device_firmware": "1.4.3",
           "measure_method": "script",
@@ -24799,10 +24966,10 @@
           "standby_power": 3.2,
           "id": "RRE0VPC",
           "manufacturer": "roborock",
-          "updated_at": "2026-12-27T10:38:53",
+          "updated_at": "2026-12-28T13:29:45",
           "max_power": null,
           "sub_profile_count": 0,
-          "hash": "6bb3ab685761b9c378b7d6bed864e98a"
+          "hash": "4ee6bb5ed3cff4b09a95e5218eecf18b"
         },
         {
           "name": "Saros 10R",
@@ -28121,7 +28288,7 @@
           },
           "id": "915005842801",
           "manufacturer": "signify",
-          "updated_at": "2026-12-28T13:24:22",
+          "updated_at": "2026-12-28T13:26:37",
           "max_power": 18.31,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-12-28T13:24:22",
@@ -28137,7 +28304,7 @@
             "score": 99.3,
             "color_temp": 99.3
           },
-          "hash": "117480013fc42efc26e4b9947f235db3"
+          "hash": "11dd3af7cfa6ab0177be8f2252e93f34"
         },
         {
           "aliases": [
@@ -38673,6 +38840,68 @@
           "hash": "73ea2044fc6ca0d05bb9fbca6195eb4f"
         },
         {
+          "authors": [
+            {
+              "github": "scyllaL",
+              "name": "Dominik"
+            }
+          ],
+          "calculation_strategy": "lut",
+          "created_at": "2026-12-23T13:13:37Z",
+          "device_specs": {
+            "socket": "E27",
+            "form_factor": "bulb",
+            "lumens": 810,
+            "rated_power": 7,
+            "connectivity": [
+              "zigbee",
+              "bluetooth"
+            ]
+          },
+          "device_type": "light",
+          "mains_voltage": 230,
+          "measure_description": "Measured with Powercalc Measure",
+          "measure_device": "NOUS A1T",
+          "measure_device_firmware": "14.5.0",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "NUM_LIGHTS": 2,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.3:app"
+          },
+          "name": "Hue White A60 E27 810lm",
+          "product_url": "https://www.philips-hue.com/de-de/p/hue-white-a60-smarte-lampe-e27-810-lm/8720169363649",
+          "standby_power": 0.33,
+          "standby_power_estimated": true,
+          "aliases": [
+            "8720169363649"
+          ],
+          "gtin": [
+            "8720169363649"
+          ],
+          "id": "LWA032",
+          "manufacturer": "signify",
+          "updated_at": "2026-12-28T13:30:48",
+          "max_power": 6.78,
+          "sub_profile_count": 0,
+          "measurement_updated_at": "2026-12-28T13:28:33",
+          "power_range": {
+            "min": 0.4,
+            "max": 6.78
+          },
+          "color_modes": [
+            "brightness",
+            "effect"
+          ],
+          "lut_quality": {
+            "score": 98.7,
+            "brightness": 98.7
+          },
+          "hash": "a8c7415b182e08c10e08ed1a2ea78636"
+        },
+        {
           "aliases": [
             "433714"
           ],
@@ -46225,10 +46454,10 @@
           ],
           "id": "AC-M16-SC",
           "manufacturer": "xiaomi",
-          "updated_at": "2026-12-28T13:26:15",
+          "updated_at": "2026-12-28T13:30:48",
           "max_power": null,
           "sub_profile_count": 0,
-          "hash": "f4f64e5ef63281158cfaff2ab573e3ac"
+          "hash": "520a9602584b7828cd0156a0f154016f"
         },
         {
           "calculation_strategy": "linear",
