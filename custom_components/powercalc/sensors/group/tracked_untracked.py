@@ -2,7 +2,6 @@ from enum import StrEnum
 import logging
 
 from homeassistant.components.sensor import SensorDeviceClass
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_UNIQUE_ID, EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.entity import Entity
@@ -24,6 +23,7 @@ from custom_components.powercalc.const import (
 )
 from custom_components.powercalc.group_include.filter import LambdaFilter
 from custom_components.powercalc.group_include.include import find_entities
+from custom_components.powercalc.runtime_data import PowercalcConfigEntry
 from custom_components.powercalc.sensor_naming import ENERGY_NAMING, POWER_NAMING
 from custom_components.powercalc.sensors.energy import VirtualEnergySensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
@@ -58,7 +58,7 @@ async def find_auto_tracked_power_entities(hass: HomeAssistant, exclude_entities
 
 
 class TrackedPowerSensorFactory:
-    def __init__(self, hass: HomeAssistant, config_entry: ConfigEntry, config: ConfigType) -> None:
+    def __init__(self, hass: HomeAssistant, config_entry: PowercalcConfigEntry, config: ConfigType) -> None:
         self.hass = hass
         self.tracked_entities: set[str] = set()
         self.config_entry = config_entry
@@ -97,6 +97,7 @@ class TrackedPowerSensorFactory:
                 self.hass,
                 self.config,
                 energy_sensor,
+                config_entry=self.config_entry,
                 utility_meter_config={CONF_UTILITY_METER_NET_CONSUMPTION: True, **self.config},
                 cost_name=sensor_type.label,
             ),

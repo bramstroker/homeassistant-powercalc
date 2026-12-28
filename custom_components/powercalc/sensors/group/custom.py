@@ -108,6 +108,7 @@ from custom_components.powercalc.group_include.filter import (
     FloorFilter,
 )
 from custom_components.powercalc.group_include.include import find_entities
+from custom_components.powercalc.runtime_data import PowercalcConfigEntry
 from custom_components.powercalc.sensor_naming import ENERGY_NAMING, POWER_NAMING
 from custom_components.powercalc.sensors.abstract import BaseEntity
 from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEnergySensor, VirtualStandbyEnergySensor
@@ -158,7 +159,7 @@ def create_group_sensors_yaml(
 
 async def create_group_sensors_gui(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: PowercalcConfigEntry,
     sensor_config: ConfigType,
 ) -> list[Entity]:
     """Create group sensors based on a config_entry."""
@@ -172,7 +173,9 @@ async def create_group_sensors_gui(
 
     energy_sensor_ids = await resolve_entity_ids_recursively(hass, entry, SensorDeviceClass.ENERGY)
 
-    sensors = create_group_sensors_custom(hass, group_name, sensor_config, power_sensor_ids, energy_sensor_ids)
+    sensors = create_group_sensors_custom(
+        hass, group_name, sensor_config, power_sensor_ids, energy_sensor_ids, config_entry=entry
+    )
     if import_id := entry.data.get(CONF_GROUP_HISTORY_IMPORT_ID):
         for sensor in sensors:
             if isinstance(sensor, GroupedSensor):
@@ -187,6 +190,7 @@ def create_group_sensors_custom(
     power_sensor_ids: set[str],
     energy_sensor_ids: set[str],
     force_create: bool = False,
+    config_entry: PowercalcConfigEntry | None = None,
 ) -> list[Entity]:
     """Create grouped power and energy sensors."""
 
@@ -221,7 +225,9 @@ def create_group_sensors_custom(
         group_sensors.append(energy_sensor)
 
         sensor_config[CONF_UTILITY_METER_NET_CONSUMPTION] = True
-        group_sensors.extend(create_energy_related_sensors(hass, sensor_config, energy_sensor))
+        group_sensors.extend(
+            create_energy_related_sensors(hass, sensor_config, energy_sensor, config_entry=config_entry)
+        )
 
     collect_analytics(hass, None).add(DATA_GROUP_SIZES, len(power_sensor_ids) + len(energy_sensor_ids))
 

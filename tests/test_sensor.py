@@ -644,7 +644,7 @@ async def test_change_config_entry_entity_id(hass: HomeAssistant) -> None:
     original_unique_id = "aaaa"
     new_light_id = "light.new"
     new_unique_id = "bbbb"
-    mock_entities_in_registry(
+    entity_registry = mock_entities_in_registry(
         hass,
         {
             original_light_id: {"unique_id": original_unique_id, "platform": "light"},
@@ -676,6 +676,10 @@ async def test_change_config_entry_entity_id(hass: HomeAssistant) -> None:
     # Change the entity_id and power using the options flow
     await handle_options_flow_update(hass, entry, Step.BASIC_OPTIONS, {CONF_ENTITY_ID: new_light_id})
     await handle_options_flow_update(hass, entry, Step.FIXED, fixed_value_choice(CONF_POWER, 100))
+
+    # Renaming the original source must not redirect the entry back to that source.
+    entity_registry.async_update_entity(original_light_id, new_entity_id="light.old")
+    await hass.async_block_till_done()
 
     changed_entry = hass.config_entries.async_get_entry(entry.entry_id)
     assert changed_entry.data.get(CONF_ENTITY_ID) == new_light_id

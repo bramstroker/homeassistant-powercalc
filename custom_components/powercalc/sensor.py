@@ -7,7 +7,6 @@ import uuid
 
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorEntity
 from homeassistant.components.utility_meter.sensor import UtilityMeterSensor
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_UNIT_OF_MEASUREMENT,
@@ -106,6 +105,7 @@ from .errors import (
 from .group_include.filter import FilterOperator, create_composite_filter
 from .group_include.include import find_entities
 from .measure import MeasureAppCoordinator
+from .runtime_data import PowercalcConfigEntry
 from .sensors.abstract import BaseEntity
 from .sensors.cost import CostSensor, create_cost_sensor_for_energy_entity
 from .sensors.daily_energy import (
@@ -176,7 +176,7 @@ async def async_setup_platform(
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: PowercalcConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Setup sensors from config entry (GUI config flow)."""
@@ -211,7 +211,7 @@ async def _async_setup_entities(
     hass: HomeAssistant,
     config: dict[str, Any],
     async_add_entities: AddEntitiesCallback,
-    config_entry: ConfigEntry | None = None,
+    config_entry: PowercalcConfigEntry | None = None,
     is_yaml: bool = False,
     discovery_type: PowercalcDiscoveryType | None = None,
 ) -> None:
@@ -239,8 +239,12 @@ async def _async_setup_entities(
     for entity in entities_to_add:
         if isinstance(entity, GroupedSensor | SumPowerSensor):
             hass.data[DOMAIN][DATA_GROUP_ENTITIES][entity.entity_id] = entity
+            if config_entry:
+                config_entry.runtime_data.groups[entity.entity_id] = entity
         else:
             hass.data[DOMAIN][DATA_ENTITIES][entity.entity_id] = entity
+            if config_entry:
+                config_entry.runtime_data.sensors[entity.entity_id] = entity
             collect_analytics(hass, config_entry).inc(DATA_ENTITY_TYPES, _resolve_entity_type(entity))
 
     # See: https://github.com/bramstroker/homeassistant-powercalc/issues/1454
@@ -263,7 +267,7 @@ async def _async_setup_entities(
 
 def _register_entity_id_change_listener(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: PowercalcConfigEntry,
     source_entity_id: str,
 ) -> None:
     """
@@ -296,11 +300,12 @@ def _register_entity_id_change_listener(
             and event_data["old_entity_id"] == source_entity_id
         )
 
-    hass.bus.async_listen(
+    unsubscribe = hass.bus.async_listen(
         EVENT_ENTITY_REGISTRY_UPDATED,
         _entity_rename_listener,
         event_filter=_filter_entity_id,
     )
+    entry.async_on_unload(unsubscribe)
 
 
 def _resolve_entity_type(entity: Entity) -> EntityType:
@@ -318,7 +323,7 @@ def _resolve_entity_type(entity: Entity) -> EntityType:
 @callback
 def save_entity_ids_on_config_entry(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
+    config_entry: PowercalcConfigEntry,
     entities: EntitiesBucket,
 ) -> None:
     """Save the power and energy sensor entity_id's on the config entry
@@ -472,7 +477,7 @@ async def create_sensors(
     hass: HomeAssistant,
     config: ConfigType,
     context: CreationContext,
-    config_entry: ConfigEntry | None = None,
+    config_entry: PowercalcConfigEntry | None = None,
 ) -> EntitiesBucket:
     """Main routine to create all sensors (power, energy, utility, group) for a given entity."""
     global_config = hass.data[DOMAIN][DOMAIN_CONFIG]
@@ -510,7 +515,7 @@ async def _create_sensors_for_single_config(
     hass: HomeAssistant,
     config: ConfigType,
     global_config: ConfigType,
-    config_entry: ConfigEntry | None,
+    config_entry: PowercalcConfigEntry | None,
     context: CreationContext,
 ) -> EntitiesBucket:
     """Create sensors for a single group, standalone cost sensor or source entity."""
@@ -535,7 +540,7 @@ def collect_sensor_analytics(
     hass: HomeAssistant,
     sensor_type: SensorType,
     discovery_type: PowercalcDiscoveryType | None,
-    config_entry: ConfigEntry | None = None,
+    config_entry: PowercalcConfigEntry | None = None,
 ) -> None:
     """Collect sensor analytics data."""
     analytics = collect_analytics(hass, config_entry)
@@ -604,7 +609,7 @@ async def _create_sensors_for_entities(
     config: ConfigType,
     global_config: ConfigType,
     context: CreationContext,
-    config_entry: ConfigEntry | None,
+    config_entry: PowercalcConfigEntry | None,
     sensor_configs: ConfigType,
     entities_to_add: EntitiesBucket,
 ) -> None:
@@ -689,7 +694,7 @@ async def _create_source_sensors(
     sensor_config: ConfigType,
     context: CreationContext,
     sensor_type: SensorType,
-    config_entry: ConfigEntry | None = None,
+    config_entry: PowercalcConfigEntry | None = None,
 ) -> EntitiesBucket:
     """Reuse a group member or create and register sensors for one source."""
     source_entity = create_source_entity(sensor_config[CONF_ENTITY_ID], hass)
@@ -730,7 +735,7 @@ async def _create_source_sensors(
     if follow_device_name:
         _enable_device_naming(entities)
 
-    _register_source_entities(hass, source_entity, sensor_config, entities, is_yaml=context.is_yaml)
+    _register_source_entities(hass, source_entity, sensor_config, entities, config_entry, is_yaml=context.is_yaml)
     collect_analytics(hass, config_entry).inc(DATA_SOURCE_DOMAINS, source_entity.domain)
     return EntitiesBucket(new=entities)
 
@@ -786,17 +791,24 @@ def _register_source_entities(
     source_entity: SourceEntity,
     sensor_config: ConfigType,
     entities: list[Entity],
+    config_entry: PowercalcConfigEntry | None,
     *,
     is_yaml: bool,
 ) -> None:
     """Index the completed sensors for group lookups and duplicate checks."""
     data = hass.data[DOMAIN]
-    data[DATA_CONFIGURED_ENTITIES][source_entity.entity_id] = [(entity, is_yaml) for entity in entities]
+    runtime = config_entry.runtime_data if config_entry else None
+    if runtime:
+        runtime.sources.setdefault(source_entity.entity_id, set()).update(entities)
+    configured = data[DATA_CONFIGURED_ENTITIES].setdefault(source_entity.entity_id, [])
+    configured.extend((entity, is_yaml) for entity in entities)
     data[DATA_DOMAIN_ENTITIES].setdefault(source_entity.domain, []).extend(entities)
 
     unique_id = sensor_config.get(CONF_UNIQUE_ID) or source_entity.unique_id
     if unique_id:
-        data[DATA_USED_UNIQUE_IDS].append(unique_id)
+        data[DATA_USED_UNIQUE_IDS][unique_id] = runtime
+        if runtime:
+            runtime.unique_ids.add(unique_id)
 
 
 @dataclass

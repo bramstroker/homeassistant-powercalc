@@ -14,6 +14,7 @@ from custom_components.powercalc.const import (
     GroupType,
 )
 from custom_components.powercalc.errors import SensorConfigurationError
+from custom_components.powercalc.runtime_data import PowercalcConfigEntry
 from custom_components.powercalc.sensor_naming import POWER_NAMING
 from custom_components.powercalc.sensors.energy import create_energy_sensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
@@ -25,6 +26,7 @@ _LOGGER = logging.getLogger(__name__)
 def create_subtract_group_sensors(
     hass: HomeAssistant,
     config: ConfigType,
+    config_entry: PowercalcConfigEntry | None = None,
 ) -> list[Entity]:
     """Create subtract group sensors."""
 
@@ -59,7 +61,7 @@ def create_subtract_group_sensors(
         sensors.append(energy_sensor)
 
         config[CONF_UTILITY_METER_NET_CONSUMPTION] = True
-        sensors.extend(create_energy_related_sensors(hass, config, energy_sensor))
+        sensors.extend(create_energy_related_sensors(hass, config, energy_sensor, config_entry=config_entry))
     return sensors
 
 

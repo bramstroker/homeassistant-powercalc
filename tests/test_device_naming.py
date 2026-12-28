@@ -248,7 +248,7 @@ async def test_platform_tariff_select_with_device(
     }
     if use_group:
         member = await create_mock_config_entry(hass, {**entry_config(), CONF_CREATE_UTILITY_METERS: False})
-        await create_mock_group_entry(
+        group = await create_mock_group_entry(
             hass,
             "Patio group",
             {
@@ -272,7 +272,7 @@ async def test_platform_tariff_select_with_device(
 
     select_id = f"select.{base_id}"
     assert hass.states.get(select_id).state == "peak"
-    assert entity_registry.async_get(select_id).config_entry_id is None
+    assert entity_registry.async_get(select_id).config_entry_id == (group.entry_id if use_group else None)
     assert entity_registry.async_get(select_id).device_id == source_device.id
     assert entity_registry.async_get(f"sensor.{base_id}_peak").device_id == source_device.id
     assert "attempts to attach a device to an entity without a config entry" not in caplog.text
@@ -282,6 +282,11 @@ async def test_platform_tariff_select_with_device(
     await hass.async_block_till_done()
     assert hass.states.get(f"sensor.{base_id}_offpeak").attributes["status"] == "collecting"
     assert hass.states.get(f"sensor.{base_id}_peak").attributes["status"] == "paused"
+
+    if use_group:
+        await hass.config_entries.async_remove(group.entry_id)
+        assert not hass.states.get(select_id)
+        assert not entity_registry.async_get(select_id)
 
 
 async def test_expected_ineligible_entry_does_not_log_warning(

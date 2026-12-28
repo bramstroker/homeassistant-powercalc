@@ -8,18 +8,18 @@ from homeassistant.components.utility_meter import DEFAULT_OFFSET
 from homeassistant.components.utility_meter.const import (
     DATA_TARIFF_SENSORS,
     DATA_UTILITY,
+    MeterInformation,
 )
 from homeassistant.components.utility_meter.select import TariffSelect
 from homeassistant.components.utility_meter.sensor import UtilityMeterSensor
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_RESTORED
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity import async_generate_entity_id
 import homeassistant.helpers.entity_registry as er
 from homeassistant.helpers.typing import ConfigType, StateType
 from homeassistant.util import slugify
 
+from custom_components.powercalc.analytics.analytics import collect_analytics
 from custom_components.powercalc.common import AnyDeviceEntry
 from custom_components.powercalc.const import (
     CONF_CREATE_UTILITY_METERS,
@@ -29,11 +29,13 @@ from custom_components.powercalc.const import (
     CONF_UTILITY_METER_OFFSET,
     CONF_UTILITY_METER_TARIFFS,
     CONF_UTILITY_METER_TYPES,
+    DATA_ENTITY_TYPES,
     DEFAULT_ENERGY_SENSOR_PRECISION,
     DOMAIN,
+    EntityType,
 )
 from custom_components.powercalc.device_naming import DeviceName
-from custom_components.powercalc.select import DATA_PENDING_SELECT_ENTITIES, SIGNAL_CREATE_SELECT_ENTITIES
+from custom_components.powercalc.runtime_data import PowercalcConfigEntry, get_runtime_data
 from custom_components.powercalc.sensor_naming import get_entity_id_by_unique_id
 
 from .abstract import BaseEntity
@@ -48,7 +50,7 @@ def create_utility_meters(
     hass: HomeAssistant,
     energy_sensor: EnergySensor,
     sensor_config: ConfigType,
-    config_entry: ConfigEntry | None = None,
+    config_entry: PowercalcConfigEntry | None = None,
     follow_device_name: bool = False,
     device_entry: AnyDeviceEntry | None = None,
     *,
@@ -122,7 +124,7 @@ def create_meters_for_type(
     hass: HomeAssistant,
     energy_sensor: EnergySensor,
     sensor_config: ConfigType,
-    config_entry: ConfigEntry | None,
+    config_entry: PowercalcConfigEntry | None,
     unique_id: str | None,
     meter_type: str,
     tariffs: list[str],
@@ -168,7 +170,9 @@ def create_meters_for_type(
         tariff_sensors.extend(new_tariff_sensors)
         utility_meters.extend(new_tariff_sensors)
 
-    hass.data[DATA_UTILITY][entity_id] = {DATA_TARIFF_SENSORS: tariff_sensors}
+    info: MeterInformation = {DATA_TARIFF_SENSORS: tariff_sensors}
+    hass.data[DATA_UTILITY][entity_id] = info
+    get_runtime_data(hass, config_entry).meters[entity_id] = info
     return utility_meters
 
 
@@ -178,7 +182,7 @@ def create_tariff_meters(
     entity_id: str,
     name: str,
     sensor_config: ConfigType,
-    config_entry: ConfigEntry | None,
+    config_entry: PowercalcConfigEntry | None,
     meter_type: str,
     unique_id: str | None,
     tariffs: list[str],
@@ -217,7 +221,7 @@ def create_tariff_meters(
 
 
 def create_tariff_select(
-    config_entry: ConfigEntry | None,
+    config_entry: PowercalcConfigEntry | None,
     tariffs: list[str],
     hass: HomeAssistant,
     name: str,
@@ -242,7 +246,7 @@ def create_tariff_select(
     if select_unique_id:
         existing_entity_id = er.async_get(hass).async_get_entity_id("select", DOMAIN, select_unique_id)
     tariff_select.entity_id = existing_entity_id or async_generate_entity_id("select.{}", name, hass=hass)
-    # Platform entities (YAML and group selects) cannot attach a device directly.
+    # Platform entities (YAML selects) cannot attach a device directly.
     if config_entry:
         tariff_select.device_entry = device_entry
     setattr(tariff_select, "_powercalc_device_entry", device_entry)  # noqa: B010
@@ -250,15 +254,12 @@ def create_tariff_select(
         tariff_select.device_name = DeviceName("utility_meter_cycle", {"period": meter_type})
         tariff_select.enable_device_naming()
 
-    key = config_entry.entry_id if config_entry else ""
-    pending = hass.data[DOMAIN].setdefault(DATA_PENDING_SELECT_ENTITIES, {}).setdefault(key, [])
-    pending.append(tariff_select)
-
-    async_dispatcher_send(
-        hass,
-        SIGNAL_CREATE_SELECT_ENTITIES.format(key),
-        [tariff_select],
-    )
+    collect_analytics(hass, config_entry).inc(DATA_ENTITY_TYPES, EntityType.TARIFF_SELECT)
+    runtime = get_runtime_data(hass, config_entry)
+    if runtime.add_selects is None:
+        runtime.pending_selects.append(tariff_select)
+    else:
+        runtime.add_selects([tariff_select])
 
     return tariff_select
 

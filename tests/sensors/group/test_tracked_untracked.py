@@ -25,6 +25,7 @@ from custom_components.powercalc.const import (
     GroupType,
     SensorType,
 )
+from custom_components.powercalc.runtime_data import PowercalcRuntimeData
 from custom_components.powercalc.sensors.energy import VirtualEnergySensor
 from custom_components.powercalc.sensors.group.custom import GroupedPowerSensor
 from custom_components.powercalc.sensors.group.subtract import SubtractGroupSensor
@@ -65,9 +66,11 @@ async def test_main_power_is_removed_from_tracked_entities(hass: HomeAssistant) 
 
 
 async def test_energy_sensors_and_utility_meters_created(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry()
+    entry.runtime_data = PowercalcRuntimeData()
     factory = TrackedPowerSensorFactory(
         hass,
-        MockConfigEntry(),
+        entry,
         {
             CONF_UNIQUE_ID: "abc",
             CONF_GROUP_TYPE: GroupType.TRACKED_UNTRACKED,
@@ -98,9 +101,11 @@ async def test_energy_sensors_and_utility_meters_created(hass: HomeAssistant) ->
 async def test_sensor_names_are_capitalized(hass: HomeAssistant) -> None:
     """Friendly names must not be lowercased. See #4500."""
     hass.data[DOMAIN] = {DOMAIN_CONFIG: {CONF_ENERGY_PRICE: 0.25}}
+    entry = MockConfigEntry()
+    entry.runtime_data = PowercalcRuntimeData()
     factory = TrackedPowerSensorFactory(
         hass,
-        MockConfigEntry(),
+        entry,
         {
             CONF_UNIQUE_ID: "abc",
             CONF_GROUP_TYPE: GroupType.TRACKED_UNTRACKED,

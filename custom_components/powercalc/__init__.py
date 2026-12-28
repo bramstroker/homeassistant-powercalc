@@ -99,6 +99,7 @@ from .const import (
     DATA_STANDBY_POWER_SENSORS,
     DATA_USED_UNIQUE_IDS,
     DATA_YAML_CONFIG,
+    DATA_YAML_RUNTIME,
     DISCOVERY_TYPE,
     DOMAIN,
     DOMAIN_CONFIG,
@@ -120,6 +121,7 @@ from .issues import async_create_config_entry_issue
 from .measure import MeasureAppCoordinator
 from .migrate import async_fix_legacy_profile_config_entry, async_migrate_config_entry
 from .power_profile.power_profile import DeviceType
+from .runtime_data import PowercalcConfigEntry, PowercalcRuntimeData
 from .sensors.group import history
 from .sensors.group.config_entry_utils import (
     get_entries_excluding_global_config,
@@ -230,11 +232,12 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         DATA_MEASURE_APP_COORDINATOR: measure_app_coordinator,
         DOMAIN_CONFIG: global_config,
         DATA_YAML_CONFIG: config.get(DOMAIN, {}),
+        DATA_YAML_RUNTIME: PowercalcRuntimeData(),
         DATA_CONFIGURED_ENTITIES: {},
         DATA_DOMAIN_ENTITIES: {},
         DATA_GROUP_ENTITIES: {},
         DATA_ENTITIES: {},
-        DATA_USED_UNIQUE_IDS: [],
+        DATA_USED_UNIQUE_IDS: {},
         DATA_STANDBY_POWER_SENSORS: {},
         DATA_ACTIVE_POWER_SENSORS: {},
         DATA_ANALYTICS: {},
@@ -343,11 +346,19 @@ def register_services(hass: HomeAssistant) -> None:
         reset_platforms = async_get_platforms(hass, DOMAIN)
         for reset_platform in reset_platforms:
             await reset_platform.async_reset()
+        hass.data[DOMAIN][DATA_YAML_RUNTIME].clear_meters(hass)
+        # All platforms have been reset, including sensors without a config entry.
+        for key in [
+            DATA_CONFIGURED_ENTITIES,
+            DATA_DOMAIN_ENTITIES,
+            DATA_ENTITIES,
+            DATA_GROUP_ENTITIES,
+            DATA_USED_UNIQUE_IDS,
+        ]:
+            hass.data[DOMAIN][key].clear()
         if not reload_config:
             return  # pragma: nocover
 
-        hass.data[DOMAIN][DATA_USED_UNIQUE_IDS] = []
-        hass.data[DOMAIN][DATA_CONFIGURED_ENTITIES] = {}
         hass.data[DOMAIN][DATA_ANALYTICS] = {}
         hass.data[DOMAIN][DATA_YAML_CONFIG] = reload_config.get(DOMAIN, {})
         hass.data[DOMAIN][DOMAIN_CONFIG] = get_global_configuration(hass, reload_config)
@@ -467,12 +478,14 @@ async def _async_load_yaml_sensor(hass: HomeAssistant, sensor_config: ConfigType
     await async_load_platform(hass, Platform.SENSOR, DOMAIN, sensor_config, config)
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) -> bool:
     """Set up Powercalc integration from a config entry."""
 
     await async_fix_legacy_profile_config_entry(hass, entry)
     _async_handle_composite_device_issue(hass, entry)
-    await hass.config_entries.async_forward_entry_setups(entry, [Platform.SENSOR, Platform.SELECT])
+    entry.runtime_data = PowercalcRuntimeData()
+    entry.async_on_unload(partial(entry.runtime_data.unload, hass))
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     entry.async_on_unload(entry.add_update_listener(async_update_entry))
 
@@ -497,7 +510,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
-async def async_update_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+async def async_update_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) -> None:
     """Update a given config entry."""
 
     if entry.unique_id == ENTRY_GLOBAL_CONFIG_UNIQUE_ID:
@@ -523,22 +536,9 @@ async def apply_global_gui_configuration_changes(hass: HomeAssistant) -> None:
         await hass.config_entries.async_reload(entry.entry_id)
 
 
-async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, config_entry: PowercalcConfigEntry) -> bool:
     """Unload a config entry."""
-    unload_ok = await hass.config_entries.async_unload_platforms(
-        config_entry,
-        PLATFORMS,
-    )
-
-    if unload_ok:
-        used_unique_ids: list[str] = hass.data[DOMAIN][DATA_USED_UNIQUE_IDS]
-        try:
-            if config_entry.unique_id:
-                used_unique_ids.remove(config_entry.unique_id)
-        except ValueError:
-            return True
-
-    return unload_ok
+    return await hass.config_entries.async_unload_platforms(config_entry, PLATFORMS)
 
 
 async def async_remove_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
