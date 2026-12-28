@@ -142,7 +142,7 @@ dev = [
     "probatio>=0.11.2",
     "homeassistant-stubs",
     "pytest-cov>=7.1.0",
-    "pytest-homeassistant==2026.12.3",
+    "pytest-homeassistant==2026.12.4",
     "pytest-timeout>=2.4.0",
     "pytest-xdist>=3.8.0",
     "types-pytz>=2024.1",
