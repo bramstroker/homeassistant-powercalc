@@ -25,7 +25,9 @@ rules:
   entity-unique-id: done
   has-entity-name:
     status: todo
-    comment: Device-relative names are opt-in. Sensors without a usable device still use configured names.
+    comment: >-
+      Device-relative names are opt-in. Sensors without a usable device still use configured names.
+      See https://github.com/bramstroker/homeassistant-powercalc/issues/5427
   runtime-data: done
   test-before-configure:
     status: exempt
@@ -80,7 +82,9 @@ rules:
     comment: Sensors report requested measurements. Additional meters and cost sensors require explicit configuration.
   entity-translations:
     status: todo
-    comment: Translated device-relative names are available, but default naming still uses English suffixes.
+    comment: >-
+      Translated device-relative names are available, but default naming still uses English suffixes.
+      See https://github.com/bramstroker/homeassistant-powercalc/issues/5427
   exception-translations: done
   icon-translations: done
   reconfiguration-flow: done
