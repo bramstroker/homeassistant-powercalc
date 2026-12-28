@@ -8,6 +8,7 @@ from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME, CONF_UNI
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry, DeviceRegistry
 import homeassistant.helpers.entity_registry as er
+from homeassistant.helpers.icon import async_get_icons
 from homeassistant.util import dt as dt_util
 import pytest
 
@@ -123,6 +124,13 @@ async def test_follow_device_name_lifecycle(
     original_names = {item.entity_id: item.original_name for item in original_entries}
     assert entity_registry.async_get("sensor.patio_power").original_name == "Patio power"
 
+    icons = (await async_get_icons(hass, "entity", [DOMAIN]))[DOMAIN]["sensor"]
+    for key in ["energy", "standby_energy", "cost"]:
+        entity = entity_registry.async_get(f"sensor.patio_{key}")
+        assert entity.original_icon is None
+        assert entity.translation_key == key
+        assert icons[key]["default"] == ("mdi:cash" if key == "cost" else "mdi:lightning-bolt")
+
     # Preserve a manually assigned ID, including the select used by tariff meters.
     entity_registry.async_update_entity("sensor.patio_energy", new_entity_id="sensor.my_energy")
     if tariffs:
@@ -134,6 +142,11 @@ async def test_follow_device_name_lifecycle(
     }
 
     await set_follow_device_name(hass, True)
+    cycle = entity_registry.async_get("sensor.patio_energy_daily_cost")
+    assert icons[cycle.translation_key]["default"] == "mdi:cash"
+    if tariffs:
+        peak = entity_registry.async_get("sensor.patio_energy_daily_peak_cost")
+        assert icons[peak.translation_key]["default"] == "mdi:cash"
     for device_name in ["Terrace", "Garden"]:
         device_registry.async_update_device(source_device.id, name_by_user=device_name)
         await hass.async_block_till_done()

@@ -48,8 +48,6 @@ from custom_components.powercalc.validation import vol
 from .energy import EnergySensor
 from .power import VirtualPowerSensor, create_virtual_power_sensor
 
-ENERGY_ICON = "mdi:lightning-bolt"
-
 DEFAULT_DAILY_UPDATE_FREQUENCY = 1800
 DAILY_FIXED_ENERGY_SCHEMA = vol.Schema(
     {
@@ -154,7 +152,7 @@ class DailyEnergySensor(EnergySensor, RestoreEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.ENERGY
     _attr_state_class = SensorStateClass.TOTAL
     _attr_should_poll = False
-    _attr_icon = ENERGY_ICON
+    _attr_translation_key = "energy"
 
     def __init__(
         self,

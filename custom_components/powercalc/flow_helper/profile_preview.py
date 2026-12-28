@@ -11,6 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import UnknownFlow
 from homeassistant.exceptions import HomeAssistantError
 import homeassistant.helpers.config_validation as cv
+from homeassistant.helpers.icon import async_get_icons
 from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.common import SourceEntity
@@ -24,7 +25,6 @@ from custom_components.powercalc.validation import vol
 
 PREVIEW_NAME = "powercalc"
 PREVIEW_FRIENDLY_NAME = "Preview power"
-PREVIEW_ICON = "mdi:flash"
 
 
 class PreviewFlowProtocol(Protocol):
@@ -140,10 +140,11 @@ async def build_profile_preview(
 ) -> dict[str, Any]:
     """Build an entity-like preview containing only current calculated power."""
     current_power = await _calculate_current_power(hass, sensor_config, source_entity, power_profile)
+    icons = await async_get_icons(hass, "entity", [DOMAIN])
     return {
         "attributes": {
             ATTR_FRIENDLY_NAME: PREVIEW_FRIENDLY_NAME,
-            ATTR_ICON: PREVIEW_ICON,
+            ATTR_ICON: icons[DOMAIN]["sensor"]["preview_power"]["default"],
         },
         "state": _format_preview_state(current_power),
     }
