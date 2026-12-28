@@ -1,9 +1,11 @@
 """Test the actions available to Home Assistant automations."""
 
-from homeassistant.const import ATTR_DOMAIN, ATTR_SERVICE, EVENT_SERVICE_REGISTERED
+from homeassistant.const import ATTR_DOMAIN, ATTR_ENTITY_ID, ATTR_SERVICE, EVENT_SERVICE_REGISTERED
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.service import async_get_all_descriptions
 from homeassistant.helpers.translation import async_get_translations
+import pytest
 
 from custom_components.powercalc.const import (
     CONF_CREATE_STANDBY_GROUP,
@@ -25,7 +27,12 @@ from custom_components.powercalc.const import (
     SERVICE_UPDATE_LIBRARY,
 )
 from custom_components.powercalc.services import async_setup_services
-from tests.common import create_mock_config_entry, get_simple_fixed_config, run_powercalc_setup
+from tests.common import (
+    create_mock_config_entry,
+    create_mocked_virtual_power_sensor_entry,
+    get_simple_fixed_config,
+    run_powercalc_setup,
+)
 
 
 async def test_actions_registered_once_without_sensors(hass: HomeAssistant) -> None:
@@ -87,3 +94,32 @@ async def test_action_and_field_translations(hass: HomeAssistant) -> None:
         for field in description["fields"]:
             assert translations[f"{key}.fields.{field}.name"]
             assert translations[f"{key}.fields.{field}.description"]
+
+
+@pytest.mark.parametrize(
+    "action,target,data",
+    [
+        (SERVICE_RESET_ENERGY, "sensor.test_power", {}),
+        (SERVICE_RESET_COST, "sensor.test_energy", {}),
+        (SERVICE_CALIBRATE_ENERGY, "sensor.test_power", {"value": "1"}),
+        (SERVICE_CALIBRATE_COST, "sensor.test_energy", {"value": "1"}),
+        (SERVICE_CALIBRATE_UTILITY_METER, "sensor.test_energy", {"value": "1"}),
+        (SERVICE_INCREASE_DAILY_ENERGY, "sensor.test_energy", {"value": "1"}),
+        (SERVICE_SWITCH_SUB_PROFILE, "sensor.test_energy", {"profile": "night"}),
+        (SERVICE_ACTIVATE_PLAYBOOK, "sensor.test_energy", {"playbook_id": "test"}),
+        (SERVICE_STOP_PLAYBOOK, "sensor.test_energy", {}),
+        (SERVICE_GET_ACTIVE_PLAYBOOK, "sensor.test_energy", {}),
+    ],
+)
+async def test_unsupported_sensor_action(hass: HomeAssistant, action: str, target: str, data: dict[str, str]) -> None:
+    await create_mocked_virtual_power_sensor_entry(hass)
+    with pytest.raises(ServiceValidationError) as exc:
+        await hass.services.async_call(
+            DOMAIN,
+            action,
+            {ATTR_ENTITY_ID: target, **data},
+            blocking=True,
+            return_response=action == SERVICE_GET_ACTIVE_PLAYBOOK,
+        )
+    assert exc.value.translation_key == "service_not_supported"
+    assert exc.value.translation_placeholders == {"domain": DOMAIN, "service": action, "entity_id": target}
