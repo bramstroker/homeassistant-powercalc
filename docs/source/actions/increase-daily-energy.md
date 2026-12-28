@@ -20,4 +20,4 @@ target:
   entity_id: sensor.my_energy
 ```
 
-This will increase the energy sensor with 100 Kwh or 100 W when you have set `unit_of_measurement` to `W`
+This adds 100 in the energy sensor’s displayed unit (normally kWh). See [Count a dishwasher cycle](../cookbook/automations.md#count-a-dishwasher-cycle-with-an-nfc-tag) for an example that adds 0.85 kWh per scan.
