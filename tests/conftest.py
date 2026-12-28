@@ -87,6 +87,9 @@ def configure_hass_config_dir(request: SubRequest) -> None:
 @pytest.fixture
 def mock_recorder_before_hass(request: SubRequest, monkeypatch: pytest.MonkeyPatch) -> None:
     if "recorder_mock" in request.fixturenames:
+        # The legacy test plugin logs every SQL statement even when engine.echo is off.
+        caplog = request.getfixturevalue("caplog")
+        caplog.set_level(logging.WARNING, logger="sqlalchemy.engine")
         request.getfixturevalue("recorder_db_url")
         # Python 3.14 evaluates these TYPE_CHECKING annotations when the plugin autospecs them.
         monkeypatch.setattr(migration, "Recorder", Recorder, raising=False)
