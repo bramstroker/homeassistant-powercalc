@@ -170,7 +170,8 @@ async def test_backfill_rechecks_the_target_before_updating_recorder(
     change: str,
     warning: str,
 ) -> None:
-    cutover = _next_hour()
+    # Keep the five-minute period before cutover clear of statistics compiled at Recorder startup.
+    cutover = _next_hour() + timedelta(hours=1)
     entry = await _create_recorded_group(hass, freezer, cutover)
     recorded_end = cutover + timedelta(hours=1)
     preview = await initialize_options_flow(hass, entry, Step.GROUP_HISTORY)
