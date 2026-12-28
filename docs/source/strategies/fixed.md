@@ -34,13 +34,14 @@ powercalc:
         power: "{{states('input_number.bathroom_watts')}}"
 ```
 
-When you don't have a source entity or helper (ex. `input_boolean`) to bind on and you just want the power sensor to reflect the template value you can use `sensor.dummy` as the entity_id
+Use `sensor.dummy` when the template alone determines the power value. Give the sensor a name and a [permanent `unique_id`](../configuration/sensor-configuration.md#unique-ids-for-yaml-sensors) so you can manage its entities in Home Assistant.
 
 ```yaml
 powercalc:
   sensors:
     - entity_id: sensor.dummy
       name: Bathroom lights
+      unique_id: bathroom_lights
       fixed:
         power: "{{states('input_number.bathroom_watts')}}"
 ```

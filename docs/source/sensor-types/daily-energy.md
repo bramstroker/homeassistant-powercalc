@@ -15,33 +15,33 @@ This can be helpful for devices which are always on and have a relatively fixed 
 
 ## Examples
 
-This will add 0.05 kWh per day to the energy sensor called "IP camera upstairs"
+Give each YAML entry its own [permanent `unique_id`](../configuration/sensor-configuration.md#unique-ids-for-yaml-sensors) so you can manage its entities in Home Assistant. Put it next to `name`, outside the `daily_fixed_energy` block.
+
+This camera uses 0.05 kWh per day. Powercalc creates both `sensor.ip_camera_upstairs_energy` and `sensor.ip_camera_upstairs_power` from the same entry.
 
 ```yaml
 powercalc:
   sensors:
     - name: IP camera upstairs
+      unique_id: upstairs_camera
       daily_fixed_energy:
         value: 0.05
 ```
 
-Or define in watts, with an optional on time (which is 24 hour a day by default).
+You can also specify watts and the number of hours the device runs each day. The default is 24 hours.
 
 ```yaml
 powercalc:
   sensors:
     - name: Intercom
+      unique_id: entry_intercom
       daily_fixed_energy:
         value: 21
         unit_of_measurement: W
-        on_time: 12:00:00
+        on_time: "12:00:00"
 ```
 
-This will simulate the device using 21 watts for 12 hours a day. The energy sensor will increase by 0.252 kWh a day.
-
-!!! note
-
-    When you use `on_time` no power sensor (W) will be created, but only an energy sensor (kWh) will be available.
+The intercom uses 21 W for 12 hours a day, adding 0.252 kWh per day to `sensor.intercom_energy`. With an `on_time` shorter than 24 hours, Powercalc creates only the energy sensor.
 
 ## Actions
 

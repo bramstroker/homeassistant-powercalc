@@ -61,13 +61,14 @@ This configuration will automatically add the powercalc sensor to your washing m
 
 ### Standalone Sensor (No Existing Entity)
 
-If you don't have an entity to bind to, you can create a standalone sensor:
+Use `sensor.dummy` to create a standalone sensor. Give each standalone sensor its own [permanent `unique_id`](../configuration/sensor-configuration.md#unique-ids-for-yaml-sensors). All playbooks for that sensor share the same entry.
 
 ```yaml
 powercalc:
   sensors:
     - entity_id: sensor.dummy
       name: Washing Machine
+      unique_id: washing_machine
       playbook:
         playbooks:
           program1: washing_machine_normal.csv
@@ -84,6 +85,7 @@ powercalc:
   sensors:
     - entity_id: sensor.dummy
       name: Refrigerator
+      unique_id: refrigerator
       playbook:
         playbooks:
           cycle: refrigerator_cycle.csv
