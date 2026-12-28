@@ -53,3 +53,11 @@ def _flatten_strings(value: object, path: str = "") -> dict[str, str]:
 
 def _placeholders(value: str) -> set[str]:
     return set(PLACEHOLDER_PATTERN.findall(value))
+
+
+def test_flow_fields_have_descriptions() -> None:
+    translations = _flatten_strings(_load_translation("en.json"))
+    for path in translations:
+        if path.startswith(("config.step.", "options.step.")) and ".data." in path:
+            description = path.replace(".data.", ".data_description.")
+            assert translations.get(description, "").strip(), path

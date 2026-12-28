@@ -39,6 +39,7 @@
           "new_group": "Uusi ryhmä"
         },
         "data_description": {
+          "group": "Lisää anturi olemassa oleviin ryhmiin.",
           "new_group": "Luo uusi ryhmä kirjoittamalla mukautettu ryhmän nimi"
         },
         "title": "Liitä ryhmään"
@@ -66,8 +67,15 @@
           "value_template": "Arvomalli"
         },
         "data_description": {
+          "create_utility_meters": "Anna Powercalcin luoda kulutusmittarit, joiden jaksot ovat esimerkiksi päivä ja tunti",
+          "daily_energy_value": "Valitse kiinteä arvo tai mallipohja.",
+          "name": "Luotavien anturien perusnimi.",
           "on_time": "Tyhjänä oletus on yksi päivä eli aina päällä",
-          "update_frequency": "Aika sekunteina anturin tilapäivitysten välillä"
+          "start_time": "Päivittäisen käyttöjakson alku.",
+          "unit_of_measurement": "Käytä päiväkulutukselle yksikköä kWh ja käyttöteholle yksikköä W.",
+          "update_frequency": "Aika sekunteina anturin tilapäivitysten välillä",
+          "value": "Anna arvo valitussa yksikössä.",
+          "value_template": "Mallipohjan tulee palauttaa luku valitussa yksikössä."
         },
         "title": "Luo päivittäinen kiinteä anturi"
       },
@@ -81,7 +89,9 @@
           "energy_filter_outlier_max_step": "Poikkeamasuodattimen enimmäisaskel"
         },
         "data_description": {
+          "energy_integration_method": "Miten energia lasketaan tehomittausten välillä.",
           "energy_sensor_precision": "Energia-anturin tilan desimaalien määrä. Jätä kenttä tyhjäksi, jos haluat käyttää yleistä asetusta.",
+          "energy_sensor_unit_prefix": "Valitse energian yksikkö, esimerkiksi Wh tai kWh.",
           "energy_filter_outlier_enabled": "Ota energia-anturin poikkeavien arvojen suodatus käyttöön",
           "energy_filter_outlier_max_step": "Poikkeamasuodattimen tehoarvoille (watteina) sallima enimmäisaskel"
         }
@@ -95,7 +105,15 @@
           "domain": "Entiteetin toimialue",
           "exclude_entities": "Ohita entiteetit"
         },
-        "title": "Luo toimialueeseen perustuva ryhmäanturi"
+        "title": "Luo toimialueeseen perustuva ryhmäanturi",
+        "data_description": {
+          "name": "Luotavien anturien perusnimi.",
+          "create_energy_sensor": "Määrittää, luoko Powercalc kWh-anturin",
+          "create_cost_sensor": "Laske kustannukset kulutuksen ja kilowattituntihinnan perusteella.",
+          "create_utility_meters": "Anna Powercalcin luoda kulutusmittarit, joiden jaksot ovat esimerkiksi päivä ja tunti",
+          "domain": "Sisällytä ryhmään tämän toimialueen entiteetit.",
+          "exclude_entities": "Jätä nämä entiteetit pois ryhmän summasta."
+        }
       },
       "fixed": {
         "data": {
@@ -121,6 +139,10 @@
               "follow_device_name": "Käytä laitteen nimeä"
             },
             "data_description": {
+              "power_sensor_naming": "Paikkamerkki osoittaa lähteen kohdan nimessä ja entiteettitunnuksessa.",
+              "power_sensor_friendly_naming": "Lähteen nimi korvaa paikkamerkin näyttönimessä.",
+              "power_sensor_category": "Miten Home Assistant ryhmittelee anturin laitesivulla.",
+              "power_sensor_precision": "Anturin arvon desimaalien määrä.",
               "follow_device_name": "Käytä liitetyn laitteen nimeä käyttöliittymässä määritettyjen tuettujen virtuaalisten tehoanturien luoduille entiteeteille. Entiteettitunnukset ja mukautetut entiteettien nimet eivät muutu. Asetuksen poistaminen käytöstä palauttaa määritetyt nimet. Mukautetut näyttönimimallit, myös yleiset mallit, ovat etusijalla: niitä käyttävät määritykset säilyttävät määritetyt nimensä."
             }
           },
@@ -211,6 +233,7 @@
           "exclude_self_usage": "Sulje pois omakäyttö"
         },
         "data_description": {
+          "enabled": "Etsi automaattisesti laitteet, joille on sopiva profiili.",
           "exclude_device_types": "Sulje yksi tai useampi tietty laitetyyppi löytämisestä.",
           "exclude_self_usage": "Sulje pois älykytkimien itsekäyttöprofiilit."
         }
@@ -224,6 +247,14 @@
           "energy_sensor_naming": "Energia-anturin nimimalli",
           "energy_sensor_precision": "Energia-anturin tarkkuus",
           "energy_sensor_unit_prefix": "Energia-anturiyksikön etuliite"
+        },
+        "data_description": {
+          "energy_integration_method": "Miten energia lasketaan tehomittausten välillä.",
+          "energy_sensor_category": "Miten Home Assistant ryhmittelee anturin laitesivulla.",
+          "energy_sensor_friendly_naming": "Lähteen nimi korvaa paikkamerkin näyttönimessä.",
+          "energy_sensor_naming": "Paikkamerkki osoittaa lähteen kohdan nimessä ja entiteettitunnuksessa.",
+          "energy_sensor_precision": "Anturin arvon desimaalien määrä.",
+          "energy_sensor_unit_prefix": "Valitse energian yksikkö, esimerkiksi Wh tai kWh."
         }
       },
       "global_configuration_throttling": {
@@ -247,7 +278,14 @@
         "data": {
           "utility_meter_net_consumption": "Kulutusmittarin nettokulutus",
           "utility_meter_tariffs": "Kulutusmittarin tariffit",
-          "utility_meter_types": "Kulutusmittarityypit"
+          "utility_meter_types": "Kulutusmittarityypit",
+          "utility_meter_offset": "Jakson siirtymä"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Ota tämä käyttöön, jos haluat käsitellä lähdettä nettomittarina. Tämä antaa laskurin mennä sekä positiiviseen että negatiiviseen.",
+          "utility_meter_tariffs": "Luettelo tuetuista tariffeista, jätä tyhjäksi, jos tarvitaan vain yksi tariffi.",
+          "utility_meter_types": "Luo kulutusmittarit tietyille jaksoille",
+          "utility_meter_offset": "Viivästytä kunkin mittausjakson alkua näin monella päivällä."
         }
       },
       "group_custom": {
@@ -290,15 +328,20 @@
             },
             "data_description": {
               "device": "Lisää Powercalcin luomat ryhmäentiteetit olemassa olevaan laitteeseen",
+              "hide_members": "Piilota yksittäiset anturit Home Assistantissa ja säilytä ne ryhmässä.",
               "include_non_powercalc_sensors": "Määritä, sisällytetäänkö muut kuin Powercalc-anturit aluevaihtoehtoa käytettäessä",
               "force_calculate_group_energy": "Oletuksena Powercalc summaa jäsenantureiden energia-anturit. Ota tämä asetus käyttöön, jos haluat pakottaa luomaan Riemannin summa-anturin",
               "group_energy_start_at_zero": "Kun tämä on käytössä, energia-anturi käynnistyy nollasta, kun anturi luodaan. Muussa tapauksessa se summaa kaikki nykyiset jäsenten energia-anturin tilat",
               "create_energy_sensor": "Määrittää, luoko Powercalc kWh-anturin",
+              "create_utility_meters": "Anna Powercalcin luoda kulutusmittarit, joiden jaksot ovat esimerkiksi päivä ja tunti",
               "import_history": "Täydennä ryhmän historiaa sen jäsenten aiemmilla tilastoilla."
             }
           }
         },
-        "title": "Luo ryhmäanturi"
+        "title": "Luo ryhmäanturi",
+        "data_description": {
+          "name": "Luotavien anturien perusnimi."
+        }
       },
       "group_subtract": {
         "data": {
@@ -310,7 +353,11 @@
           "subtract_entities": "Vähennä entiteetit"
         },
         "data_description": {
+          "create_energy_sensor": "Määrittää, luoko Powercalc kWh-anturin",
+          "create_cost_sensor": "Laske kustannukset kulutuksen ja kilowattituntihinnan perusteella.",
+          "create_utility_meters": "Anna Powercalcin luoda kulutusmittarit, joiden jaksot ovat esimerkiksi päivä ja tunti",
           "entity_id": "Perusentiteetti, josta teho vähennetään",
+          "name": "Luotavien anturien perusnimi.",
           "subtract_entities": "Valitse kaikki entiteetit, jotka haluat vähentää perusentiteetistä"
         },
         "title": "Vähennä ryhmäanturi"
@@ -327,6 +374,7 @@
           "main_power_sensor": "Valitse tehoanturi, joka sisältää kokonaistehonkulutuksen. Jos kenttä jätetään tyhjäksi, luodaan vain seurattavan tehon anturi",
           "group_tracked_auto": "Powercalc lisää automaattisesti kaikki tehoanturit seurattavaan ryhmään ohittaen Powercalc-ryhmät. Poista tämä käytöstä, kun haluat määrittää seurattavat entiteetit manuaalisesti",
           "create_energy_sensor": "Määrittää, luoko Powercalc kWh-anturin",
+          "create_cost_sensor": "Laske kustannukset kulutuksen ja kilowattituntihinnan perusteella.",
           "create_utility_meters": "Anna Powercalcin luoda kulutusmittarit, joiden jaksot ovat esimerkiksi päivä ja tunti"
         },
         "description": "Luo ryhmäanturi kaikelle seuratulle ja seuraamattomalle teholle",
@@ -337,14 +385,20 @@
           "group_tracked_entities": "Seuratut entiteetit"
         },
         "description": "Valitse kaikki tehoanturit, jotka ovat osa seurattua kulutusta. Se on jo täytetty automaattisesti, mutta voit säätää sitä manuaalisesti",
-        "title": "Valitse tehoentiteetit"
+        "title": "Valitse tehoentiteetit",
+        "data_description": {
+          "group_tracked_entities": "Valitse seurattavaan kulutukseen laskettavat tehoanturit."
+        }
       },
       "group_tracked_untracked_auto": {
         "data": {
           "exclude_entities": "Sulje pois entiteetit"
         },
         "description": "Sulje pois tietyt entiteetit automaattisesti seuratusta ryhmästä",
-        "title": "Automaattinen seurattu konfigurointi"
+        "title": "Automaattinen seurattu konfigurointi",
+        "data_description": {
+          "exclude_entities": "Jätä nämä entiteetit pois ryhmän summasta."
+        }
       },
       "library": {
         "data": {
@@ -370,7 +424,10 @@
           "model": "Valitse malli"
         },
         "description": "Valmistaja \"{manufacturer}\" ja malli \"{model}\" tunnistettiin automaattisesti laitteellesi. Entiteetille on löydetty useita profiileja, joita voidaan mahdollisesti käyttää. Etsi laitteesi tarkka malli [Powercalc-kirjastosta]({library_link}) ja valitse oikea malli",
-        "title": "Kirjasto"
+        "title": "Kirjasto",
+        "data_description": {
+          "model": "Valitse laitteen tarrassa oleva mallitunnus."
+        }
       },
       "linear": {
         "data": {
@@ -382,7 +439,10 @@
         },
         "data_description": {
           "attribute": "Määritä attribuutti. Kun jätetään tyhjäksi, valojen kirkkaus, kaiuttimien äänenvoimakkuus ja tuulettimien prosenttiosuus",
-          "calibrate": "Laita kalibrointiarvo jokaiselle riville. Esimerkki\n\n1:20"
+          "calibrate": "Laita kalibrointiarvo jokaiselle riville. Esimerkki\n\n1:20",
+          "gamma_curve": "Arvo 1 antaa lineaarisen vasteen.",
+          "max_power": "Teho watteina suurimmalla asetuksella.",
+          "min_power": "Teho watteina pienimmällä käyttöasetuksella."
         },
         "description": "Määritä lineaarisen tehon laskentavaihtoehdot. Katso lisätietoja [dokumentaatiosta]({docs_uri}). Käytä joko min/maksimitehoa tai kalibrointiarvoja, jotka mahdollistavat enemmän ohjauspisteitä.",
         "title": "Lineaarinen konfigurointi"
@@ -392,14 +452,20 @@
           "manufacturer": "Valmistaja"
         },
         "description": "Valitse laitteen valmistaja",
-        "title": "Valmistajan määritys"
+        "title": "Valmistajan määritys",
+        "data_description": {
+          "manufacturer": "Valitse laitteeseen merkitty tuotemerkki."
+        }
       },
       "model": {
         "data": {
           "model": "Mallin tunnus"
         },
         "description": "Valitse laitteen malli. Katso [luettelo]({supported_models_link}) tuetuista malleista saadaksesi lisätietoja",
-        "title": "Mallin määritys"
+        "title": "Mallin määritys",
+        "data_description": {
+          "model": "Valitse laitteen tarrassa oleva mallitunnus."
+        }
       },
       "select_device": {
         "data": {
@@ -440,12 +506,13 @@
           "autostart": "Automaattinen käynnistys",
           "playbooks": "Playbookit",
           "repeat": "Toista",
-          "states_trigger": "Tilalaukaisin"
+          "state_trigger": "Tilalaukaisin"
         },
         "data_description": {
           "autostart": "Määritä playbook, joka käynnistetään Home Assistantin käynnistyessä, esimerkiksi \"program1\"",
+          "playbooks": "Anna kullekin playbook-tiedostolle yksilöllinen tunnus.",
           "repeat": "Ota käyttöön, jos haluat toistaa playbookin sen päätyttyä",
-          "states_trigger": "Käynnistä playbook tilanmuutoksen perusteella. Esimerkki\n\nplaying: program1"
+          "state_trigger": "Käynnistä playbook tilanmuutoksen perusteella. Esimerkki\n\nplaying: program1"
         },
         "description": "Määritä playbookin asetukset. Katso lisätietoja [dokumentaatiosta]({docs_uri}).",
         "title": "Playbookin määritys"
@@ -465,7 +532,9 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Määritetty tehonlaskentastrategia suoritetaan vain, kun tämä malli antaa arvoksi tosi tai 1, muuten tehoanturi näyttää 0",
+          "energy_integration_method": "Miten energia lasketaan tehomittausten välillä.",
           "energy_sensor_precision": "Energia-anturin tilan desimaalien määrä. Jätä kenttä tyhjäksi, jos haluat käyttää yleistä asetusta.",
+          "energy_sensor_unit_prefix": "Valitse energian yksikkö, esimerkiksi Wh tai kWh.",
           "energy_filter_outlier_enabled": "Ota käyttöön poikkeavien arvojen suodatus energia-anturissa",
           "energy_filter_outlier_max_step": "Suurin odotettu askel tehoarvoissa (watteina) poikkeamasuodattimelle",
           "ignore_unavailable_state": "Ota tämä asetus käyttöön, kun haluat tehoanturin pysyvän käytettävissä, vaikka lähde-entiteetti ei olisi käytettävissä",
@@ -485,6 +554,7 @@
         },
         "data_description": {
           "create_utility_meters": "Anna Powercalcin luoda kulutusmittarit, joiden jaksot ovat esimerkiksi päivä ja tunti",
+          "entity_id": "Valitse tehoanturi, jonka lukemista energia lasketaan.",
           "name": "Energia-anturin ja kulutusmittarin perusnimi. Entiteetin koko nimi määräytyy energy_sensor_naming-asetuksen mukaan",
           "device": "Lisää luotu energia-anturi tiettyyn laitteeseen"
         },
@@ -525,14 +595,20 @@
           "sub_profile": "Alaprofiili"
         },
         "description": "Tässä laitteessa on malli, jossa on useita aliprofiileja. Valitse yksi, joka vastaa seuraavaa tämän laitteen entiteettiä:\n\n\"{entity_id}\"{remarks}",
-        "title": "Aliprofiilin asetukset"
+        "title": "Aliprofiilin asetukset",
+        "data_description": {
+          "sub_profile": "Valitse laitettasi vastaava vaihtoehto."
+        }
       },
       "sub_profile_per_device": {
         "data": {
           "sub_profile": "Alaprofiili"
         },
         "description": "Tässä laitteessa on malli, jossa on useita aliprofiileja. {remarks}",
-        "title": "Aliprofiilin asetukset"
+        "title": "Aliprofiilin asetukset",
+        "data_description": {
+          "sub_profile": "Valitse laitettasi vastaava vaihtoehto."
+        }
       },
       "smart_switch": {
         "data": {
@@ -560,7 +636,10 @@
           "real_power": "Energia todellisesta tehoanturista",
           "virtual_power": "Virtuaalinen teho (manuaalinen)"
         },
-        "title": "Valitse anturin tyyppi"
+        "title": "Valitse anturin tyyppi",
+        "data_description": {
+          "sensor_type": "Valitse mitattava suure."
+        }
       },
       "utility_meter_options": {
         "title": "Kulutusmittarin asetukset",
@@ -568,12 +647,14 @@
         "data": {
           "utility_meter_net_consumption": "Nettokulutus",
           "utility_meter_types": "Jaksot",
-          "utility_meter_tariffs": "Tariffit"
+          "utility_meter_tariffs": "Tariffit",
+          "utility_meter_offset": "Jakson siirtymä"
         },
         "data_description": {
           "utility_meter_net_consumption": "Ota tämä käyttöön, jos haluat käsitellä lähdettä nettomittarina. Tämä antaa laskurin mennä sekä positiiviseen että negatiiviseen.",
           "utility_meter_types": "Luo kulutusmittarit tietyille jaksoille",
-          "utility_meter_tariffs": "Luettelo tuetuista tariffeista, jätä tyhjäksi, jos tarvitaan vain yksi tariffi."
+          "utility_meter_tariffs": "Luettelo tuetuista tariffeista, jätä tyhjäksi, jos tarvitaan vain yksi tariffi.",
+          "utility_meter_offset": "Viivästytä kunkin mittausjakson alkua näin monella päivällä."
         }
       },
       "virtual_power": {
@@ -590,8 +671,10 @@
         "data_description": {
           "create_energy_sensor": "Määrittää, luoko Powercalc kWh-anturin",
           "create_standby_energy_sensor": "Luodaanko Powercalcilla kWh-anturi, joka seuraa vain valmiustilan kulutusta",
+          "create_cost_sensor": "Laske kustannukset kulutuksen ja kilowattituntihinnan perusteella.",
           "create_utility_meters": "Anna Powercalcin luoda kulutusmittarit, joiden jaksot ovat esimerkiksi päivä ja tunti",
           "entity_id": "Entiteetti, johon virtuaalinen teho perustuu, tehoanturi kuuntelee tämän entiteetin tilamuutoksia päivitettäväksi",
+          "mode": "Valitse, miten teho arvioidaan entiteetin tilasta.",
           "name": "Jos kenttä jätetään tyhjäksi, nimi otetaan lähde-entiteetistä",
           "standby_power": "Määritä laitteen tehonkulutus, kun se on pois päältä"
         },
@@ -607,13 +690,18 @@
         "description": "Varmista, että kirkkauden rajoitin on käytössä WLED-ohjelmistossa. Katso myös {docs_uri}",
         "title": "WLED määritys",
         "data_description": {
-          "current_entity": "Valitse halutessasi anturi, joka ilmoittaa arvioidun virran mA:ina. Tarvitaan vain, jos Powercalc ei löydä WLED:n arvioidun virran anturia automaattisesti, esimerkiksi kun kirkkauden rajoitin on määritetty lähdöittäin."
+          "current_entity": "Valitse halutessasi anturi, joka ilmoittaa arvioidun virran mA:ina. Tarvitaan vain, jos Powercalc ei löydä WLED:n arvioidun virran anturia automaattisesti, esimerkiksi kun kirkkauden rajoitin on määritetty lähdöittäin.",
+          "power_factor": "Arvioi teho kertomalla jännite ja virta tällä kertoimella.",
+          "voltage": "LED-nauhan syöttöjännite voltteina."
         }
       },
       "group_history": {
         "title": "Energiahistoria",
         "data": {
           "import_history": "Tuo energiahistoria"
+        },
+        "data_description": {
+          "import_history": "Täydennä ryhmän historiaa sen jäsenten aiemmilla tilastoilla."
         }
       },
       "group_history_preview": {
@@ -621,6 +709,9 @@
         "description": "**Tuotava energia**\n{total}\n\n**Ajanjakso**\n{start} – {end}\n\n**Lähdeanturit**\n\n{sources}\n\n**Lähteet, joissa on aukkoja**\n\n{gaps}",
         "data": {
           "import_history": "Tuo energiahistoria"
+        },
+        "data_description": {
+          "import_history": "Täydennä ryhmän historiaa sen jäsenten aiemmilla tilastoilla."
         }
       }
     }
@@ -821,6 +912,9 @@
         "title": "Energiahistoria",
         "data": {
           "import_history": "Tuo energiahistoria"
+        },
+        "data_description": {
+          "import_history": "Täydennä ryhmän historiaa sen jäsenten aiemmilla tilastoilla."
         }
       },
       "group_history_preview": {
@@ -828,6 +922,9 @@
         "description": "PowerCalc käyttää tälle ajanjaksolle ryhmän nykyisiä jäseniä.\n\n**Tuotava energia**\n{total}\n\n**Ajanjakso**\n{start} – {end}\n\n**Lähdeanturit**\n\n{sources}\n\n**Lähteet, joissa on aukkoja**\n\n{gaps}",
         "data": {
           "import_history": "Tuo energiahistoria"
+        },
+        "data_description": {
+          "import_history": "Täydennä ryhmän historiaa sen jäsenten aiemmilla tilastoilla."
         }
       },
       "advanced_options": {
@@ -842,6 +939,7 @@
         },
         "data_description": {
           "calculation_enabled_condition": "Määritetty tehonlaskentastrategia suoritetaan vain, kun tämä malli antaa arvoksi tosi tai 1, muuten tehoanturi näyttää 0",
+          "energy_integration_method": "Miten energia lasketaan tehomittausten välillä.",
           "ignore_unavailable_state": "Ota tämä asetus käyttöön, kun haluat tehoanturin pysyvän käytettävissä, vaikka lähde-entiteetti ei olisi käytettävissä",
           "multiply_factor": "Kertoo lasketun tehon tällä suhteella. Voi olla hyödyllinen light-ryhmille",
           "multiply_factor_standby": "Sovelletaanko myös kerrointa valmiustilan tehoon",
@@ -862,6 +960,7 @@
         "data_description": {
           "create_energy_sensor": "Määrittää, luoko Powercalc kWh-anturin",
           "create_standby_energy_sensor": "Luodaanko Powercalcilla kWh-anturi, joka seuraa vain valmiustilan kulutusta",
+          "create_cost_sensor": "Laske kustannukset kulutuksen ja kilowattituntihinnan perusteella.",
           "create_utility_meters": "Anna Powercalcin luoda kulutusmittarit, joiden jaksot ovat esimerkiksi päivä ja tunti",
           "entity_id": "Entiteetti, johon virtuaalinen teho perustuu, tehoanturi kuuntelee tämän entiteetin tilamuutoksia päivitettäväksi",
           "name": "Jos kenttä jätetään tyhjäksi, nimi otetaan lähde-entiteetistä",
@@ -881,8 +980,14 @@
           "value_template": "Arvomalli"
         },
         "data_description": {
+          "daily_energy_value": "Valitse kiinteä arvo tai mallipohja.",
+          "name": "Luotavien anturien perusnimi.",
           "on_time": "Kun jätetään tyhjäksi, oletusarvo on 1 päivä. aina päällä",
-          "update_frequency": "anturin tilapäivitysten välinen aika sekunteina"
+          "start_time": "Päivittäisen käyttöjakson alku.",
+          "unit_of_measurement": "Käytä päiväkulutukselle yksikköä kWh ja käyttöteholle yksikköä W.",
+          "update_frequency": "anturin tilapäivitysten välinen aika sekunteina",
+          "value": "Anna arvo valitussa yksikössä.",
+          "value_template": "Mallipohjan tulee palauttaa luku valitussa yksikössä."
         }
       },
       "energy_options": {
@@ -895,7 +1000,9 @@
           "energy_filter_outlier_max_step": "Poikkeamasuodattimen enimmäisaskel"
         },
         "data_description": {
+          "energy_integration_method": "Miten energia lasketaan tehomittausten välillä.",
           "energy_sensor_precision": "Energia-anturin tilan desimaalien määrä. Jätä kenttä tyhjäksi, jos haluat käyttää yleistä asetusta.",
+          "energy_sensor_unit_prefix": "Valitse energian yksikkö, esimerkiksi Wh tai kWh.",
           "energy_filter_outlier_enabled": "Ota käyttöön poikkeavien arvojen suodatus energia-anturissa",
           "energy_filter_outlier_max_step": "Suurin odotettu askel tehoarvoissa (watteina) poikkeamasuodattimelle"
         }
@@ -907,6 +1014,7 @@
           "self_usage_included": "Sisältää omakulutuksen"
         },
         "data_description": {
+          "fixed_value": "Tehoarvo watteina, kun entiteetti on päällä",
           "self_usage_included": "Sisältääkö tehoarvo älykytkimen itsensä kuluttaman virran."
         }
       },
@@ -923,6 +1031,10 @@
               "follow_device_name": "Käytä laitteen nimeä"
             },
             "data_description": {
+              "power_sensor_naming": "Paikkamerkki osoittaa lähteen kohdan nimessä ja entiteettitunnuksessa.",
+              "power_sensor_friendly_naming": "Lähteen nimi korvaa paikkamerkin näyttönimessä.",
+              "power_sensor_category": "Miten Home Assistant ryhmittelee anturin laitesivulla.",
+              "power_sensor_precision": "Anturin arvon desimaalien määrä.",
               "follow_device_name": "Käytä liitetyn laitteen nimeä käyttöliittymässä määritettyjen tuettujen virtuaalisten tehoanturien luoduille entiteeteille. Entiteettitunnukset ja mukautetut entiteettien nimet eivät muutu. Asetuksen poistaminen käytöstä palauttaa määritetyt nimet. Mukautetut näyttönimimallit, myös yleiset mallit, ovat etusijalla: niitä käyttävät määritykset säilyttävät määritetyt nimensä."
             }
           },
@@ -1013,6 +1125,7 @@
           "exclude_self_usage": "Sulje pois omakäyttö"
         },
         "data_description": {
+          "enabled": "Etsi automaattisesti laitteet, joille on sopiva profiili.",
           "exclude_device_types": "Sulje yksi tai useampi tietty laitetyyppi löytämisestä.",
           "exclude_self_usage": "Sulje pois älykytkimien itsekäyttöprofiilit."
         }
@@ -1027,6 +1140,14 @@
           "energy_sensor_naming": "Energia-anturin nimimalli",
           "energy_sensor_precision": "Energia-anturin tarkkuus",
           "energy_sensor_unit_prefix": "Energia-anturiyksikön etuliite"
+        },
+        "data_description": {
+          "energy_integration_method": "Miten energia lasketaan tehomittausten välillä.",
+          "energy_sensor_category": "Miten Home Assistant ryhmittelee anturin laitesivulla.",
+          "energy_sensor_friendly_naming": "Lähteen nimi korvaa paikkamerkin näyttönimessä.",
+          "energy_sensor_naming": "Paikkamerkki osoittaa lähteen kohdan nimessä ja entiteettitunnuksessa.",
+          "energy_sensor_precision": "Anturin arvon desimaalien määrä.",
+          "energy_sensor_unit_prefix": "Valitse energian yksikkö, esimerkiksi Wh tai kWh."
         }
       },
       "global_configuration_throttling": {
@@ -1051,7 +1172,14 @@
         "data": {
           "utility_meter_net_consumption": "Kulutusmittarin nettokulutus",
           "utility_meter_tariffs": "Kulutusmittarin tariffit",
-          "utility_meter_types": "Kulutusmittarityypit"
+          "utility_meter_types": "Kulutusmittarityypit",
+          "utility_meter_offset": "Jakson siirtymä"
+        },
+        "data_description": {
+          "utility_meter_net_consumption": "Ota tämä käyttöön, jos haluat käsitellä lähdettä nettomittarina. Tämä antaa laskurin mennä sekä positiiviseen että negatiiviseen.",
+          "utility_meter_tariffs": "Luettelo tuetuista tariffeista, jätä tyhjäksi, jos tarvitaan vain yksi tariffi.",
+          "utility_meter_types": "Luo kulutusmittarit tietyille jaksoille",
+          "utility_meter_offset": "Viivästytä kunkin mittausjakson alkua näin monella päivällä."
         }
       },
       "group_custom": {
@@ -1088,6 +1216,7 @@
             },
             "data_description": {
               "device": "Lisää Powercalcin luomat ryhmäentiteetit olemassa olevaan laitteeseen",
+              "hide_members": "Piilota yksittäiset anturit Home Assistantissa ja säilytä ne ryhmässä.",
               "include_non_powercalc_sensors": "Määritä, sisällytetäänkö muut kuin Powercalc-anturit aluevaihtoehtoa käytettäessä",
               "force_calculate_group_energy": "Oletuksena Powercalc summaa jäsenantureiden energia-anturit. Ota tämä asetus käyttöön, jos haluat pakottaa luomaan Riemannin summa-anturin"
             }
@@ -1111,13 +1240,18 @@
           "group_tracked_auto": "Entiteetit lisätty automaattisesti",
           "create_energy_sensor": "Luo energia-anturi",
           "create_cost_sensor": "Luo kustannusanturi",
-          "create_utility_meters": "Luo kulutusmittarit"
+          "create_utility_meters": "Luo kulutusmittarit",
+          "exclude_entities": "Sulje pois entiteetit",
+          "group_tracked_entities": "Seuratut entiteetit"
         },
         "data_description": {
           "main_power_sensor": "Valitse tehoanturi, joka sisältää kokonaistehonkulutuksen. Jos kenttä jätetään tyhjäksi, luodaan vain seurattavan tehon anturi",
           "group_tracked_auto": "Powercalc lisää automaattisesti kaikki tehoanturit seurattavaan ryhmään ohittaen Powercalc-ryhmät. Poista tämä käytöstä, kun haluat määrittää seurattavat entiteetit manuaalisesti",
           "create_energy_sensor": "Määrittää, luoko Powercalc kWh-anturin",
-          "create_utility_meters": "Anna Powercalcin luoda kulutusmittarit, joiden jaksot ovat esimerkiksi päivä ja tunti"
+          "create_cost_sensor": "Laske kustannukset kulutuksen ja kilowattituntihinnan perusteella.",
+          "create_utility_meters": "Anna Powercalcin luoda kulutusmittarit, joiden jaksot ovat esimerkiksi päivä ja tunti",
+          "exclude_entities": "Jätä nämä entiteetit pois ryhmän summasta.",
+          "group_tracked_entities": "Valitse seurattavaan kulutukseen laskettavat tehoanturit."
         },
         "title": "Seuratut/seuraamattomat ryhmävaihtoehdot"
       },
@@ -1125,7 +1259,10 @@
         "data": {
           "group_tracked_entities": "Seuratut entiteetit"
         },
-        "title": "Valitse tehoentiteetit"
+        "title": "Valitse tehoentiteetit",
+        "data_description": {
+          "group_tracked_entities": "Valitse seurattavaan kulutukseen laskettavat tehoanturit."
+        }
       },
       "init": {
         "menu_options": {
@@ -1177,7 +1314,10 @@
         },
         "data_description": {
           "attribute": "Määritä attribuutti. Kun jätetään tyhjäksi, valojen kirkkaus ja tuulettimien prosenttiosuus",
-          "calibrate": "Laita kalibrointiarvo jokaiselle riville. Esimerkki\n\n1:20"
+          "calibrate": "Laita kalibrointiarvo jokaiselle riville. Esimerkki\n\n1:20",
+          "gamma_curve": "Arvo 1 antaa lineaarisen vasteen.",
+          "max_power": "Teho watteina suurimmalla asetuksella.",
+          "min_power": "Teho watteina pienimmällä käyttöasetuksella."
         }
       },
       "multi_switch": {
@@ -1199,12 +1339,13 @@
           "autostart": "Automaattinen käynnistys",
           "playbooks": "Playbookit",
           "repeat": "Toista",
-          "states_trigger": "Tilalaukaisin"
+          "state_trigger": "Tilalaukaisin"
         },
         "data_description": {
           "autostart": "Määritä playbook, joka käynnistetään Home Assistantin käynnistyessä, esimerkiksi \"program1\"",
+          "playbooks": "Anna kullekin playbook-tiedostolle yksilöllinen tunnus.",
           "repeat": "Ota käyttöön, jos haluat toistaa playbookin sen päätyttyä",
-          "states_trigger": "Käynnistä playbook tilanmuutoksen perusteella. Esimerkki\n\nplaying: program1"
+          "state_trigger": "Käynnistä playbook tilanmuutoksen perusteella. Esimerkki\n\nplaying: program1"
         }
       },
       "real_power": {
@@ -1247,12 +1388,14 @@
         "data": {
           "utility_meter_net_consumption": "Nettokulutus",
           "utility_meter_types": "Jaksot",
-          "utility_meter_tariffs": "Tariffit"
+          "utility_meter_tariffs": "Tariffit",
+          "utility_meter_offset": "Jakson siirtymä"
         },
         "data_description": {
           "utility_meter_net_consumption": "Ota tämä käyttöön, jos haluat käsitellä lähdettä nettomittarina. Tämä antaa laskurin mennä sekä positiiviseen että negatiiviseen.",
           "utility_meter_types": "Luo kulutusmittarit tietyille jaksoille",
-          "utility_meter_tariffs": "Luettelo tuetuista tariffeista, jätä tyhjäksi, jos tarvitaan vain yksi tariffi."
+          "utility_meter_tariffs": "Luettelo tuetuista tariffeista, jätä tyhjäksi, jos tarvitaan vain yksi tariffi.",
+          "utility_meter_offset": "Viivästytä kunkin mittausjakson alkua näin monella päivällä."
         }
       },
       "wled": {
@@ -1263,7 +1406,9 @@
           "voltage": "Jännite"
         },
         "data_description": {
-          "current_entity": "Valitse halutessasi anturi, joka ilmoittaa arvioidun virran mA:ina. Tarvitaan vain, jos Powercalc ei löydä WLED:n arvioidun virran anturia automaattisesti, esimerkiksi kun kirkkauden rajoitin on määritetty lähdöittäin."
+          "current_entity": "Valitse halutessasi anturi, joka ilmoittaa arvioidun virran mA:ina. Tarvitaan vain, jos Powercalc ei löydä WLED:n arvioidun virran anturia automaattisesti, esimerkiksi kun kirkkauden rajoitin on määritetty lähdöittäin.",
+          "power_factor": "Arvioi teho kertomalla jännite ja virta tällä kertoimella.",
+          "voltage": "LED-nauhan syöttöjännite voltteina."
         }
       },
       "cost_options": {
@@ -1281,6 +1426,17 @@
         },
         "description": "Korvaa yleinen energian hinta vain tämän anturin osalta. Jätä kaikki kentät tyhjiksi käyttääksesi yleistä hintaa. Katso lisätietoja [dokumentaatiosta]({docs_uri})",
         "title": "Kustannusvaihtoehdot"
+      },
+      "group_domain": {
+        "title": "Ryhmävaihtoehdot",
+        "data": {
+          "domain": "Entiteetin toimialue",
+          "exclude_entities": "Ohita entiteetit"
+        },
+        "data_description": {
+          "domain": "Sisällytä ryhmään tämän toimialueen entiteetit.",
+          "exclude_entities": "Jätä nämä entiteetit pois ryhmän summasta."
+        }
       }
     }
   },
