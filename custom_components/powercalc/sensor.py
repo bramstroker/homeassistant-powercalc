@@ -26,6 +26,8 @@ from homeassistant.helpers.entity_registry import (
 from homeassistant.helpers.issue_registry import IssueSeverity, async_create_issue
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
+from custom_components.powercalc.configuration.entry import get_entry_config
+
 from .analytics.analytics import collect_analytics
 from .common import (
     SourceEntity,
@@ -293,7 +295,7 @@ def save_entity_ids_on_config_entry(
         new_data.update({ENTRY_DATA_POWER_ENTITY: power_entities[0]})
 
     energy_entities = [e.entity_id for e in entities.all() if isinstance(e, EnergySensor)]
-    if energy_entities and config_entry.data.get(CONF_CREATE_ENERGY_SENSOR, True):
+    if energy_entities and get_entry_config(config_entry).get(CONF_CREATE_ENERGY_SENSOR, True):
         new_data.update({ENTRY_DATA_ENERGY_ENTITY: energy_entities[0]})
         _LOGGER.debug("Setting energy entity_id %s on config entry %s", energy_entities[0], config_entry.entry_id)
     elif ENTRY_DATA_ENERGY_ENTITY in new_data:

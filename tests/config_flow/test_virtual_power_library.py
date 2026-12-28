@@ -719,7 +719,7 @@ async def test_profile_with_custom_fields(
     )
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_CREATE_ENERGY_SENSOR: True,
         CONF_CREATE_STANDBY_ENERGY_SENSOR: False,
         CONF_CREATE_UTILITY_METERS: False,

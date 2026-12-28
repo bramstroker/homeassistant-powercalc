@@ -86,9 +86,12 @@ async def test_create_fixed_sensor_entry(hass: HomeAssistant) -> None:
     result = await set_virtual_power_configuration(hass, result, fixed_value_choice(CONF_POWER, 20))
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_FIXED] == {CONF_POWER: 20}
+    assert result["options"][CONF_CREATE_ENERGY_SENSOR] is True
+    assert result["data"].keys().isdisjoint(result["options"])
     assert_default_virtual_power_entry_data(
         CalculationStrategy.FIXED,
-        result["data"],
+        {**result["data"], **result["options"]},
         {CONF_FIXED: {CONF_POWER: 20}},
     )
 
@@ -105,10 +108,10 @@ async def test_virtual_energy_precision(hass: HomeAssistant) -> None:
         {CONF_ENERGY_SENSOR_PRECISION: 2},
     )
     entry = result["result"]
-    assert entry.data[CONF_ENERGY_SENSOR_PRECISION] == 2
+    assert entry.options[CONF_ENERGY_SENSOR_PRECISION] == 2
 
     await handle_options_flow_update(hass, entry, Step.ENERGY_OPTIONS, {CONF_ENERGY_SENSOR_PRECISION: 0})
-    assert entry.data[CONF_ENERGY_SENSOR_PRECISION] == 0
+    assert entry.options[CONF_ENERGY_SENSOR_PRECISION] == 0
     assert entry.data[CONF_FIXED] == {CONF_POWER: 20}
 
 
@@ -168,7 +171,7 @@ async def test_create_fixed_sensor_entry_with_template(hass: HomeAssistant) -> N
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert_default_virtual_power_entry_data(
         CalculationStrategy.FIXED,
-        result["data"],
+        {**result["data"], **result["options"]},
         {CONF_FIXED: {CONF_POWER_TEMPLATE: template}},
     )
 
@@ -188,7 +191,7 @@ async def test_create_fixed_sensor_entry_with_states_power(hass: HomeAssistant) 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert_default_virtual_power_entry_data(
         CalculationStrategy.FIXED,
-        result["data"],
+        {**result["data"], **result["options"]},
         {CONF_FIXED: {CONF_STATES_POWER: [{"state": "playing", "power": 1.8}]}},
     )
 
@@ -233,8 +236,8 @@ async def test_fixed_options_flow(hass: HomeAssistant) -> None:
 
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert entry.data[CONF_FIXED][CONF_POWER] == 50
-    assert entry.data[CONF_CREATE_UTILITY_METERS]
-    assert entry.data[CONF_IGNORE_UNAVAILABLE_STATE]
+    assert entry.options[CONF_CREATE_UTILITY_METERS]
+    assert entry.options[CONF_IGNORE_UNAVAILABLE_STATE]
 
 
 async def test_fixed_options_flow_ignores_empty_states_power_when_power_is_set(hass: HomeAssistant) -> None:
@@ -417,7 +420,7 @@ async def test_advanced_power_configuration_can_be_set(hass: HomeAssistant) -> N
 
     assert_default_virtual_power_entry_data(
         CalculationStrategy.FIXED,
-        result["data"],
+        {**result["data"], **result["options"]},
         {
             CONF_FIXED: {CONF_POWER: 20},
             CONF_CALCULATION_ENABLED_CONDITION: "{{ is_state('vacuum.my_robot_cleaner', 'docked') }}",

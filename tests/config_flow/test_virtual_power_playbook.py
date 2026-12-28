@@ -46,7 +46,7 @@ async def test_create_entry(hass: HomeAssistant) -> None:
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
     assert_default_virtual_power_entry_data(
         CalculationStrategy.PLAYBOOK,
-        result["data"],
+        {**result["data"], **result["options"]},
         {
             CONF_PLAYBOOK: {
                 CONF_PLAYBOOKS: [

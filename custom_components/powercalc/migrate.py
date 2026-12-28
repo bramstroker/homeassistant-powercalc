@@ -8,6 +8,7 @@ import homeassistant.helpers.helper_integration as helper_integration
 from homeassistant.helpers.issue_registry import async_create_issue
 from homeassistant.helpers.typing import ConfigType
 
+from custom_components.powercalc.configuration.entry import get_entry_config, split_entry_config
 from custom_components.powercalc.const import (
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CUSTOM_MODEL_DIRECTORY,
@@ -43,7 +44,7 @@ from custom_components.powercalc.power_profile.library import ModelInfo, Profile
 
 async def async_migrate_config_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
     version = config_entry.version
-    data = {**config_entry.data}
+    data = get_entry_config(config_entry)
 
     if version <= 1:
         _migrate_power_template(data)
@@ -69,7 +70,8 @@ async def async_migrate_config_entry(hass: HomeAssistant, config_entry: ConfigEn
     if version <= 8:
         _remove_config_entry_from_devices(hass, config_entry)
 
-    hass.config_entries.async_update_entry(config_entry, data=data, version=9)
+    settings = split_entry_config(data, config_entry)
+    hass.config_entries.async_update_entry(config_entry, data=settings.data, options=settings.options, version=10)
 
 
 def _remove_config_entry_from_devices(hass: HomeAssistant, config_entry: ConfigEntry) -> None:

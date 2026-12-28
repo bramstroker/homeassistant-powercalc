@@ -1365,9 +1365,9 @@ async def test_discovery_enable_runtime(
 
     assert len(mock_flow_init.mock_calls) == 0
 
-    new_data = entry.data.copy()
-    new_data[CONF_DISCOVERY] = {CONF_ENABLED: True}
-    hass.config_entries.async_update_entry(entry, data=new_data)
+    new_options = entry.options.copy()
+    new_options[CONF_DISCOVERY] = {CONF_ENABLED: True}
+    hass.config_entries.async_update_entry(entry, options=new_options)
     await hass.async_block_till_done()
 
     # Enabling discovery at runtime schedules a delayed initial run, same as during setup.
@@ -1393,9 +1393,9 @@ async def test_discovery_disable_runtime(
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert len(flows) == 1
 
-    new_data = entry.data.copy()
-    new_data[CONF_DISCOVERY] = {CONF_ENABLED: False}
-    hass.config_entries.async_update_entry(entry, data=new_data)
+    new_options = entry.options.copy()
+    new_options[CONF_DISCOVERY] = {CONF_ENABLED: False}
+    hass.config_entries.async_update_entry(entry, options=new_options)
 
     flows = hass.config_entries.flow.async_progress_by_handler(DOMAIN)
     assert len(flows) == 0

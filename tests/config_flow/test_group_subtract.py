@@ -39,7 +39,7 @@ async def test_subtract_group_flow(hass: HomeAssistant) -> None:
         user_input,
     )
     assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
-    assert result["data"] == {
+    assert {**result["data"], **result["options"]} == {
         CONF_SENSOR_TYPE: SensorType.GROUP,
         CONF_GROUP_TYPE: GroupType.SUBTRACT,
         CONF_NAME: "My group sensor",

@@ -25,6 +25,7 @@ import homeassistant.helpers.entity_registry as er
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 
+from custom_components.powercalc.configuration.entry import get_entry_config
 from custom_components.powercalc.validation import vol
 
 from .analytics.analytics import ANALYTICS_INTERVAL, Analytics
@@ -331,7 +332,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) ->
         if global_config.get(FLAG_HAS_GLOBAL_GUI_CONFIG, False) is False:
             await apply_global_gui_configuration_changes(hass)
 
-        discovery_enabled = bool(entry.data.get(CONF_DISCOVERY, {}).get(CONF_ENABLED, False))
+        discovery_enabled = bool(get_entry_config(entry).get(CONF_DISCOVERY, {}).get(CONF_ENABLED, False))
         discovery_manager = get_discovery_manager(hass)
         if discovery_enabled and discovery_manager.status == DiscoveryStatus.DISABLED:
             _LOGGER.debug("Enabling discovery manager based on global configuration")

@@ -19,6 +19,7 @@ from custom_components.powercalc import (
 )
 from custom_components.powercalc.config_flow import PowercalcConfigFlow
 from custom_components.powercalc.const import (
+    CONF_CREATE_ENERGY_SENSOR,
     CONF_DISCOVERY,
     CONF_DISCOVERY_EXCLUDE_DEVICE_TYPES_DEPRECATED,
     CONF_ENABLE_AUTODISCOVERY_DEPRECATED,
@@ -34,6 +35,7 @@ from custom_components.powercalc.const import (
     CONF_PLAYBOOKS,
     CONF_POWER,
     CONF_POWER_SENSOR_CATEGORY,
+    CONF_POWER_SENSOR_PRECISION,
     CONF_SENSOR_TYPE,
     CONF_STATE,
     CONF_STATE_TRIGGER,
@@ -158,7 +160,8 @@ async def test_migrate_config_entry_version_5(hass: HomeAssistant) -> None:
         version=4,
         unique_id=ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
     )
-    assert entry.data == {
+    assert not entry.data
+    assert entry.options == {
         CONF_DISCOVERY: {
             CONF_ENABLED: False,
             CONF_EXCLUDE_DEVICE_TYPES: [DeviceType.COVER],
@@ -201,7 +204,7 @@ async def test_migrate_config_entry_removes_invalid_power_sensor_category(hass: 
         version=7,
     )
 
-    assert CONF_POWER_SENSOR_CATEGORY not in mock_entry.data
+    assert CONF_POWER_SENSOR_CATEGORY not in mock_entry.options
 
 
 async def test_migrate_config_entry_keeps_diagnostic_power_sensor_category(hass: HomeAssistant) -> None:
@@ -214,7 +217,7 @@ async def test_migrate_config_entry_keeps_diagnostic_power_sensor_category(hass:
         version=7,
     )
 
-    assert mock_entry.data[CONF_POWER_SENSOR_CATEGORY] == EntityCategory.DIAGNOSTIC
+    assert mock_entry.options[CONF_POWER_SENSOR_CATEGORY] == EntityCategory.DIAGNOSTIC
 
 
 @requires_composite_devices
@@ -349,3 +352,24 @@ async def test_fix_legacy_library_model_reference(
 
     assert mock_entry.version == PowercalcConfigFlow.VERSION
     assert mock_entry.data[CONF_MODEL] == expected_model
+
+
+async def test_migrate_settings_to_options(hass: HomeAssistant) -> None:
+    definition = {
+        CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+        CONF_ENTITY_ID: "switch.desk",
+        CONF_FIXED: {CONF_POWER: 12},
+        "profile_input": "desk",
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        version=9,
+        data={**definition, CONF_CREATE_ENERGY_SENSOR: True, CONF_POWER_SENSOR_PRECISION: 0},
+        options={CONF_CREATE_ENERGY_SENSOR: False, "custom_option": 1},
+    )
+    entry.add_to_hass(hass)
+    for _ in range(2):
+        assert await async_migrate_entry(hass, entry)
+        assert entry.data == definition
+        assert entry.options == {CONF_CREATE_ENERGY_SENSOR: False, CONF_POWER_SENSOR_PRECISION: 0, "custom_option": 1}
+        assert entry.version == PowercalcConfigFlow.VERSION

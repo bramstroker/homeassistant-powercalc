@@ -60,17 +60,17 @@ async def test_change_gui_configuration(hass: HomeAssistant) -> None:
     await call_service(hass, CONF_CREATE_STANDBY_ENERGY_SENSOR, "1")
 
     config_entry_a = hass.config_entries.async_get_entry(config_entry_a.entry_id)
-    assert config_entry_a.data[CONF_IGNORE_UNAVAILABLE_STATE]
-    assert config_entry_a.data[CONF_CREATE_STANDBY_ENERGY_SENSOR]
-    assert config_entry_a.data[CONF_ENERGY_INTEGRATION_METHOD] == ENERGY_INTEGRATION_METHOD_LEFT
+    assert config_entry_a.options[CONF_IGNORE_UNAVAILABLE_STATE]
+    assert config_entry_a.options[CONF_CREATE_STANDBY_ENERGY_SENSOR]
+    assert config_entry_a.options[CONF_ENERGY_INTEGRATION_METHOD] == ENERGY_INTEGRATION_METHOD_LEFT
 
     config_entry_b = hass.config_entries.async_get_entry(config_entry_b.entry_id)
-    assert config_entry_b.data[CONF_IGNORE_UNAVAILABLE_STATE]
-    assert config_entry_b.data[CONF_CREATE_STANDBY_ENERGY_SENSOR]
-    assert config_entry_b.data[CONF_ENERGY_INTEGRATION_METHOD] == ENERGY_INTEGRATION_METHOD_LEFT
+    assert config_entry_b.options[CONF_IGNORE_UNAVAILABLE_STATE]
+    assert config_entry_b.options[CONF_CREATE_STANDBY_ENERGY_SENSOR]
+    assert config_entry_b.options[CONF_ENERGY_INTEGRATION_METHOD] == ENERGY_INTEGRATION_METHOD_LEFT
 
     config_entry_c = hass.config_entries.async_get_entry(config_entry_c.entry_id)
-    assert CONF_IGNORE_UNAVAILABLE_STATE not in config_entry_c.data
+    assert CONF_IGNORE_UNAVAILABLE_STATE not in config_entry_c.options
 
 
 async def test_error_on_invalid_integration_method(hass: HomeAssistant) -> None:

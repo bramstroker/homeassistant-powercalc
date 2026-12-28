@@ -50,6 +50,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.analytics.analytics import collect_analytics
+from custom_components.powercalc.configuration.entry import get_entry_config
 from custom_components.powercalc.const import (
     ATTR_ENTITIES,
     ATTR_IS_GROUP,
@@ -283,7 +284,7 @@ async def resolve_entity_ids_recursively(
         if group.entry_id in seen_entry_ids:
             return resolved_ids
         seen_entry_ids.add(group.entry_id)
-        config = group.data
+        config = get_entry_config(group)
     else:
         config = group
 

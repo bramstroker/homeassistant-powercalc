@@ -263,11 +263,11 @@ async def test_create_config_entry_without_energy_sensor(
     )
 
     new_entry = hass.config_entries.async_get_entry(entry.entry_id)
+    assert new_entry.options == {CONF_CREATE_ENERGY_SENSOR: True}
     assert new_entry.data == {
         ENTRY_DATA_ENERGY_ENTITY: "sensor.testentry_energy",
         ENTRY_DATA_POWER_ENTITY: "sensor.testentry_power",
         CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
-        CONF_CREATE_ENERGY_SENSOR: True,
         CONF_NAME: "testentry",
         CONF_ENTITY_ID: DUMMY_ENTITY_ID,
         CONF_FIXED: {
