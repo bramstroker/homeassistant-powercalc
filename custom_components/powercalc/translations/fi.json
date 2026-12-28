@@ -1368,6 +1368,10 @@
         }
       },
       "name": "Vaihda toiseen aliprofiiliin"
+    },
+    "update_library": {
+      "description": "Päivitä profiilikirjasto ja etsi laitteita uudelleen.",
+      "name": "Päivitä profiilikirjasto"
     }
   }
 }

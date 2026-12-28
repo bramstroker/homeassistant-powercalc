@@ -1312,7 +1312,7 @@
       "fields": {
         "field": {
           "description": "Il campo che vorresti cambiare",
-          "name": "Valore"
+          "name": "Campo"
         },
         "value": {
           "description": "Il valore da impostare.",
@@ -1368,6 +1368,10 @@
         }
       },
       "name": "Passa a un altro sottoprofilo"
+    },
+    "update_library": {
+      "description": "Aggiorna la libreria dei profili e avvia di nuovo la ricerca dei dispositivi.",
+      "name": "Aggiorna la libreria dei profili"
     }
   }
 }

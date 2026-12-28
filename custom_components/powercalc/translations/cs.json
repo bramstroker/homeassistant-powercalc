@@ -1312,7 +1312,7 @@
       "fields": {
         "field": {
           "description": "Pole, které chcete změnit",
-          "name": "Hodnota"
+          "name": "Pole"
         },
         "value": {
           "description": "Hodnota, která se má nastavit.",
@@ -1368,6 +1368,10 @@
         }
       },
       "name": "Přepnout na jiný podprofil"
+    },
+    "update_library": {
+      "description": "Aktualizovat knihovnu profilů a znovu spustit vyhledávání zařízení.",
+      "name": "Aktualizovat knihovnu profilů"
     }
   }
 }

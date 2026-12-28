@@ -1312,7 +1312,7 @@
       "fields": {
         "field": {
           "description": "A módosítandó mező",
-          "name": "Érték"
+          "name": "Mező"
         },
         "value": {
           "description": "A beállítandó érték.",
@@ -1368,6 +1368,10 @@
         }
       },
       "name": "Váltás másik alprofilra"
+    },
+    "update_library": {
+      "description": "Frissítse a profilkönyvtárat, és indítsa újra az eszközök felderítését.",
+      "name": "Profilkönyvtár frissítése"
     }
   }
 }

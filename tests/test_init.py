@@ -23,9 +23,6 @@ from custom_components.powercalc import (
     CONF_DISCOVERY,
     DATA_DISCOVERY_MANAGER,
     DOMAIN_CONFIG,
-    SERVICE_CHANGE_GUI_CONFIGURATION,
-    SERVICE_RELOAD,
-    SERVICE_UPDATE_LIBRARY,
     DiscoveryManager,
     repair_none_config_entries_issue,
 )
@@ -52,6 +49,9 @@ from custom_components.powercalc.const import (
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
     ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
+    SERVICE_CHANGE_GUI_CONFIGURATION,
+    SERVICE_RELOAD,
+    SERVICE_UPDATE_LIBRARY,
     GroupType,
     SensorType,
 )

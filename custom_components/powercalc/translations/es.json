@@ -1312,7 +1312,7 @@
       "fields": {
         "field": {
           "description": "El campo que quieres cambiar",
-          "name": "Valor"
+          "name": "Campo"
         },
         "value": {
           "description": "El valor a fijar.",
@@ -1368,6 +1368,10 @@
         }
       },
       "name": "Cambiar a otro sub-perfil"
+    },
+    "update_library": {
+      "description": "Actualiza la biblioteca de perfiles y vuelve a buscar dispositivos.",
+      "name": "Actualizar la biblioteca de perfiles"
     }
   }
 }
