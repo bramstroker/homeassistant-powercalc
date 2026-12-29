@@ -1,0 +1,30 @@
+{
+  "name": "Neon Rope Light (5m)",
+  "device_type": "light",
+  "device_specs": {
+    "form_factor": "strip",
+    "socket": "integrated",
+    "connectivity": [
+      "wifi",
+      "bluetooth"
+    ]
+  },
+  "calculation_strategy": "lut",
+  "standby_power": 5.95,
+  "measure_method": "script",
+  "measure_device": "Shelly Plus Plug US",
+  "measure_device_firmware": "1.7.6",
+  "measure_description": "Measured on the 5 m (16.4 ft) version with its 24 V 2 A US adapter (hardware 2.01.02 and 1.02.00, firmware 2.07.01 and 2.06.02, as reported over the LAN API). Measured with a custom script that set each colour over the Govee LAN API and read the plug over its local API. The light's reported state was checked before and after every reading, and two samples 1 second apart had to agree. The LAN API takes brightness in whole percent, so each brightness value was rounded to the nearest percent. Colour temperature was limited to the light's 2000-9000 K range. Values are for a warmed-up light showing solid colours; scenes are not included. Standby is the plug's energy counter averaged over about 7 hours with the light off.",
+  "measure_settings": {
+    "SAMPLE_COUNT": 2,
+    "SLEEP_TIME": 2.6
+  },
+  "mains_voltage": 120,
+  "created_at": "2026-12-29T05:11:54Z",
+  "authors": [
+    {
+      "name": "Brian Egge",
+      "github": "brianegge"
+    }
+  ]
+}
