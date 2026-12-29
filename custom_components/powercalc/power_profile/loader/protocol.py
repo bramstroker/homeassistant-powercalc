@@ -11,11 +11,12 @@ class ModelMetadata(NamedTuple):
 
 
 class Loader(Protocol):
-    async def initialize(self, prefer_cached: bool = False) -> None:
+    async def initialize(self, prefer_cached: bool = False, *, raise_on_failure: bool = False) -> None:
         """Initialize the loader.
 
         Pass `prefer_cached` to load from local storage when available, keeping remote
-        downloads off the caller's critical path.
+        downloads off the caller's critical path. For a manual update, use
+        `raise_on_failure` to report download errors even if a cached index exists.
         """
 
     def get_discovery_low_priority_domains(self) -> set[str]:

@@ -1,0 +1,101 @@
+# Track progress against the Home Assistant Integration Quality Scale.
+# This custom integration does not declare a tier in its manifest.
+rules:
+  # Bronze
+  action-setup: done
+  appropriate-polling:
+    status: exempt
+    comment: Sensors react to Home Assistant events or calculate totals locally. They do not poll devices.
+  brands: done
+  common-modules: done
+  config-flow: done
+  config-flow-test-coverage: done
+  dependency-transparency: done
+  docs-actions: done
+  docs-conditions:
+    status: exempt
+    comment: Powercalc provides no custom automation conditions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: Automations use standard Home Assistant triggers. Powercalc provides no custom triggers.
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name:
+    status: todo
+    comment: >-
+      Device-relative names are opt-in. Sensors without a usable device still use configured names.
+      See https://github.com/bramstroker/homeassistant-powercalc/issues/5427
+  runtime-data: done
+  test-before-configure:
+    status: exempt
+    comment: There is no device connection or account to test. The flow validates local sensor settings.
+  test-before-setup: done
+  unique-config-entry:
+    status: done
+    comment: One source can control several appliances. Virtual power entries require distinct names per source.
+
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: Neither local calculations nor the public profile library require user credentials.
+  test-coverage: done
+
+  # Gold
+  devices:
+    status: exempt
+    comment: >-
+      Powercalc acts as a helper, like Integral and Utility Meter. When the source entity
+      belongs to a device, Powercalc can add its sensors to that existing device.
+      The source integration manages the device and its metadata.
+  diagnostics: done
+  discovery:
+    status: done
+    comment: Powercalc starts integration_discovery flows for matching entities, devices and config entries already in Home Assistant.
+  discovery-update-info:
+    status: exempt
+    comment: Source integrations maintain network addresses and other connection details.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: Powercalc does not manage a hub or register its own devices.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: exempt
+    comment: Sensors report requested measurements. Additional meters and cost sensors require explicit configuration.
+  entity-translations:
+    status: todo
+    comment: >-
+      Translated device-relative names are available, but default naming still uses English suffixes.
+      See https://github.com/bramstroker/homeassistant-powercalc/issues/5427
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues: done
+  stale-devices:
+    status: exempt
+    comment: Source integrations own and remove their device registry entries.
+
+  # Platinum
+  async-dependency:
+    status: exempt
+    comment: NumPy performs local calculations and does no network or device I/O.
+  inject-websession: done
+  strict-typing: done

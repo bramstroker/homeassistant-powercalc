@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Le capteur est déjà configuré, spécifiez un identifiant unique",
-      "global_options": "Utilisez les options pour modifier les paramètres globaux."
+      "already_configured": "Ce capteur est déjà configuré. Choisissez un autre nom pour utiliser la même source.",
+      "global_options": "Utilisez les options pour modifier les paramètres globaux.",
+      "model_not_supported": "Modèle non pris en charge",
+      "reconfigure_successful": "La configuration a été mise à jour avec succès."
     },
     "error": {
       "cost_price_mandatory": "Vous devez fournir soit un prix de l'énergie, soit un capteur de prix de l'énergie",
@@ -20,6 +22,7 @@
       "group_mandatory": "Vous devez définir au moins des sous-groupes ou des entités de puissance et d'énergie",
       "linear_mandatory": "Vous devez spécifier au moins la puissance minimale ou la valeur d'étalonnage",
       "linear_min_higher_as_max": "La puissance maximale ne peut pas être inférieure à la puissance minimale",
+      "linear_no_battery_entity": "Aucun capteur de niveau de batterie trouvé pour cet appareil.",
       "linear_unsupported_domain": "Domaine d'entité non pris en charge pour le mode linéaire. Doit être l'un des suivants : ventilateur, lumière ou lecteur multimédia. Vous pouvez cependant utiliser l'option de calibrage",
       "lut_unsupported_color_mode": "Le profil LUT ne prend pas en charge l'un des modes de couleur de votre lumière. Voir les journaux pour plus d'informations",
       "lut_wrong_domain": "Seules les entités lumineuses peuvent utiliser le mode LUT",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "Le nom de la source remplace le paramètre dans le nom affiché.",
               "power_sensor_category": "Classement du capteur sur la page de l’appareil dans Home Assistant.",
               "power_sensor_precision": "Nombre de décimales de la valeur du capteur.",
-              "follow_device_name": "Utiliser le nom de l’appareil associé pour les entités générées des capteurs de puissance virtuels pris en charge configurés dans l’interface. Les identifiants et les noms personnalisés des entités restent inchangés. Désactiver cette option rétablit les noms configurés. Les modèles de noms d’affichage personnalisés, y compris les modèles globaux, sont prioritaires : les entrées concernées conservent leurs noms configurés."
+              "follow_device_name": "Utiliser le nom de l’appareil associé pour les capteurs et groupes compatibles. Les identifiants des entités, les noms personnalisés et les modèles de nommage sont conservés. Désactivez cette option pour rétablir les noms configurés."
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "Méthode d'intégration non valide « {method} ». Elle doit être l'une des suivantes : {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Vérifiez les paramètres du capteur. {reason}"
+      "message": "Vérifiez les paramètres du capteur. Consultez les journaux pour plus de détails."
+    },
+    "library_update_failed": {
+      "message": "Impossible de mettre à jour la bibliothèque de profils de puissance. Consultez les journaux et réessayez."
     },
     "linear_mandatory": {
       "message": "Indiquez la puissance maximale ou des valeurs d’étalonnage."
     },
     "linear_min_higher_as_max": {
       "message": "La puissance maximale ne peut pas être inférieure à la puissance minimale."
+    },
+    "linear_no_battery_entity": {
+      "message": "Aucun capteur de niveau de batterie trouvé pour cet appareil."
     },
     "linear_unsupported_domain": {
       "message": "Indiquez des valeurs d’étalonnage pour utiliser le mode linéaire avec cette entité."
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} n'est pas un capteur compatible playbook. Cette action n'est disponible que pour les capteurs utilisant la stratégie playbook."
+    },
+    "profile_load_failed": {
+      "message": "Impossible de charger le profil de puissance. Vérifiez le fabricant et le modèle."
     },
     "profile_unavailable": {
       "message": "Le profil de puissance est temporairement indisponible. Home Assistant réessaiera."
@@ -842,10 +854,10 @@
       "message": "Recorder n’est pas chargé."
     },
     "history_read_failed": {
-      "message": "Recorder n’a pas pu lire l’historique du groupe. {reason}"
+      "message": "Recorder n’a pas pu lire l’historique du groupe."
     },
     "statistics_read_failed": {
-      "message": "Recorder n’a pas pu lire les statistiques existantes du groupe. {reason}"
+      "message": "Recorder n’a pas pu lire les statistiques existantes du groupe."
     },
     "history_import_unconfirmed": {
       "message": "Recorder n’a pas pu confirmer l’importation de l’historique de {statistic_id}."
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Puissance totale en veille"
+      },
+      "all_standby_energy": {
+        "name": "Énergie totale en veille"
+      },
+      "all_active_power": {
+        "name": "Puissance totale des appareils allumés"
+      },
+      "all_active_energy": {
+        "name": "Énergie totale des appareils allumés"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Modèle non pris en charge"
+      "model_not_supported": "Modèle non pris en charge"
     },
     "error": {
       "cost_price_mandatory": "Vous devez fournir soit un prix de l'énergie, soit un capteur de prix de l'énergie",
+      "daily_energy_mandatory": "Vous devez fournir au moins une valeur ou un modèle de valeur",
       "fixed_mandatory": "Vous devez fournir au moins une alimentation, un modèle d'alimentation ou une alimentation des états",
       "group_mandatory": "Vous devez définir au moins des sous-groupes ou des entités de puissance et d'énergie",
       "linear_mandatory": "Vous devez spécifier au moins la puissance minimale ou la valeur d'étalonnage",
       "linear_min_higher_as_max": "La puissance maximale ne peut pas être inférieure à la puissance minimale",
+      "linear_no_battery_entity": "Aucun capteur de niveau de batterie trouvé pour cet appareil.",
       "linear_unsupported_domain": "Domaine d'entité non pris en charge pour le mode linéaire. Doit être l'un des suivants : ventilateur, lumière ou lecteur multimédia. Vous pouvez cependant utiliser l'option de calibrage",
       "unknown": "Une erreur inconnue s'est produite, veuillez consulter les journaux pour plus d'informations",
       "history_no_data": "Aucune statistique exploitable pour cette sélection.",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "Le nom de la source remplace le paramètre dans le nom affiché.",
               "power_sensor_category": "Classement du capteur sur la page de l’appareil dans Home Assistant.",
               "power_sensor_precision": "Nombre de décimales de la valeur du capteur.",
-              "follow_device_name": "Utiliser le nom de l’appareil associé pour les entités générées des capteurs de puissance virtuels pris en charge configurés dans l’interface. Les identifiants et les noms personnalisés des entités restent inchangés. Désactiver cette option rétablit les noms configurés. Les modèles de noms d’affichage personnalisés, y compris les modèles globaux, sont prioritaires : les entrées concernées conservent leurs noms configurés."
+              "follow_device_name": "Utiliser le nom de l’appareil associé pour les capteurs et groupes compatibles. Les identifiants des entités, les noms personnalisés et les modèles de nommage sont conservés. Désactivez cette option pour rétablir les noms configurés."
             }
           },
           "features": {

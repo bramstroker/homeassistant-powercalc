@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Senzor je už nakonfigurovaný, zadajte jedinečné_id",
-      "global_options": "Globálne nastavenia zmeňte v možnostiach."
+      "already_configured": "Tento senzor je už nastavený. Ak chcete použiť rovnaký zdroj, vyberte iný názov.",
+      "global_options": "Globálne nastavenia zmeňte v možnostiach.",
+      "model_not_supported": "Model nie je podporovaný",
+      "reconfigure_successful": "Konfigurácia bola úspešne aktualizovaná."
     },
     "error": {
       "cost_price_mandatory": "Musíte dodať buď cenu energie, alebo snímač ceny energie",
@@ -20,6 +22,7 @@
       "group_mandatory": "Musíte definovať aspoň podskupiny alebo silové a energetické entity",
       "linear_mandatory": "Musíte dodať aspoň jeden z max_power alebo calibrate",
       "linear_min_higher_as_max": "Maximálny výkon nemôže byť nižší ako minimálny výkon",
+      "linear_no_battery_entity": "Pre toto zariadenie sa nenašiel senzor úrovne nabitia batérie.",
       "linear_unsupported_domain": "Doména entity nie je podporovaná pre lineárny režim. Musí to byť jeden z: ventilátor, svetlo alebo prehrávač médií. Môžete však použiť možnosť kalibrácie",
       "lut_unsupported_color_mode": "Profil LUT nepodporuje jeden z farebných režimov vášho svetla. Viac informácií nájdete v protokoloch",
       "lut_wrong_domain": "Režim LUT môžu používať iba svetelné entity",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "Názov zdroja nahradí zástupný znak v zobrazovanom názve.",
               "power_sensor_category": "Ako Home Assistant zoskupí senzor na stránke zariadenia.",
               "power_sensor_precision": "Počet desatinných miest hodnoty senzora.",
-              "follow_device_name": "Použiť názov priradeného zariadenia pre generované entity podporovaných virtuálnych snímačov výkonu nakonfigurovaných v používateľskom rozhraní. ID entít a vlastné názvy entít sa nezmenia. Vypnutím sa obnovia nakonfigurované názvy. Vlastné vzory zobrazovaných názvov vrátane globálnych vzorov majú prednosť: dotknuté položky si ponechajú nakonfigurované názvy."
+              "follow_device_name": "Použiť názov priradeného zariadenia pre podporované senzory a skupiny. ID entít, vlastné názvy a vzory názvov sa zachovajú. Vypnutím obnovíte nastavené názvy."
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "Neplatná metóda integrácie \"{method}\". Musí byť jedna z: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Skontrolujte nastavenia senzora. {reason}"
+      "message": "Skontrolujte nastavenia senzora. Podrobnosti nájdete v protokoloch."
+    },
+    "library_update_failed": {
+      "message": "Knižnicu profilov príkonu sa nepodarilo aktualizovať. Skontrolujte protokoly a skúste to znova."
     },
     "linear_mandatory": {
       "message": "Zadajte maximálny príkon alebo kalibračné hodnoty."
     },
     "linear_min_higher_as_max": {
       "message": "Maximálny príkon nesmie byť nižší ako minimálny príkon."
+    },
+    "linear_no_battery_entity": {
+      "message": "Pre toto zariadenie sa nenašiel senzor úrovne nabitia batérie."
     },
     "linear_unsupported_domain": {
       "message": "Ak chcete s touto entitou používať lineárny režim, zadajte kalibračné hodnoty."
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} nie je senzor s podporou playbooku. Táto akcia je dostupná len pre senzory používajúce stratégiu playbook."
+    },
+    "profile_load_failed": {
+      "message": "Profil príkonu sa nepodarilo načítať. Skontrolujte výrobcu a model."
     },
     "profile_unavailable": {
       "message": "Profil príkonu je dočasne nedostupný. Home Assistant to skúsi znova."
@@ -842,10 +854,10 @@
       "message": "Recorder nie je načítaný."
     },
     "history_read_failed": {
-      "message": "Recorder nedokázal prečítať históriu skupiny. {reason}"
+      "message": "Recorder nedokázal prečítať históriu skupiny."
     },
     "statistics_read_failed": {
-      "message": "Recorder nedokázal prečítať existujúce štatistiky skupiny. {reason}"
+      "message": "Recorder nedokázal prečítať existujúce štatistiky skupiny."
     },
     "history_import_unconfirmed": {
       "message": "Recorder nedokázal potvrdiť import histórie pre {statistic_id}."
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Celkový príkon v pohotovostnom režime"
+      },
+      "all_standby_energy": {
+        "name": "Celková spotreba v pohotovostnom režime"
+      },
+      "all_active_power": {
+        "name": "Celkový príkon zapnutých zariadení"
+      },
+      "all_active_energy": {
+        "name": "Celková spotreba zapnutých zariadení"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Model nie je podporovaný"
+      "model_not_supported": "Model nie je podporovaný"
     },
     "error": {
       "cost_price_mandatory": "Musíte dodať buď cenu energie, alebo snímač ceny energie",
+      "daily_energy_mandatory": "Musíte dodať aspoň jednu šablónu hodnoty alebo hodnoty",
       "fixed_mandatory": "Musíte zadať aspoň jednu z možností: fixnú hodnotu, šablónu alebo mapovanie stavov",
       "group_mandatory": "Musíte definovať aspoň podskupiny alebo výkonové a energetické entity",
       "linear_mandatory": "Musíte dodať aspoň jeden z max_power alebo calibrate",
       "linear_min_higher_as_max": "Maximálny výkon nemôže byť nižší ako minimálny výkon",
+      "linear_no_battery_entity": "Pre toto zariadenie sa nenašiel senzor úrovne nabitia batérie.",
       "linear_unsupported_domain": "Doména entity nie je podporovaná pre lineárny režim. Musí to byť jeden z: ventilátor, svetlo alebo prehrávač médií. Môžete však použiť možnosť kalibrácie",
       "unknown": "Vyskytla sa neznáma chyba. Ďalšie informácie nájdete v protokoloch",
       "history_no_data": "Pre tento výber nie sú dostupné použiteľné štatistiky.",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "Názov zdroja nahradí zástupný znak v zobrazovanom názve.",
               "power_sensor_category": "Ako Home Assistant zoskupí senzor na stránke zariadenia.",
               "power_sensor_precision": "Počet desatinných miest hodnoty senzora.",
-              "follow_device_name": "Použiť názov priradeného zariadenia pre generované entity podporovaných virtuálnych snímačov výkonu nakonfigurovaných v používateľskom rozhraní. ID entít a vlastné názvy entít sa nezmenia. Vypnutím sa obnovia nakonfigurované názvy. Vlastné vzory zobrazovaných názvov vrátane globálnych vzorov majú prednosť: dotknuté položky si ponechajú nakonfigurované názvy."
+              "follow_device_name": "Použiť názov priradeného zariadenia pre podporované senzory a skupiny. ID entít, vlastné názvy a vzory názvov sa zachovajú. Vypnutím obnovíte nastavené názvy."
             }
           },
           "features": {

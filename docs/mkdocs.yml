@@ -153,6 +153,7 @@ nav:
           - 'How do I fix a missing entity warning?': 'troubleshooting/faq/missing-entity.md'
           - 'What to do when power sensor is unavailable?': 'troubleshooting/faq/power-sensor-unavailable.md'
           - 'Why does Home Assistant say "Starting Powercalc" during startup?': 'troubleshooting/faq/starting-powercalc-toast.md'
+      - 'troubleshooting/limitations.md'
       - 'troubleshooting/data-correction.md'
       - 'troubleshooting/debug-logging.md'
       - 'troubleshooting/download-diagnostics.md'
@@ -160,6 +161,7 @@ nav:
       - 'troubleshooting/yeelight.md'
   - 'Cookbook':
       - 'cookbook/index.md'
+      - 'cookbook/automations.md'
       - 'cookbook/hvac.md'
       - 'cookbook/peak-offpeak-tariffs.md'
       - 'cookbook/ups.md'

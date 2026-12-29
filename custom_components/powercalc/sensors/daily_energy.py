@@ -41,6 +41,7 @@ from custom_components.powercalc.const import (
     DEFAULT_ENERGY_SENSOR_PRECISION,
     UnitPrefix,
 )
+from custom_components.powercalc.device_naming import DeviceName
 from custom_components.powercalc.sensor_naming import ENERGY_NAMING
 from custom_components.powercalc.unit import ENERGY_UNIT_PREFIX_MAPPING, evaluate_to_decimal, parse_decimal
 from custom_components.powercalc.validation import vol
@@ -149,6 +150,7 @@ async def create_daily_fixed_energy_power_sensor(
 
 # Home Assistant allows live properties to override its writable cached properties.
 class DailyEnergySensor(EnergySensor, RestoreEntity, SensorEntity):
+    device_name = DeviceName("energy")
     _attr_device_class = SensorDeviceClass.ENERGY
     _attr_state_class = SensorStateClass.TOTAL
     _attr_should_poll = False
@@ -212,6 +214,9 @@ class DailyEnergySensor(EnergySensor, RestoreEntity, SensorEntity):
                 self._state = restored
             self._last_updated = state.last_changed.timestamp()
             self._state += self.calculate_delta()
+            # The time since the restored state is now counted; don't count it again
+            assert self._last_delta_calculate is not None
+            self._last_updated = self._last_delta_calculate
             self.async_schedule_update_ha_state()
         else:
             self._state = Decimal(0)
@@ -222,6 +227,12 @@ class DailyEnergySensor(EnergySensor, RestoreEntity, SensorEntity):
         def refresh(__: datetime) -> None:
             """Update the energy sensor state."""
             delta = self.calculate_delta(self._update_frequency)
+            # Reuse the timestamp captured by calculate_delta. Reading the clock again here can
+            # cross a whole-second boundary and make the next interval one second too short.
+            # Move it on even when nothing was added, so a period at a zero (or unavailable)
+            # value is not counted again at the next non-zero value.
+            assert self._last_delta_calculate is not None
+            self._last_updated = self._last_delta_calculate
             if delta > 0:
                 self._state = self._state + delta
                 _LOGGER.debug(
@@ -230,10 +241,6 @@ class DailyEnergySensor(EnergySensor, RestoreEntity, SensorEntity):
                     self._state,
                 )
                 self.async_schedule_update_ha_state()
-                # Reuse the timestamp captured by calculate_delta. Reading the clock again here can
-                # cross a whole-second boundary and make the next interval one second too short.
-                assert self._last_delta_calculate is not None
-                self._last_updated = self._last_delta_calculate
 
         self._update_timer_removal = async_track_time_interval(
             self.hass,

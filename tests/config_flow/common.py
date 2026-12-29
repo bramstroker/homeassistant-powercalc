@@ -3,7 +3,7 @@ import json
 from typing import Any
 
 from homeassistant import config_entries, data_entry_flow
-from homeassistant.const import CONF_ENTITY_ID, CONF_NAME
+from homeassistant.const import CONF_ENTITY_ID, CONF_NAME, CONF_UNIQUE_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowManager, FlowResult, section
 import pytest
@@ -240,6 +240,7 @@ async def initialize_discovery_flow(
     source_entity: SourceEntity,
     power_profiles: PowerProfile | list[PowerProfile | None] | None = None,
     confirm_autodiscovered_model: bool = False,
+    unique_id: str | None = None,
 ) -> FlowResult:
     discovery_manager: DiscoveryManager = DiscoveryManager(hass, {})
     if not power_profiles:
@@ -268,6 +269,8 @@ async def initialize_discovery_flow(
         )
         power_profiles = [power_profiles]
 
+    if unique_id:
+        discovery_data[CONF_UNIQUE_ID] = unique_id
     discovery_data[DISCOVERY_POWER_PROFILES] = power_profiles
 
     result = await hass.config_entries.flow.async_init(

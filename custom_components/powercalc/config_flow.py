@@ -77,10 +77,8 @@ from .flow_helper.common import (
 )
 from .flow_helper.flows.cost import CostConfigFlow, CostOptionsFlow
 from .flow_helper.flows.daily_energy import (
-    SCHEMA_DAILY_ENERGY_OPTIONS,
     DailyEnergyConfigFlow,
     DailyEnergyOptionsFlow,
-    build_daily_energy_config,
 )
 from .flow_helper.flows.global_configuration import (
     GlobalConfigurationConfigFlow,
@@ -114,6 +112,7 @@ from .flow_helper.schema import (
 )
 from .power_profile.factory import get_power_profile
 from .power_profile.power_profile import SUPPORTED_DOMAINS, DeviceType, DiscoveryBy, PowerProfile
+from .runtime_data import PowercalcConfigEntry
 from .strategy.factory import PowerCalculatorStrategyFactory
 
 _LOGGER = logging.getLogger(__name__)
@@ -441,7 +440,7 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+    def async_get_options_flow(config_entry: PowercalcConfigEntry) -> OptionsFlow:
         """Get the options flow for this handler."""
         return PowercalcOptionsFlow(config_entry)
 
@@ -457,6 +456,7 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
         _LOGGER.debug("Starting discovery flow: %s", discovery_info)
 
         await self.async_set_unique_id(discovery_info.get(CONF_UNIQUE_ID, str(uuid.uuid4())))
+        self._abort_if_unique_id_configured()
         self.selected_sensor_type = SensorType.VIRTUAL_POWER
         self.source_entity = discovery_info[DISCOVERY_SOURCE_ENTITY]
         del discovery_info[DISCOVERY_SOURCE_ENTITY]
@@ -533,6 +533,29 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    def _is_duplicate_virtual_power(self, data: ConfigType, current: ConfigEntry | None = None) -> bool:
+        """A single source can control several appliances with distinct names."""
+        source = data.get(CONF_ENTITY_ID)
+        if (
+            not source
+            or source == DUMMY_ENTITY_ID
+            or data.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER) != SensorType.VIRTUAL_POWER
+        ):
+            return False
+
+        name = str(data.get(CONF_NAME) or "").strip().casefold()
+        for entry in self.hass.config_entries.async_entries(DOMAIN):
+            if (
+                entry is current
+                or entry.data.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER) != SensorType.VIRTUAL_POWER
+            ):
+                continue
+            if entry.data.get(CONF_ENTITY_ID) != source:
+                continue
+            if (entry.data.get(CONF_NAME) or entry.title).strip().casefold() == name:
+                return True
+        return False
+
     @callback
     def _update_reconfigured_entry(
         self, entry: ConfigEntry, schema: vol.Schema, values: ConfigType
@@ -546,6 +569,8 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
             data[CONF_NAME] = values[CONF_NAME].strip()
             if title == entry.data.get(CONF_NAME):
                 title = data[CONF_NAME]
+        if self._is_duplicate_virtual_power(data, entry):
+            return self.async_abort(reason="already_configured")
         if entry.state in {ConfigEntryState.SETUP_ERROR, ConfigEntryState.SETUP_RETRY}:
             return self.async_update_reload_and_abort(entry, data=data, title=title)
         # Loaded entries already reload through the integration's update listener.
@@ -604,6 +629,8 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
             if device_scoped:
                 entry_data[CONF_DEVICE] = resolve_device_discovery_source(self.hass, source_entity.device_entry).id
 
+        if self._is_duplicate_virtual_power(entry_data):
+            return self.async_abort(reason="already_configured")
         settings = split_entry_config(entry_data)
         return self.async_create_entry(title=str(self.name), data=settings.data, options=settings.options)
 
@@ -851,9 +878,6 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
                 return {"base": str(exc)}
 
         self._process_user_input(user_input, schema)
-
-        if self.selected_sensor_type == SensorType.DAILY_ENERGY and current_step == Step.DAILY_ENERGY:
-            self.sensor_config.update(build_daily_energy_config(user_input, SCHEMA_DAILY_ENERGY_OPTIONS))
 
         if CONF_ENTITY_ID in user_input:
             self.sensor_config[CONF_ENTITY_ID] = user_input[CONF_ENTITY_ID]

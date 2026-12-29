@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Sensor is reeds geconfigureerd, specifieer een uniek ID",
-      "global_options": "Wijzig de algemene instellingen via Opties."
+      "already_configured": "Deze sensor is al ingesteld. Kies een andere naam om dezelfde bron te gebruiken.",
+      "global_options": "Wijzig de algemene instellingen via Opties.",
+      "model_not_supported": "Model niet ondersteund",
+      "reconfigure_successful": "De configuratie is bijgewerkt."
     },
     "error": {
       "cost_price_mandatory": "U moet een energieprijs of een energieprijssensor opgeven",
@@ -20,6 +22,7 @@
       "group_mandatory": "Je dient minimaal een van de volgende velden te definiëren: sub groepen, vermogen entiteiten of energie entiteiten",
       "linear_mandatory": "Je moet tenminste één van Max vermogen of Kalibratie waardes opgeven",
       "linear_min_higher_as_max": "Maximale vermogen kan niet lager zijn dan minimale vermogen",
+      "linear_no_battery_entity": "Er is geen sensor voor het batterijniveau van dit apparaat gevonden.",
       "linear_unsupported_domain": "Entiteit domein wordt niet ondersteund voor de lineaire modus. Moet een van de volgende zijn: fan, light of mediaplayer. U kunt echter de kalibratie-optie gebruiken",
       "lut_unsupported_color_mode": "Het LUT profiel ondersteund 1 van de kleur modes van je lamp niet. Bekijk de logs voor uitgebreide informatie",
       "lut_wrong_domain": "Alleen lamp entiteiten kunnen de LUT mode gebruiken",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "De bronnaam komt op de plaats van de accolades in de weergavenaam.",
               "power_sensor_category": "Hoe Home Assistant de sensor op de apparaatpagina groepeert.",
               "power_sensor_precision": "Aantal decimalen in de sensorwaarde.",
-              "follow_device_name": "Gebruik de naam van het gekoppelde apparaat voor gegenereerde entiteiten van ondersteunde virtuele vermogenssensoren die via de gebruikersinterface zijn ingesteld. Entiteits-ID’s en aangepaste entiteitsnamen blijven ongewijzigd. Uitschakelen herstelt de ingestelde namen. Aangepaste patronen voor weergavenamen, inclusief globale patronen, hebben voorrang: de betreffende configuraties behouden hun ingestelde namen."
+              "follow_device_name": "Gebruik de naam van het gekoppelde apparaat voor ondersteunde sensoren en groepen. Entiteits-ID’s, aangepaste namen en naamgevingspatronen blijven behouden. Schakel dit uit om de ingestelde namen te herstellen."
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "Ongeldige integratiemethode \"{method}\". Moet een van de volgende zijn: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Controleer de sensorinstellingen. {reason}"
+      "message": "Controleer de sensorinstellingen. Zie de logboeken voor meer informatie."
+    },
+    "library_update_failed": {
+      "message": "De bibliotheek met vermogensprofielen kon niet worden bijgewerkt. Controleer de logboeken en probeer het opnieuw."
     },
     "linear_mandatory": {
       "message": "Vul het maximale vermogen of kalibratiewaarden in."
     },
     "linear_min_higher_as_max": {
       "message": "Het maximale vermogen mag niet lager zijn dan het minimale vermogen."
+    },
+    "linear_no_battery_entity": {
+      "message": "Er is geen sensor voor het batterijniveau van dit apparaat gevonden."
     },
     "linear_unsupported_domain": {
       "message": "Vul kalibratiewaarden in om de lineaire modus met deze entiteit te gebruiken."
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} is geen playbook-sensor. Deze actie is alleen beschikbaar voor sensoren die de playbook-strategie gebruiken."
+    },
+    "profile_load_failed": {
+      "message": "Het vermogensprofiel kon niet worden geladen. Controleer de fabrikant en het model."
     },
     "profile_unavailable": {
       "message": "Het vermogensprofiel is tijdelijk niet beschikbaar. Home Assistant probeert het opnieuw."
@@ -842,10 +854,10 @@
       "message": "Recorder is niet geladen."
     },
     "history_read_failed": {
-      "message": "Recorder kon de groepsgeschiedenis niet lezen. {reason}"
+      "message": "Recorder kon de groepsgeschiedenis niet lezen."
     },
     "statistics_read_failed": {
-      "message": "Recorder kon de bestaande groepsstatistieken niet lezen. {reason}"
+      "message": "Recorder kon de bestaande groepsstatistieken niet lezen."
     },
     "history_import_unconfirmed": {
       "message": "Recorder kon de import van de geschiedenis voor {statistic_id} niet bevestigen."
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Totaal stand-byvermogen"
+      },
+      "all_standby_energy": {
+        "name": "Totaal stand-byverbruik"
+      },
+      "all_active_power": {
+        "name": "Totaal actief vermogen"
+      },
+      "all_active_energy": {
+        "name": "Totaal actief verbruik"
+      },
       "measure_session_status": {
         "name": "Status van meetsessie",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Model niet ondersteund"
+      "model_not_supported": "Model niet ondersteund"
     },
     "error": {
       "cost_price_mandatory": "U moet een energieprijs of een energieprijssensor aanleveren",
+      "daily_energy_mandatory": "Je moet minimaal waarde of waarde template opgeven",
       "fixed_mandatory": "Je dient minimaal een van de volgende velden te definieren: vermogen, vermogen template of vermogen per status",
       "group_mandatory": "Je dient minimaal een van de volgende velden te definieren: sub groepen, vermogen entiteiten of energie entiteiten",
       "linear_mandatory": "Je moet mimimaal max vermogen of kalibratie waardes instellen",
       "linear_min_higher_as_max": "Maximale vermogen kan niet lager zijn dan mimimale vermogen",
+      "linear_no_battery_entity": "Er is geen sensor voor het batterijniveau van dit apparaat gevonden.",
       "linear_unsupported_domain": "Entity domein is niet ondersteund. Moet een van de volgende zijn: fan, light of mediaplayer. Je kan de calibratie optie gebruiken",
       "unknown": "Onbekende fout opgetreden, bekijk de logs voor uitgebreide informatie",
       "history_no_data": "Voor deze selectie zijn geen bruikbare statistieken beschikbaar.",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "De bronnaam komt op de plaats van de accolades in de weergavenaam.",
               "power_sensor_category": "Hoe Home Assistant de sensor op de apparaatpagina groepeert.",
               "power_sensor_precision": "Aantal decimalen in de sensorwaarde.",
-              "follow_device_name": "Gebruik de naam van het gekoppelde apparaat voor gegenereerde entiteiten van ondersteunde virtuele vermogenssensoren die via de gebruikersinterface zijn ingesteld. Entiteits-ID’s en aangepaste entiteitsnamen blijven ongewijzigd. Uitschakelen herstelt de ingestelde namen. Aangepaste patronen voor weergavenamen, inclusief globale patronen, hebben voorrang: de betreffende configuraties behouden hun ingestelde namen."
+              "follow_device_name": "Gebruik de naam van het gekoppelde apparaat voor ondersteunde sensoren en groepen. Entiteits-ID’s, aangepaste namen en naamgevingspatronen blijven behouden. Schakel dit uit om de ingestelde namen te herstellen."
             }
           },
           "features": {

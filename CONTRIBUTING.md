@@ -21,10 +21,12 @@ New device profiles are the most valuable contribution of all: they are what mak
 Powercalc uses [uv](https://docs.astral.sh/uv/) and targets the Python version pinned in `pyproject.toml`.
 
 ```bash
-uv sync --locked --group dev
+uv sync --locked --group dev --group library
 tests/setup.sh
-uv run pytest tests/
+uv run pytest -n 4 --dist=worksteal
 ```
+
+This runs the integration and library tests in parallel. For a single test file, skip worker startup with `uv run pytest tests/test_sensor.py`.
 
 A ready-made [dev container](.devcontainer/README.md) is available if you would rather not set up Home Assistant by hand — open the repository in VS Code or a Codespace and it starts a Home Assistant instance with Powercalc already loaded.
 

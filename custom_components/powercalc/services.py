@@ -1,15 +1,21 @@
 """Register Powercalc actions for Home Assistant."""
 
+from collections.abc import Awaitable, Callable
 from functools import partial
+from inspect import isawaitable
 import logging
 from typing import Any
 
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorEntity
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_UNIT_OF_MEASUREMENT
-from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
+from homeassistant.exceptions import HomeAssistantError, ServiceNotSupported, ServiceValidationError
 import homeassistant.helpers.config_validation as cv
-from homeassistant.helpers.service import async_register_admin_service, async_register_platform_entity_service
+from homeassistant.helpers.service import (
+    async_register_admin_service,
+    async_register_platform_entity_service,
+    remove_entity_service_fields,
+)
 
 from .common import validate_is_number
 from .configuration.yaml import async_reload_config
@@ -36,13 +42,37 @@ from .const import (
     SERVICE_UPDATE_LIBRARY,
 )
 from .discovery import get_discovery_manager
-from .sensors.energy import VirtualEnergySensor
+from .entity import BaseEntity
+from .power_profile.error import LibraryError
+from .sensors.cost import CostSensor
+from .sensors.daily_energy import DailyEnergySensor
+from .sensors.energy import EnergySensor, VirtualEnergySensor
 from .sensors.group.custom import GroupedSensor
 from .sensors.group.standby import SumPowerSensor
+from .sensors.power import VirtualPowerSensor
+from .sensors.utility_meter import VirtualUtilityMeter
 from .service.gui_configuration import SERVICE_SCHEMA, change_gui_configuration
 from .validation import vol
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def _sensor_action(
+    sensor_type: type[BaseEntity], method: str
+) -> Callable[[SensorEntity, ServiceCall], Awaitable[ServiceResponse]]:
+    """Check the target before invoking a method shared by different sensor types."""
+
+    async def handle(entity: SensorEntity, call: ServiceCall) -> ServiceResponse:
+        if not isinstance(entity, sensor_type):
+            raise ServiceNotSupported(call.domain, call.service, entity.entity_id)
+        result: ServiceResponse | Awaitable[ServiceResponse] = getattr(entity, method)(
+            **remove_entity_service_fields(call)
+        )
+        if isawaitable(result):
+            return await result
+        return result
+
+    return handle
 
 
 @callback
@@ -55,32 +85,43 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async_register_admin_service(hass, DOMAIN, SERVICE_RELOAD, _async_reload)
 
     register_sensor_action = partial(async_register_platform_entity_service, hass, DOMAIN, entity_domain=SENSOR_DOMAIN)
-    for action in [SERVICE_RESET_ENERGY, SERVICE_RESET_COST]:
-        register_sensor_action(action, schema={}, func="async_reset")
+    register_sensor_action(SERVICE_RESET_ENERGY, schema={}, func=_sensor_action(EnergySensor, "async_reset"))
+    register_sensor_action(SERVICE_RESET_COST, schema={}, func=_sensor_action(CostSensor, "async_reset"))
 
-    for action in [SERVICE_CALIBRATE_ENERGY, SERVICE_CALIBRATE_COST, SERVICE_CALIBRATE_UTILITY_METER]:
-        register_sensor_action(action, schema={vol.Required(CONF_VALUE): validate_is_number}, func="async_calibrate")
+    calibration_targets: dict[str, type[BaseEntity]] = {
+        SERVICE_CALIBRATE_ENERGY: EnergySensor,
+        SERVICE_CALIBRATE_COST: CostSensor,
+        SERVICE_CALIBRATE_UTILITY_METER: VirtualUtilityMeter,
+    }
+    for action, sensor_type in calibration_targets.items():
+        register_sensor_action(
+            action,
+            schema={vol.Required(CONF_VALUE): validate_is_number},
+            func=_sensor_action(sensor_type, "async_calibrate"),
+        )
 
     register_sensor_action(
         SERVICE_INCREASE_DAILY_ENERGY,
         schema={vol.Required(CONF_VALUE): validate_is_number},
-        func="async_increase",
+        func=_sensor_action(DailyEnergySensor, "async_increase"),
     )
     register_sensor_action(
         SERVICE_SWITCH_SUB_PROFILE,
         schema={vol.Required("profile"): cv.string},
-        func="async_switch_sub_profile",
+        func=_sensor_action(VirtualPowerSensor, "async_switch_sub_profile"),
     )
     register_sensor_action(
         SERVICE_ACTIVATE_PLAYBOOK,
         schema={vol.Required("playbook_id"): cv.string},
-        func="async_activate_playbook",
+        func=_sensor_action(VirtualPowerSensor, "async_activate_playbook"),
     )
-    register_sensor_action(SERVICE_STOP_PLAYBOOK, schema={}, func="async_stop_playbook")
+    register_sensor_action(
+        SERVICE_STOP_PLAYBOOK, schema={}, func=_sensor_action(VirtualPowerSensor, "async_stop_playbook")
+    )
     register_sensor_action(
         SERVICE_GET_ACTIVE_PLAYBOOK,
         schema={},
-        func="get_active_playbook",
+        func=_sensor_action(VirtualPowerSensor, "get_active_playbook"),
         supports_response=SupportsResponse.ONLY,
     )
     register_sensor_action(
@@ -99,7 +140,10 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
 async def _async_update_library(call: ServiceCall) -> None:
     _LOGGER.info("Updating library and rediscovering devices")
-    await get_discovery_manager(call.hass).update_library_and_rediscover()
+    try:
+        await get_discovery_manager(call.hass).update_library_and_rediscover(raise_on_failure=True)
+    except (LibraryError, OSError) as err:
+        raise HomeAssistantError(translation_domain=DOMAIN, translation_key="library_update_failed") from err
 
 
 async def _async_reload(call: ServiceCall) -> None:

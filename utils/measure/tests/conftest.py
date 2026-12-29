@@ -1,7 +1,6 @@
 from collections.abc import Iterator
-import os
 from pathlib import Path
-import shutil
+from types import SimpleNamespace
 from typing import Any, Protocol, cast
 from unittest.mock import MagicMock, patch
 
@@ -19,7 +18,6 @@ from measure.cli.const import (
     QUESTION_SELECTED_MEASURE_TYPE,
 )
 from measure.cli.environment import CliEnvironment
-from measure.const import PROJECT_DIR
 from measure.controller.light.const import LutMode
 import pytest
 
@@ -35,9 +33,11 @@ class MockConfigFactory(Protocol):
 
 
 @pytest.fixture(autouse=True)
-def _mock_sleep() -> None:
-    with patch("time.sleep", return_value=None):
-        yield
+def _mock_measurement_delays(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Skip hardware delays while allowing background threads to make progress during polling."""
+    clock = SimpleNamespace(sleep=lambda _seconds: None)
+    monkeypatch.setattr("measure.cli.interaction.time", clock)
+    monkeypatch.setattr("measure.runner.interaction.time", clock)
 
 
 @pytest.fixture(autouse=True)
@@ -51,14 +51,6 @@ def _clear_github_app_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep the GitHub app configuration out of the tests, so a developer shell cannot change the outcome."""
     for name in ("POWERCALC_GITHUB_CLIENT_ID", "POWERCALC_GITHUB_REPOSITORY", "POWERCALC_GITHUB_BRANCH"):
         monkeypatch.delenv(name, raising=False)
-
-
-@pytest.fixture(autouse=True)
-def clean_export_directory() -> None:
-    export_dir = os.path.join(PROJECT_DIR, "export")
-    if not os.path.exists(export_dir):
-        os.makedirs(export_dir)
-    shutil.rmtree(export_dir)
 
 
 @pytest.fixture

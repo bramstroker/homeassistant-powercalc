@@ -267,10 +267,11 @@ class RemoteLoader(Loader):
         self.profile_hashes: dict[str, str] = {}
         self.installed_profiles: dict[str, InstalledProfile] = {}
         self.powercalc_version = AwesomeVersion("0.0.0")
+        self._index_download_failed = False
         self._fallback_models: set[str] = set()
         self._model_load_locks: dict[tuple[str, str], asyncio.Lock] = {}
 
-    async def initialize(self, prefer_cached: bool = False) -> None:
+    async def initialize(self, prefer_cached: bool = False, *, raise_on_failure: bool = False) -> None:
         """Initialize the loader.
 
         Pass `prefer_cached` to keep the network off the critical path, using the library.json
@@ -281,7 +282,9 @@ class RemoteLoader(Loader):
         self.powercalc_version = AwesomeVersion(str(integration.version))
 
         self._clear_caches()
-        self.library_contents = _validate_library_contents(await self.load_library_json(prefer_cached))
+        self.library_contents = _validate_library_contents(
+            await self.load_library_json(prefer_cached, raise_on_failure=raise_on_failure)
+        )
         self.profile_hashes = await self.hass.async_add_executor_job(self._load_profile_hashes)
 
         self.installed_profiles = await self.hass.async_add_executor_job(self._load_installed_profiles)
@@ -419,7 +422,7 @@ class RemoteLoader(Loader):
         clear_async_cache(self.find_model_migration)
         clear_async_cache(self.load_model)
 
-    async def load_library_json(self, prefer_cached: bool = False) -> dict[str, Any]:
+    async def load_library_json(self, prefer_cached: bool = False, *, raise_on_failure: bool = False) -> dict[str, Any]:
         """Load library.json, from local storage or from the download API.
 
         With `prefer_cached` the locally stored copy wins when it exists, so the caller never
@@ -433,10 +436,19 @@ class RemoteLoader(Loader):
             _LOGGER.debug("No library.json in local storage yet, downloading it")
 
         try:
-            return cast(dict[str, Any], await self.download_with_retry(self._download_remote_library_json))
-        except ProfileDownloadError:
-            _LOGGER.debug("Failed to download library.json, falling back to local copy")
+            library = await self.download_with_retry(self._download_remote_library_json, log_retries=False)
+        except ProfileDownloadError as err:
+            if not self._index_download_failed:
+                _LOGGER.warning("Could not update the power profile library: %s", err)
+                self._index_download_failed = True
+            if raise_on_failure:
+                raise
             return await self.hass.async_add_executor_job(self._load_local_library_json)
+
+        if self._index_download_failed:
+            _LOGGER.info("Power profile library downloads have resumed")
+            self._index_download_failed = False
+        return cast(dict[str, Any], library)
 
     def _get_library_json_path(self) -> str:
         """Retrieve the local storage path for the library.json file."""
@@ -663,7 +675,7 @@ class RemoteLoader(Loader):
         except ProfileDownloadError:
             if installed is None:
                 raise
-            _LOGGER.debug("Failed to download profile, falling back to local profile")
+            _LOGGER.warning("Could not download %s/%s, using the installed profile", manufacturer, model)
             return installed
 
     async def _download_and_install_profile(
@@ -717,6 +729,8 @@ class RemoteLoader(Loader):
     async def download_with_retry(
         self,
         callback: Callable[[], Coroutine[Any, Any, dict[str, Any] | None]],
+        *,
+        log_retries: bool = True,
     ) -> dict[str, Any] | None:
         """Download a file from a remote endpoint with retries"""
         max_retries = 3
@@ -732,11 +746,12 @@ class RemoteLoader(Loader):
                     if isinstance(e, ProfileUnavailableError):
                         raise
                     raise ProfileDownloadError(
-                        f"Failed to download even after {max_retries} retries, falling back to local copy",
+                        f"Download failed after {max_retries} attempts: {e}",
                     ) from e
 
                 await asyncio.sleep(self.retry_timeout)
-                _LOGGER.warning("Failed to download, retrying... (Attempt %d of %d)", retry_count + 1, max_retries)
+                if log_retries:
+                    _LOGGER.warning("Failed to download, retrying... (Attempt %d of %d)", retry_count + 1, max_retries)
         return None  # pragma: no cover
 
     async def download_profile(self, manufacturer: str, model: str, storage_path: str, model_hash: str) -> None:

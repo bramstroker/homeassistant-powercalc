@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Anturi on jo määritetty, anna yksilöllinen tunniste (unique_id)",
-      "global_options": "Muuta yleisiä asetuksia valinnoissa."
+      "already_configured": "Tämä anturi on jo määritetty. Valitse toinen nimi, jos haluat käyttää samaa lähdettä.",
+      "global_options": "Muuta yleisiä asetuksia valinnoissa.",
+      "model_not_supported": "Mallia ei tueta",
+      "reconfigure_successful": "Määritykset päivitettiin onnistuneesti."
     },
     "error": {
       "cost_price_mandatory": "Anna joko energian hinta tai energian hintaa tarjoava anturi",
@@ -20,6 +22,7 @@
       "group_mandatory": "Määritä vähintään aliryhmät tai teho- ja energiaentiteetit",
       "linear_mandatory": "Anna vähintään max_power tai calibrate",
       "linear_min_higher_as_max": "Enimmäisteho ei voi olla pienempi kuin vähimmäisteho",
+      "linear_no_battery_entity": "Laitteelle ei löytynyt akun varaustason anturia.",
       "linear_unsupported_domain": "Entiteetin toimialuetta ei tueta lineaarisessa tilassa. Sen on oltava fan, light tai media_player. Voit kuitenkin käyttää calibrate-asetusta",
       "lut_unsupported_color_mode": "LUT-profiili ei tue yhtä valosi väritiloista. Katso lisätietoja lokista",
       "lut_wrong_domain": "Vain light-entiteetit voivat käyttää LUT-tilaa",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "Lähteen nimi korvaa paikkamerkin näyttönimessä.",
               "power_sensor_category": "Miten Home Assistant ryhmittelee anturin laitesivulla.",
               "power_sensor_precision": "Anturin arvon desimaalien määrä.",
-              "follow_device_name": "Käytä liitetyn laitteen nimeä käyttöliittymässä määritettyjen tuettujen virtuaalisten tehoanturien luoduille entiteeteille. Entiteettitunnukset ja mukautetut entiteettien nimet eivät muutu. Asetuksen poistaminen käytöstä palauttaa määritetyt nimet. Mukautetut näyttönimimallit, myös yleiset mallit, ovat etusijalla: niitä käyttävät määritykset säilyttävät määritetyt nimensä."
+              "follow_device_name": "Käytä liitetyn laitteen nimeä tuetuille antureille ja ryhmille. Entiteettitunnukset, omat nimet ja nimeämismallit säilyvät. Palauta määritetyt nimet poistamalla asetus käytöstä."
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "Virheellinen integrointimenetelmä \"{method}\". Täytyy olla jokin seuraavista: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Tarkista anturin asetukset. {reason}"
+      "message": "Tarkista anturin asetukset. Lisätietoja on lokeissa."
+    },
+    "library_update_failed": {
+      "message": "Tehoprofiilikirjastoa ei voitu päivittää. Tarkista lokit ja yritä uudelleen."
     },
     "linear_mandatory": {
       "message": "Anna enimmäisteho tai kalibrointiarvot."
     },
     "linear_min_higher_as_max": {
       "message": "Enimmäisteho ei voi olla vähimmäistehoa pienempi."
+    },
+    "linear_no_battery_entity": {
+      "message": "Laitteelle ei löytynyt akun varaustason anturia."
     },
     "linear_unsupported_domain": {
       "message": "Anna kalibrointiarvot, jotta voit käyttää lineaarista tilaa tämän entiteetin kanssa."
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} ei ole playbook-yhteensopiva anturi. Tämä toiminto on käytettävissä vain antureille, jotka käyttävät playbookin strategiaa."
+    },
+    "profile_load_failed": {
+      "message": "Tehoprofiilia ei voitu ladata. Tarkista valmistaja ja malli."
     },
     "profile_unavailable": {
       "message": "Tehoprofiili ei ole tilapäisesti saatavilla. Home Assistant yrittää uudelleen."
@@ -842,10 +854,10 @@
       "message": "Recorder ei ole ladattuna."
     },
     "history_read_failed": {
-      "message": "Recorder ei voinut lukea ryhmän historiatietoja. {reason}"
+      "message": "Recorder ei voinut lukea ryhmän historiatietoja."
     },
     "statistics_read_failed": {
-      "message": "Recorder ei voinut lukea ryhmän aiempia tilastoja. {reason}"
+      "message": "Recorder ei voinut lukea ryhmän aiempia tilastoja."
     },
     "history_import_unconfirmed": {
       "message": "Recorder ei voinut vahvistaa kohteen {statistic_id} historiatietojen tuontia."
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Valmiustilan kokonaisteho"
+      },
+      "all_standby_energy": {
+        "name": "Valmiustilan kokonaiskulutus"
+      },
+      "all_active_power": {
+        "name": "Päällä olevien laitteiden kokonaisteho"
+      },
+      "all_active_energy": {
+        "name": "Päällä olevien laitteiden kokonaiskulutus"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Mallia ei tueta"
+      "model_not_supported": "Mallia ei tueta"
     },
     "error": {
       "cost_price_mandatory": "Anna joko energian hinta tai energian hinta-anturi",
+      "daily_energy_mandatory": "Anna vähintään value tai value_template",
       "fixed_mandatory": "Anna vähintään power-, power_template- tai states_power-arvo",
       "group_mandatory": "Sinun on määritettävä vähintään alaryhmät tai teho- ja energiaentiteetit",
       "linear_mandatory": "Anna vähintään max_power tai calibrate",
       "linear_min_higher_as_max": "Enimmäisteho ei voi olla pienempi kuin vähimmäisteho",
+      "linear_no_battery_entity": "Laitteelle ei löytynyt akun varaustason anturia.",
       "linear_unsupported_domain": "Entiteetin toimialuetta ei tueta lineaarisessa tilassa. Sen on oltava fan, light tai media_player. Voit kuitenkin käyttää calibrate-asetusta",
       "unknown": "Tapahtui tuntematon virhe, katso lisätietoja lokeista",
       "history_no_data": "Valinnalle ei ole käyttökelpoisia tilastoja.",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "Lähteen nimi korvaa paikkamerkin näyttönimessä.",
               "power_sensor_category": "Miten Home Assistant ryhmittelee anturin laitesivulla.",
               "power_sensor_precision": "Anturin arvon desimaalien määrä.",
-              "follow_device_name": "Käytä liitetyn laitteen nimeä käyttöliittymässä määritettyjen tuettujen virtuaalisten tehoanturien luoduille entiteeteille. Entiteettitunnukset ja mukautetut entiteettien nimet eivät muutu. Asetuksen poistaminen käytöstä palauttaa määritetyt nimet. Mukautetut näyttönimimallit, myös yleiset mallit, ovat etusijalla: niitä käyttävät määritykset säilyttävät määritetyt nimensä."
+              "follow_device_name": "Käytä liitetyn laitteen nimeä tuetuille antureille ja ryhmille. Entiteettitunnukset, omat nimet ja nimeämismallit säilyvät. Palauta määritetyt nimet poistamalla asetus käytöstä."
             }
           },
           "features": {

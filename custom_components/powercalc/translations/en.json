@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Sensor is already configured, specify a unique_id",
-      "global_options": "Use Options to change the global settings."
+      "already_configured": "This sensor is already configured. To reuse the source, choose a different name.",
+      "global_options": "Use Options to change the global settings.",
+      "model_not_supported": "Model not supported",
+      "reconfigure_successful": "Configuration updated successfully."
     },
     "error": {
       "cost_price_mandatory": "You must supply either an energy price or an energy price sensor",
@@ -20,6 +22,7 @@
       "group_mandatory": "You must define at least subgroups or power and energy-entities",
       "linear_mandatory": "You must supply at least one of max_power or calibrate",
       "linear_min_higher_as_max": "Max power cannot be lower than min power",
+      "linear_no_battery_entity": "No battery level sensor was found for this device.",
       "linear_unsupported_domain": "Entity domain not supported for linear mode. Must be one of: fan, light or mediaplayer. You can use the calibrate option however",
       "lut_unsupported_color_mode": "The LUT profile does not support one of the color modes of your light. See the logs for more info",
       "lut_wrong_domain": "Only light entities can use the LUT mode",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "The source name replaces the placeholder in the display name.",
               "power_sensor_category": "How Home Assistant groups this sensor on the device page.",
               "power_sensor_precision": "Number of decimal places in the sensor state.",
-              "follow_device_name": "Use the assigned device name for generated entities of supported virtual power sensors configured in the UI. Entity IDs and custom entity names stay unchanged. Turning this off restores the configured names. Custom display-name patterns, including global patterns, take precedence: affected entries keep their configured names."
+              "follow_device_name": "Use the linked device name for supported sensors and groups. Entity IDs, custom names and naming patterns are preserved. Turn this off to restore configured names."
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "Invalid integration method \"{method}\". Must be one of: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Check the sensor settings. {reason}"
+      "message": "Check the sensor settings. See the logs for details."
+    },
+    "library_update_failed": {
+      "message": "Could not update the power profile library. Check the logs and try again."
     },
     "linear_mandatory": {
       "message": "Set the maximum power or provide calibration values."
     },
     "linear_min_higher_as_max": {
       "message": "Maximum power cannot be lower than minimum power."
+    },
+    "linear_no_battery_entity": {
+      "message": "No battery level sensor was found for this device."
     },
     "linear_unsupported_domain": {
       "message": "Provide calibration values to use linear mode with this entity."
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} is not a playbook enabled sensor. This action is only available for sensors using the playbook strategy."
+    },
+    "profile_load_failed": {
+      "message": "Could not load the power profile. Check the manufacturer and model."
     },
     "profile_unavailable": {
       "message": "The power profile is temporarily unavailable. Home Assistant will try again."
@@ -842,10 +854,10 @@
       "message": "Recorder is not loaded."
     },
     "history_read_failed": {
-      "message": "Recorder could not read the group history. {reason}"
+      "message": "Recorder could not read the group history."
     },
     "statistics_read_failed": {
-      "message": "Recorder could not read the existing group statistics. {reason}"
+      "message": "Recorder could not read the existing group statistics."
     },
     "history_import_unconfirmed": {
       "message": "Recorder could not confirm the history import for {statistic_id}."
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "All standby power"
+      },
+      "all_standby_energy": {
+        "name": "All standby energy"
+      },
+      "all_active_power": {
+        "name": "All active power"
+      },
+      "all_active_energy": {
+        "name": "All active energy"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Model not supported"
+      "model_not_supported": "Model not supported"
     },
     "error": {
       "cost_price_mandatory": "You must supply either an energy price or an energy price sensor",
+      "daily_energy_mandatory": "You must supply at least one of Value or Value template",
       "fixed_mandatory": "You must supply at least one of Power, Power template or States power",
       "group_mandatory": "You must define at least subgroups or power and energy-entities",
       "linear_mandatory": "You must supply at least one of max_power or calibrate",
       "linear_min_higher_as_max": "Max power cannot be lower than min power",
+      "linear_no_battery_entity": "No battery level sensor was found for this device.",
       "linear_unsupported_domain": "Entity domain not supported for linear mode. Must be one of: fan, light or mediaplayer. You can use the calibrate option however",
       "unknown": "Unknown error occured, please see the logs for additional information",
       "history_no_data": "No usable statistics for this selection.",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "The source name replaces the placeholder in the display name.",
               "power_sensor_category": "How Home Assistant groups this sensor on the device page.",
               "power_sensor_precision": "Number of decimal places in the sensor state.",
-              "follow_device_name": "Use the assigned device name for generated entities of supported virtual power sensors configured in the UI. Entity IDs and custom entity names stay unchanged. Turning this off restores the configured names. Custom display-name patterns, including global patterns, take precedence: affected entries keep their configured names."
+              "follow_device_name": "Use the linked device name for supported sensors and groups. Entity IDs, custom names and naming patterns are preserved. Turn this off to restore configured names."
             }
           },
           "features": {

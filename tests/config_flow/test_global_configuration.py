@@ -732,6 +732,12 @@ async def test_cost_step_requires_a_price_in_options_flow(hass: HomeAssistant) -
     assert result["step_id"] == Step.GLOBAL_CONFIGURATION_COST
     assert result["errors"] == {"base": "cost_price_mandatory"}
 
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {SECTION_COST_PRICING: {CONF_ENERGY_PRICE: 0.3}, SECTION_COST_NAMING: {}}
+    )
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert entry.options[CONF_ENERGY_PRICE] == pytest.approx(0.3)
+
 
 async def test_enabling_cost_sensors_without_price_continues_to_price_step(hass: HomeAssistant) -> None:
     """Enabling cost sensors without a price: apply step first, then the cost/price step."""

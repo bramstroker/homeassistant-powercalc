@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Czujnik jest już skonfigurowany, podaj unikatowy identyfikator",
-      "global_options": "Zmień ustawienia globalne w opcjach."
+      "already_configured": "Ten czujnik jest już skonfigurowany. Wybierz inną nazwę, aby użyć tego samego źródła.",
+      "global_options": "Zmień ustawienia globalne w opcjach.",
+      "model_not_supported": "Model nie jest wspierany",
+      "reconfigure_successful": "Konfiguracja została zaktualizowana pomyślnie."
     },
     "error": {
       "cost_price_mandatory": "Należy podać cenę energii lub czujnik ceny energii",
@@ -20,6 +22,7 @@
       "group_mandatory": "Musisz zdefiniować przynajmniej podgrupy lub encje mocy i energii",
       "linear_mandatory": "Musisz dostarczyć co najmniej jedno z: Maksymalna moc lub Kalibracja",
       "linear_min_higher_as_max": "Maksymalna moc nie może być mniejsza niż Minimalna moc",
+      "linear_no_battery_entity": "Nie znaleziono czujnika poziomu naładowania baterii tego urządzenia.",
       "linear_unsupported_domain": "Domena encji nie jest obsługiwana w trybie liniowym. Musi być jedną z: 'fan', 'light' lub 'mediaplayer'. Możesz jednak użyć opcji kalibracji",
       "lut_unsupported_color_mode": "Profil LUT nie obsługuje jednego z trybów kolorów Twojego światła. Zobacz logi, aby uzyskać więcej informacji",
       "lut_wrong_domain": "Tylko encje świateł mogą korzystać z trybu LUT",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "Nazwa źródła zastępuje symbol zastępczy w wyświetlanej nazwie.",
               "power_sensor_category": "Sposób grupowania czujnika na stronie urządzenia w Home Assistant.",
               "power_sensor_precision": "Liczba miejsc po przecinku w wartości czujnika.",
-              "follow_device_name": "Używaj nazwy przypisanego urządzenia dla generowanych encji obsługiwanych wirtualnych czujników mocy skonfigurowanych w interfejsie. Identyfikatory encji i własne nazwy encji pozostają bez zmian. Wyłączenie przywraca skonfigurowane nazwy. Własne wzorce nazw wyświetlanych, w tym wzorce globalne, mają pierwszeństwo: wpisy, których to dotyczy, zachowują skonfigurowane nazwy."
+              "follow_device_name": "Używaj nazwy powiązanego urządzenia dla obsługiwanych czujników i grup. Identyfikatory encji, własne nazwy i wzorce nazw zostaną zachowane. Wyłącz tę opcję, aby przywrócić skonfigurowane nazwy."
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "Nieprawidłowa metoda całkowania \"{method}\". Musi być jedną z: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Sprawdź ustawienia czujnika. {reason}"
+      "message": "Sprawdź ustawienia czujnika. Szczegóły znajdziesz w dziennikach."
+    },
+    "library_update_failed": {
+      "message": "Nie udało się zaktualizować biblioteki profili mocy. Sprawdź dzienniki i spróbuj ponownie."
     },
     "linear_mandatory": {
       "message": "Podaj moc maksymalną lub wartości kalibracji."
     },
     "linear_min_higher_as_max": {
       "message": "Moc maksymalna nie może być niższa od mocy minimalnej."
+    },
+    "linear_no_battery_entity": {
+      "message": "Nie znaleziono czujnika poziomu naładowania baterii tego urządzenia."
     },
     "linear_unsupported_domain": {
       "message": "Podaj wartości kalibracji, aby używać trybu liniowego z tą encją."
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} nie jest sensorem obsługującym playbook. Ta akcja jest dostępna tylko dla sensorów używających strategii playbook."
+    },
+    "profile_load_failed": {
+      "message": "Nie udało się wczytać profilu mocy. Sprawdź producenta i model."
     },
     "profile_unavailable": {
       "message": "Profil mocy jest tymczasowo niedostępny. Home Assistant spróbuje ponownie."
@@ -842,10 +854,10 @@
       "message": "Moduł Recorder nie jest załadowany."
     },
     "history_read_failed": {
-      "message": "Recorder nie mógł odczytać historii grupy. {reason}"
+      "message": "Recorder nie mógł odczytać historii grupy."
     },
     "statistics_read_failed": {
-      "message": "Recorder nie mógł odczytać istniejących statystyk grupy. {reason}"
+      "message": "Recorder nie mógł odczytać istniejących statystyk grupy."
     },
     "history_import_unconfirmed": {
       "message": "Recorder nie mógł potwierdzić importu historii dla {statistic_id}."
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Łączna moc w trybie czuwania"
+      },
+      "all_standby_energy": {
+        "name": "Łączne zużycie energii w trybie czuwania"
+      },
+      "all_active_power": {
+        "name": "Łączna moc włączonych urządzeń"
+      },
+      "all_active_energy": {
+        "name": "Łączne zużycie energii włączonych urządzeń"
+      },
       "measure_session_status": {
         "name": "Status sesji pomiaru",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Model nie jest wspierany"
+      "model_not_supported": "Model nie jest wspierany"
     },
     "error": {
       "cost_price_mandatory": "Należy podać cenę energii lub czujnik ceny energii",
+      "daily_energy_mandatory": "Musisz podać co najmniej jedną Wartość lub Szablon wartości",
       "fixed_mandatory": "Musisz podać co najmniej jedno z: Moc, Szablon mocy lub Moce stanów",
       "group_mandatory": "Musisz zdefiniować przynajmniej podgrupy lub encje mocy i energii",
       "linear_mandatory": "Musisz dostarczyć co najmniej jedno z: Maksymalna moc lub Kalibracja",
       "linear_min_higher_as_max": "Maksymalna moc nie może być mniejsza niż Minimalna moc",
+      "linear_no_battery_entity": "Nie znaleziono czujnika poziomu naładowania baterii tego urządzenia.",
       "linear_unsupported_domain": "Domena encji nie jest obsługiwana w trybie liniowym. Musi być jedną z: 'fan', 'light' lub 'mediaplayer'. Możesz jednak użyć opcji kalibracji",
       "unknown": "Wystąpił nieznany błąd, sprawdź logi, aby uzyskać dodatkowe informacje",
       "history_no_data": "Brak użytecznych statystyk dla tego wyboru.",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "Nazwa źródła zastępuje symbol zastępczy w wyświetlanej nazwie.",
               "power_sensor_category": "Sposób grupowania czujnika na stronie urządzenia w Home Assistant.",
               "power_sensor_precision": "Liczba miejsc po przecinku w wartości czujnika.",
-              "follow_device_name": "Używaj nazwy przypisanego urządzenia dla generowanych encji obsługiwanych wirtualnych czujników mocy skonfigurowanych w interfejsie. Identyfikatory encji i własne nazwy encji pozostają bez zmian. Wyłączenie przywraca skonfigurowane nazwy. Własne wzorce nazw wyświetlanych, w tym wzorce globalne, mają pierwszeństwo: wpisy, których to dotyczy, zachowują skonfigurowane nazwy."
+              "follow_device_name": "Używaj nazwy powiązanego urządzenia dla obsługiwanych czujników i grup. Identyfikatory encji, własne nazwy i wzorce nazw zostaną zachowane. Wyłącz tę opcję, aby przywrócić skonfigurowane nazwy."
             }
           },
           "features": {

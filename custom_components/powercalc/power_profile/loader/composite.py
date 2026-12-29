@@ -11,9 +11,9 @@ class CompositeLoader(Loader):
     def __init__(self, loaders: list[Loader]) -> None:
         self.loaders = loaders
 
-    async def initialize(self, prefer_cached: bool = False) -> None:
+    async def initialize(self, prefer_cached: bool = False, *, raise_on_failure: bool = False) -> None:
         for loader in self.loaders:
-            await loader.initialize(prefer_cached)
+            await loader.initialize(prefer_cached, raise_on_failure=raise_on_failure)
 
     def get_discovery_low_priority_domains(self) -> set[str]:
         """Get all low priority integration domains of the combined libraries."""

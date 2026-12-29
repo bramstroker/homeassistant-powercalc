@@ -6,6 +6,7 @@ from functools import partial
 import logging
 
 from homeassistant.components.sensor import ATTR_LAST_RESET, SensorDeviceClass, SensorEntity, SensorStateClass
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
     CONF_NAME,
@@ -23,7 +24,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
-from custom_components.powercalc.common import SourceEntity
+from custom_components.powercalc.common import SourceEntity, create_source_entity
 from custom_components.powercalc.const import (
     CONF_COST,
     CONF_COST_SENSOR_PRECISION,
@@ -32,12 +33,14 @@ from custom_components.powercalc.const import (
     CONF_ENERGY_PRICE_SENSOR,
     CONF_ENERGY_PRICE_SURCHARGE,
     CONF_ENERGY_SENSOR_ID,
+    CONF_FOLLOW_DEVICE_NAME,
     DEFAULT_COST_SENSOR_PRECISION,
     DOMAIN,
     DOMAIN_CONFIG,
     ENERGY_COUNTER_RESET_THRESHOLD,
 )
-from custom_components.powercalc.device_naming import DeviceName
+from custom_components.powercalc.device_binding import assign_device_to_entities
+from custom_components.powercalc.device_naming import DeviceName, should_follow_device_name
 from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.sensor_naming import COST_NAMING
 from custom_components.powercalc.unit import convert_to_decimal, parse_decimal
@@ -231,7 +234,9 @@ def create_cost_sensor(
     return cost_sensor
 
 
-def create_cost_sensor_for_energy_entity(hass: HomeAssistant, sensor_config: ConfigType) -> CostSensor | None:
+def create_cost_sensor_for_energy_entity(
+    hass: HomeAssistant, sensor_config: ConfigType, config_entry: ConfigEntry | None
+) -> CostSensor | None:
     """Create a standalone cost sensor tracking an existing (non-powercalc) energy sensor.
 
     The tracked energy sensor is read from the ``cost`` block (YAML) or the flat
@@ -242,19 +247,25 @@ def create_cost_sensor_for_energy_entity(hass: HomeAssistant, sensor_config: Con
     energy_sensor = resolve_existing_energy_sensor(hass, energy_sensor_id)
     # In YAML the name is optional, fall back to the name of the tracked energy sensor.
     name = sensor_config.get(CONF_NAME) or energy_sensor.name
-    return create_cost_sensor(
+    cost_sensor = create_cost_sensor(
         hass,
         sensor_config,
         energy_sensor,
         name=name,
         unique_id=sensor_config.get(CONF_UNIQUE_ID),
     )
+    if cost_sensor and hass.data[DOMAIN][DOMAIN_CONFIG].get(CONF_FOLLOW_DEVICE_NAME):
+        source = create_source_entity(energy_sensor_id, hass)
+        if should_follow_device_name(hass, sensor_config, config_entry, source):
+            assign_device_to_entities(hass, config_entry, [cost_sensor], source, sensor_config)
+            cost_sensor.enable_device_naming()
+    return cost_sensor
 
 
 class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
     """Cost sensor, accumulating the cost of the energy consumed at price-at-consumption."""
 
-    device_name = DeviceName("cost")
+    device_name: DeviceName | None = DeviceName("cost")
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_state_class: SensorStateClass | None = SensorStateClass.TOTAL
     _attr_should_poll = False

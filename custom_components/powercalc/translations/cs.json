@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Senzor je již nastaven, zadejte unikátní ID",
-      "global_options": "Globální nastavení změňte v možnostech."
+      "already_configured": "Tento senzor už je nastavený. Chcete-li použít stejný zdroj, zvolte jiný název.",
+      "global_options": "Globální nastavení změňte v možnostech.",
+      "model_not_supported": "Model není podporován",
+      "reconfigure_successful": "Konfigurace byla úspěšně aktualizována."
     },
     "error": {
       "cost_price_mandatory": "Musíte zadat buď cenu energie, nebo senzor ceny energie",
@@ -20,6 +22,7 @@
       "group_mandatory": "Musíte definovat alespoň podskupiny nebo entity výkonu a energie",
       "linear_mandatory": "Musíte zadat alespoň jednu z možností max_power nebo calibrate",
       "linear_min_higher_as_max": "Maximální spotřeba nebůže být nižší, nežli minimální spotřeba",
+      "linear_no_battery_entity": "Pro toto zařízení nebyl nalezen senzor úrovně nabití baterie.",
       "linear_unsupported_domain": "Doména entity není pro lineární režim podporována. Musí být jedna z: fan, light nebo mediaplayer. Můžete však použít možnost calibrate",
       "lut_unsupported_color_mode": "Profil LUT nepodporuje jeden z barevných režimů vašeho světla. Další informace najdete v protokolech",
       "lut_wrong_domain": "Režim LUT mohou používat pouze entity světel",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "Název zdroje nahradí zástupný znak v zobrazovaném názvu.",
               "power_sensor_category": "Jak Home Assistant seskupí senzor na stránce zařízení.",
               "power_sensor_precision": "Počet desetinných míst hodnoty senzoru.",
-              "follow_device_name": "Použít název přiřazeného zařízení pro generované entity podporovaných virtuálních senzorů výkonu nakonfigurovaných v uživatelském rozhraní. ID entit a vlastní názvy entit se nezmění. Vypnutím se obnoví nakonfigurované názvy. Vlastní vzory zobrazovaných názvů, včetně globálních vzorů, mají přednost: dotčené položky si ponechají nakonfigurované názvy."
+              "follow_device_name": "Použít název přiřazeného zařízení pro podporované senzory a skupiny. ID entit, vlastní názvy a vzory názvů zůstanou zachovány. Vypnutím obnovíte nastavené názvy."
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "Neplatná metoda integrace \"{method}\". Musí být jedna z: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Zkontrolujte nastavení senzoru. {reason}"
+      "message": "Zkontrolujte nastavení senzoru. Podrobnosti najdete v protokolech."
+    },
+    "library_update_failed": {
+      "message": "Knihovnu profilů příkonu se nepodařilo aktualizovat. Zkontrolujte protokoly a zkuste to znovu."
     },
     "linear_mandatory": {
       "message": "Zadejte maximální příkon nebo kalibrační hodnoty."
     },
     "linear_min_higher_as_max": {
       "message": "Maximální příkon nesmí být nižší než minimální příkon."
+    },
+    "linear_no_battery_entity": {
+      "message": "Pro toto zařízení nebyl nalezen senzor úrovně nabití baterie."
     },
     "linear_unsupported_domain": {
       "message": "Pro použití lineárního režimu s touto entitou zadejte kalibrační hodnoty."
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} není senzor s podporou playbooku. Tato akce je dostupná pouze pro senzory používající strategii playbook."
+    },
+    "profile_load_failed": {
+      "message": "Profil příkonu se nepodařilo načíst. Zkontrolujte výrobce a model."
     },
     "profile_unavailable": {
       "message": "Profil příkonu je dočasně nedostupný. Home Assistant to zkusí znovu."
@@ -842,10 +854,10 @@
       "message": "Recorder není načten."
     },
     "history_read_failed": {
-      "message": "Recorder nemohl přečíst historii skupiny. {reason}"
+      "message": "Recorder nemohl přečíst historii skupiny."
     },
     "statistics_read_failed": {
-      "message": "Recorder nemohl přečíst stávající statistiky skupiny. {reason}"
+      "message": "Recorder nemohl přečíst stávající statistiky skupiny."
     },
     "history_import_unconfirmed": {
       "message": "Recorder nemohl potvrdit import historie pro {statistic_id}."
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Celkový příkon v pohotovostním režimu"
+      },
+      "all_standby_energy": {
+        "name": "Celková spotřeba v pohotovostním režimu"
+      },
+      "all_active_power": {
+        "name": "Celkový příkon zapnutých zařízení"
+      },
+      "all_active_energy": {
+        "name": "Celková spotřeba zapnutých zařízení"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Model není podporován"
+      "model_not_supported": "Model není podporován"
     },
     "error": {
       "cost_price_mandatory": "Musíte zadat buď cenu energie, nebo senzor ceny energie",
+      "daily_energy_mandatory": "Musíte zadat alespoň jednu z možností „Hodnota“ nebo „Šablona hodnoty“",
       "fixed_mandatory": "Musíte zadat alespoň jednu z možností Výkon, šablona výkonu nebo výkon podle stavů",
       "group_mandatory": "Musíte definovat alespoň podskupiny nebo entity výkonu a energie",
       "linear_mandatory": "Musíte zadat alespoň jednu z možností max_power nebo calibrate",
       "linear_min_higher_as_max": "Maximální spotřeba nebůže být nižší, nežli minimální spotřeba",
+      "linear_no_battery_entity": "Pro toto zařízení nebyl nalezen senzor úrovně nabití baterie.",
       "linear_unsupported_domain": "Doména entity není pro lineární režim podporována. Musí být jedna z: fan, light nebo mediaplayer. Můžete však použít možnost calibrate",
       "unknown": "Došlo k neznámé chybě. Více informací najdete v logu",
       "history_no_data": "Pro tento výběr nejsou k dispozici použitelné statistiky.",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "Název zdroje nahradí zástupný znak v zobrazovaném názvu.",
               "power_sensor_category": "Jak Home Assistant seskupí senzor na stránce zařízení.",
               "power_sensor_precision": "Počet desetinných míst hodnoty senzoru.",
-              "follow_device_name": "Použít název přiřazeného zařízení pro generované entity podporovaných virtuálních senzorů výkonu nakonfigurovaných v uživatelském rozhraní. ID entit a vlastní názvy entit se nezmění. Vypnutím se obnoví nakonfigurované názvy. Vlastní vzory zobrazovaných názvů, včetně globálních vzorů, mají přednost: dotčené položky si ponechají nakonfigurované názvy."
+              "follow_device_name": "Použít název přiřazeného zařízení pro podporované senzory a skupiny. ID entit, vlastní názvy a vzory názvů zůstanou zachovány. Vypnutím obnovíte nastavené názvy."
             }
           },
           "features": {

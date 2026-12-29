@@ -15,7 +15,7 @@ from homeassistant.const import (
     STATE_UNAVAILABLE,
 )
 from homeassistant.core import Context, HomeAssistant
-from homeassistant.exceptions import Unauthorized
+from homeassistant.exceptions import ConfigValidationError, Unauthorized
 from homeassistant.helpers.entity_registry import EntityRegistry
 import pytest
 
@@ -142,7 +142,7 @@ async def test_unload_entry(hass: HomeAssistant, entity_registry: EntityRegistry
     assert entry.state is ConfigEntryState.NOT_LOADED
 
 
-async def test_unknown_strategy_reports_setup_error(hass: HomeAssistant) -> None:
+async def test_unknown_strategy_reports_setup_error(hass: HomeAssistant, caplog: pytest.LogCaptureFixture) -> None:
     entry = await create_mock_config_entry(
         hass,
         {CONF_ENTITY_ID: "switch.desk", CONF_MODE: "unknown_strategy"},
@@ -151,7 +151,8 @@ async def test_unknown_strategy_reports_setup_error(hass: HomeAssistant) -> None
     assert not await hass.config_entries.async_setup(entry.entry_id)
     assert entry.state is ConfigEntryState.SETUP_ERROR
     assert entry.error_reason_translation_key == "invalid_sensor_config"
-    assert "unknown_strategy" in entry.error_reason_translation_placeholders["reason"]
+    assert "unknown_strategy" in caplog.text
+    assert not entry.error_reason_translation_placeholders
 
 
 async def test_config_entry_with_energy_disabled_globally(hass: HomeAssistant) -> None:
@@ -320,6 +321,25 @@ async def test_powercalc_initialized_on_global_config_entry(hass: HomeAssistant)
     )
 
     assert isinstance(hass.data[DOMAIN][DATA_DISCOVERY_MANAGER], DiscoveryManager)
+
+
+async def test_reload_invalid_yaml_preserves_sensors(hass: HomeAssistant) -> None:
+    await set_states(hass, [("light.desk", STATE_ON)])
+    await run_powercalc_setup(hass, get_simple_fixed_config("light.desk", 42))
+    await create_mocked_virtual_power_sensor_entry(hass, name="Office")
+    assert_entity_state(hass, "sensor.desk_power", "42.00")
+    assert_entity_state(hass, "sensor.office_power", "50.00")
+
+    invalid_config = {DOMAIN: {CONF_SENSORS: [{CONF_ENTITY_ID: "invalid"}]}}
+    with (
+        patch("homeassistant.config.load_yaml_config_file", return_value=invalid_config),
+        pytest.raises(ConfigValidationError),
+    ):
+        await hass.services.async_call(DOMAIN, SERVICE_RELOAD, blocking=True)
+
+    await set_states(hass, [("light.desk", STATE_OFF)])
+    assert_entity_state(hass, "sensor.desk_power", "0.00")
+    assert_entity_state(hass, "sensor.office_power", "50.00")
 
 
 async def test_reload_service_yaml_sensors(hass: HomeAssistant) -> None:

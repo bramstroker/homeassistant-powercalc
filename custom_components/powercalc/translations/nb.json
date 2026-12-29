@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Sensoren er allerede konfigurert. Angi en unik ID (unique_id)",
-      "global_options": "Bruk alternativene for å endre de globale innstillingene."
+      "already_configured": "Sensoren er allerede konfigurert. Velg et annet navn for å bruke samme kilde.",
+      "global_options": "Bruk alternativene for å endre de globale innstillingene.",
+      "model_not_supported": "Modellen støttes ikke",
+      "reconfigure_successful": "Konfigurasjonen ble oppdatert."
     },
     "error": {
       "cost_price_mandatory": "Du må oppgi enten en energipris eller en energipris-sensor",
@@ -20,6 +22,7 @@
       "group_mandatory": "Du må definere minst undergrupper eller effekt- og energientiteter",
       "linear_mandatory": "Du må oppgi minst én av max_power eller calibrate",
       "linear_min_higher_as_max": "Maksimal effekt kan ikke være lavere enn minimal effekt",
+      "linear_no_battery_entity": "Fant ingen sensor for batterinivå for denne enheten.",
       "linear_unsupported_domain": "Entitetsdomenet støttes ikke i lineær modus. Det må være ett av følgende: fan, light eller media_player. Du kan likevel bruke calibrate",
       "lut_unsupported_color_mode": "LUT-profilen støtter ikke én av fargemodusene til lyset ditt. Se loggen for mer informasjon",
       "lut_wrong_domain": "Bare entiteter i light-domenet kan bruke LUT-modus",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "Kildenavnet erstatter plassholderen i visningsnavnet.",
               "power_sensor_category": "Slik grupperer Home Assistant sensoren på enhetssiden.",
               "power_sensor_precision": "Antall desimaler i sensorverdien.",
-              "follow_device_name": "Bruk navnet på den tilordnede enheten for genererte entiteter til støttede virtuelle effektsensorer konfigurert i brukergrensesnittet. Entitets-ID-er og egendefinerte entitetsnavn forblir uendret. Når innstillingen slås av, gjenopprettes de konfigurerte navnene. Egendefinerte mønstre for visningsnavn, inkludert globale mønstre, har forrang: berørte oppføringer beholder de konfigurerte navnene."
+              "follow_device_name": "Bruk navnet på den tilknyttede enheten for støttede sensorer og grupper. Entitets-ID-er, egendefinerte navn og navnemønstre beholdes. Slå av dette for å gjenopprette de konfigurerte navnene."
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "Ugyldig integreringsmetode \"{method}\". Må være en av: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Kontroller sensorinnstillingene. {reason}"
+      "message": "Kontroller sensorinnstillingene. Se loggene for mer informasjon."
+    },
+    "library_update_failed": {
+      "message": "Kunne ikke oppdatere biblioteket med effektprofiler. Sjekk loggene og prøv igjen."
     },
     "linear_mandatory": {
       "message": "Angi maksimal effekt eller kalibreringsverdier."
     },
     "linear_min_higher_as_max": {
       "message": "Maksimal effekt kan ikke være lavere enn minimal effekt."
+    },
+    "linear_no_battery_entity": {
+      "message": "Fant ingen sensor for batterinivå for denne enheten."
     },
     "linear_unsupported_domain": {
       "message": "Angi kalibreringsverdier for å bruke lineær modus med denne enheten."
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} er ikke en playbook-aktivert sensor. Denne handlingen er bare tilgjengelig for sensorer som bruker playbook-strategien."
+    },
+    "profile_load_failed": {
+      "message": "Kunne ikke laste inn effektprofilen. Kontroller produsent og modell."
     },
     "profile_unavailable": {
       "message": "Effektprofilen er midlertidig utilgjengelig. Home Assistant prøver på nytt."
@@ -842,10 +854,10 @@
       "message": "Recorder er ikke lastet inn."
     },
     "history_read_failed": {
-      "message": "Recorder kunne ikke lese gruppehistorikken. {reason}"
+      "message": "Recorder kunne ikke lese gruppehistorikken."
     },
     "statistics_read_failed": {
-      "message": "Recorder kunne ikke lese gruppens eksisterende statistikk. {reason}"
+      "message": "Recorder kunne ikke lese gruppens eksisterende statistikk."
     },
     "history_import_unconfirmed": {
       "message": "Recorder kunne ikke bekrefte importen av historikk for {statistic_id}."
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Samlet standbyeffekt"
+      },
+      "all_standby_energy": {
+        "name": "Samlet standbyforbruk"
+      },
+      "all_active_power": {
+        "name": "Samlet effekt for enheter som er på"
+      },
+      "all_active_energy": {
+        "name": "Samlet forbruk for enheter som er på"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Modellen støttes ikke"
+      "model_not_supported": "Modellen støttes ikke"
     },
     "error": {
       "cost_price_mandatory": "Du må oppgi enten en energipris eller en energiprissensor",
+      "daily_energy_mandatory": "Du må oppgi minst én av value eller value_template",
       "fixed_mandatory": "Du må oppgi minst én av power, power_template eller states_power",
       "group_mandatory": "Du må definere minst undergrupper eller effekt- og energientiteter",
       "linear_mandatory": "Du må oppgi minst én av max_power eller calibrate",
       "linear_min_higher_as_max": "Maks effekt kan ikke være lavere enn min effekt",
+      "linear_no_battery_entity": "Fant ingen sensor for batterinivå for denne enheten.",
       "linear_unsupported_domain": "Entitetsdomenet støttes ikke i lineær modus. Det må være ett av følgende: fan, light eller media_player. Du kan likevel bruke calibrate",
       "unknown": "Ukjent feil oppstod. Se loggene for mer informasjon",
       "history_no_data": "Det finnes ingen brukbar statistikk for dette valget.",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "Kildenavnet erstatter plassholderen i visningsnavnet.",
               "power_sensor_category": "Slik grupperer Home Assistant sensoren på enhetssiden.",
               "power_sensor_precision": "Antall desimaler i sensorverdien.",
-              "follow_device_name": "Bruk navnet på den tilordnede enheten for genererte entiteter til støttede virtuelle effektsensorer konfigurert i brukergrensesnittet. Entitets-ID-er og egendefinerte entitetsnavn forblir uendret. Når innstillingen slås av, gjenopprettes de konfigurerte navnene. Egendefinerte mønstre for visningsnavn, inkludert globale mønstre, har forrang: berørte oppføringer beholder de konfigurerte navnene."
+              "follow_device_name": "Bruk navnet på den tilknyttede enheten for støttede sensorer og grupper. Entitets-ID-er, egendefinerte navn og navnemønstre beholdes. Slå av dette for å gjenopprette de konfigurerte navnene."
             }
           },
           "features": {

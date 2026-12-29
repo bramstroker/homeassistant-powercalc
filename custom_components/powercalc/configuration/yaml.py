@@ -36,15 +36,13 @@ _LOGGER = logging.getLogger(__name__)
 
 async def async_reload_config(hass: HomeAssistant) -> None:
     """Reload YAML sensors, config entries and automatic groups."""
-    reload_config = await async_integration_yaml_config(hass, DOMAIN)
+    reload_config = await async_integration_yaml_config(hass, DOMAIN, raise_on_failure=True)
     reset_platforms = async_get_platforms(hass, DOMAIN)
     for reset_platform in reset_platforms:
         await reset_platform.async_reset()
-    hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].track_yaml((reload_config or {}).get(DOMAIN, {}))
+    hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].track_yaml(reload_config.get(DOMAIN, {}))
     hass.data[DOMAIN][DATA_YAML_RUNTIME].clear_meters(hass)
     get_sensor_registry(hass).clear()
-    if not reload_config:
-        return  # pragma: nocover
 
     hass.data[DOMAIN][DATA_ANALYTICS] = {}
     hass.data[DOMAIN][DATA_YAML_CONFIG] = reload_config.get(DOMAIN, {})
@@ -52,6 +50,7 @@ async def async_reload_config(hass: HomeAssistant) -> None:
 
     # Reload YAML sensors if any
     if DOMAIN in reload_config:
+        get_sensor_registry(hass).index_yaml_sources(hass, hass.data[DOMAIN][DOMAIN_CONFIG])
         for sensor_config in reload_config[DOMAIN].get(CONF_SENSORS, []):
             sensor_config.update({DISCOVERY_TYPE: PowercalcDiscoveryType.USER_YAML})
             await _async_load_yaml_sensor(hass, sensor_config, reload_config)
@@ -124,6 +123,7 @@ async def setup_yaml_sensors(
     domain_config: ConfigType,
 ) -> None:
     sensors: list[ConfigType] = domain_config.get(CONF_SENSORS, [])
+    get_sensor_registry(hass).index_yaml_sources(hass, domain_config)
     primary_sensors = []
     secondary_sensors = []
 

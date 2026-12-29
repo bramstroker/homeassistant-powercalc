@@ -11,6 +11,7 @@ This can be helpful for devices which are always on and have a relatively fixed 
 | value               | float   | **Required** |          | Value either in watts or kWh. Can also be a [template](https://www.home-assistant.io/docs/configuration/templating/) |
 | unit_of_measurement | string  | **Optional** | kWh      | `kWh` or `W`                                                                                                         |
 | on_time             | period  | **Optional** | 24:00:00 | How long the device is on per day. Only applies when `unit_of_measurement` is set to `W`. Format `HH:MM:SS`          |
+| start_time          | time    | **Optional** |          | YAML accepts a local time such as `"08:00:00"` for compatibility. It currently has no effect. Powercalc spreads the daily total evenly over 24 hours, including when you set `on_time`. |
 | update_frequency    | integer | **Optional** | 1800     | Seconds between each increase in kWh                                                                                 |
 
 ## Examples

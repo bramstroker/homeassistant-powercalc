@@ -18,13 +18,29 @@ from custom_components.powercalc.const import (
     CalculationStrategy,
     SensorType,
 )
-from tests.common import create_mock_config_entry
+from tests.common import create_mock_config_entry, mock_device_with_entities
 from tests.config_flow.common import (
     assert_default_virtual_power_entry_data,
     goto_virtual_power_strategy_step,
     initialize_options_flow,
     set_virtual_power_configuration,
 )
+
+
+async def test_vacuum_without_battery_reports_a_translated_setup_error(hass: HomeAssistant) -> None:
+    mock_device_with_entities(hass, "vacuum.test", "test", "test", platform="test")
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_ENTITY_ID: "vacuum.test",
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_MODE: CalculationStrategy.LINEAR,
+            CONF_LINEAR: {CONF_MIN_POWER: 1, CONF_MAX_POWER: 40},
+        },
+        setup=False,
+    )
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.error_reason_translation_key == "linear_no_battery_entity"
 
 
 async def test_create_linear_sensor_entry(hass: HomeAssistant) -> None:
@@ -73,6 +89,10 @@ async def test_create_linear_sensor_error_mandatory_fields(hass: HomeAssistant) 
     assert result["errors"]
     assert result["errors"]["base"] == "linear_mandatory"
     assert result["type"] == data_entry_flow.FlowResultType.FORM
+
+    result = await set_virtual_power_configuration(hass, result, {CONF_MIN_POWER: 20, CONF_MAX_POWER: 50})
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id
 
 
 async def test_linear_options_flow(hass: HomeAssistant) -> None:
@@ -153,3 +173,8 @@ async def test_linear_options_flow_error(hass: HomeAssistant) -> None:
     assert result["type"] == data_entry_flow.FlowResultType.FORM
     assert result["errors"]
     assert result["errors"]["base"] == "linear_min_higher_as_max"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_MIN_POWER: 30, CONF_MAX_POWER: 50}
+    )
+    assert result["type"] == data_entry_flow.FlowResultType.CREATE_ENTRY
+    assert entry.data[CONF_LINEAR][CONF_MIN_POWER] == 30

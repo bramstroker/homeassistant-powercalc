@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "传感器已配置，请指定唯一 ID（unique_id）",
-      "global_options": "请通过选项更改全局设置。"
+      "already_configured": "此传感器已配置。如需使用同一来源，请选择其他名称。",
+      "global_options": "请通过选项更改全局设置。",
+      "model_not_supported": "不支持此型号",
+      "reconfigure_successful": "配置已成功更新。"
     },
     "error": {
       "cost_price_mandatory": "必须提供能源价格或能源价格传感器",
@@ -20,6 +22,7 @@
       "group_mandatory": "必须定义至少一个子组，或功率和能源实体",
       "linear_mandatory": "必须至少提供 max_power 或 calibrate 其中一项",
       "linear_min_higher_as_max": "最大功率不能低于最小功率",
+      "linear_no_battery_entity": "未找到此设备的电池电量传感器。",
       "linear_unsupported_domain": "线性模式不支持此实体域。必须是 fan、light 或 mediaplayer 之一，但仍可使用校准选项",
       "lut_unsupported_color_mode": "LUT 配置文件不支持灯具的一种颜色模式。详情请查看日志",
       "lut_wrong_domain": "只有 light 实体可以使用 LUT 模式",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "显示名称中的占位符会替换为来源名称。",
               "power_sensor_category": "Home Assistant 在设备页面上对此传感器的分组方式。",
               "power_sensor_precision": "传感器数值保留的小数位数。",
-              "follow_device_name": "对于通过用户界面配置且受支持的虚拟功率传感器，使用所关联设备的名称来命名生成的实体。实体 ID 和自定义实体名称保持不变。关闭此选项将恢复配置的名称。自定义显示名称模式（包括全局模式）优先：受影响的配置项将保留其配置的名称。"
+              "follow_device_name": "对支持的传感器和组使用关联设备的名称。实体 ID、自定义名称和命名规则保持不变。关闭此选项可恢复配置的名称。"
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "积分方法“{method}”无效。必须是以下值之一：{allowed_methods}。"
     },
     "invalid_sensor_config": {
-      "message": "请检查传感器设置。{reason}"
+      "message": "请检查传感器设置。详情请查看日志。"
+    },
+    "library_update_failed": {
+      "message": "无法更新功率配置文件库。请检查日志并重试。"
     },
     "linear_mandatory": {
       "message": "请设置最大功率或提供校准值。"
     },
     "linear_min_higher_as_max": {
       "message": "最大功率不能低于最小功率。"
+    },
+    "linear_no_battery_entity": {
+      "message": "未找到此设备的电池电量传感器。"
     },
     "linear_unsupported_domain": {
       "message": "如需对此实体使用线性模式，请提供校准值。"
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} 不是已启用运行方案的传感器。此操作仅适用于使用运行方案策略的传感器。"
+    },
+    "profile_load_failed": {
+      "message": "无法加载功率配置文件。请检查制造商和型号。"
     },
     "profile_unavailable": {
       "message": "功率配置文件暂时不可用。Home Assistant 将重试。"
@@ -842,10 +854,10 @@
       "message": "Recorder 尚未加载。"
     },
     "history_read_failed": {
-      "message": "Recorder 无法读取组历史记录。{reason}"
+      "message": "Recorder 无法读取组历史记录。"
     },
     "statistics_read_failed": {
-      "message": "Recorder 无法读取组的现有统计数据。{reason}"
+      "message": "Recorder 无法读取组的现有统计数据。"
     },
     "history_import_unconfirmed": {
       "message": "Recorder 无法确认是否已导入 {statistic_id} 的历史记录。"
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "待机总功率"
+      },
+      "all_standby_energy": {
+        "name": "待机总耗电量"
+      },
+      "all_active_power": {
+        "name": "已开启设备总功率"
+      },
+      "all_active_energy": {
+        "name": "已开启设备总耗电量"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "不支持此型号"
+      "model_not_supported": "不支持此型号"
     },
     "error": {
       "cost_price_mandatory": "必须提供能源价格或能源价格传感器",
+      "daily_energy_mandatory": "必须至少提供“值”或“值模板”中的一项",
       "fixed_mandatory": "必须至少提供功率、功率模板或状态功率中的一项",
       "group_mandatory": "必须至少定义一个子组，或定义功率和能源实体",
       "linear_mandatory": "必须至少提供 max_power 或 calibrate 中的一项",
       "linear_min_higher_as_max": "最大功率不能低于最小功率",
+      "linear_no_battery_entity": "未找到此设备的电池电量传感器。",
       "linear_unsupported_domain": "线性模式不支持此实体域。必须是 fan、light 或 mediaplayer 之一，但仍可使用 calibrate 选项",
       "unknown": "发生未知错误，详情请查看日志",
       "history_no_data": "此选择没有可用的统计数据。",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "显示名称中的占位符会替换为来源名称。",
               "power_sensor_category": "Home Assistant 在设备页面上对此传感器的分组方式。",
               "power_sensor_precision": "传感器数值保留的小数位数。",
-              "follow_device_name": "对于通过用户界面配置且受支持的虚拟功率传感器，使用所关联设备的名称来命名生成的实体。实体 ID 和自定义实体名称保持不变。关闭此选项将恢复配置的名称。自定义显示名称模式（包括全局模式）优先：受影响的配置项将保留其配置的名称。"
+              "follow_device_name": "对支持的传感器和组使用关联设备的名称。实体 ID、自定义名称和命名规则保持不变。关闭此选项可恢复配置的名称。"
             }
           },
           "features": {

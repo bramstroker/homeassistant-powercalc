@@ -12,6 +12,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.translation import async_get_translations
 import pytest
 
 from custom_components.powercalc.const import (
@@ -45,6 +46,25 @@ async def start(hass: HomeAssistant, entry: ConfigEntry) -> ConfigFlowResult:
     return await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": SOURCE_RECONFIGURE, "entry_id": entry.entry_id}
     )
+
+
+async def test_reconfigure_cannot_duplicate_another_virtual_sensor(hass: HomeAssistant) -> None:
+    hass.states.async_set("switch.desk", "on")
+    settings = {
+        CONF_ENTITY_ID: "switch.desk",
+        CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+        CONF_MODE: CalculationStrategy.FIXED,
+        CONF_FIXED: {CONF_POWER: 42},
+    }
+    await create_mock_config_entry(hass, {**settings, CONF_NAME: "Lamp"})
+    fan = await create_mock_config_entry(hass, {**settings, CONF_NAME: "Fan"})
+    form = await start(hass, fan)
+    result = await hass.config_entries.flow.async_configure(
+        form["flow_id"], {CONF_NAME: "Lamp", CONF_ENTITY_ID: "switch.desk"}
+    )
+    assert result["type"] == FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert fan.data[CONF_NAME] == "Fan"
 
 
 async def test_reconfigure_changes_source_in_place(hass: HomeAssistant) -> None:
@@ -81,6 +101,8 @@ async def test_reconfigure_changes_source_in_place(hass: HomeAssistant) -> None:
         reload_entry.assert_awaited_once_with(entry.entry_id)
     assert result["type"] == FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
+    translations = await async_get_translations(hass, "en", "config", {DOMAIN})
+    assert translations[f"component.{DOMAIN}.config.abort.{result['reason']}"]
     assert hass.config_entries.async_entries(DOMAIN) == [entry]
     assert entry.unique_id == unique_id
     assert entry.title == "Office"

@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "O sensor já está configurado, especifique um unique_id",
-      "global_options": "Utilize as opções para alterar as definições globais."
+      "already_configured": "Este sensor já está configurado. Escolha outro nome para utilizar a mesma origem.",
+      "global_options": "Utilize as opções para alterar as definições globais.",
+      "model_not_supported": "Modelo não suportado",
+      "reconfigure_successful": "A configuração foi atualizada com sucesso."
     },
     "error": {
       "cost_price_mandatory": "Deve fornecer um preço de energia ou um sensor de preço da energia",
@@ -20,6 +22,7 @@
       "group_mandatory": "Deve definir pelo menos subgrupos ou entidades de poder e energia",
       "linear_mandatory": "Deve fornecer pelo menos um de max_power ou calibrar",
       "linear_min_higher_as_max": "A potência máxima não pode ser inferior à potência mínima",
+      "linear_no_battery_entity": "Não foi encontrado um sensor de nível da bateria para este dispositivo.",
       "linear_unsupported_domain": "O domínio de entidade não é supurtado no modo linear. Deve ser um de: 'fan', 'light' ou 'mediaplayer'. No entanto é possível usar a opção de calibração",
       "lut_unsupported_color_mode": "O perfil LUT não suporta um dos modos de cor da sua luz. Veja os logs para mais informações",
       "lut_wrong_domain": "Apenas entidades de luz podem usar o modo LUT",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "O nome da origem substitui o marcador no nome apresentado.",
               "power_sensor_category": "Como o Home Assistant agrupa o sensor na página do dispositivo.",
               "power_sensor_precision": "Número de casas decimais do valor do sensor.",
-              "follow_device_name": "Usar o nome do dispositivo atribuído para as entidades geradas dos sensores virtuais de potência suportados configurados na interface. Os IDs das entidades e os nomes personalizados permanecem inalterados. Desativar esta opção repõe os nomes configurados. Os padrões personalizados de nomes de apresentação, incluindo os globais, têm prioridade: as entradas afetadas mantêm os nomes configurados."
+              "follow_device_name": "Usar o nome do dispositivo associado para os sensores e grupos compatíveis. Os IDs das entidades, os nomes personalizados e os padrões de nomes são preservados. Desative esta opção para repor os nomes configurados."
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "Método de integração inválido \"{method}\". Deve ser um dos seguintes: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Verifique as definições do sensor. {reason}"
+      "message": "Verifique as definições do sensor. Consulte os registos para obter mais informações."
+    },
+    "library_update_failed": {
+      "message": "Não foi possível atualizar a biblioteca de perfis de potência. Consulte os registos e tente novamente."
     },
     "linear_mandatory": {
       "message": "Indique a potência máxima ou os valores de calibração."
     },
     "linear_min_higher_as_max": {
       "message": "A potência máxima não pode ser inferior à potência mínima."
+    },
+    "linear_no_battery_entity": {
+      "message": "Não foi encontrado um sensor de nível da bateria para este dispositivo."
     },
     "linear_unsupported_domain": {
       "message": "Indique os valores de calibração para utilizar o modo linear com esta entidade."
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} não é um sensor com playbook. Esta ação só está disponível para sensores que utilizam a estratégia playbook."
+    },
+    "profile_load_failed": {
+      "message": "Não foi possível carregar o perfil de potência. Verifique o fabricante e o modelo."
     },
     "profile_unavailable": {
       "message": "O perfil de potência está temporariamente indisponível. O Home Assistant voltará a tentar."
@@ -842,10 +854,10 @@
       "message": "O Recorder não está carregado."
     },
     "history_read_failed": {
-      "message": "O Recorder não conseguiu ler o histórico do grupo. {reason}"
+      "message": "O Recorder não conseguiu ler o histórico do grupo."
     },
     "statistics_read_failed": {
-      "message": "O Recorder não conseguiu ler as estatísticas existentes do grupo. {reason}"
+      "message": "O Recorder não conseguiu ler as estatísticas existentes do grupo."
     },
     "history_import_unconfirmed": {
       "message": "O Recorder não conseguiu confirmar a importação do histórico de {statistic_id}."
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Potência total em espera"
+      },
+      "all_standby_energy": {
+        "name": "Energia total em espera"
+      },
+      "all_active_power": {
+        "name": "Potência total dos dispositivos ligados"
+      },
+      "all_active_energy": {
+        "name": "Energia total dos dispositivos ligados"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Modelo não suportado"
+      "model_not_supported": "Modelo não suportado"
     },
     "error": {
       "cost_price_mandatory": "Deve fornecer um preço de energia ou um sensor de preço da energia",
+      "daily_energy_mandatory": "Deve fornecer pelo menos um modelo de Valor ou Valor",
       "fixed_mandatory": "Deve fornecer pelo menos uma potência, um modelo de potência ou potências por estado",
       "group_mandatory": "Deve definir pelo menos subgrupos ou entidades de poder e energia",
       "linear_mandatory": "Deve fornecer pelo menos um de max_power ou calibrar",
       "linear_min_higher_as_max": "A potência máxima não pode ser inferior à potência mínima",
+      "linear_no_battery_entity": "Não foi encontrado um sensor de nível da bateria para este dispositivo.",
       "linear_unsupported_domain": "O domínio de entidade não é supurtado no modo linear. Deve ser um de: 'fan', 'light' ou 'mediaplayer'. No entanto é possível usar a opção de calibração",
       "unknown": "Ocorreu um erro desconhecido. Consulte os logs para obter informações adicionais",
       "history_no_data": "Não há estatísticas utilizáveis para esta seleção.",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "O nome da origem substitui o marcador no nome apresentado.",
               "power_sensor_category": "Como o Home Assistant agrupa o sensor na página do dispositivo.",
               "power_sensor_precision": "Número de casas decimais do valor do sensor.",
-              "follow_device_name": "Usar o nome do dispositivo atribuído para as entidades geradas dos sensores virtuais de potência suportados configurados na interface. Os IDs das entidades e os nomes personalizados permanecem inalterados. Desativar esta opção repõe os nomes configurados. Os padrões personalizados de nomes de apresentação, incluindo os globais, têm prioridade: as entradas afetadas mantêm os nomes configurados."
+              "follow_device_name": "Usar o nome do dispositivo associado para os sensores e grupos compatíveis. Os IDs das entidades, os nomes personalizados e os padrões de nomes são preservados. Desative esta opção para repor os nomes configurados."
             }
           },
           "features": {

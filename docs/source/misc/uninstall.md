@@ -31,9 +31,16 @@ If you already confirmed uninstalling Powercalc when deleting its last configura
 
 ## 4. Remove Powercalc internal storage files
 
-You may safely remove:
+After uninstalling, you can optionally remove Powercalc's remaining data. Back up your configuration and stop Home Assistant before removing any files. Only remove the following items if present.
 
-- config/.storage/powercalc_group
+| Path | Contents |
+| --- | --- |
+| `config/.storage/powercalc_group` | Saved group readings |
+| `config/.storage/powercalc_profiles/` | Downloaded profiles, the index and cached revisions |
+| `config/.storage/powercalc.analytics` | Local analytics data and installation identifier |
+| `config/.storage/powercalc.group_history.*` | Saved group history import data |
+
+Keep your custom profile directory if you plan to reinstall. Removing these files does not delete Recorder statistics.
 
 ## 5. Restart Home Assistant
 

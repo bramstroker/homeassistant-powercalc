@@ -76,7 +76,7 @@ from .device_binding import (
     resolve_source_device,
 )
 from .device_naming import should_follow_device_name
-from .entity import BaseEntity
+from .entity import enable_device_naming
 from .errors import (
     PowercalcSetupError,
     SensorAlreadyConfiguredError,
@@ -407,7 +407,7 @@ async def _create_sensors_for_single_config(
     if sensor_type == SensorType.GROUP:
         return EntitiesBucket(new=await create_group_sensors(hass, merged_sensor_config, config_entry))
 
-    cost_sensor = create_cost_sensor_for_energy_entity(hass, merged_sensor_config)
+    cost_sensor = create_cost_sensor_for_energy_entity(hass, merged_sensor_config, config_entry)
     if config_entry and cost_sensor is None:
         raise ConfigEntryError(translation_domain=DOMAIN, translation_key="cost_price_mandatory")
     return EntitiesBucket(new=[cost_sensor] if cost_sensor else [])
@@ -477,6 +477,10 @@ async def add_discovered_entities(
         entity_filter = create_composite_filter(include_config, hass, FilterOperator.AND)
         found_entities = await find_entities(hass, entity_filter, include_non_powercalc)
         entities_to_add.existing.extend(found_entities.resolved)
+        get_sensor_registry(hass).index_included_sources(
+            set(found_entities.discoverable),
+            get_merged_sensor_configuration(hass.data[DOMAIN][DOMAIN_CONFIG], config, validate=False),
+        )
         for entity_id in found_entities.discoverable:
             sensor_configs[entity_id] = {CONF_ENTITY_ID: entity_id}
 
@@ -624,7 +628,7 @@ async def _create_source_sensors(
 
     entities = source_entities + related
     if follow_device_name:
-        _enable_device_naming(entities)
+        enable_device_naming(entities)
     if totals:
         entities.extend([totals.power, totals.energy])
 
@@ -639,12 +643,6 @@ async def _create_source_sensors(
     assign_device_to_entities(hass, config_entry, entities, source_entity, sensor_config)
     collect_analytics(hass, config_entry).inc(DATA_SOURCE_DOMAINS, source_entity.domain)
     return EntitiesBucket(new=entities)
-
-
-def _enable_device_naming(entities: list[Entity]) -> None:
-    for entity in entities:
-        if isinstance(entity, BaseEntity):
-            entity.enable_device_naming()
 
 
 async def _create_daily_fixed_energy_sensors(

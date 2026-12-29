@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Az érzékelő már be van állítva, adjon meg egy egyedi azonosítót (unique_id)",
-      "global_options": "A globális beállításokat a beállítások menüben módosíthatod."
+      "already_configured": "Ez az érzékelő már be van állítva. Ugyanahhoz a forráshoz válassz másik nevet.",
+      "global_options": "A globális beállításokat a beállítások menüben módosíthatod.",
+      "model_not_supported": "A modell nem támogatott",
+      "reconfigure_successful": "A beállítások frissítése sikerült."
     },
     "error": {
       "cost_price_mandatory": "Adjon meg egy energiaárat vagy energiaár-érzékelőt",
@@ -20,6 +22,7 @@
       "group_mandatory": "Adjon meg legalább alcsoportokat, illetve energia- vagy teljesítményentitásokat",
       "linear_mandatory": "Adja meg legalább a max_power vagy a calibrate értéket",
       "linear_min_higher_as_max": "A maximális teljesítmény nem lehet kisebb a minimális teljesítménynél",
+      "linear_no_battery_entity": "Nem található akkumulátortöltöttség-érzékelő ehhez az eszközhöz.",
       "linear_unsupported_domain": "Az entitás tartománya lineáris módban nem támogatott. A tartománynak fan, light vagy media_player értékűnek kell lennie. A calibrate beállítás azonban használható",
       "lut_unsupported_color_mode": "A LUT-profil nem támogatja a lámpa egyik színmódját. További információért tekintse meg a naplókat",
       "lut_wrong_domain": "LUT-módot csak light entitások használhatnak",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "A megjelenített névben a helyőrző helyére a forrás neve kerül.",
               "power_sensor_category": "Az érzékelő csoportosítása a Home Assistant eszközoldalán.",
               "power_sensor_precision": "Az érzékelőérték tizedesjegyeinek száma.",
-              "follow_device_name": "A hozzárendelt eszköz nevének használata a felületen beállított, támogatott virtuális teljesítményérzékelők létrehozott entitásaihoz. Az entitásazonosítók és az egyéni entitásnevek változatlanok maradnak. Kikapcsoláskor visszaállnak a beállított nevek. Az egyéni megjelenítési névminták, beleértve a globális mintákat is, elsőbbséget élveznek: az érintett bejegyzések megtartják a beállított neveiket."
+              "follow_device_name": "A kapcsolt eszköz nevének használata a támogatott érzékelőkhöz és csoportokhoz. Az entitásazonosítók, az egyéni nevek és a névminták megmaradnak. A beállított nevek visszaállításához kapcsolja ki ezt a funkciót."
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "Érvénytelen „{method}” integrációs metódus. A következők egyikének kell lennie: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Ellenőrizd az érzékelő beállításait. {reason}"
+      "message": "Ellenőrizd az érzékelő beállításait. A részleteket a naplókban találod."
+    },
+    "library_update_failed": {
+      "message": "Nem sikerült frissíteni a teljesítményprofilok könyvtárát. Ellenőrizd a naplókat, és próbáld újra."
     },
     "linear_mandatory": {
       "message": "Add meg a maximális teljesítményt vagy a kalibrációs értékeket."
     },
     "linear_min_higher_as_max": {
       "message": "A maximális teljesítmény nem lehet kisebb a minimális teljesítménynél."
+    },
+    "linear_no_battery_entity": {
+      "message": "Nem található akkumulátortöltöttség-érzékelő ehhez az eszközhöz."
     },
     "linear_unsupported_domain": {
       "message": "A lineáris mód használatához adj meg kalibrációs értékeket ehhez az entitáshoz."
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "A {entity_id} nem playbook-kompatibilis érzékelő. Ez a művelet csak a playbook stratégiát használó érzékelők számára érhető el."
+    },
+    "profile_load_failed": {
+      "message": "Nem sikerült betölteni a teljesítményprofilt. Ellenőrizd a gyártót és a modellt."
     },
     "profile_unavailable": {
       "message": "A teljesítményprofil átmenetileg nem érhető el. A Home Assistant újra megpróbálja."
@@ -842,10 +854,10 @@
       "message": "A Recorder nincs betöltve."
     },
     "history_read_failed": {
-      "message": "A Recorder nem tudta beolvasni a csoport előzményeit. {reason}"
+      "message": "A Recorder nem tudta beolvasni a csoport előzményeit."
     },
     "statistics_read_failed": {
-      "message": "A Recorder nem tudta beolvasni a csoport meglévő statisztikáit. {reason}"
+      "message": "A Recorder nem tudta beolvasni a csoport meglévő statisztikáit."
     },
     "history_import_unconfirmed": {
       "message": "A Recorder nem tudta megerősíteni a(z) {statistic_id} előzményeinek importálását."
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Összes készenléti teljesítmény"
+      },
+      "all_standby_energy": {
+        "name": "Összes készenléti fogyasztás"
+      },
+      "all_active_power": {
+        "name": "Bekapcsolt eszközök összteljesítménye"
+      },
+      "all_active_energy": {
+        "name": "Bekapcsolt eszközök összfogyasztása"
+      },
       "measure_session_status": {
         "name": "Measure session status",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "A modell nem támogatott"
+      "model_not_supported": "A modell nem támogatott"
     },
     "error": {
       "cost_price_mandatory": "Adja meg az energiaárat vagy az energiaár-érzékelőt",
+      "daily_energy_mandatory": "Adja meg legalább a value vagy value_template egyikét",
       "fixed_mandatory": "Adja meg legalább a power, power_template vagy states_power egyikét",
       "group_mandatory": "Meg kell határoznia legalább alcsoportokat vagy teljesítmény- és energia-entitásokat",
       "linear_mandatory": "A max_power vagy a calibrate közül legalább egyet meg kell adnia",
       "linear_min_higher_as_max": "A maximális teljesítmény nem lehet kisebb a minimális teljesítménynél",
+      "linear_no_battery_entity": "Nem található akkumulátortöltöttség-érzékelő ehhez az eszközhöz.",
       "linear_unsupported_domain": "Az entitás tartománya lineáris módban nem támogatott. A tartománynak fan, light vagy media_player értékűnek kell lennie. A calibrate beállítás azonban használható",
       "unknown": "Ismeretlen hiba történt, további információkért tekintse meg a naplókat",
       "history_no_data": "Ehhez a kiválasztáshoz nincs használható statisztika.",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "A megjelenített névben a helyőrző helyére a forrás neve kerül.",
               "power_sensor_category": "Az érzékelő csoportosítása a Home Assistant eszközoldalán.",
               "power_sensor_precision": "Az érzékelőérték tizedesjegyeinek száma.",
-              "follow_device_name": "A hozzárendelt eszköz nevének használata a felületen beállított, támogatott virtuális teljesítményérzékelők létrehozott entitásaihoz. Az entitásazonosítók és az egyéni entitásnevek változatlanok maradnak. Kikapcsoláskor visszaállnak a beállított nevek. Az egyéni megjelenítési névminták, beleértve a globális mintákat is, elsőbbséget élveznek: az érintett bejegyzések megtartják a beállított neveiket."
+              "follow_device_name": "A kapcsolt eszköz nevének használata a támogatott érzékelőkhöz és csoportokhoz. Az entitásazonosítók, az egyéni nevek és a névminták megmaradnak. A beállított nevek visszaállításához kapcsolja ki ezt a funkciót."
             }
           },
           "features": {

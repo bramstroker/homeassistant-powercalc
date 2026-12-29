@@ -39,6 +39,7 @@ from custom_components.powercalc.const import (
     CONF_UTILITY_METER_TARIFFS,
     CONF_UTILITY_METER_TYPES,
     DOMAIN,
+    SERVICE_CALIBRATE_UTILITY_METER,
     SERVICE_RELOAD,
     CalculationStrategy,
     SensorType,
@@ -52,6 +53,17 @@ from tests.common import (
     run_powercalc_setup,
     set_states,
 )
+
+
+async def test_calibrate_utility_meter(hass: HomeAssistant) -> None:
+    await create_mocked_virtual_power_sensor_entry(hass, extra_config={CONF_CREATE_UTILITY_METERS: True})
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_CALIBRATE_UTILITY_METER,
+        {CONF_ENTITY_ID: "sensor.test_energy_daily", "value": "12.5"},
+        blocking=True,
+    )
+    assert float(hass.states.get("sensor.test_energy_daily").state) == 12.5
 
 
 async def test_tariff_sensors_are_created(hass: HomeAssistant) -> None:

@@ -9,8 +9,10 @@
   },
   "config": {
     "abort": {
-      "already_configured": "Senzor je već konfigurisan, navedite unique_id",
-      "global_options": "Koristite opcije da promenite globalna podešavanja."
+      "already_configured": "Ovaj senzor je već podešen. Izaberite drugo ime da biste koristili isti izvor.",
+      "global_options": "Koristite opcije da promenite globalna podešavanja.",
+      "model_not_supported": "Model nije podržan",
+      "reconfigure_successful": "Konfiguracija je uspešno ažurirana."
     },
     "error": {
       "cost_price_mandatory": "Morate navesti ili cenu energije ili senzor cene energije",
@@ -20,6 +22,7 @@
       "group_mandatory": "Morate definisati bar podgrupe ili entitete snage i energije",
       "linear_mandatory": "Morate navesti bar jedno od polja: max_power ili calibrate",
       "linear_min_higher_as_max": "Maksimalna snaga ne može biti manja od minimalne snage",
+      "linear_no_battery_entity": "Nije pronađen senzor nivoa baterije za ovaj uređaj.",
       "linear_unsupported_domain": "Domen entiteta nije podržan za linearni režim. Mora biti jedan od: fan, light ili mediaplayer. Međutim, možete koristiti opciju calibrate",
       "lut_unsupported_color_mode": "LUT profil ne podržava jedan od režima boja vašeg svetla. Pogledajte evidenciju (logs) za više informacija",
       "lut_wrong_domain": "Samo entiteti svetla (light) mogu koristiti LUT režim",
@@ -148,7 +151,7 @@
               "power_sensor_friendly_naming": "Naziv izvora zamenjuje oznaku u prikazanom nazivu.",
               "power_sensor_category": "Kako Home Assistant grupiše senzor na stranici uređaja.",
               "power_sensor_precision": "Broj decimala u vrednosti senzora.",
-              "follow_device_name": "Koristi dodeljeni naziv uređaja za generisane entitete podržanih virtuelnih senzora snage konfigurisanih u korisničkom interfejsu. ID-ovi entiteta i prilagođeni nazivi entiteta ostaju nepromenjeni. Isključivanje ove opcije vraća konfigurisane nazive. Prilagođeni šabloni prikaznog naziva, uključujući globalne šablone, imaju prednost: pogođene stavke zadržavaju svoje konfigurisane nazive."
+              "follow_device_name": "Koristi naziv povezanog uređaja za podržane senzore i grupe. ID-jevi entiteta, prilagođeni nazivi i obrasci naziva ostaju sačuvani. Isključi ovu opciju da vratiš podešene nazive."
             }
           },
           "features": {
@@ -797,13 +800,19 @@
       "message": "Nevažeća metoda integracije \"{method}\". Mora biti jedna od: {allowed_methods}."
     },
     "invalid_sensor_config": {
-      "message": "Proverite podešavanja senzora. {reason}"
+      "message": "Proverite podešavanja senzora. Detalje potražite u dnevnicima."
+    },
+    "library_update_failed": {
+      "message": "Nije moguće ažurirati biblioteku profila snage. Proverite dnevnike i pokušajte ponovo."
     },
     "linear_mandatory": {
       "message": "Unesite maksimalnu snagu ili vrednosti za kalibraciju."
     },
     "linear_min_higher_as_max": {
       "message": "Maksimalna snaga ne može biti manja od minimalne."
+    },
+    "linear_no_battery_entity": {
+      "message": "Nije pronađen senzor nivoa baterije za ovaj uređaj."
     },
     "linear_unsupported_domain": {
       "message": "Unesite vrednosti za kalibraciju da biste koristili linearni režim sa ovim entitetom."
@@ -813,6 +822,9 @@
     },
     "not_a_playbook_sensor": {
       "message": "{entity_id} nije senzor sa omogućenim playbook-om. Ova radnja je dostupna samo za senzore koji koriste playbook strategiju."
+    },
+    "profile_load_failed": {
+      "message": "Nije moguće učitati profil snage. Proverite proizvođača i model."
     },
     "profile_unavailable": {
       "message": "Profil snage je privremeno nedostupan. Home Assistant će pokušati ponovo."
@@ -842,10 +854,10 @@
       "message": "Recorder nije učitan."
     },
     "history_read_failed": {
-      "message": "Recorder nije mogao da pročita istoriju grupe. {reason}"
+      "message": "Recorder nije mogao da pročita istoriju grupe."
     },
     "statistics_read_failed": {
-      "message": "Recorder nije mogao da pročita postojeću statistiku grupe. {reason}"
+      "message": "Recorder nije mogao da pročita postojeću statistiku grupe."
     },
     "history_import_unconfirmed": {
       "message": "Recorder nije mogao da potvrdi uvoz istorije za {statistic_id}."
@@ -856,6 +868,18 @@
   },
   "entity": {
     "sensor": {
+      "all_standby_power": {
+        "name": "Ukupna snaga u stanju pripravnosti"
+      },
+      "all_standby_energy": {
+        "name": "Ukupna potrošnja u stanju pripravnosti"
+      },
+      "all_active_power": {
+        "name": "Ukupna snaga uključenih uređaja"
+      },
+      "all_active_energy": {
+        "name": "Ukupna potrošnja uključenih uređaja"
+      },
       "measure_session_status": {
         "name": "Status sesije merenja",
         "state": {
@@ -959,14 +983,16 @@
   },
   "options": {
     "abort": {
-      "model_not_support": "Model nije podržan"
+      "model_not_supported": "Model nije podržan"
     },
     "error": {
       "cost_price_mandatory": "Morate navesti ili cenu energije ili senzor cene energije",
+      "daily_energy_mandatory": "Morate navesti bar jedno od polja: Vrednost ili Šablon vrednosti",
       "fixed_mandatory": "Morate navesti bar jedno od polja: Snaga, Šablon snage ili Snaga po stanjima",
       "group_mandatory": "Morate definisati bar podgrupe ili entitete snage i energije",
       "linear_mandatory": "Morate navesti bar jedno od polja: max_power ili calibrate",
       "linear_min_higher_as_max": "Maksimalna snaga ne može biti manja od minimalne snage",
+      "linear_no_battery_entity": "Nije pronađen senzor nivoa baterije za ovaj uređaj.",
       "linear_unsupported_domain": "Domen entiteta nije podržan za linearni režim. Mora biti jedan od: fan, light ili mediaplayer. Međutim, možete koristiti opciju calibrate",
       "unknown": "Došlo je do nepoznate greške, pogledajte evidenciju (logs) za dodatne informacije",
       "history_no_data": "Nema upotrebljivih statistika za ovaj izbor.",
@@ -1106,7 +1132,7 @@
               "power_sensor_friendly_naming": "Naziv izvora zamenjuje oznaku u prikazanom nazivu.",
               "power_sensor_category": "Kako Home Assistant grupiše senzor na stranici uređaja.",
               "power_sensor_precision": "Broj decimala u vrednosti senzora.",
-              "follow_device_name": "Koristi dodeljeni naziv uređaja za generisane entitete podržanih virtuelnih senzora snage konfigurisanih u korisničkom interfejsu. ID-ovi entiteta i prilagođeni nazivi entiteta ostaju nepromenjeni. Isključivanje ove opcije vraća konfigurisane nazive. Prilagođeni šabloni prikaznog naziva, uključujući globalne šablone, imaju prednost: pogođene stavke zadržavaju svoje konfigurisane nazive."
+              "follow_device_name": "Koristi naziv povezanog uređaja za podržane senzore i grupe. ID-jevi entiteta, prilagođeni nazivi i obrasci naziva ostaju sačuvani. Isključi ovu opciju da vratiš podešene nazive."
             }
           },
           "features": {
