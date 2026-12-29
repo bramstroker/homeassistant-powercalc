@@ -1,5 +1,6 @@
 {
   "name": "Tapo C510W",
+  "description": "With the spotlight off, night vision uses almost twice as much power as daytime operation. Spotlight brightness also affects the estimate. The profile excludes the pan and tilt motors.",
   "device_type": "camera",
   "compatible_integrations": [
     "tapo_control"
