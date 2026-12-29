@@ -17,6 +17,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_conversion import EnergyConverter, PowerConverter
 
+from custom_components.powercalc.common import is_tasmota_daily_meter
 from custom_components.powercalc.const import (
     CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
@@ -79,7 +80,7 @@ def is_energy_counter(entity: er.RegistryEntry, state: State | None) -> bool:
     """A decreasing total cannot be distinguished from a meter reset."""
     if entity.unit_of_measurement not in EnergyConverter.VALID_UNITS:
         return False
-    if entity.platform == "tasmota" and entity.entity_id.endswith(("_today", "_yesterday")):
+    if is_tasmota_daily_meter(entity):
         return False
     state_class = (entity.capabilities or {}).get(ATTR_STATE_CLASS)
     if state is not None:
