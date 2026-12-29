@@ -1,6 +1,6 @@
 """Select and validate the appliance meters paired with a smart plug."""
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -12,7 +12,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID
-from homeassistant.core import HomeAssistant, State
+from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_conversion import EnergyConverter, PowerConverter
@@ -102,3 +102,53 @@ def get_configured_energy_counter(
     if power_id not in meters.power_sensors:
         return None
     return next((counter for counter in meters.energy_counters if counter.entity_id == counter_id), None)
+
+
+def watch_appliance_meters(
+    hass: HomeAssistant, entry: ConfigEntry, config: ConfigType, schedule_reload: Callable[[], None]
+) -> None:
+    """Track changes to the saved pair, including newly registered power channels."""
+    if CONF_APPLIANCE_ENERGY_SENSOR not in config:
+        return
+    registry = er.async_get(hass)
+    device_id = get_plug_device_id(hass, config)
+    configured = {config[CONF_APPLIANCE_POWER_SENSOR], config[CONF_APPLIANCE_ENERGY_SENSOR]}
+    # Removal events only carry the entity ID. Remember all channels on the device.
+    known_ids = configured.union(find_appliance_meters(hass, device_id).power_sensors)
+    meter_fields = {
+        "device_id",
+        "disabled_by",
+        "device_class",
+        "original_device_class",
+        "unit_of_measurement",
+        "capabilities",
+        "entity_id",
+    }
+
+    @callback
+    def meter_changed(data: er.EventEntityRegistryUpdatedData) -> bool:
+        entity_id = data["entity_id"]
+        # The indexed listener persists renames of configured references.
+        if data["action"] == "update" and (
+            data.get("old_entity_id") in configured or not data["changes"].keys() & meter_fields
+        ):
+            return False
+        if entity_id in known_ids:
+            return True
+        if data["action"] == "remove":
+            return False
+        entity = registry.async_get(entity_id)
+        return bool(
+            entity
+            and entity.device_id == device_id
+            and entity.platform != DOMAIN
+            and (entity.device_class or entity.original_device_class) == SensorDeviceClass.POWER
+        )
+
+    @callback
+    def reload_meters(_: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        schedule_reload()
+
+    entry.async_on_unload(
+        hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, reload_meters, event_filter=meter_changed)
+    )

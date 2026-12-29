@@ -903,3 +903,42 @@ async def test_power_sensor_id_reused_on_another_device(hass: HomeAssistant) -> 
     assert_entity_state(hass, TOTAL_POWER, STATE_UNAVAILABLE)
     await reload_totals(hass, entry)
     assert_entity_state(hass, TOTAL_POWER, STATE_UNAVAILABLE)
+
+
+@pytest.mark.parametrize("create", [False, True])
+async def test_second_power_channel_invalidates_counter_pair(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, create: bool
+) -> None:
+    await setup_metered_plug(hass)
+    registry = er.async_get(hass)
+    if create:
+        registry.async_get_or_create("sensor", "sensor", "second_power", suggested_object_id="second_power", **POWER)
+        second = SECOND_METER
+    else:
+        registry.async_update_entity("sensor.disabled", disabled_by=None)
+        second = "sensor.disabled"
+    await hass.async_block_till_done()
+    await async_advance_time(hass, 32)
+    await set_states(hass, [(second, 500, {ATTR_UNIT_OF_MEASUREMENT: "W"})], block_count=3)
+    freezer.tick(timedelta(minutes=5))
+    await set_states(hass, [(METER, 0), (COUNTER, 2500.05, KWH)], block_count=4)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0084")
+    registry.async_remove(second)
+    await hass.async_block_till_done()
+    await async_advance_time(hass, 2)
+    await set_states(hass, [(COUNTER, 2500.06, KWH), (COUNTER, 2500.07, KWH)], block_count=4)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0284")
+
+
+async def test_removing_counter_from_registry_switches_to_integration(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    await setup_metered_plug(hass)
+    registry = er.async_get(hass)
+    registry.async_remove(COUNTER)
+    hass.states.async_remove(COUNTER)
+    await hass.async_block_till_done()
+    await async_advance_time(hass, 2)
+    freezer.tick(timedelta(minutes=5))
+    await set_states(hass, [(METER, 0)], block_count=4)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0084")

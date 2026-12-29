@@ -37,6 +37,7 @@ from .common import (
 )
 from .configuration.config_entry_conversion import convert_config_entry_to_sensor_config
 from .configuration.discovery_info import convert_discovery_info_to_sensor_config
+from .configuration.plug_meters import watch_appliance_meters
 from .configuration.sensor_config import PLATFORM_SCHEMA as PLATFORM_SCHEMA
 from .const import (
     CONF_APPLIANCE_ENERGY_SENSOR,
@@ -244,7 +245,7 @@ def _watch_sensor_inputs(
     sensor_config: ConfigType,
     sensors: list[SensorEntity],
 ) -> None:
-    """Track configured references and generated plug inputs with one indexed listener."""
+    """Track renames and changes to generated plug sensors by entity ID."""
     references = {
         str(sensor_config[key]): key
         for key in [CONF_ENTITY_ID, CONF_APPLIANCE_POWER_SENSOR, CONF_APPLIANCE_ENERGY_SENSOR]
@@ -270,6 +271,7 @@ def _watch_sensor_inputs(
     if plug_inputs:
         reload_debouncer = Debouncer(hass, _LOGGER, cooldown=1, immediate=False, function=reload_entry)
         entry.async_on_unload(reload_debouncer.async_shutdown)
+        watch_appliance_meters(hass, entry, sensor_config, reload_debouncer.async_schedule_call)
 
     @callback
     def input_changed(event: Event[EventEntityRegistryUpdatedData]) -> None:
@@ -283,12 +285,11 @@ def _watch_sensor_inputs(
             renamed[references[old_id]] = data["entity_id"]
             return
 
-        # HA reloads an enabled sensor's own entry. An external counter belongs to another entry.
-        changed = "disabled_by" in data["changes"]
-        counter_changed = changed and references.get(data["entity_id"]) == CONF_APPLIANCE_ENERGY_SENSOR
-        disabled = changed and data["changes"]["disabled_by"] is None
+        # HA reloads the owning entry when an entity is re-enabled.
+        disabled = "disabled_by" in data["changes"] and data["changes"]["disabled_by"] is None
         own_input_changed = (old_id or data["entity_id"]) in plug_inputs and (old_id or disabled)
-        if reload_debouncer and (counter_changed or own_input_changed):
+        device_changed = data["entity_id"] in references and "device_id" in data["changes"]
+        if reload_debouncer and (own_input_changed or device_changed):
             reload_debouncer.async_schedule_call()
 
     inputs = references.keys() | plug_inputs
