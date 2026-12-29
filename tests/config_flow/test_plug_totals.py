@@ -19,6 +19,7 @@ from custom_components.powercalc.const import (
     CONF_CREATE_COST_SENSOR,
     CONF_CREATE_COST_SENSORS,
     CONF_CREATE_ENERGY_SENSOR,
+    CONF_CREATE_STANDBY_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_UPDATE_INTERVAL,
@@ -433,16 +434,21 @@ async def test_removed_meter_can_still_disable_totals(hass: HomeAssistant) -> No
     assert registry.async_get(TOTAL_POWER) is None
 
 
-async def test_totals_without_self_energy(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+@pytest.mark.parametrize("standby", [False, True])
+async def test_totals_without_self_energy(hass: HomeAssistant, freezer: FrozenDateTimeFactory, standby: bool) -> None:
     result = await discover_plug(hass, {COUNTER: ENERGY})
     result = await submit_form_step(hass, result)
     await hass.async_block_till_done()
     entry = result["result"]
     await handle_options_flow_update(
-        hass, entry, Step.BASIC_OPTIONS, {CONF_CREATE_ENERGY_SENSOR: False, CONF_ENTITY_ID: SWITCH}
+        hass,
+        entry,
+        Step.BASIC_OPTIONS,
+        {CONF_CREATE_ENERGY_SENSOR: False, CONF_CREATE_STANDBY_ENERGY_SENSOR: standby, CONF_ENTITY_ID: SWITCH},
     )
     result = await initialize_options_flow(hass, entry, Step.PLUG_TOTALS)
     result = await submit_options_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
+    assert result["data_schema"]({})[CONF_APPLIANCE_ENERGY_SENSOR] == CALCULATE_FROM_POWER
     await submit_options_step(hass, result, {CONF_APPLIANCE_POWER_SENSOR: METER})
     await hass.async_block_till_done()
     assert ENTRY_DATA_ENERGY_ENTITY not in entry.data

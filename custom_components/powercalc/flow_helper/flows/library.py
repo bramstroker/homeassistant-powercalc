@@ -410,7 +410,7 @@ class LibraryFlow:
         if not candidates:
             return self._show_plug_totals("no_appliance_power_sensor")
         counters = {}
-        if self.flow.has_energy_sensor():
+        if self.flow.has_main_energy_sensor():
             counters = {
                 entity.entity_id: entity.name or entity.original_name or entity.entity_id
                 for entity in meters.energy_counters

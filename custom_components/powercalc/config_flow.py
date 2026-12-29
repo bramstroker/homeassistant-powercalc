@@ -404,12 +404,12 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
             user_input,
         )
 
-    def has_energy_sensor(self) -> bool:
+    def has_main_energy_sensor(self) -> bool:
         default = get_global_powercalc_config(self).get(CONF_CREATE_ENERGY_SENSORS, True)
-        return bool(
-            self.sensor_config.get(CONF_CREATE_ENERGY_SENSOR, default)
-            or self.sensor_config.get(CONF_CREATE_STANDBY_ENERGY_SENSOR)
-        )
+        return bool(self.sensor_config.get(CONF_CREATE_ENERGY_SENSOR, default))
+
+    def has_energy_sensor(self) -> bool:
+        return self.has_main_energy_sensor() or bool(self.sensor_config.get(CONF_CREATE_STANDBY_ENERGY_SENSOR))
 
     def get_energy_form_data(self) -> dict[str, Any]:
         defaults = get_global_powercalc_config(self).copy()
