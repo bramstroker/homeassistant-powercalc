@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass
 from decimal import Decimal
-import logging
 from typing import Any, override
 
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, RestoreSensor, SensorDeviceClass, SensorStateClass
@@ -10,13 +9,8 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, CONF_NAME, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.entity import Entity
-from homeassistant.helpers.event import (
-    EventStateChangedData,
-    async_track_entity_registry_updated_event,
-    async_track_state_change_event,
-)
+from homeassistant.helpers.event import EventStateChangedData, async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.configuration.plug_meters import get_configured_energy_counter
@@ -42,6 +36,7 @@ from custom_components.powercalc.const import (
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
     HIDDEN_BY_PLUG_TOTALS,
+    UNAVAILABLE_STATES,
     GroupType,
 )
 from custom_components.powercalc.sensor_naming import (
@@ -50,6 +45,7 @@ from custom_components.powercalc.sensor_naming import (
     generate_plug_total_unique_id,
     is_plug_total,
 )
+from custom_components.powercalc.sensor_registry import get_sensor_registry
 from custom_components.powercalc.sensors.energy import (
     EnergySensor,
     VirtualEnergyExtraStoredData,
@@ -60,7 +56,6 @@ from custom_components.powercalc.sensors.group.custom import GroupedPowerSensor
 from custom_components.powercalc.sensors.power import VirtualPowerSensor
 from custom_components.powercalc.unit import ENERGY_UNIT_PREFIX_MAPPING, convert_to_decimal, parse_decimal
 
-_LOGGER = logging.getLogger(__name__)
 _SELF_USAGE_KEY = "self"
 
 
@@ -75,34 +70,7 @@ def create_plug_totals(
     config = _build_plug_total_config(entry, sensor_config)
     total_power = _create_total_power_sensor(hass, entry, config, plug_power_sensor)
     total_energy = _create_total_energy_sensor(hass, entry, config, total_power, plug_energy_sensor)
-    inputs = {plug_power_sensor.entity_id}
-    if isinstance(plug_energy_sensor, VirtualEnergySensor):
-        inputs.add(plug_energy_sensor.entity_id)
-    if isinstance(total_energy, VirtualEnergySensor):
-        inputs.add(total_power.entity_id)
-    _watch_plug_inputs(hass, entry, inputs)
     return [total_power, total_energy]
-
-
-def _watch_plug_inputs(hass: HomeAssistant, entry: ConfigEntry, inputs: set[str]) -> None:
-    """Rebuild dependencies after a rename or disable. HA already reloads on enable."""
-
-    @callback
-    def reload_entry() -> None:
-        hass.config_entries.async_schedule_reload(entry.entry_id)
-
-    reload_debouncer = Debouncer(hass, _LOGGER, cooldown=1, immediate=False, function=reload_entry)
-    entry.async_on_unload(reload_debouncer.async_shutdown)
-
-    @callback
-    def input_changed(event: Event[er.EventEntityRegistryUpdatedData]) -> None:
-        data = event.data
-        if data["action"] == "update" and (
-            "old_entity_id" in data or ("disabled_by" in data["changes"] and data["changes"]["disabled_by"] is None)
-        ):
-            reload_debouncer.async_schedule_call()
-
-    entry.async_on_unload(async_track_entity_registry_updated_event(hass, inputs, input_changed))
 
 
 def _build_plug_total_config(entry: ConfigEntry, sensor_config: ConfigType) -> ConfigType:
@@ -175,7 +143,7 @@ def _create_total_energy_sensor(
                 unique_id=energy_unique_id,
                 sensor_config=config,
                 counter=counter,
-                plug_energy_entity_id=plug_energy_sensor.entity_id,
+                plug_energy_sensor=plug_energy_sensor,
                 total_power_entity_id=total_power.entity_id,
             )
             # HA otherwise treats a configured prefix change as a unit migration
@@ -197,7 +165,7 @@ def _create_total_energy_sensor(
         name=name,
         unique_id=energy_unique_id,
         sensor_config=config,
-        unit_prefix=get_unit_prefix(hass, config, total_power),
+        unit_prefix=get_unit_prefix(config),
     )
 
 
@@ -205,13 +173,18 @@ def _create_total_energy_sensor(
 def hide_plug_self_consumption(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Hide the plug's own sensors once, after Home Assistant registers them."""
     registry = er.async_get(hass)
+    sensors = get_sensor_registry(hass)
     self_entities = {entry.data.get(ENTRY_DATA_POWER_ENTITY), entry.data.get(ENTRY_DATA_ENERGY_ENTITY)}
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if entity.entity_id not in self_entities or entity.hidden or entity.disabled:
+        if entity.entity_id not in self_entities or entity.disabled:
+            continue
+        if entity.hidden and (
+            entity.hidden_by == er.RegistryEntryHider.USER or not sensors.is_hidden_by_group(entity.entity_id)
+        ):
             continue
         options = dict(entity.options.get(DOMAIN, {}))
         if HIDDEN_BY_PLUG_TOTALS in options:
-            # The user made this sensor visible again.
+            # Preserve the original decision, including a manual override.
             continue
         options[HIDDEN_BY_PLUG_TOTALS] = True
         registry.async_update_entity(entity.entity_id, hidden_by=er.RegistryEntryHider.INTEGRATION)
@@ -229,7 +202,8 @@ def remove_plug_totals(hass: HomeAssistant, entry: ConfigEntry) -> None:
         if not options.get(HIDDEN_BY_PLUG_TOTALS):
             continue
         if entity.hidden_by == er.RegistryEntryHider.INTEGRATION:
-            registry.async_update_entity(entity.entity_id, hidden_by=None)
+            if not get_sensor_registry(hass).is_hidden_by_group(entity.entity_id):
+                registry.async_update_entity(entity.entity_id, hidden_by=None)
             del options[HIDDEN_BY_PLUG_TOTALS]
         else:
             # Remember the user's override if totals are enabled again.
@@ -240,6 +214,7 @@ def remove_plug_totals(hass: HomeAssistant, entry: ConfigEntry) -> None:
 class PlugTotalPowerSensor(GroupedPowerSensor):
     """Require both the measured load and the plug's own draw."""
 
+    _attr_force_update = False
     self_usage_fallback: VirtualPowerSensor | None = None
 
     @callback
@@ -292,7 +267,7 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         unique_id: str,
         sensor_config: ConfigType,
         counter: er.RegistryEntry,
-        plug_energy_entity_id: str,
+        plug_energy_sensor: EnergySensor,
         total_power_entity_id: str,
     ) -> None:
         self._attr_name = name
@@ -306,7 +281,8 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         self._total_power_entity_id = total_power_entity_id
         self._total = Decimal(0)
         self._counter_device_id = counter.device_id
-        self._reading_keys = {counter.entity_id: counter.id, plug_energy_entity_id: _SELF_USAGE_KEY}
+        self._plug_energy_sensor = plug_energy_sensor
+        self._reading_keys = {counter.entity_id: counter.id, plug_energy_sensor.entity_id: _SELF_USAGE_KEY}
         self._previous_readings: dict[str, Decimal] = {}
         self._pending_resets: dict[str, Decimal] = {}
         if not sensor_config.get(CONF_DISABLE_EXTENDED_ATTRIBUTES):
@@ -355,14 +331,18 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         self.async_write_ha_state()
 
     def _update_reading(self, state: State | None, *, initial: bool = False) -> None:
-        if state is None:
-            return
-        reading = convert_to_decimal(
-            state, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), self.native_unit_of_measurement
-        )
-        if reading is None or not reading.is_finite() or reading < 0:
+        if state is None or state.state in UNAVAILABLE_STATES:
             return
         key = self._reading_keys[state.entity_id]
+        if key == _SELF_USAGE_KEY and isinstance(self._plug_energy_sensor, VirtualEnergySensor):
+            # A rounded state can look like a reset when the configured prefix changes.
+            reading = self._plug_energy_sensor.unrounded_value
+        else:
+            reading = convert_to_decimal(
+                state, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), self.native_unit_of_measurement
+            )
+        if reading is None or not reading.is_finite() or reading < 0:
+            return
         if key != _SELF_USAGE_KEY:
             counter = er.async_get(self.hass).async_get(state.entity_id)
             if not counter or counter.device_id != self._counter_device_id:

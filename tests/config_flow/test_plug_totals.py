@@ -16,13 +16,15 @@ from custom_components.powercalc.const import (
     CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
     CONF_CREATE_ENERGY_SENSOR,
+    CONF_GROUP_POWER_ENTITIES,
+    CONF_HIDE_MEMBERS,
     DOMAIN,
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
 )
 from custom_components.powercalc.flow_helper.flows.library import CONF_INCLUDE_APPLIANCE_POWER
 from custom_components.powercalc.power_profile.power_profile import PowerProfile
-from tests.common import assert_entity_state, set_states
+from tests.common import assert_entity_state, create_mock_group_entry, set_states
 from tests.config_flow.common import (
     handle_options_flow_update,
     initialize_options_flow,
@@ -126,6 +128,59 @@ async def test_plug_visibility_follows_totals_and_respects_user_changes(hass: Ho
     await _enable_totals_in_options(hass, entry)
     assert not registry.async_get(SELF_POWER).hidden
     assert registry.async_get("sensor.renamed_energy").hidden
+
+
+@pytest.mark.parametrize("group_first", [False, True])
+async def test_group_and_plug_visibility_are_independent(hass: HomeAssistant, group_first: bool) -> None:
+    entry = await _setup_plug_without_totals(hass)
+    registry = er.async_get(hass)
+    if not group_first:
+        await _enable_totals_in_options(hass, entry)
+    group = await create_mock_group_entry(
+        hass, "Group", {CONF_GROUP_POWER_ENTITIES: [SELF_POWER], CONF_HIDE_MEMBERS: True}
+    )
+    if group_first:
+        await _enable_totals_in_options(hass, entry)
+        await hass.config_entries.async_remove(group.entry_id)
+    else:
+        await handle_options_flow_update(hass, entry, Step.PLUG_TOTALS, {CONF_INCLUDE_APPLIANCE_POWER: False})
+    await hass.async_block_till_done()
+    assert registry.async_get(SELF_POWER).hidden_by == er.RegistryEntryHider.INTEGRATION
+
+    if group_first:
+        await handle_options_flow_update(hass, entry, Step.PLUG_TOTALS, {CONF_INCLUDE_APPLIANCE_POWER: False})
+    else:
+        await hass.config_entries.async_remove(group.entry_id)
+    await hass.async_block_till_done()
+    assert not registry.async_get(SELF_POWER).hidden
+
+
+async def test_only_last_group_restores_visibility_after_totals_are_disabled(hass: HomeAssistant) -> None:
+    entry = await setup_metered_plug(hass)
+    registry = er.async_get(hass)
+    members = {CONF_GROUP_POWER_ENTITIES: [SELF_POWER], CONF_HIDE_MEMBERS: True}
+    first = await create_mock_group_entry(hass, "Kitchen", members)
+    second = await create_mock_group_entry(hass, "Downstairs", members)
+    await handle_options_flow_update(hass, entry, Step.PLUG_TOTALS, {CONF_INCLUDE_APPLIANCE_POWER: False})
+
+    await hass.config_entries.async_remove(first.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get(SELF_POWER).hidden_by == er.RegistryEntryHider.INTEGRATION
+    await hass.config_entries.async_remove(second.entry_id)
+    await hass.async_block_till_done()
+    assert not registry.async_get(SELF_POWER).hidden
+
+
+async def test_group_reload_preserves_manual_plug_visibility(hass: HomeAssistant) -> None:
+    await setup_metered_plug(hass)
+    registry = er.async_get(hass)
+    group = await create_mock_group_entry(
+        hass, "Group", {CONF_GROUP_POWER_ENTITIES: [SELF_POWER], CONF_HIDE_MEMBERS: True}
+    )
+    registry.async_update_entity(SELF_POWER, hidden_by=None)
+    await hass.config_entries.async_reload(group.entry_id)
+    await hass.async_block_till_done()
+    assert not registry.async_get(SELF_POWER).hidden
 
 
 async def test_plug_totals_preserve_existing_integration_hiding(hass: HomeAssistant) -> None:

@@ -27,6 +27,7 @@ class SensorRegistry:
 
     def __init__(self) -> None:
         self.group_entity_ids: set[str] = set()
+        self._hiding_groups: dict[str, set[str]] = {}
         self._by_source: dict[str, dict[Entity, bool]] = {}
         self._by_domain: dict[str, set[Entity]] = {}
         self._by_id: dict[str, Entity] = {}
@@ -85,11 +86,24 @@ class SensorRegistry:
     def clear(self) -> None:
         """Reset all lookups together when the integration resets all platforms."""
         self.group_entity_ids.clear()
+        self._hiding_groups.clear()
         self._by_source.clear()
         self._by_domain.clear()
         self._by_id.clear()
         self._unique_ids.clear()
         self._by_entry.clear()
+
+    def set_group_member_hidden(self, group_id: str, member_id: str, hide: bool) -> None:
+        """Track all groups that currently request a member to stay hidden."""
+        if hide:
+            self._hiding_groups.setdefault(member_id, set()).add(group_id)
+        elif groups := self._hiding_groups.get(member_id):
+            groups.discard(group_id)
+            if not groups:
+                del self._hiding_groups[member_id]
+
+    def is_hidden_by_group(self, entity_id: str) -> bool:
+        return entity_id in self._hiding_groups
 
     def has_source(self, source_id: str) -> bool:
         return source_id in self._by_source

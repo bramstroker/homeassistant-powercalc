@@ -15,14 +15,15 @@ from homeassistant.const import (
 )
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 import homeassistant.helpers.entity_registry as er
 from homeassistant.helpers.entity_registry import (
-    EVENT_ENTITY_REGISTRY_UPDATED,
     EventEntityRegistryUpdatedData,
     RegistryEntryDisabler,
 )
+from homeassistant.helpers.event import async_track_entity_registry_updated_event
 from homeassistant.helpers.issue_registry import IssueSeverity, async_create_issue
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
@@ -91,7 +92,7 @@ from .sensors.daily_energy import (
     create_daily_fixed_energy_power_sensor,
     create_daily_fixed_energy_sensor,
 )
-from .sensors.energy import EnergySensor, create_energy_sensor, create_standby_energy_sensor
+from .sensors.energy import EnergySensor, VirtualEnergySensor, create_energy_sensor, create_standby_energy_sensor
 from .sensors.energy_related import create_energy_related_sensors
 from .sensors.group.config_entry_utils import add_to_associated_groups
 from .sensors.group.custom import GroupedSensor
@@ -165,9 +166,7 @@ async def async_prepare_entry_sensors(hass: HomeAssistant, entry: PowercalcConfi
 
     if CONF_MODEL in sensor_config and CONF_APPLIANCE_POWER_SENSOR not in sensor_config:
         remove_plug_totals(hass, entry)
-    for key in [CONF_ENTITY_ID, CONF_APPLIANCE_POWER_SENSOR, CONF_APPLIANCE_ENERGY_SENSOR]:
-        if key in sensor_config:
-            _register_entity_id_change_listener(hass, entry, str(sensor_config[key]), key)
+    _watch_sensor_inputs(hass, entry, sensor_config, sensors)
     return sensors
 
 
@@ -228,43 +227,70 @@ async def _prepare_sensors(
     ]
 
 
-def _register_entity_id_change_listener(
+def _get_plug_inputs(entry: PowercalcConfigEntry, sensors: list[SensorEntity]) -> set[str]:
+    """Watch the plug's own sensors, plus total power when it feeds the integrator."""
+    own_sensors = {entry.data.get(ENTRY_DATA_POWER_ENTITY), entry.data.get(ENTRY_DATA_ENERGY_ENTITY)}
+    inputs = set()
+    for sensor in sensors:
+        if sensor.entity_id in own_sensors:
+            inputs.add(sensor.entity_id)
+        elif isinstance(sensor, VirtualEnergySensor) and is_plug_total(entry.entry_id, sensor.unique_id):
+            inputs.add(sensor.source_entity_id)
+    return inputs
+
+
+def _watch_sensor_inputs(
     hass: HomeAssistant,
     entry: PowercalcConfigEntry,
-    entity_id: str,
-    config_key: str,
+    sensor_config: ConfigType,
+    sensors: list[SensorEntity],
 ) -> None:
-    """Update a configured entity reference when the entity is renamed."""
+    """Track configured references and generated plug inputs with one indexed listener."""
+    references = {
+        str(sensor_config[key]): key
+        for key in [CONF_ENTITY_ID, CONF_APPLIANCE_POWER_SENSOR, CONF_APPLIANCE_ENERGY_SENSOR]
+        if key in sensor_config
+    }
+    if not references:
+        return
+
+    plug_inputs = _get_plug_inputs(entry, sensors) if CONF_APPLIANCE_POWER_SENSOR in sensor_config else set()
+    renamed: dict[str, str] = {}
 
     @callback
-    def _entity_rename_listener(event: Event[EventEntityRegistryUpdatedData]) -> None:
-        """Handle renaming of the entity"""
-        old_entity_id = event.data.get("old_entity_id")
-        new_entity_id = event.data[CONF_ENTITY_ID]
-        _LOGGER.debug(
-            "Entity id has been changed, updating powercalc config. old_id=%s, new_id=%s",
-            old_entity_id,
-            new_entity_id,
-        )
-        hass.config_entries.async_update_entry(
-            entry,
-            data={**entry.data, config_key: new_entity_id},
-        )
+    def save_renames() -> None:
+        # A device rename can update several references in the same event loop turn.
+        hass.config_entries.async_update_entry(entry, data={**entry.data, **renamed})
+        renamed.clear()
 
     @callback
-    def _filter_entity_id(event_data: EventEntityRegistryUpdatedData) -> bool:
-        return (
-            event_data["action"] == "update"
-            and "old_entity_id" in event_data
-            and event_data["old_entity_id"] == entity_id
-        )
+    def reload_entry() -> None:
+        hass.config_entries.async_schedule_reload(entry.entry_id)
 
-    unsubscribe = hass.bus.async_listen(
-        EVENT_ENTITY_REGISTRY_UPDATED,
-        _entity_rename_listener,
-        event_filter=_filter_entity_id,
-    )
-    entry.async_on_unload(unsubscribe)
+    reload_debouncer = None
+    if plug_inputs:
+        reload_debouncer = Debouncer(hass, _LOGGER, cooldown=1, immediate=False, function=reload_entry)
+        entry.async_on_unload(reload_debouncer.async_shutdown)
+
+    @callback
+    def input_changed(event: Event[EventEntityRegistryUpdatedData]) -> None:
+        data = event.data
+        if data["action"] != "update":
+            return
+        old_id = data.get("old_entity_id")
+        if old_id and old_id in references:
+            if not renamed:
+                hass.loop.call_soon(save_renames)
+            renamed[references[old_id]] = data["entity_id"]
+            return
+
+        # Home Assistant already reloads this entry when an owned sensor is enabled.
+        disabled = "disabled_by" in data["changes"] and data["changes"]["disabled_by"] is None
+        if reload_debouncer and (old_id or data["entity_id"]) in plug_inputs and (old_id or disabled):
+            reload_debouncer.async_schedule_call()
+
+    inputs = references.keys() | plug_inputs
+    entry.async_on_unload(async_track_entity_registry_updated_event(hass, inputs, input_changed))
 
 
 def _resolve_entity_type(entity: Entity) -> EntityType:

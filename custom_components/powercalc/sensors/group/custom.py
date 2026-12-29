@@ -556,7 +556,9 @@ class GroupedSensor(BaseEntity, SensorEntity):
     def _async_hide_members(self, hide: bool, members: set[str] | None = None) -> None:
         """Hide/unhide group members."""
         registry = er.async_get(self.hass)
+        sensors = get_sensor_registry(self.hass)
         for entity_id in self._entities if members is None else members:
+            sensors.set_group_member_hidden(self.entity_id, entity_id, hide)
             registry_entry = registry.async_get(entity_id)
             if not registry_entry:
                 continue
@@ -564,7 +566,10 @@ class GroupedSensor(BaseEntity, SensorEntity):
             if registry_entry.hidden_by == er.RegistryEntryHider.USER:
                 continue
             options = registry_entry.options.get(DOMAIN)
-            if not hide and options and options.get(HIDDEN_BY_PLUG_TOTALS):
+            # While totals own visibility, preserve any manual change the user made.
+            if options and options.get(HIDDEN_BY_PLUG_TOTALS):
+                continue
+            if not hide and sensors.is_hidden_by_group(entity_id):
                 continue
 
             hidden_by = er.RegistryEntryHider.INTEGRATION if hide else None
