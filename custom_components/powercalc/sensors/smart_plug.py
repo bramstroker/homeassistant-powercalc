@@ -11,7 +11,6 @@ from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er, restore_state
 from homeassistant.helpers.event import EventStateChangedData, async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
-from homeassistant.util import dt as dt_util
 
 from custom_components.powercalc.configuration.plug_meters import get_configured_energy_counter, is_energy_counter
 from custom_components.powercalc.const import (
@@ -296,12 +295,6 @@ class IntegratedPlugEnergySensor(VirtualEnergySensor):
         if self._state is None:
             self._state = self._last_valid_state = Decimal(0)
 
-    @callback
-    def flush_pending_interval(self) -> None:
-        """Close the current interval before HA saves the total and removes its power source."""
-        if self.hass and (power := self.hass.states.get(self.source_entity_id)):
-            self._integrate_on_state_change(power.last_reported, dt_util.utcnow(), None, power)
-
     def wait_for_counter(self, hass: HomeAssistant, entry: ConfigEntry, counter: er.RegistryEntry) -> None:
         @callback
         def counter_changed(event: Event[EventStateChangedData]) -> None:
@@ -475,6 +468,8 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         await self.async_calibrate("0")
 
     async def async_calibrate(self, value: str) -> None:
+        if isinstance(self._plug_energy_sensor, VirtualEnergySensor):
+            self._plug_energy_sensor.flush_pending_interval()
         # Keep trusted readings across a dip. Offline meters must start fresh when they return.
         for entity_id, key in self._reading_keys.items():
             state = self.hass.states.get(entity_id)

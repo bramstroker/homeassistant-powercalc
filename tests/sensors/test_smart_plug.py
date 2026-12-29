@@ -845,3 +845,44 @@ async def test_recovery_does_not_bill_offline_interval(
     freezer.tick(timedelta(hours=1))
     await set_states(hass, [(METER, 1000, {ATTR_UNIT_OF_MEASUREMENT: "W"})], block_count=4)
     assert_entity_state(hass, TOTAL_ENERGY, "0.0000")
+
+
+@pytest.mark.parametrize("interval", [0, 600])
+async def test_reset_ignores_energy_from_before_reset(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, interval: int
+) -> None:
+    result = await discover_plug(hass, domain_config={CONF_ENERGY_UPDATE_INTERVAL: interval})
+    await enable_plug_totals(hass, result)
+    freezer.tick(timedelta(minutes=4))
+    await hass.services.async_call(DOMAIN, SERVICE_RESET_ENERGY, {ATTR_ENTITY_ID: TOTAL_ENERGY}, blocking=True)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=1))
+    await set_states(hass, [(METER, 0)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "0.0017")
+    freezer.tick(timedelta(minutes=1))
+    await set_states(hass, [(METER, 100)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "0.0017")
+
+
+async def test_metered_total_reset_excludes_earlier_self_consumption(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    await setup_metered_plug(hass)
+    freezer.tick(timedelta(minutes=4))
+    await hass.services.async_call(DOMAIN, SERVICE_RESET_ENERGY, {ATTR_ENTITY_ID: TOTAL_ENERGY}, blocking=True)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=1))
+    await set_states(hass, [(SWITCH, STATE_OFF)], block_count=4)
+    assert_entity_state(hass, TOTAL_ENERGY, "0.0000")
+
+
+async def test_calibration_starts_new_periodic_interval(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    result = await discover_plug(hass, domain_config={CONF_ENERGY_UPDATE_INTERVAL: 300})
+    await enable_plug_totals(hass, result)
+    freezer.tick(timedelta(minutes=4))
+    await hass.services.async_call(
+        DOMAIN, SERVICE_CALIBRATE_ENERGY, {ATTR_ENTITY_ID: TOTAL_ENERGY, "value": "3"}, blocking=True
+    )
+    freezer.tick(timedelta(minutes=1))
+    async_fire_time_changed_exact(hass)
+    assert_entity_state(hass, TOTAL_ENERGY, "3.0017")

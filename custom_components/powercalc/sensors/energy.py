@@ -4,7 +4,11 @@ import inspect
 import logging
 from typing import Any
 
-from homeassistant.components.integration.sensor import IntegrationSensor, IntegrationSensorExtraStoredData
+from homeassistant.components.integration.sensor import (
+    IntegrationSensor,
+    IntegrationSensorExtraStoredData,
+    _IntegrationTrigger,
+)
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
@@ -16,6 +20,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, State, callback
 import homeassistant.helpers.entity_registry as er
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import PowerConverter
 
 from custom_components.powercalc.common import SourceEntity
@@ -356,6 +361,8 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
             new_state = self._sanitize_new_state(new_state)
 
         super()._integrate_on_state_change(old_timestamp, new_timestamp, old_state, new_state)
+        # Without a periodic timer HA does not reset this after the first event.
+        self._last_integration_trigger = _IntegrationTrigger.StateEvent
 
     def _schedule_max_sub_interval_exceeded_if_state_is_numeric(self, source_state: State | None) -> None:
         """Prevent a rejected outlier from being integrated as the assumed constant value.
@@ -443,17 +450,30 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
         """Let the frontend use icons.json even when IntegrationSensor sets a fallback icon."""
         return None
 
+    def _start_interval(self, now: datetime) -> None:
+        # Use the same time boundary as a periodic HA integration, even for an unchanged source.
+        self._last_integration_time = now
+        self._last_integration_trigger = _IntegrationTrigger.TimeElapsed
+
+    @callback
+    def flush_pending_interval(self) -> None:
+        """Account for constant power up to the moment of a reload or baseline change."""
+        if self.hass and (power := self.hass.states.get(self.source_entity_id)):
+            now = dt_util.utcnow()
+            self._integrate_on_state_change(power.last_reported, now, None, power)
+            self._start_interval(now)
+
     @callback
     def async_reset(self) -> None:
-        _LOGGER.debug("%s: Reset energy sensor", self.entity_id)
-        self._state = Decimal(0)
-        self._last_valid_state = self._state
-        self.async_write_ha_state()
+        self._set_energy(Decimal(0))
 
     async def async_calibrate(self, value: str) -> None:
-        _LOGGER.debug("%s: Calibrate energy sensor to: %s", self.entity_id, value)
-        self._state = Decimal(value)
-        self._last_valid_state = self._state
+        self._set_energy(Decimal(value))
+
+    def _set_energy(self, value: Decimal) -> None:
+        _LOGGER.debug("%s: Set energy to %s", self.entity_id, value)
+        self._start_interval(dt_util.utcnow())
+        self._state = self._last_valid_state = value
         self.async_write_ha_state()
 
 
