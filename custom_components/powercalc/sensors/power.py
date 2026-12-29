@@ -473,13 +473,17 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
 
     async def ensure_strategy_instance(self, recreate: bool = False) -> None:
         if self._strategy_instance is None or recreate:
-            self._strategy_instance = await self.calculation_strategy_factory.create(
+            strategy = await self.calculation_strategy_factory.create(
                 self._sensor_config,
                 self._calculation_strategy,
                 self._power_profile,
                 self._source_entity,
             )
+            if self._strategy_instance is not None:
+                self._strategy_instance.shutdown()
+            self._strategy_instance = strategy
             if recreate:
+                strategy.set_update_callback(self._update_power_sensor)
                 self._register_strategy_update_interval()
 
     async def async_added_to_hass(self) -> None:
@@ -993,8 +997,8 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         if self._sleep_power_timer is not None:
             self._sleep_power_timer()
             self._sleep_power_timer = None
-        if isinstance(self._strategy_instance, PlaybookStrategy):
-            await self._strategy_instance.stop_playbook()
+        if self._strategy_instance is not None:
+            self._strategy_instance.shutdown()
         await super().async_will_remove_from_hass()
 
     async def _supports_sub_profile_switch(self, power_profile: PowerProfile) -> bool:

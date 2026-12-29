@@ -1468,6 +1468,28 @@ async def test_energy_sensor_in_multiple_groups_calculates_correctly(
         assert_entity_state(hass, "sensor.testgroupc_energy", "3.2100")
 
 
+async def test_only_deleted_group_loses_saved_readings(
+    hass: HomeAssistant, hass_storage: dict[str, Any], entity_registry: EntityRegistry
+) -> None:
+    member = "sensor.grid_energy"
+    await set_states(hass, [(member, "12", {ATTR_UNIT_OF_MEASUREMENT: UnitOfEnergy.KILO_WATT_HOUR})])
+    entry = await create_mock_group_entry(hass, "Kitchen", {CONF_GROUP_ENERGY_ENTITIES: [member]})
+    await create_mock_group_entry(hass, "House", {CONF_GROUP_ENERGY_ENTITIES: [member]})
+    store = await PreviousStateStore.async_get_instance(hass)
+    await store.persist_states()
+
+    entity_registry.async_update_entity("sensor.kitchen_energy", new_entity_id="sensor.room_energy")
+    await hass.async_block_till_done()
+    assert store.get_entity_state("sensor.kitchen_energy", member) is None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert store.get_entity_state("sensor.room_energy", member) is not None
+    await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert store.get_entity_state("sensor.room_energy", member) is None
+    assert store.get_entity_state("sensor.house_energy", member) is not None
+    assert set(hass_storage["powercalc_group"]["data"]) == {"sensor.house_energy"}
+
+
 async def test_storage(hass: HomeAssistant) -> None:
     state = State("sensor.dummy_power", "20.00")
 

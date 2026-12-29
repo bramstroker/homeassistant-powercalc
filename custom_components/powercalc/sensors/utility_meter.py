@@ -13,9 +13,10 @@ from homeassistant.components.utility_meter.const import (
 from homeassistant.components.utility_meter.select import TariffSelect
 from homeassistant.components.utility_meter.sensor import UtilityMeterSensor
 from homeassistant.const import ATTR_RESTORED, ATTR_UNIT_OF_MEASUREMENT
-from homeassistant.core import HomeAssistant, State
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, State
 from homeassistant.helpers.entity import async_generate_entity_id
 import homeassistant.helpers.entity_registry as er
+from homeassistant.helpers.event import async_track_point_in_time
 from homeassistant.helpers.typing import ConfigType, StateType
 from homeassistant.util import slugify
 
@@ -331,6 +332,26 @@ class VirtualUtilityMeter(BaseEntity, UtilityMeterSensor):
     device_name: DeviceName | None = DeviceName("utility_meter_cycle")
     rounding_digits: int = DEFAULT_ENERGY_SENSOR_PRECISION
     _sensor_config: ConfigType
+    _cancel_scheduled_reset: CALLBACK_TYPE | None = None
+
+    async def _program_reset(self) -> None:
+        """Keep one removal callback for the meter instead of one per elapsed reset."""
+        # Powercalc always supplies a meter cycle to UtilityMeterSensor.
+        assert self.scheduler is not None
+
+        if self._cancel_scheduled_reset is None:
+            self.async_on_remove(self._cancel_reset)
+        else:
+            self._cancel_scheduled_reset()
+
+        self._next_reset = next(self.scheduler)
+        self._cancel_scheduled_reset = async_track_point_in_time(self.hass, self._async_reset_meter, self._next_reset)
+        self.async_write_ha_state()
+
+    def _cancel_reset(self) -> None:
+        if self._cancel_scheduled_reset is not None:
+            self._cancel_scheduled_reset()
+            self._cancel_scheduled_reset = None
 
     @property
     def unique_id(self) -> str | None:  # ty: ignore[incompatible-property-override]
