@@ -1130,11 +1130,17 @@ async def test_upgrade_legacy_yaml_registry_entry(
     updated = entity_registry.async_get(previous.entity_id)
     assert updated.id == previous.id
     assert updated.unique_id == previous.unique_id
+    assert updated.device_id == source_device.id
     assert updated.has_entity_name
     assert updated.original_name == "Vermogen"
     assert updated.name == "Eigen meting"
-    assert hass.states.get(previous.entity_id).name == "Patio Eigen meting"
+    # Before HA 2026.11, a user override replaces the entire friendly name.
+    assert hass.states.get(previous.entity_id).name.removeprefix("Patio ") == "Eigen meting"
     assert hass.states.get("sensor.patio_power") is None
+
+    entity_registry.async_update_entity(previous.entity_id, name=None)
+    await hass.async_block_till_done()
+    assert hass.states.get(previous.entity_id).name == "Patio Vermogen"
 
 
 async def test_ui_channel_keeps_qualifier_after_rename_and_reload(
