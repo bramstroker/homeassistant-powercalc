@@ -51,10 +51,9 @@ from custom_components.powercalc.sensors.energy import (
     get_unit_prefix,
 )
 from custom_components.powercalc.sensors.group.custom import GroupedPowerSensor
+from custom_components.powercalc.sensors.plug_counter import SELF_USAGE_KEY, PlugCounter
 from custom_components.powercalc.sensors.power import VirtualPowerSensor
 from custom_components.powercalc.unit import ENERGY_UNIT_PREFIX_MAPPING, convert_to_decimal, parse_decimal
-
-_SELF_USAGE_KEY = "self"
 
 
 @dataclass(slots=True)
@@ -323,21 +322,23 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         self._total = Decimal(0)
         self._counter_device_id = counter.device_id
         self._plug_energy_sensor = plug_energy_sensor
-        self._reading_keys = {counter.entity_id: counter.id, plug_energy_sensor.entity_id: _SELF_USAGE_KEY}
-        self._previous_readings: dict[str, Decimal] = {}
-        self._pending_resets: dict[str, Decimal] = {}
+        self._meters = {
+            counter.entity_id: PlugCounter(counter.id),
+            plug_energy_sensor.entity_id: PlugCounter(SELF_USAGE_KEY),
+        }
         if not sensor_config.get(CONF_DISABLE_EXTENDED_ATTRIBUTES):
-            self._attr_extra_state_attributes = {ATTR_ENTITIES: set(self._reading_keys)}
+            self._attr_extra_state_attributes = {ATTR_ENTITIES: set(self._meters)}
 
     @property
     def extra_restore_state_data(self) -> PlugTotalEnergyExtraStoredData:
+        meters = self._meters.values()
         return PlugTotalEnergyExtraStoredData(
             native_value=self._total,
             native_unit_of_measurement=self._attr_native_unit_of_measurement,
             source_entity=self._total_power_entity_id,
             last_valid_state=self._total,
-            readings={key: str(value) for key, value in self._previous_readings.items()},
-            pending_resets={key: str(value) for key, value in self._pending_resets.items()},
+            readings={meter.key: str(meter.previous) for meter in meters if meter.previous is not None},
+            pending_resets={meter.key: str(meter.pending_reset) for meter in meters if meter.pending_reset is not None},
         )
 
     async def async_added_to_hass(self) -> None:
@@ -352,20 +353,23 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
             # A reselected counter must start fresh because another meter covered the gap.
             readings = data.get("readings", {})
             pending_resets = data.get("pending_resets", {})
-            for key in self._reading_keys.values():
-                if key in readings:
-                    self._previous_readings[key] = Decimal(readings[key]) * scale
-                if key in pending_resets:
-                    self._pending_resets[key] = Decimal(pending_resets[key]) * scale
+            for meter in self._meters.values():
+                if meter.key in readings:
+                    meter.previous = Decimal(readings[meter.key]) * scale
+                if meter.key in pending_resets:
+                    meter.pending_reset = Decimal(pending_resets[meter.key]) * scale
         self._read_meters(initial=previous is None)
-        self.async_on_remove(async_track_state_change_event(self.hass, list(self._reading_keys), self._on_state_change))
+        self.async_on_remove(async_track_state_change_event(self.hass, list(self._meters), self._on_state_change))
 
-    def _read_meters(self, *, initial: bool = False) -> None:
-        for entity_id, key in self._reading_keys.items():
+    def _read_meters(self, *, initial: bool = False, calibrate: bool = False) -> None:
+        for entity_id, meter in self._meters.items():
             state = self.hass.states.get(entity_id)
-            # A new virtual sensor is unknown until its first interval. An offline one may already have a reading.
-            if key == _SELF_USAGE_KEY and state is not None and state.state == STATE_UNKNOWN:
-                self._previous_readings.setdefault(key, Decimal(0))
+            if calibrate and _get_energy_reading(state, self.native_unit_of_measurement) is None:
+                # An offline meter must establish a new baseline when it returns.
+                self._meters[entity_id] = PlugCounter(meter.key)
+            elif meter.is_self_usage and state is not None and state.state == STATE_UNKNOWN:
+                # A new virtual sensor is unknown until its first interval.
+                meter.previous = meter.previous or Decimal(0)
             self._update_reading(state, initial=initial)
         self._attr_native_value = round(self._total, self._precision)
 
@@ -378,53 +382,26 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
     def _update_reading(self, state: State | None, *, initial: bool = False) -> None:
         if state is None or state.state in UNAVAILABLE_STATES:
             return
-        key = self._reading_keys[state.entity_id]
-        if key == _SELF_USAGE_KEY and isinstance(self._plug_energy_sensor, VirtualEnergySensor):
+        meter = self._meters[state.entity_id]
+        if meter.is_self_usage and isinstance(self._plug_energy_sensor, VirtualEnergySensor):
             # A rounded state can look like a reset when the configured prefix changes.
             reading = _get_energy_reading(self._plug_energy_sensor.unrounded_value)
         else:
             reading = _get_energy_reading(state, self.native_unit_of_measurement)
         if reading is None:
             return
-        if key != _SELF_USAGE_KEY:
+        if not meter.is_self_usage:
             counter = er.async_get(self.hass).async_get(state.entity_id)
             if not counter or counter.device_id != self._counter_device_id:
                 return
             if not is_energy_counter(counter, state):
                 self.hass.config_entries.async_schedule_reload(self._entry_id)
                 return
-            if counter.id != key:
+            if counter.id != meter.key:
                 # A replacement can reuse the entity ID, but has its own lifetime reading.
-                self._previous_readings.pop(key, None)
-                self._pending_resets.pop(key, None)
-                key = counter.id
-                self._reading_keys[state.entity_id] = key
-
-        self._apply_reading(key, reading, initial=initial)
-
-    def _apply_reading(self, key: str, reading: Decimal, *, initial: bool) -> None:
-        previous = self._previous_readings.get(key)
-        if previous is None:
-            # Only include lifetime readings when the total is first created.
-            previous = Decimal(0) if initial else reading
-
-        pending = self._pending_resets.pop(key, None)
-        if reading < previous:
-            if key == _SELF_USAGE_KEY:
-                # A calibration or reset of the plug's own sensor establishes a new baseline immediately.
-                self._previous_readings[key] = reading
-                return
-            # Keep the last trusted reading across small dips, as for cost sensors.
-            if reading >= previous * Decimal("0.9"):
-                return
-            # A single zero can be transient. Confirm a reset only once the lower counter advances.
-            if pending is None or reading <= pending:
-                self._pending_resets[key] = reading
-                return
-            previous = Decimal(0)
-
-        self._total += reading - previous
-        self._previous_readings[key] = reading
+                meter = PlugCounter(counter.id)
+                self._meters[state.entity_id] = meter
+        self._total += meter.record(reading, initial=initial)
 
     async def async_reset(self) -> None:
         await self.async_calibrate("0")
@@ -432,12 +409,7 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
     async def async_calibrate(self, value: str) -> None:
         if isinstance(self._plug_energy_sensor, VirtualEnergySensor):
             self._plug_energy_sensor.flush_pending_interval()
-        # Keep trusted readings across a dip. Offline meters must start fresh when they return.
-        for entity_id, key in self._reading_keys.items():
-            if _get_energy_reading(self.hass.states.get(entity_id), self.native_unit_of_measurement) is None:
-                self._previous_readings.pop(key, None)
-                self._pending_resets.pop(key, None)
-        self._read_meters()
+        self._read_meters(calibrate=True)
         self._total = Decimal(value)
         self._attr_native_value = round(self._total, self._precision)
         self.async_write_ha_state()
