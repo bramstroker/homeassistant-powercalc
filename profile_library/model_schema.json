@@ -564,6 +564,58 @@
       ],
       "description": "How the device was measured"
     },
+    "power_modes": {
+      "type": "object",
+      "description": "Display-only total power in watts for named operating modes. The calculation strategy remains authoritative. When a spotlight is present, states describe operation with the light off.",
+      "required": [
+        "description",
+        "states"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "states": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "spotlight": {
+          "type": "object",
+          "description": "Total power by camera mode, ordered from spotlight level 1 to 5. Each reading includes the camera itself.",
+          "minProperties": 1,
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "spotlight_note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "dependentRequired": {
+        "spotlight_note": [
+          "spotlight"
+        ]
+      }
+    },
     "measure_description": {
       "type": "string",
       "description": "Add more information about how you measured the device or any remarks"
