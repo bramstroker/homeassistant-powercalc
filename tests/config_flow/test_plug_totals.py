@@ -182,7 +182,7 @@ async def test_reselecting_counter_does_not_count_consumption_twice(hass: HomeAs
     await select_counter(COUNTER)
     assert_entity_state(hass, TOTAL_ENERGY, "2510.0000")
     assert_entity_state(hass, f"{TOTAL_ENERGY}_daily", "10.0000")
-    assert_entity_state(hass, "sensor.plug_pow_pc_total_cost", "2.5000")
+    assert_entity_state(hass, f"{TOTAL_ENERGY}_cost", "2.5000")
     await set_states(hass, [(COUNTER, reading + 1, KWH)], block_count=4)
     assert_entity_state(hass, TOTAL_ENERGY, "2511.0000")
     assert_entity_state(hass, f"{TOTAL_ENERGY}_daily_cost", "2.7500")
@@ -244,7 +244,7 @@ async def test_switching_totals_keeps_meter_and_cost_histories_separate(hass: Ho
     derived = [
         f"{TOTAL_ENERGY}_daily",
         f"{TOTAL_ENERGY}_daily_peak_cost",
-        "sensor.plug_pow_pc_total_cost",
+        f"{TOTAL_ENERGY}_cost",
         "select.plug_pow_pc_total_energy_daily",
     ]
     for entity_id in derived:

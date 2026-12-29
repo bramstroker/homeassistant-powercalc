@@ -74,7 +74,7 @@ For a plug named `plug_pow_pc`, Powercalc adds two sensors to the device.
 | `sensor.plug_pow_pc_total_energy` | Powercalc adds the plug's estimated energy to the appliance's measured energy, or integrates total power. At 100.7 W for one hour, this adds 0.1007 kWh. |
 
 When you enable utility meters or cost sensors, they use **Total energy** and include both the plug and the appliance.
-For example, the daily meter is `sensor.plug_pow_pc_total_energy_daily` and the cumulative cost is `sensor.plug_pow_pc_total_cost`.
+For example, the daily meter is `sensor.plug_pow_pc_total_energy_daily` and the cumulative cost is `sensor.plug_pow_pc_total_energy_cost`.
 
 !!! warning "Existing dashboards and automations"
     Enabling **Include measured appliance power** on an existing plug hides its self-consumption utility meters and cost sensors.

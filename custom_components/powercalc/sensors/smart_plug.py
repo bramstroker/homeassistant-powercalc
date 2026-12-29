@@ -64,7 +64,6 @@ _SELF_USAGE_KEY = "self"
 class PlugTotals:
     power: PlugTotalPowerSensor
     energy: EnergySensor
-    cost_name: str
 
 
 def create_plug_totals(
@@ -78,7 +77,7 @@ def create_plug_totals(
     config = _build_plug_total_config(entry, sensor_config)
     total_power = _create_total_power_sensor(hass, entry, config, plug_power_sensor)
     total_energy = _create_total_energy_sensor(hass, entry, config, total_power, plug_energy_sensor)
-    return PlugTotals(total_power, total_energy, f"{config[CONF_NAME]} Total")
+    return PlugTotals(total_power, total_energy)
 
 
 def _build_plug_total_config(entry: ConfigEntry, sensor_config: ConfigType) -> ConfigType:

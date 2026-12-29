@@ -615,7 +615,7 @@ async def _create_source_sensors(
                 energy_sensor,
                 source_entity,
                 config_entry,
-                cost_name=totals.cost_name if totals else None,
+                cost_name=energy_sensor.name if totals and isinstance(energy_sensor.name, str) else None,
                 follow_device_name=follow_device_name,
                 pending_utility_meter_ids=context.pending_utility_meter_ids,
             ),

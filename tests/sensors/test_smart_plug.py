@@ -116,7 +116,7 @@ async def test_meters_and_costs_use_total_energy(
     )
     await hass.async_block_till_done()
     daily = f"{TOTAL_ENERGY}_daily"
-    cost = "sensor.plug_pow_pc_total_cost"
+    cost = f"{TOTAL_ENERGY}_cost"
     assert hass.states.get(f"{SELF_ENERGY}_daily") is None
     assert hass.states.get("sensor.plug_pow_pc_cost") is None
     assert_entity_state(hass, "select.plug_pow_pc_total_energy_daily", "peak")
@@ -160,7 +160,7 @@ async def test_total_costs_follow_renamed_energy_and_meter(hass: HomeAssistant) 
     await set_states(hass, [(COUNTER, 11, KWH)], block_count=4)
     assert_entity_state(hass, "sensor.renamed_total", "11.0000")
     assert_entity_state(hass, "sensor.renamed_daily", "1.0000")
-    assert_entity_state(hass, "sensor.plug_pow_pc_total_cost", "0.2500")
+    assert_entity_state(hass, f"{TOTAL_ENERGY}_cost", "0.2500")
     assert_entity_state(hass, f"{daily}_cost", "0.2500")
 
 
