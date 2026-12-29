@@ -94,6 +94,10 @@ ENTITY_ID_OPTIONAL_KEYS = (CONF_DAILY_FIXED_ENERGY, CONF_POWER_SENSOR_ID, CONF_M
 MUTUALLY_EXCLUSIVE_KEY_GROUPS = ((CONF_ENERGY_PRICE, CONF_ENERGY_PRICE_SENSOR),)
 
 
+def is_tasmota_daily_meter(entity: er.RegistryEntry) -> bool:
+    return entity.platform == "tasmota" and entity.entity_id.endswith(("_today", "_yesterday"))
+
+
 def is_number(value: str) -> bool:
     """Return whether the value can be converted to a finite float."""
     try:

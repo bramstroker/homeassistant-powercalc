@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
+from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorDeviceClass
 from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import async_generate_entity_id
@@ -74,6 +74,21 @@ POWER_NAMING = SensorNaming(CONF_POWER_SENSOR_NAMING, DEFAULT_POWER_NAME_PATTERN
 ENERGY_NAMING = SensorNaming(CONF_ENERGY_SENSOR_NAMING, DEFAULT_ENERGY_NAME_PATTERN, CONF_ENERGY_SENSOR_FRIENDLY_NAMING)
 COST_NAMING = SensorNaming(CONF_COST_SENSOR_NAMING, DEFAULT_COST_NAME_PATTERN, CONF_COST_SENSOR_FRIENDLY_NAMING)
 STANDBY_ENERGY_NAMING = SensorNaming(CONF_STANDBY_ENERGY_SENSOR_NAMING, DEFAULT_STANDBY_ENERGY_NAME_PATTERN)
+
+
+def generate_plug_total_unique_id(entry_id: str, device_class: SensorDeviceClass) -> str:
+    power_unique_id = f"{entry_id}_total"
+    if device_class == SensorDeviceClass.ENERGY:
+        return f"{power_unique_id}_energy"
+    return power_unique_id
+
+
+def is_plug_total(entry_id: str, unique_id: str | None) -> bool:
+    """Include the cost sensors, utility meters and tariff selects derived from total energy."""
+    energy_id = generate_plug_total_unique_id(entry_id, SensorDeviceClass.ENERGY)
+    return unique_id in {generate_plug_total_unique_id(entry_id, SensorDeviceClass.POWER), energy_id} or bool(
+        unique_id and unique_id.startswith(f"{energy_id}_")
+    )
 
 
 def get_entity_id_by_unique_id(

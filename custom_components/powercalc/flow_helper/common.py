@@ -21,6 +21,7 @@ class FormFieldError(SchemaFlowError):
 class Step(StrEnum):
     RECONFIGURE = "reconfigure"
     ADVANCED_OPTIONS = "advanced_options"
+    APPLIANCE_POWER = "appliance_power"
     ASSIGN_GROUPS = "assign_groups"
     AVAILABILITY_ENTITY = "availability_entity"
     BASIC_OPTIONS = "basic_options"
@@ -42,6 +43,7 @@ class Step(StrEnum):
     LINEAR = "linear"
     MULTI_SWITCH = "multi_switch"
     PLAYBOOK = "playbook"
+    PLUG_TOTALS = "plug_totals"
     WLED = "wled"
     POWER_ADVANCED = "power_advanced"
     DAILY_ENERGY = "daily_energy"

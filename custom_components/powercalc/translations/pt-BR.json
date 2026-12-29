@@ -4,6 +4,7 @@
     "source_device": "Dispositivo de origem",
     "remarks_smart_switch": "Este perfil só fornece valores da potência em standby.\nQuando você tem um aparelho que consome uma quantidade fixa de energia quando ativado, você pode informar esse valor no próximo passo do fluxo de configuração",
     "remarks_smart_dimmer": "Informe a potência das luzes conectadas nos níveis mínimo e máximo de brilho, sem incluir o consumo do driver. Deixe todos os campos em branco para monitorar apenas o consumo do driver.",
+    "calculate_from_power": "Calcular com base na potência",
     "view_measurement_details": "Ver detalhes da medição"
   },
   "config": {
@@ -35,7 +36,8 @@
       "history_save_failed": "Não foi possível salvar o plano de importação. Tente novamente ou continue sem importar o histórico.",
       "history_preview_updated": "A prévia agora inclui estatísticas mais recentes. Revise-a e confirme novamente.",
       "invalid_name": "Insira um nome.",
-      "invalid_source": "Selecione uma fonte válida fora desta configuração."
+      "invalid_source": "Selecione uma fonte válida fora desta configuração.",
+      "no_appliance_power_sensor": "Esta tomada não tem um sensor de potência adequado."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -764,6 +766,26 @@
           "area": "Adiciona todos os sensores de potência da área especificada",
           "floor": "Adicionar todos os sensores de potência da área especificada"
         }
+      },
+      "plug_totals": {
+        "title": "Consumo total da tomada e do aparelho",
+        "data": {
+          "include_appliance_power": "Incluir a potência medida do aparelho"
+        },
+        "data_description": {
+          "include_appliance_power": "Ative esta opção somente se o medidor desconsiderar o consumo da própria tomada. O Powercalc adiciona dois sensores para a potência total e a energia total."
+        }
+      },
+      "appliance_power": {
+        "title": "Consumo total da tomada e do aparelho",
+        "data": {
+          "appliance_power_sensor": "Sensor de potência do aparelho",
+          "appliance_energy_sensor": "Fonte do consumo de energia"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Selecione o sensor que mede a potência do aparelho conectado.",
+          "appliance_energy_sensor": "Escolha o medidor de consumo total desde o início da operação. Evite medidores diários, mensais ou de energia devolvida à rede. Em caso de dúvida, calcule com base na potência."
+        }
       }
     }
   },
@@ -979,7 +1001,8 @@
       "history_read_failed": "O Recorder não conseguiu ler o histórico do grupo. Tente novamente ou continue sem importar o histórico.",
       "history_save_failed": "Não foi possível salvar o plano de importação. Tente novamente ou continue sem importar o histórico.",
       "history_no_existing_statistics": "O Recorder ainda não tem estatísticas para este grupo. Tente novamente depois que houver dados registrados.",
-      "history_group_changed": "O grupo ou o status da importação mudou. Abra novamente as opções do grupo e tente outra vez."
+      "history_group_changed": "O grupo ou o status da importação mudou. Abra novamente as opções do grupo e tente outra vez.",
+      "no_appliance_power_sensor": "Esta tomada não tem um sensor de potência adequado."
     },
     "step": {
       "group_history": {
@@ -1360,7 +1383,8 @@
           "select_device": "Dispositivo",
           "utility_meter_options": "Opções do medidor de utilidade",
           "wled": "Opções de WLED",
-          "cost_options": "Opções de custo"
+          "cost_options": "Opções de custo",
+          "plug_totals": "Consumo total da tomada e do aparelho"
         }
       },
       "library_options": {
@@ -1510,6 +1534,26 @@
         "data_description": {
           "domain": "Inclua no grupo as entidades deste domínio.",
           "exclude_entities": "Exclua estas entidades do total do grupo."
+        }
+      },
+      "plug_totals": {
+        "title": "Consumo total da tomada e do aparelho",
+        "data": {
+          "include_appliance_power": "Incluir a potência medida do aparelho"
+        },
+        "data_description": {
+          "include_appliance_power": "Ative esta opção somente se o medidor desconsiderar o consumo da própria tomada. O Powercalc adiciona dois sensores para a potência total e a energia total."
+        }
+      },
+      "appliance_power": {
+        "title": "Consumo total da tomada e do aparelho",
+        "data": {
+          "appliance_power_sensor": "Sensor de potência do aparelho",
+          "appliance_energy_sensor": "Fonte do consumo de energia"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Selecione o sensor que mede a potência do aparelho conectado.",
+          "appliance_energy_sensor": "Escolha o medidor de consumo total desde o início da operação. Evite medidores diários, mensais ou de energia devolvida à rede. Em caso de dúvida, calcule com base na potência."
         }
       }
     }

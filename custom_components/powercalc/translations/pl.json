@@ -4,6 +4,7 @@
     "source_device": "Urządzenie źródłowe",
     "remarks_smart_switch": "Ten profil dostarcza tylko wartości poboru mocy w trybie czuwania. \n Gdy masz urządzenie, które zużywa stałą ilość energii po włączeniu, możesz podać tę wartość w następnym kroku przepływu konfiguracji",
     "remarks_smart_dimmer": "Podaj moc podłączonego oświetlenia przy minimalnej i maksymalnej jasności, z pominięciem zużycia energii przez sam zasilacz. Pozostaw wszystkie pola puste, aby monitorować tylko zużycie energii przez zasilacz.",
+    "calculate_from_power": "Oblicz na podstawie mocy",
     "view_measurement_details": "Zobacz szczegóły pomiaru"
   },
   "config": {
@@ -35,7 +36,8 @@
       "history_save_failed": "Nie udało się zapisać planu importu. Spróbuj ponownie lub kontynuuj bez importowania historii.",
       "history_preview_updated": "Podgląd zawiera teraz nowsze statystyki. Sprawdź go i potwierdź ponownie.",
       "invalid_name": "Wpisz nazwę.",
-      "invalid_source": "Wybierz prawidłowe źródło spoza tej konfiguracji."
+      "invalid_source": "Wybierz prawidłowe źródło spoza tej konfiguracji.",
+      "no_appliance_power_sensor": "To gniazdko nie ma odpowiedniego czujnika mocy."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -764,6 +766,26 @@
           "area": "Dodaje wszystkie sensory Powercalc z podanego obszaru",
           "floor": "Dodaje wszystkie czujniki mocy z określonego piętra"
         }
+      },
+      "plug_totals": {
+        "title": "Łączne zużycie gniazdka i urządzenia",
+        "data": {
+          "include_appliance_power": "Uwzględnij zmierzoną moc urządzenia"
+        },
+        "data_description": {
+          "include_appliance_power": "Włącz tylko wtedy, gdy miernik pomija zużycie własne gniazdka. Powercalc doda dwa czujniki mierzące łączną moc i łączne zużycie energii."
+        }
+      },
+      "appliance_power": {
+        "title": "Łączne zużycie gniazdka i urządzenia",
+        "data": {
+          "appliance_power_sensor": "Czujnik mocy urządzenia",
+          "appliance_energy_sensor": "Źródło danych o zużyciu energii"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Wybierz czujnik mierzący moc podłączonego urządzenia.",
+          "appliance_energy_sensor": "Wybierz licznik całkowitego zużycia od uruchomienia urządzenia. Unikaj liczników dziennych, miesięcznych i liczników energii oddanej do sieci. W razie wątpliwości wybierz obliczanie na podstawie mocy."
+        }
       }
     }
   },
@@ -979,7 +1001,8 @@
       "history_read_failed": "Recorder nie mógł odczytać historii grupy. Spróbuj ponownie lub kontynuuj bez importowania historii.",
       "history_save_failed": "Nie udało się zapisać planu importu. Spróbuj ponownie lub kontynuuj bez importowania historii.",
       "history_no_existing_statistics": "Recorder nie ma jeszcze statystyk dla tej grupy. Spróbuj ponownie po zarejestrowaniu danych.",
-      "history_group_changed": "Grupa lub stan jej importu uległy zmianie. Otwórz ponownie opcje grupy i spróbuj jeszcze raz."
+      "history_group_changed": "Grupa lub stan jej importu uległy zmianie. Otwórz ponownie opcje grupy i spróbuj jeszcze raz.",
+      "no_appliance_power_sensor": "To gniazdko nie ma odpowiedniego czujnika mocy."
     },
     "step": {
       "group_history": {
@@ -1360,7 +1383,8 @@
           "select_device": "Urządzenie",
           "utility_meter_options": "Opcje licznika mediów",
           "wled": "Opcje WLED",
-          "cost_options": "Opcje kosztów"
+          "cost_options": "Opcje kosztów",
+          "plug_totals": "Łączne zużycie gniazdka i urządzenia"
         }
       },
       "library_options": {
@@ -1510,6 +1534,26 @@
         "data_description": {
           "domain": "Uwzględnij w grupie encje z tej domeny.",
           "exclude_entities": "Pomiń te encje w sumie grupy."
+        }
+      },
+      "plug_totals": {
+        "title": "Łączne zużycie gniazdka i urządzenia",
+        "data": {
+          "include_appliance_power": "Uwzględnij zmierzoną moc urządzenia"
+        },
+        "data_description": {
+          "include_appliance_power": "Włącz tylko wtedy, gdy miernik pomija zużycie własne gniazdka. Powercalc doda dwa czujniki mierzące łączną moc i łączne zużycie energii."
+        }
+      },
+      "appliance_power": {
+        "title": "Łączne zużycie gniazdka i urządzenia",
+        "data": {
+          "appliance_power_sensor": "Czujnik mocy urządzenia",
+          "appliance_energy_sensor": "Źródło danych o zużyciu energii"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Wybierz czujnik mierzący moc podłączonego urządzenia.",
+          "appliance_energy_sensor": "Wybierz licznik całkowitego zużycia od uruchomienia urządzenia. Unikaj liczników dziennych, miesięcznych i liczników energii oddanej do sieci. W razie wątpliwości wybierz obliczanie na podstawie mocy."
         }
       }
     }

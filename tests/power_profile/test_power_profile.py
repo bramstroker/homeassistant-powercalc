@@ -40,6 +40,23 @@ from tests.common import assert_entity_state, get_test_profile_dir, run_powercal
 from tests.ha_test import MockConfigEntry, RegistryEntryWithDefaults
 
 
+@pytest.mark.parametrize("specs", [{}, {"power_monitoring": False}])
+def test_plug_totals_require_power_monitoring(hass: HomeAssistant, specs: dict[str, bool]) -> None:
+    profile = PowerProfile(
+        hass,
+        "test",
+        "plug",
+        "",
+        {
+            "device_type": "smart_switch",
+            "only_self_usage": True,
+            "calculation_strategy": "fixed",
+            "device_specs": specs,
+        },
+    )
+    assert not profile.supports_plug_totals
+
+
 @pytest.mark.parametrize(
     "value,expected",
     [(None, None), (3, Decimal(3)), (0.1, Decimal("0.1")), ("4.5", Decimal("4.5")), (0, Decimal(0))],

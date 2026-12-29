@@ -35,16 +35,16 @@ Assuming the user provides a value of 50W the following power values will be cal
 
 ## Smart switch with built-in powermeter
 
-!!! note
-
-    In this scenario Powercalc will only provide the self-usage measurements for the smart switch itself.
-    As the smart switch itself already measures the connected appliance.
+The built-in meter measures the connected appliance. By default, Powercalc estimates the switch's own consumption separately.
 
 ```json
 {
   "standby_power": 0.3,
   "standby_power_on": 0.7,
   "device_type": "smart_switch",
+  "device_specs": {
+    "power_monitoring": true
+  },
   "calculation_strategy": "fixed",
   "only_self_usage": true
 }
@@ -57,6 +57,63 @@ a profile must never set `power_sensor_naming` or `energy_sensor_naming`.
 Following the example above, the following power values will be calculated:
 - ON: 0.7W
 - OFF: 0.3W
+
+### Include measured appliance power
+
+If the meter excludes the plug's own consumption, enable **Include measured appliance power** during setup.
+For an existing plug, open its Powercalc options and choose **Plug and appliance totals**.
+This option is off by default. It appears for single-relay `only_self_usage` profiles with `device_specs.power_monitoring`
+set to `true` and a suitable power sensor on the same Home Assistant device.
+Powercalc preselects the sensor if there is only one. If there are several, choose the one that measures the connected appliance.
+
+For a plug named `plug_pow_pc`, Powercalc adds two sensors to the device.
+
+| Sensor | Calculation |
+| --- | --- |
+| `sensor.plug_pow_pc_total_power` | With the appliance drawing 100 W, the total is 100.7 W. With the relay off and the meter reading 0 W, the total is 0.3 W. |
+| `sensor.plug_pow_pc_total_energy` | Powercalc adds the plug's estimated energy to the appliance's measured energy, or integrates total power. At 100.7 W for one hour, this adds 0.1007 kWh. |
+
+When you enable utility meters or cost sensors, they use **Total energy** and include both the plug and the appliance.
+For example, the daily meter is `sensor.plug_pow_pc_total_energy_daily` and the cumulative cost is `sensor.plug_pow_pc_total_energy_cost`.
+
+!!! warning "Existing dashboards and automations"
+    Enabling **Include measured appliance power** on an existing plug hides its self-consumption utility meters and cost sensors.
+    They stop updating and become unavailable. Update any dashboards and automations that use them to reference the new total-based sensors.
+    Turning the option off restores the original meters and cost sensors with their existing entity IDs.
+
+Under **Energy source**, Powercalc preselects the appliance's energy meter if there is only one suitable counter.
+If there are several, choose the one that measures lifetime consumption. Avoid daily, monthly and returned energy counters.
+If you're unsure, choose **Calculate from power**. You can change this choice later in the plug options.
+
+Powercalc only offers counters with the `total_increasing` state class. A `total` sensor can decrease during normal operation,
+which could look like a meter reset. If there are no suitable counters or the plug has multiple power sensors,
+Powercalc calculates energy from **Total power**.
+
+The initial total includes readings available at setup. A meter that first reports later contributes only increases after its first reading.
+When you switch counters, Powercalc keeps the total and uses the selected counter's first reading as its new starting point, even if you used that counter before.
+Resetting **Total energy** leaves the individual readings untouched. If a meter is offline during the reset, its first reading when it comes back becomes the new starting point.
+
+Powercalc ignores counter drops of up to 10%. A larger drop may indicate a reset. Powercalc counts from zero once the counter rises again and is still more than 10% below its pre-drop value.
+This prevents a brief zero reading from doubling the total.
+
+When you enable totals, Powercalc hides **Device power** and **Device energy**. They keep recording the plug's own consumption.
+You can make them visible again in Home Assistant. Turning off totals restores the sensors that Powercalc hid for this option.
+The appliance meters keep their existing visibility settings.
+
+You can disable either or both of the plug's own consumption sensors. Powercalc then integrates **Total power** and applies your energy outlier filter settings.
+If the plug's own power sensor is disabled, Powercalc uses the profile's on and off values. Plugs without a relay entity use the on value.
+Powercalc follows sensor renames and keeps the accumulated total when you disable or re-enable the plug's own sensors.
+
+Disabling the appliance energy meter also switches Powercalc to integrating **Total power**.
+When you re-enable the sensors, Powercalc keeps integrating until it has a fresh meter reading. That reading becomes the starting point for future increases, so a delayed reading cannot add the same consumption twice.
+If the meter is only temporarily unavailable, Powercalc keeps its last reading and counts the increase when the meter comes back.
+
+Keep **Total power** enabled whenever Powercalc uses it to calculate **Total energy**. You can hide **Total power** in Home Assistant if you only want to see the energy sensor.
+
+Use **Total energy** alone for this plug in the Energy dashboard. Adding the individual energy sensors as well would count consumption twice.
+Powercalc skips the totals when selecting group members automatically. You can still add them explicitly to a [custom group](../../sensor-types/group/custom.md).
+
+Changing the selected meter or turning off the option leaves the original sensors and their history intact.
 
 ## Smart switch with multiple relays
 

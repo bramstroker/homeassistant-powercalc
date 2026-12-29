@@ -65,6 +65,7 @@ from tests.common import (
     run_powercalc_setup,
     set_states,
 )
+from tests.ha_test import async_fire_time_changed_exact
 
 
 async def test_related_energy_sensor_is_used_for_existing_power_sensor(hass: HomeAssistant) -> None:
@@ -521,6 +522,23 @@ async def test_real_power_sensor_kw(hass: HomeAssistant) -> None:
             ],
         )
     assert_entity_state(hass, "sensor.test_energy", attributes={ATTR_UNIT_OF_MEASUREMENT: UnitOfEnergy.KILO_WATT_HOUR})
+
+
+async def test_integrate_kw_source_in_wh(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    power = "sensor.test_power"
+    await set_states(hass, [(power, 0.12, {ATTR_UNIT_OF_MEASUREMENT: "kW"})])
+    await run_powercalc_setup(
+        hass,
+        {CONF_NAME: "Test", CONF_POWER_SENSOR_ID: power},
+        {CONF_ENERGY_SENSOR_UNIT_PREFIX: UnitPrefix.NONE, CONF_ENERGY_UPDATE_INTERVAL: 300},
+    )
+    assert_entity_state(hass, "sensor.test_energy", attributes={ATTR_UNIT_OF_MEASUREMENT: "Wh"})
+    freezer.tick(timedelta(seconds=300))
+    async_fire_time_changed_exact(hass)
+    assert_entity_state(hass, "sensor.test_energy", "10.0000")
+    freezer.tick(timedelta(seconds=300))
+    await set_states(hass, [(power, 50, {ATTR_UNIT_OF_MEASUREMENT: "W"})])
+    assert_entity_state(hass, "sensor.test_energy", "20.0000")
 
 
 async def test_real_power_sensor_invalid_unit(hass: HomeAssistant) -> None:

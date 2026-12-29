@@ -15,14 +15,15 @@ from homeassistant.const import (
 )
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
+from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 import homeassistant.helpers.entity_registry as er
 from homeassistant.helpers.entity_registry import (
-    EVENT_ENTITY_REGISTRY_UPDATED,
     EventEntityRegistryUpdatedData,
     RegistryEntryDisabler,
 )
+from homeassistant.helpers.event import async_track_entity_registry_updated_event
 from homeassistant.helpers.issue_registry import IssueSeverity, async_create_issue
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
@@ -36,8 +37,11 @@ from .common import (
 )
 from .configuration.config_entry_conversion import convert_config_entry_to_sensor_config
 from .configuration.discovery_info import convert_discovery_info_to_sensor_config
+from .configuration.plug_meters import watch_appliance_meters
 from .configuration.sensor_config import PLATFORM_SCHEMA as PLATFORM_SCHEMA
 from .const import (
+    CONF_APPLIANCE_ENERGY_SENSOR,
+    CONF_APPLIANCE_POWER_SENSOR,
     CONF_COST,
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_GROUP,
@@ -48,6 +52,7 @@ from .const import (
     CONF_GROUP_TYPE,
     CONF_INCLUDE,
     CONF_INCLUDE_NON_POWERCALC_SENSORS,
+    CONF_MODEL,
     CONF_SENSOR_TYPE,
     DATA_CONFIG_TYPES,
     DATA_ENTITY_TYPES,
@@ -81,6 +86,7 @@ from .group_include.filter import FilterOperator, create_composite_filter
 from .group_include.include import find_entities
 from .measure import MeasureAppCoordinator
 from .runtime_data import PowercalcConfigEntry
+from .sensor_naming import is_plug_total
 from .sensor_registry import SensorRegistry, get_sensor_registry
 from .sensors.cost import CostSensor, create_cost_sensor_for_energy_entity
 from .sensors.daily_energy import (
@@ -94,7 +100,9 @@ from .sensors.group.custom import GroupedSensor
 from .sensors.group.factory import create_group_sensors
 from .sensors.group.standby import SumPowerSensor
 from .sensors.measure import MeasureSessionStatusSensor
+from .sensors.plug_visibility import remove_plug_totals
 from .sensors.power import PowerSensor, VirtualPowerSensor, create_power_sensor
+from .sensors.smart_plug import create_plug_totals
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -158,8 +166,9 @@ async def async_prepare_entry_sensors(hass: HomeAssistant, entry: PowercalcConfi
     sensor_config.setdefault(CONF_UNIQUE_ID, entry.unique_id)
     sensors = await _prepare_sensors(hass, sensor_config, entry)
 
-    if CONF_ENTITY_ID in sensor_config:
-        _register_entity_id_change_listener(hass, entry, str(sensor_config[CONF_ENTITY_ID]))
+    if CONF_MODEL in sensor_config and CONF_APPLIANCE_POWER_SENSOR not in sensor_config:
+        remove_plug_totals(hass, entry)
+    _watch_sensor_inputs(hass, entry, sensor_config, sensors)
     return sensors
 
 
@@ -220,47 +229,72 @@ async def _prepare_sensors(
     ]
 
 
-def _register_entity_id_change_listener(
+def _get_plug_inputs(entry: PowercalcConfigEntry, sensors: list[SensorEntity]) -> set[str]:
+    """Watch plug inputs so the integrator, meters and cost sensors follow renames."""
+    own_sensors = {entry.data.get(ENTRY_DATA_POWER_ENTITY), entry.data.get(ENTRY_DATA_ENERGY_ENTITY)}
+    return {
+        sensor.entity_id
+        for sensor in sensors
+        if sensor.entity_id in own_sensors
+        or (is_plug_total(entry.entry_id, sensor.unique_id) and not isinstance(sensor, CostSensor))
+    }
+
+
+def _watch_sensor_inputs(
     hass: HomeAssistant,
     entry: PowercalcConfigEntry,
-    source_entity_id: str,
+    sensor_config: ConfigType,
+    sensors: list[SensorEntity],
 ) -> None:
-    """
-    When the user changes the entity id of the source entity,
-    we also need to change the powercalc config entry to reflect these changes
-    This method adds the necessary listener and handler to facilitate this
-    """
+    """Track renames and changes to generated plug sensors by entity ID."""
+    references = {
+        str(sensor_config[key]): key
+        for key in [CONF_ENTITY_ID, CONF_APPLIANCE_POWER_SENSOR, CONF_APPLIANCE_ENERGY_SENSOR]
+        if key in sensor_config
+    }
+    if not references:
+        return
+
+    plug_inputs = _get_plug_inputs(entry, sensors) if CONF_APPLIANCE_POWER_SENSOR in sensor_config else set()
+    renamed: dict[str, str] = {}
 
     @callback
-    def _entity_rename_listener(event: Event[EventEntityRegistryUpdatedData]) -> None:
-        """Handle renaming of the entity"""
-        old_entity_id = event.data.get("old_entity_id")
-        new_entity_id = event.data[CONF_ENTITY_ID]
-        _LOGGER.debug(
-            "Entity id has been changed, updating powercalc config. old_id=%s, new_id=%s",
-            old_entity_id,
-            new_entity_id,
-        )
-        hass.config_entries.async_update_entry(
-            entry,
-            data={**entry.data, CONF_ENTITY_ID: new_entity_id},
-        )
+    def save_renames() -> None:
+        # A device rename can update several references in the same event loop turn.
+        hass.config_entries.async_update_entry(entry, data={**entry.data, **renamed})
+        renamed.clear()
 
     @callback
-    def _filter_entity_id(event_data: EventEntityRegistryUpdatedData) -> bool:
-        """Only dispatch the listener for update events concerning the source entity."""
-        return (
-            event_data["action"] == "update"
-            and "old_entity_id" in event_data
-            and event_data["old_entity_id"] == source_entity_id
-        )
+    def reload_entry() -> None:
+        hass.config_entries.async_schedule_reload(entry.entry_id)
 
-    unsubscribe = hass.bus.async_listen(
-        EVENT_ENTITY_REGISTRY_UPDATED,
-        _entity_rename_listener,
-        event_filter=_filter_entity_id,
-    )
-    entry.async_on_unload(unsubscribe)
+    reload_debouncer = None
+    if plug_inputs:
+        reload_debouncer = Debouncer(hass, _LOGGER, cooldown=1, immediate=False, function=reload_entry)
+        entry.async_on_unload(reload_debouncer.async_shutdown)
+        watch_appliance_meters(hass, entry, sensor_config, reload_debouncer.async_schedule_call)
+
+    @callback
+    def input_changed(event: Event[EventEntityRegistryUpdatedData]) -> None:
+        data = event.data
+        if data["action"] != "update":
+            return
+        old_id = data.get("old_entity_id")
+        if old_id and old_id in references:
+            if not renamed:
+                hass.loop.call_soon(save_renames)
+            renamed[references[old_id]] = data["entity_id"]
+            return
+
+        # HA reloads the owning entry when an entity is re-enabled.
+        disabled = "disabled_by" in data["changes"] and data["changes"]["disabled_by"] is None
+        own_input_changed = (old_id or data["entity_id"]) in plug_inputs and (old_id or disabled)
+        device_changed = data["entity_id"] in references and "device_id" in data["changes"]
+        if reload_debouncer and (own_input_changed or device_changed):
+            reload_debouncer.async_schedule_call()
+
+    inputs = references.keys() | plug_inputs
+    entry.async_on_unload(async_track_entity_registry_updated_event(hass, inputs, input_changed))
 
 
 def _resolve_entity_type(entity: Entity) -> EntityType:
@@ -294,7 +328,11 @@ def save_entity_ids_on_config_entry(
         _LOGGER.debug("Setting power entity_id %s on config entry %s", power_entities[0], config_entry.entry_id)
         new_data.update({ENTRY_DATA_POWER_ENTITY: power_entities[0]})
 
-    energy_entities = [e.entity_id for e in entities.all() if isinstance(e, EnergySensor)]
+    energy_entities = [
+        e.entity_id
+        for e in entities.all()
+        if isinstance(e, EnergySensor) and not is_plug_total(config_entry.entry_id, e.unique_id)
+    ]
     if energy_entities and get_entry_config(config_entry).get(CONF_CREATE_ENERGY_SENSOR, True):
         new_data.update({ENTRY_DATA_ENERGY_ENTITY: energy_entities[0]})
         _LOGGER.debug("Setting energy entity_id %s on config entry %s", energy_entities[0], config_entry.entry_id)
@@ -553,10 +591,11 @@ async def _create_source_sensors(
 
     collect_sensor_analytics(hass, sensor_type, context.discovery_type, config_entry)
 
-    entities: list[Entity] = []
+    source_entities: list[Entity] = []
+    power_sensor: PowerSensor | None = None
     energy_sensor: EnergySensor | None
     if CONF_DAILY_FIXED_ENERGY in sensor_config:
-        energy_sensor = await _create_daily_fixed_energy_sensors(hass, sensor_config, source_entity, entities)
+        energy_sensor = await _create_daily_fixed_energy_sensors(hass, sensor_config, source_entity, source_entities)
     else:
         try:
             power_sensor = await create_power_sensor(hass, sensor_config, source_entity, config_entry)
@@ -565,33 +604,43 @@ async def _create_source_sensors(
                 raise
             _LOGGER.error("%s: Skipping sensor setup: %s", source_entity.entity_id, err)
             return EntitiesBucket()
-        energy_sensor = _add_power_sensors(hass, sensor_config, source_entity, power_sensor, entities)
+        energy_sensor = _add_power_sensors(hass, sensor_config, source_entity, power_sensor, source_entities)
+
+    totals = None
+    if config_entry and CONF_APPLIANCE_POWER_SENSOR in sensor_config and isinstance(power_sensor, VirtualPowerSensor):
+        totals = create_plug_totals(hass, config_entry, sensor_config, power_sensor, energy_sensor)
+        energy_sensor = totals.energy
 
     follow_device_name = should_follow_device_name(hass, sensor_config, config_entry, source_entity)
 
+    related: list[Entity] = []
     if energy_sensor:
-        entities.extend(
-            create_energy_related_sensors(
-                hass,
-                sensor_config,
-                energy_sensor,
-                source_entity,
-                config_entry,
-                follow_device_name=follow_device_name,
-                pending_utility_meter_ids=context.pending_utility_meter_ids,
-            ),
+        related = create_energy_related_sensors(
+            hass,
+            sensor_config,
+            energy_sensor,
+            source_entity,
+            config_entry,
+            cost_name=energy_sensor.name if totals and isinstance(energy_sensor.name, str) else None,
+            follow_device_name=follow_device_name,
+            pending_utility_meter_ids=context.pending_utility_meter_ids,
         )
 
-    assign_device_to_entities(hass, config_entry, entities, source_entity, sensor_config)
+    entities = source_entities + related
     if follow_device_name:
         enable_device_naming(entities)
+    if totals:
+        entities.extend([totals.power, totals.energy])
 
+    # Automatic groups must skip both totals and the meters and costs derived from them.
     registry.register_source(
         config_entry.entry_id if config_entry else None,
         source_entity.entity_id,
         sensor_config.get(CONF_UNIQUE_ID) or source_entity.unique_id,
-        entities,
+        source_entities if totals else entities,
     )
+
+    assign_device_to_entities(hass, config_entry, entities, source_entity, sensor_config)
     collect_analytics(hass, config_entry).inc(DATA_SOURCE_DOMAINS, source_entity.domain)
     return EntitiesBucket(new=entities)
 

@@ -4,6 +4,7 @@
     "source_device": "Dispositivo sorgente",
     "remarks_smart_switch": "Questo profilo fornisce solo valori di potenza in standby. Quando hai un dispositivo che consuma una quantità fissa di potenza quando è acceso, puoi fornire quel valore nel passaggio successivo del flusso di configurazione",
     "remarks_smart_dimmer": "Inserisci la potenza delle luci collegate alla luminosità minima e massima, escludendo il consumo dell'alimentatore. Lascia tutti i campi vuoti per monitorare solo il consumo dell'alimentatore.",
+    "calculate_from_power": "Calcola dalla potenza",
     "view_measurement_details": "Visualizza i dettagli della misurazione"
   },
   "config": {
@@ -35,7 +36,8 @@
       "history_save_failed": "Impossibile salvare il piano di importazione. Riprova o continua senza importare la cronologia.",
       "history_preview_updated": "L’anteprima ora include statistiche più recenti. Controllala e conferma di nuovo.",
       "invalid_name": "Inserisci un nome.",
-      "invalid_source": "Seleziona una sorgente valida esterna a questa configurazione."
+      "invalid_source": "Seleziona una sorgente valida esterna a questa configurazione.",
+      "no_appliance_power_sensor": "Questa presa non dispone di un sensore di potenza adatto."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -764,6 +766,26 @@
           "area": "Aggiunge tutti i sensori di potenza dall'area specificata",
           "floor": "Aggiunge tutti i sensori di potenza dal piano specificato"
         }
+      },
+      "plug_totals": {
+        "title": "Consumo totale della presa e dell’apparecchio",
+        "data": {
+          "include_appliance_power": "Includi la potenza misurata dell’apparecchio"
+        },
+        "data_description": {
+          "include_appliance_power": "Attiva questa opzione solo se il misuratore esclude il consumo della presa stessa. Powercalc aggiunge due sensori per la potenza totale e l’energia totale."
+        }
+      },
+      "appliance_power": {
+        "title": "Consumo totale della presa e dell’apparecchio",
+        "data": {
+          "appliance_power_sensor": "Sensore di potenza dell’apparecchio",
+          "appliance_energy_sensor": "Fonte dei dati di consumo"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Seleziona il sensore che misura la potenza dell’apparecchio collegato.",
+          "appliance_energy_sensor": "Scegli il contatore del consumo totale dalla messa in servizio. Evita i contatori giornalieri, mensili o di energia immessa in rete. In caso di dubbio, scegli il calcolo dalla potenza."
+        }
       }
     }
   },
@@ -979,7 +1001,8 @@
       "history_read_failed": "Recorder non è riuscito a leggere la cronologia del gruppo. Riprova o continua senza importare la cronologia.",
       "history_save_failed": "Impossibile salvare il piano di importazione. Riprova o continua senza importare la cronologia.",
       "history_no_existing_statistics": "Recorder non ha ancora statistiche per questo gruppo. Riprova dopo che avrà registrato dei dati.",
-      "history_group_changed": "Il gruppo o lo stato della sua importazione è cambiato. Riapri le opzioni del gruppo e riprova."
+      "history_group_changed": "Il gruppo o lo stato della sua importazione è cambiato. Riapri le opzioni del gruppo e riprova.",
+      "no_appliance_power_sensor": "Questa presa non dispone di un sensore di potenza adatto."
     },
     "step": {
       "group_history": {
@@ -1360,7 +1383,8 @@
           "select_device": "Dispositivo",
           "utility_meter_options": "Opzioni del contatore di utilità",
           "wled": "Opzioni WLED",
-          "cost_options": "Opzioni di costo"
+          "cost_options": "Opzioni di costo",
+          "plug_totals": "Consumo totale della presa e dell’apparecchio"
         }
       },
       "library_options": {
@@ -1510,6 +1534,26 @@
         "data_description": {
           "domain": "Includi nel gruppo le entità di questo dominio.",
           "exclude_entities": "Escludi queste entità dal totale del gruppo."
+        }
+      },
+      "plug_totals": {
+        "title": "Consumo totale della presa e dell’apparecchio",
+        "data": {
+          "include_appliance_power": "Includi la potenza misurata dell’apparecchio"
+        },
+        "data_description": {
+          "include_appliance_power": "Attiva questa opzione solo se il misuratore esclude il consumo della presa stessa. Powercalc aggiunge due sensori per la potenza totale e l’energia totale."
+        }
+      },
+      "appliance_power": {
+        "title": "Consumo totale della presa e dell’apparecchio",
+        "data": {
+          "appliance_power_sensor": "Sensore di potenza dell’apparecchio",
+          "appliance_energy_sensor": "Fonte dei dati di consumo"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Seleziona il sensore che misura la potenza dell’apparecchio collegato.",
+          "appliance_energy_sensor": "Scegli il contatore del consumo totale dalla messa in servizio. Evita i contatori giornalieri, mensili o di energia immessa in rete. In caso di dubbio, scegli il calcolo dalla potenza."
         }
       }
     }

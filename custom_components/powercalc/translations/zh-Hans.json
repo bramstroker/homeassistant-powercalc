@@ -4,6 +4,7 @@
     "source_device": "源设备",
     "remarks_smart_switch": "此配置文件仅提供待机功率值。\n 如果设备开启时消耗固定功率，可以在配置流程的下一步提供该值",
     "remarks_smart_dimmer": "输入所连接灯具在最低和最高亮度时的功率，不计入驱动器自身的功耗。将所有字段留空，即可仅跟踪驱动器自身的功耗。",
+    "calculate_from_power": "根据功率计算",
     "view_measurement_details": "查看测量详情"
   },
   "config": {
@@ -35,7 +36,8 @@
       "history_save_failed": "无法保存导入计划。请重试，或跳过历史记录导入并继续。",
       "history_preview_updated": "预览现已包含更新的统计数据。请查看并再次确认。",
       "invalid_name": "请输入名称。",
-      "invalid_source": "请选择此配置之外的有效来源。"
+      "invalid_source": "请选择此配置之外的有效来源。",
+      "no_appliance_power_sensor": "此插座没有合适的功率传感器。"
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -764,6 +766,26 @@
           "area": "添加指定区域中的所有功率传感器",
           "floor": "添加指定楼层中的所有功率传感器"
         }
+      },
+      "plug_totals": {
+        "title": "插座和电器的总用电量",
+        "data": {
+          "include_appliance_power": "计入电器的实测功率"
+        },
+        "data_description": {
+          "include_appliance_power": "仅当电表未计入插座自身的耗电量时才启用此选项。Powercalc 会添加两个传感器，分别显示总功率和总用电量。"
+        }
+      },
+      "appliance_power": {
+        "title": "插座和电器的总用电量",
+        "data": {
+          "appliance_power_sensor": "电器功率传感器",
+          "appliance_energy_sensor": "能耗数据来源"
+        },
+        "data_description": {
+          "appliance_power_sensor": "选择测量所连接电器功率的传感器。",
+          "appliance_energy_sensor": "请选择自启用以来的累计用电量计量表。请勿选择日用电量、月用电量或反向送电量计量表。如不确定，请选择根据功率计算。"
+        }
       }
     }
   },
@@ -979,7 +1001,8 @@
       "history_read_failed": "Recorder 无法读取分组历史记录。请重试，或继续操作且跳过历史记录导入。",
       "history_save_failed": "无法保存导入计划。请重试，或跳过历史记录导入并继续。",
       "history_no_existing_statistics": "Recorder 尚无此分组的统计数据。请在记录数据后重试。",
-      "history_group_changed": "分组或其导入状态已更改。请重新打开分组选项后重试。"
+      "history_group_changed": "分组或其导入状态已更改。请重新打开分组选项后重试。",
+      "no_appliance_power_sensor": "此插座没有合适的功率传感器。"
     },
     "step": {
       "group_history": {
@@ -1360,7 +1383,8 @@
           "select_device": "设备",
           "utility_meter_options": "公用事业计量表选项",
           "wled": "WLED 选项",
-          "cost_options": "费用选项"
+          "cost_options": "费用选项",
+          "plug_totals": "插座和电器的总用电量"
         }
       },
       "library_options": {
@@ -1510,6 +1534,26 @@
         "data_description": {
           "domain": "将此域的实体加入组。",
           "exclude_entities": "计算组总量时排除这些实体。"
+        }
+      },
+      "plug_totals": {
+        "title": "插座和电器的总用电量",
+        "data": {
+          "include_appliance_power": "计入电器的实测功率"
+        },
+        "data_description": {
+          "include_appliance_power": "仅当电表未计入插座自身的耗电量时才启用此选项。Powercalc 会添加两个传感器，分别显示总功率和总用电量。"
+        }
+      },
+      "appliance_power": {
+        "title": "插座和电器的总用电量",
+        "data": {
+          "appliance_power_sensor": "电器功率传感器",
+          "appliance_energy_sensor": "能耗数据来源"
+        },
+        "data_description": {
+          "appliance_power_sensor": "选择测量所连接电器功率的传感器。",
+          "appliance_energy_sensor": "请选择自启用以来的累计用电量计量表。请勿选择日用电量、月用电量或反向送电量计量表。如不确定，请选择根据功率计算。"
         }
       }
     }
