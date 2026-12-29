@@ -150,7 +150,7 @@ class CostCurrencyRepairFlow(RepairsFlow):
         cost_sensors: list[CostSensor] = list(unconfirmed_sensors.get(self._issue_id, []))
         entity_ids = sorted(cost_sensor.entity_id for cost_sensor in cost_sensors)
         # Sensors can join or leave the repair while the form is open.
-        if user_input is not None and entity_ids == self._shown_entity_ids:
+        if user_input is not None and (not entity_ids or entity_ids == self._shown_entity_ids):
             for cost_sensor in cost_sensors:
                 cost_sensor.confirm_currency()
             return self.async_create_entry(title="", data={})
