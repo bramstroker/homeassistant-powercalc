@@ -6,6 +6,7 @@ from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResult, FlowResultType
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.config_flow import Step
 from custom_components.powercalc.const import CONF_APPLIANCE_POWER_SENSOR, DOMAIN
@@ -33,7 +34,9 @@ KWH = {ATTR_UNIT_OF_MEASUREMENT: "kWh", ATTR_STATE_CLASS: SensorStateClass.TOTAL
 WH = {ATTR_UNIT_OF_MEASUREMENT: "Wh", ATTR_STATE_CLASS: SensorStateClass.TOTAL_INCREASING}
 
 
-async def discover_plug(hass: HomeAssistant, extra: dict[str, dict] | None = None) -> FlowResult:
+async def discover_plug(
+    hass: HomeAssistant, extra: dict[str, dict] | None = None, *, domain_config: ConfigType | None = None
+) -> FlowResult:
     mock_device(hass, "plug", "test", "smart_switch_with_pm_new")
     mock_entities_in_registry(
         hass,
@@ -46,7 +49,7 @@ async def discover_plug(hass: HomeAssistant, extra: dict[str, dict] | None = Non
         },
     )
     await set_states(hass, [(SWITCH, STATE_ON), (METER, 100, {ATTR_UNIT_OF_MEASUREMENT: "W"})])
-    await run_powercalc_setup(hass)
+    await run_powercalc_setup(hass, domain_config=domain_config)
     flow = hass.config_entries.flow.async_progress_by_handler(DOMAIN)[0]
     result = await confirm_auto_discovered_model(hass, flow)
     assert result["step_id"] == Step.PLUG_TOTALS

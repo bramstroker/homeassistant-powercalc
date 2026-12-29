@@ -76,6 +76,9 @@ For a plug named `plug_pow_pc`, Powercalc adds two sensors to the device.
 Powercalc pairs the power sensor with a cumulative energy meter only when the device has one suitable sensor of each kind.
 Otherwise it integrates total power. To use a meter added later, select the power sensor again in the plug options.
 
+Both methods use the plug's `energy_sensor_unit_prefix` setting, which defaults to the global setting (normally kWh).
+Changing the prefix converts the accumulated total and the saved meter readings. For example, 2.5 kWh becomes 2500 Wh.
+
 The initial total includes readings available at setup. A meter that first reports later contributes only increases after its first reading.
 Resetting **Total energy** leaves the individual readings untouched. If a meter is offline during the reset, its first reading when it comes back becomes the new starting point.
 

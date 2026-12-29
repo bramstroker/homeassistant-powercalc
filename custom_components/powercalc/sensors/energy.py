@@ -43,6 +43,7 @@ from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.errors import SensorConfigurationError
 from custom_components.powercalc.filter.outlier import OutlierFilter
 from custom_components.powercalc.sensor_naming import ENERGY_NAMING, STANDBY_ENERGY_NAMING
+from custom_components.powercalc.unit import convert_to_decimal
 
 from .power import PowerSensor, RealPowerSensor, VirtualPowerSensor
 
@@ -269,7 +270,7 @@ class VirtualEnergyExtraStoredData(IntegrationSensorExtraStoredData):
 
 
 class VirtualEnergySensor(IntegrationSensor, EnergySensor):
-    """Virtual energy sensor, totalling kWh."""
+    """Integrate power in the configured energy unit."""
 
     device_name = DeviceName("energy")
     _attr_translation_key = "energy"
@@ -335,6 +336,17 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
         )
         self._last_accepted_value: float | None = None
         self._last_rejected_value: float | None = None
+
+    def _derive_and_set_attributes_from_state(self, source_state: State) -> None:
+        """Rescale restored energy when HA derives a different unit from the power source."""
+        previous_unit = self.native_unit_of_measurement
+        super()._derive_and_set_attributes_from_state(source_state)
+        if previous_unit == self.native_unit_of_measurement or self._state is None:
+            return
+        factor = convert_to_decimal(1, previous_unit, self.native_unit_of_measurement)
+        if factor is not None:
+            self._state *= factor
+            self._last_valid_state = self._state
 
     def _integrate_on_state_change(self, *args: Any, **kwargs: Any) -> None:  # noqa: ANN401
         """Override to add outlier filtering.

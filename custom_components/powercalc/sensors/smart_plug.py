@@ -5,9 +5,9 @@ from decimal import Decimal
 import logging
 from typing import Any, override
 
-from homeassistant.components.sensor import RestoreSensor, SensorDeviceClass, SensorStateClass
+from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, RestoreSensor, SensorDeviceClass, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, CONF_NAME, STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfEnergy
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, CONF_NAME, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.debounce import Debouncer
@@ -30,18 +30,19 @@ from custom_components.powercalc.const import (
     CONF_ENERGY_INTEGRATION_METHOD,
     CONF_ENERGY_SENSOR_NAMING,
     CONF_ENERGY_SENSOR_PRECISION,
+    CONF_ENERGY_SENSOR_UNIT_PREFIX,
     CONF_ENERGY_UPDATE_INTERVAL,
     CONF_GROUP_POWER_UPDATE_INTERVAL,
     CONF_POWER_SENSOR_NAMING,
     CONF_POWER_SENSOR_PRECISION,
     DEFAULT_ENERGY_SENSOR_PRECISION,
+    DEFAULT_ENERGY_UNIT_PREFIX,
     DOMAIN,
     DUMMY_ENTITY_ID,
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
     HIDDEN_BY_PLUG_TOTALS,
     GroupType,
-    UnitPrefix,
 )
 from custom_components.powercalc.sensor_naming import (
     ENERGY_NAMING,
@@ -49,10 +50,15 @@ from custom_components.powercalc.sensor_naming import (
     generate_plug_total_unique_id,
     is_plug_total,
 )
-from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEnergyExtraStoredData, VirtualEnergySensor
+from custom_components.powercalc.sensors.energy import (
+    EnergySensor,
+    VirtualEnergyExtraStoredData,
+    VirtualEnergySensor,
+    get_unit_prefix,
+)
 from custom_components.powercalc.sensors.group.custom import GroupedPowerSensor
 from custom_components.powercalc.sensors.power import VirtualPowerSensor
-from custom_components.powercalc.unit import convert_to_decimal, parse_decimal
+from custom_components.powercalc.unit import ENERGY_UNIT_PREFIX_MAPPING, convert_to_decimal, parse_decimal
 
 _LOGGER = logging.getLogger(__name__)
 _SELF_USAGE_KEY = "self"
@@ -106,6 +112,7 @@ def _build_plug_total_config(entry: ConfigEntry, sensor_config: ConfigType) -> C
         CONF_APPLIANCE_POWER_SENSOR: sensor_config[CONF_APPLIANCE_POWER_SENSOR],
         CONF_POWER_SENSOR_NAMING: "{} Total power",
         CONF_ENERGY_SENSOR_NAMING: "{} Total energy",
+        CONF_ENERGY_SENSOR_UNIT_PREFIX: sensor_config.get(CONF_ENERGY_SENSOR_UNIT_PREFIX, DEFAULT_ENERGY_UNIT_PREFIX),
         CONF_GROUP_POWER_UPDATE_INTERVAL: 0,
     }
     for key in [
@@ -158,10 +165,11 @@ def _create_total_energy_sensor(
     energy_entity_id = ENERGY_NAMING.generate_entity_id(hass, config, unique_id=energy_unique_id)
     name = ENERGY_NAMING.generate_name(config)
     if plug_energy_sensor and not total_power.self_usage_fallback:
-        plug_energy_entry = er.async_get(hass).async_get(plug_energy_sensor.entity_id)
+        registry = er.async_get(hass)
+        plug_energy_entry = registry.async_get(plug_energy_sensor.entity_id)
         counter = get_configured_energy_counter(hass, config)
         if counter and not (plug_energy_entry and plug_energy_entry.disabled):
-            return PlugTotalEnergySensor(
+            total = PlugTotalEnergySensor(
                 name=name,
                 entity_id=energy_entity_id,
                 unique_id=energy_unique_id,
@@ -170,6 +178,17 @@ def _create_total_energy_sensor(
                 plug_energy_entity_id=plug_energy_sensor.entity_id,
                 total_power_entity_id=total_power.entity_id,
             )
+            # HA otherwise treats a configured prefix change as a unit migration
+            # and pins the previous display unit. Leave explicit user units alone.
+            existing = registry.async_get(energy_entity_id)
+            if (
+                existing
+                and existing.config_entry_id == entry.entry_id
+                and existing.unit_of_measurement != total.native_unit_of_measurement
+                and ATTR_UNIT_OF_MEASUREMENT not in existing.options.get(SENSOR_DOMAIN, {})
+            ):
+                registry.async_update_entity(energy_entity_id, unit_of_measurement=total.native_unit_of_measurement)
+            return total
 
     return VirtualEnergySensor(
         hass=hass,
@@ -178,7 +197,7 @@ def _create_total_energy_sensor(
         name=name,
         unique_id=energy_unique_id,
         sensor_config=config,
-        unit_prefix=UnitPrefix.KILO,
+        unit_prefix=get_unit_prefix(hass, config, total_power),
     )
 
 
@@ -265,7 +284,6 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
     _attr_should_poll = False
     _attr_device_class = SensorDeviceClass.ENERGY
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
-    _attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
 
     def __init__(
         self,
@@ -280,6 +298,9 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         self._attr_name = name
         self.entity_id = entity_id
         self._attr_unique_id = unique_id
+        self._attr_native_unit_of_measurement = ENERGY_UNIT_PREFIX_MAPPING[
+            sensor_config[CONF_ENERGY_SENSOR_UNIT_PREFIX]
+        ]
         self._precision = int(sensor_config.get(CONF_ENERGY_SENSOR_PRECISION, DEFAULT_ENERGY_SENSOR_PRECISION))
         self._attr_suggested_display_precision = self._precision
         self._total_power_entity_id = total_power_entity_id
@@ -307,9 +328,14 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         previous = await self.async_get_last_extra_data()
         if previous:
             data = previous.as_dict()
-            self._total = parse_decimal(data.get("last_valid_state")) or Decimal(0)
-            self._previous_readings = {key: Decimal(value) for key, value in data.get("readings", {}).items()}
-            self._pending_resets = {key: Decimal(value) for key, value in data.get("pending_resets", {}).items()}
+            # The total, meter baselines and unconfirmed resets share the saved unit.
+            factor = convert_to_decimal(1, data.get("native_unit_of_measurement"), self.native_unit_of_measurement)
+            scale = factor or Decimal(1)
+            self._total = (parse_decimal(data.get("last_valid_state")) or Decimal(0)) * scale
+            self._previous_readings = {key: Decimal(value) * scale for key, value in data.get("readings", {}).items()}
+            self._pending_resets = {
+                key: Decimal(value) * scale for key, value in data.get("pending_resets", {}).items()
+            }
         self._read_meters(initial=previous is None)
         self.async_on_remove(async_track_state_change_event(self.hass, list(self._reading_keys), self._on_state_change))
 
@@ -331,7 +357,9 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
     def _update_reading(self, state: State | None, *, initial: bool = False) -> None:
         if state is None:
             return
-        reading = convert_to_decimal(state, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), UnitOfEnergy.KILO_WATT_HOUR)
+        reading = convert_to_decimal(
+            state, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), self.native_unit_of_measurement
+        )
         if reading is None or not reading.is_finite() or reading < 0:
             return
         key = self._reading_keys[state.entity_id]

@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_UNIT_OF_MEASUREMENT,
@@ -21,6 +22,7 @@ from custom_components.powercalc.const import (
     CONF_APPLIANCE_POWER_SENSOR,
     CONF_ENERGY_FILTER_OUTLIER_ENABLED,
     CONF_ENERGY_FILTER_OUTLIER_MAX,
+    CONF_ENERGY_SENSOR_UNIT_PREFIX,
     CONF_GROUP_ENERGY_ENTITIES,
     CONF_GROUP_MEMBER_DEVICES,
     CONF_GROUP_POWER_ENTITIES,
@@ -36,6 +38,7 @@ from custom_components.powercalc.const import (
     SERVICE_RESET_ENERGY,
     GroupType,
     SensorType,
+    UnitPrefix,
 )
 from tests.common import (
     assert_entity_state,
@@ -104,6 +107,78 @@ async def test_integrate_total_power_without_unique_counter(
 ) -> None:
     await _run_plug_for_one_hour(hass, freezer, counters)
     assert_entity_state(hass, TOTAL_ENERGY, "0.1007", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
+
+
+async def _change_energy_prefix(hass: HomeAssistant, entry: ConfigEntry, prefix: UnitPrefix) -> None:
+    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_ENERGY_SENSOR_UNIT_PREFIX: prefix})
+    await hass.async_block_till_done()
+
+
+async def test_plug_total_inherits_global_prefix_and_respects_display_unit(hass: HomeAssistant) -> None:
+    result = await discover_plug(
+        hass, {COUNTER: KWH_COUNTER}, domain_config={CONF_ENERGY_SENSOR_UNIT_PREFIX: UnitPrefix.MEGA}
+    )
+    await set_states(hass, [(COUNTER, 2500, KWH)])
+    entry = await enable_plug_totals(hass, result)
+    assert_entity_state(hass, TOTAL_ENERGY, "2.5000", {ATTR_UNIT_OF_MEASUREMENT: "MWh"})
+
+    registry = er.async_get(hass)
+    registry.async_update_entity_options(TOTAL_ENERGY, "sensor", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
+    await hass.async_block_till_done()
+    await _change_energy_prefix(hass, entry, UnitPrefix.NONE)
+    await set_states(hass, [(COUNTER, 2501, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, attributes={ATTR_UNIT_OF_MEASUREMENT: "kWh"})
+    assert float(hass.states.get(TOTAL_ENERGY).state) == 2501
+
+
+@pytest.mark.parametrize("metered", [True, False])
+async def test_plug_total_follows_energy_prefix(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, metered: bool
+) -> None:
+    """Keep both the total and the plug's own reading when switching units."""
+    if metered:
+        entry = await setup_metered_plug(hass, initial_kwh=0)
+    else:
+        entry = await enable_plug_totals(hass)
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 200), (COUNTER, 0.1, KWH), (SWITCH, STATE_OFF)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "0.1007", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
+
+    await _change_energy_prefix(hass, entry, UnitPrefix.NONE)
+    assert_entity_state(hass, TOTAL_ENERGY, "100.7000", {ATTR_UNIT_OF_MEASUREMENT: "Wh"})
+    assert_entity_state(hass, SELF_ENERGY, "0.7000", {ATTR_UNIT_OF_MEASUREMENT: "Wh"})
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 0), (COUNTER, 0.3, KWH), (SWITCH, STATE_ON)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "301.0000")
+    await _change_energy_prefix(hass, entry, UnitPrefix.KILO)
+    assert_entity_state(hass, TOTAL_ENERGY, "0.3010", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
+
+
+async def test_plug_total_changes_unit_and_calculation_together(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    entry = await setup_metered_plug(hass, initial_kwh=2.5)
+    registry = er.async_get(hass)
+    registry.async_update_entity(COUNTER, disabled_by=er.RegistryEntryDisabler.USER)
+    await _change_energy_prefix(hass, entry, UnitPrefix.NONE)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0000", {ATTR_UNIT_OF_MEASUREMENT: "Wh"})
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 0)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "2600.7000")
+
+    registry.async_update_entity(COUNTER, disabled_by=None)
+    await _change_energy_prefix(hass, entry, UnitPrefix.KILO)
+    await set_states(hass, [(COUNTER, 2.6, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2.7007", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
+
+
+async def test_plug_total_converts_pending_counter_reset(hass: HomeAssistant) -> None:
+    entry = await setup_metered_plug(hass, initial_kwh=2.5)
+    await _change_energy_prefix(hass, entry, UnitPrefix.NONE)
+    await set_states(hass, [(COUNTER, 100, WH), (COUNTER, STATE_UNAVAILABLE)])
+    await _change_energy_prefix(hass, entry, UnitPrefix.KILO)
+    await set_states(hass, [(COUNTER, 0.2, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2.7000")
 
 
 @pytest.mark.parametrize("enabled, expected_kwh", [(True, "0.0006"), (False, "0.0027")])
