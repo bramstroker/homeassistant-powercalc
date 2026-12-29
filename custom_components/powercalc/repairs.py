@@ -137,22 +137,25 @@ class CostCurrencyRepairFlow(RepairsFlow):
         self._issue_id = issue_id
         self._symbol = symbol
         self._currency = currency
+        self._shown_entity_ids: list[str] = []
 
     async def async_step_init(self, _: dict[str, Any] | None = None) -> RepairsFlowResult:
         """Handle the first step of the repair flow."""
         return await self.async_step_confirm()
 
     async def async_step_confirm(self, user_input: dict[str, Any] | None = None) -> RepairsFlowResult:
-        """Show the affected cost sensors and apply the currency to all of them."""
+        """Show the affected cost sensors and apply the currency once the user has seen all of them."""
         # Copy the sensors, as each one leaves the repair when it is confirmed.
         unconfirmed_sensors = self.hass.data[DOMAIN][DATA_UNCONFIRMED_COST_SENSORS]
         cost_sensors: list[CostSensor] = list(unconfirmed_sensors.get(self._issue_id, []))
-        if user_input is not None:
+        entity_ids = sorted(cost_sensor.entity_id for cost_sensor in cost_sensors)
+        # Sensors can join or leave the repair while the form is open.
+        if user_input is not None and entity_ids == self._shown_entity_ids:
             for cost_sensor in cost_sensors:
                 cost_sensor.confirm_currency()
             return self.async_create_entry(title="", data={})
 
-        entity_ids = sorted(cost_sensor.entity_id for cost_sensor in cost_sensors)
+        self._shown_entity_ids = entity_ids
         return self.async_show_form(
             step_id="confirm",
             data_schema=vol.Schema({}),
