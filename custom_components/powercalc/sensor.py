@@ -587,11 +587,11 @@ async def _create_source_sensors(
 
     collect_sensor_analytics(hass, sensor_type, context.discovery_type, config_entry)
 
-    entities: list[Entity] = []
+    source_entities: list[Entity] = []
     power_sensor: PowerSensor | None = None
     energy_sensor: EnergySensor | None
     if CONF_DAILY_FIXED_ENERGY in sensor_config:
-        energy_sensor = await _create_daily_fixed_energy_sensors(hass, sensor_config, source_entity, entities)
+        energy_sensor = await _create_daily_fixed_energy_sensors(hass, sensor_config, source_entity, source_entities)
     else:
         try:
             power_sensor = await create_power_sensor(hass, sensor_config, source_entity, config_entry)
@@ -600,7 +600,7 @@ async def _create_source_sensors(
                 raise
             _LOGGER.error("%s: Skipping sensor setup: %s", source_entity.entity_id, err)
             return EntitiesBucket()
-        energy_sensor = _add_power_sensors(hass, sensor_config, source_entity, power_sensor, entities)
+        energy_sensor = _add_power_sensors(hass, sensor_config, source_entity, power_sensor, source_entities)
 
     totals = None
     if config_entry and CONF_APPLIANCE_POWER_SENSOR in sensor_config and isinstance(power_sensor, VirtualPowerSensor):
@@ -609,33 +609,32 @@ async def _create_source_sensors(
 
     follow_device_name = should_follow_device_name(hass, sensor_config, config_entry, source_entity)
 
+    related: list[Entity] = []
     if energy_sensor:
-        entities.extend(
-            create_energy_related_sensors(
-                hass,
-                sensor_config,
-                energy_sensor,
-                source_entity,
-                config_entry,
-                cost_name=energy_sensor.name if totals and isinstance(energy_sensor.name, str) else None,
-                follow_device_name=follow_device_name,
-                pending_utility_meter_ids=context.pending_utility_meter_ids,
-            ),
+        related = create_energy_related_sensors(
+            hass,
+            sensor_config,
+            energy_sensor,
+            source_entity,
+            config_entry,
+            cost_name=energy_sensor.name if totals and isinstance(energy_sensor.name, str) else None,
+            follow_device_name=follow_device_name,
+            pending_utility_meter_ids=context.pending_utility_meter_ids,
         )
 
+    entities = source_entities + related
     if follow_device_name:
         _enable_device_naming(entities)
+    if totals:
+        entities.extend([totals.power, totals.energy])
 
-    # Register only the original sensors so automatic groups skip plug totals.
+    # Automatic groups must skip both totals and the meters and costs derived from them.
     registry.register_source(
         config_entry.entry_id if config_entry else None,
         source_entity.entity_id,
         sensor_config.get(CONF_UNIQUE_ID) or source_entity.unique_id,
-        entities,
+        source_entities if totals else entities,
     )
-
-    if totals:
-        entities.extend([totals.power, totals.energy])
 
     assign_device_to_entities(hass, config_entry, entities, source_entity, sensor_config)
     collect_analytics(hass, config_entry).inc(DATA_SOURCE_DOMAINS, source_entity.domain)
