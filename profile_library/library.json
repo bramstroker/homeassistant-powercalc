@@ -8,7 +8,7 @@
     "unifi",
     "wake_on_lan"
   ],
-  "profile_count": 875,
+  "profile_count": 877,
   "manufacturers": [
     {
       "aliases": [
@@ -3892,6 +3892,62 @@
             "max": 0.6
           },
           "hash": "e15dc7a1c190261e677b5f1035b852c1"
+        },
+        {
+          "aliases": [
+            "Plug +M",
+            "12310"
+          ],
+          "calculation_strategy": "fixed",
+          "created_at": "2026-12-29T14:48:39Z",
+          "device_type": "smart_switch",
+          "device_specs": {
+            "form_factor": "plug",
+            "max_load_watts": 3680,
+            "power_monitoring": true,
+            "connectivity": [
+              "matter",
+              "thread",
+              "zigbee"
+            ],
+            "rated_power": 0.5
+          },
+          "measure_description": "measured using the PowerCalc HA app with a resistive dummy load (25W Osram E14 incandescent oven bulb), operated over Matter (Thread)",
+          "measure_device": "Shelly Plug S Gen3",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": true,
+            "DUMMY_LOAD_POWER": 25.57,
+            "DUMMY_LOAD_RESISTANCE": 2174.23,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 3,
+            "VERSION": "v0.14.3:app"
+          },
+          "mains_voltage": 230,
+          "voltage_range": {
+            "max": 236.4,
+            "min": 235.0
+          },
+          "name": "Smart Plug Compact [+M]",
+          "only_self_usage": true,
+          "standby_power": 0.4,
+          "standby_power_on": 1.233,
+          "authors": [
+            {
+              "name": "ps1noob",
+              "github": "ps1noob"
+            }
+          ],
+          "id": "BSP-FD",
+          "manufacturer": "bosch",
+          "updated_at": "2026-12-29T15:30:44",
+          "max_power": 1.233,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 0.4,
+            "max": 1.233
+          },
+          "hash": "4c9d6012b94b87842f775e6227cd7965"
         }
       ],
       "device_types": [
@@ -23315,6 +23371,60 @@
             "max": 0.4
           },
           "hash": "722c10982f17ffa52dcb0f6d4b8c7350"
+        },
+        {
+          "calculation_strategy": "fixed",
+          "created_at": "2026-12-29T14:15:40Z",
+          "device_type": "smart_switch",
+          "device_specs": {
+            "form_factor": "plug",
+            "max_load_watts": 3680,
+            "power_monitoring": true,
+            "connectivity": [
+              "zigbee"
+            ],
+            "rated_power": 0.5
+          },
+          "gtin": [
+            "5905072800891"
+          ],
+          "measure_description": "measured using the PowerCalc HA app with a resistive dummy load (25W Osram E14 incandescent oven bulb)",
+          "measure_device": "Shelly Plug S Gen3",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": true,
+            "DUMMY_LOAD_POWER": 25.41,
+            "DUMMY_LOAD_RESISTANCE": 2174.23,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 3,
+            "VERSION": "v0.14.3:app"
+          },
+          "mains_voltage": 230,
+          "voltage_range": {
+            "max": 235.5,
+            "min": 233.8
+          },
+          "name": "Smart Zigbee Socket with Power Meter",
+          "only_self_usage": true,
+          "product_url": "https://nous.technology/product/a7z.html",
+          "standby_power": 0.156,
+          "standby_power_on": 0.747,
+          "authors": [
+            {
+              "name": "ps1noob",
+              "github": "ps1noob"
+            }
+          ],
+          "id": "A7Z",
+          "manufacturer": "nous",
+          "updated_at": "2026-12-29T15:30:31",
+          "max_power": 0.747,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 0.156,
+            "max": 0.747
+          },
+          "hash": "cc216551fcdb506f93327346f68a9aba"
         }
       ],
       "device_types": [
