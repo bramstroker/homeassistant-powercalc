@@ -818,3 +818,15 @@ async def test_daily_cost_preserved_across_prefix_change(hass: HomeAssistant) ->
     await set_states(hass, [(COUNTER, 2503, KWH)], block_count=4)
     assert_entity_state(hass, daily, "3.0000", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
     assert_entity_state(hass, f"{daily}_cost", "0.7500")
+
+
+@pytest.mark.parametrize("dip", [0, 2499])
+async def test_reset_during_dip_does_not_recount_lifetime_energy(hass: HomeAssistant, dip: int) -> None:
+    await setup_metered_plug(hass)
+    await set_states(hass, [(COUNTER, dip, KWH)])
+    await hass.services.async_call(DOMAIN, SERVICE_RESET_ENERGY, {ATTR_ENTITY_ID: TOTAL_ENERGY}, blocking=True)
+    await hass.async_block_till_done()
+    await set_states(hass, [(COUNTER, 2500, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "0.0000")
+    await set_states(hass, [(COUNTER, 2500.1, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "0.1000")

@@ -476,9 +476,14 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         await self.async_calibrate("0")
 
     async def async_calibrate(self, value: str) -> None:
-        # A missing meter must establish a new baseline when it comes back.
-        self._total = Decimal(value)
-        self._previous_readings.clear()
-        self._pending_resets.clear()
+        # Keep trusted readings across a dip. Offline meters must start fresh when they return.
+        for entity_id, key in self._reading_keys.items():
+            state = self.hass.states.get(entity_id)
+            reading = parse_decimal(state)
+            if reading is None or not reading.is_finite() or reading < 0:
+                self._previous_readings.pop(key, None)
+                self._pending_resets.pop(key, None)
         self._read_meters()
+        self._total = Decimal(value)
+        self._attr_native_value = round(self._total, self._precision)
         self.async_write_ha_state()
