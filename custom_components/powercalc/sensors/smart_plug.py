@@ -278,6 +278,15 @@ class PlugTotalEnergyExtraStoredData(VirtualEnergyExtraStoredData):
         return {**super().as_dict(), "readings": self.readings, "pending_resets": self.pending_resets}
 
 
+def _get_energy_reading(value: State | Decimal | None, unit: str | None = None) -> Decimal | None:
+    """Return a finite, non-negative meter reading in the requested unit."""
+    if isinstance(value, State) and unit:
+        reading = convert_to_decimal(value, value.attributes.get(ATTR_UNIT_OF_MEASUREMENT), unit)
+    else:
+        reading = parse_decimal(value)
+    return reading if reading is not None and reading.is_finite() and reading >= 0 else None
+
+
 def _needs_counter_reading(hass: HomeAssistant, energy_id: str, counter: er.RegistryEntry) -> bool:
     """A cached reading older than the integrated total can include energy already counted."""
     store = restore_state.async_get(hass)
@@ -289,8 +298,7 @@ def _needs_counter_reading(hass: HomeAssistant, energy_id: str, counter: er.Regi
     state = hass.states.get(counter.entity_id)
     if state is None or state.last_changed < previous.state.last_reported:
         return True
-    reading = parse_decimal(state)
-    return reading is None or not reading.is_finite() or reading < 0
+    return _get_energy_reading(state) is None
 
 
 class IntegratedPlugEnergySensor(VirtualEnergySensor):
@@ -311,10 +319,8 @@ class IntegratedPlugEnergySensor(VirtualEnergySensor):
             old_state = event.data["old_state"]
             if not state or self._baseline is not None or (old_state and state.state == old_state.state):
                 return
-            reading = convert_to_decimal(
-                state, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), self.native_unit_of_measurement
-            )
-            if reading is None or not reading.is_finite() or reading < 0:
+            reading = _get_energy_reading(state, self.native_unit_of_measurement)
+            if reading is None:
                 return
             # The reload restores the integrated total with this counter reading as its baseline.
             self._baseline = {counter.id: str(reading)}
@@ -426,12 +432,10 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
         key = self._reading_keys[state.entity_id]
         if key == _SELF_USAGE_KEY and isinstance(self._plug_energy_sensor, VirtualEnergySensor):
             # A rounded state can look like a reset when the configured prefix changes.
-            reading = self._plug_energy_sensor.unrounded_value
+            reading = _get_energy_reading(self._plug_energy_sensor.unrounded_value)
         else:
-            reading = convert_to_decimal(
-                state, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), self.native_unit_of_measurement
-            )
-        if reading is None or not reading.is_finite() or reading < 0:
+            reading = _get_energy_reading(state, self.native_unit_of_measurement)
+        if reading is None:
             return
         if key != _SELF_USAGE_KEY:
             counter = er.async_get(self.hass).async_get(state.entity_id)
@@ -481,9 +485,7 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
             self._plug_energy_sensor.flush_pending_interval()
         # Keep trusted readings across a dip. Offline meters must start fresh when they return.
         for entity_id, key in self._reading_keys.items():
-            state = self.hass.states.get(entity_id)
-            reading = parse_decimal(state)
-            if reading is None or not reading.is_finite() or reading < 0:
+            if _get_energy_reading(self.hass.states.get(entity_id), self.native_unit_of_measurement) is None:
                 self._previous_readings.pop(key, None)
                 self._pending_resets.pop(key, None)
         self._read_meters()
