@@ -6,7 +6,7 @@ Choose a new folder name for each tutorial. Existing projects are preserved.
 ```sh
 node utils/video/create.mjs energy-groups-en
 cd work/energy-groups-en
-npm install
+npm ci
 npm run dev
 ```
 
