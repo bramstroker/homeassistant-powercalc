@@ -70,6 +70,13 @@ For changes under `profile_library/`, use
 - Keep a model directory to the model ID; put the full product name in
   `aliases` when needed.
 
+### Tutorial videos
+
+Start Powercalc Remotion tutorials with `node utils/video/create.mjs <slug>`
+and follow [the video guide](utils/video/README.md). Use `npm run export` in
+the generated project to check the shared styling before rendering. Keep
+generated media in `work/`.
+
 ### Documentation
 
 Documentation uses Zensical. From `docs/`, validate with:
