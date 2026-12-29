@@ -20,6 +20,23 @@ MODEL_SCHEMA = Path(__file__).parents[3] / "profile_library" / "model_schema.jso
 
 
 @pytest.mark.parametrize(
+    "fields,valid",
+    [
+        ({}, True),
+        ({"typical_power": 0}, True),
+        ({"typical_power": 2.75, "typical_power_description": "12 hours in each mode"}, True),
+        ({"typical_power": -1}, False),
+        ({"typical_power": "2.75"}, False),
+        ({"typical_power_description": "Daily average"}, False),
+        ({"typical_power": 1, "typical_power_description": " "}, False),
+    ],
+)
+def test_typical_power_schema(tmp_path: Path, fields: dict[str, object], valid: bool) -> None:
+    path = write_json(tmp_path / "model.json", complete_model("generic_iot", **fields))
+    assert validate_file(str(path), load_json(str(MODEL_SCHEMA))) is valid
+
+
+@pytest.mark.parametrize(
     "translation_key,valid",
     [("perfume_amount_entity", True), ("relay_1_load", True), ("", False), (None, False), (42, False), ("a.b", False)],
 )
