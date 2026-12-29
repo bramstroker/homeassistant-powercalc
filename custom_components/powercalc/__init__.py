@@ -121,7 +121,7 @@ from .sensors.group.config_entry_utils import (
     get_entries_having_subgroup,
     remove_power_sensor_from_associated_groups,
 )
-from .sensors.smart_plug import hide_plug_self_consumption
+from .sensors.plug_visibility import hide_plug_self_consumption
 from .services import async_setup_services
 
 PLATFORMS = [Platform.SENSOR, Platform.SELECT]

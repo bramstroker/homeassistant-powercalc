@@ -100,8 +100,9 @@ from .sensors.group.custom import GroupedSensor
 from .sensors.group.factory import create_group_sensors
 from .sensors.group.standby import SumPowerSensor
 from .sensors.measure import MeasureSessionStatusSensor
+from .sensors.plug_visibility import remove_plug_totals
 from .sensors.power import PowerSensor, VirtualPowerSensor, create_power_sensor
-from .sensors.smart_plug import create_plug_totals, remove_plug_totals
+from .sensors.smart_plug import create_plug_totals
 
 _LOGGER = logging.getLogger(__name__)
 
