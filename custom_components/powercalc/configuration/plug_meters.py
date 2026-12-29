@@ -1,6 +1,8 @@
 """Select and validate the appliance meters paired with a smart plug."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 from homeassistant.components.sensor import (
     ATTR_STATE_CLASS,
@@ -36,10 +38,15 @@ def clear_plug_meters_if_device_changed(hass: HomeAssistant, entry: ConfigEntry,
         return
     registry = er.async_get(hass)
     meter = registry.async_get(config[CONF_APPLIANCE_POWER_SENSOR])
-    source = registry.async_get(config.get(CONF_ENTITY_ID, DUMMY_ENTITY_ID))
-    device_id = source.device_id if source else config.get(CONF_DEVICE)
+    device_id = get_plug_device_id(hass, config)
     if not meter or not device_id or meter.device_id != device_id:
         clear_plug_meters(config)
+
+
+def get_plug_device_id(hass: HomeAssistant, config: Mapping[str, Any]) -> str | None:
+    """Resolve the plug independently of the selected meter, whose ID can be reused."""
+    source = er.async_get(hass).async_get(config.get(CONF_ENTITY_ID, DUMMY_ENTITY_ID))
+    return source.device_id if source else config.get(CONF_DEVICE)
 
 
 @dataclass(slots=True)
@@ -83,14 +90,15 @@ def is_energy_counter(entity: er.RegistryEntry, state: State | None) -> bool:
     return state_class == SensorStateClass.TOTAL_INCREASING
 
 
-def get_configured_energy_counter(hass: HomeAssistant, config: ConfigType) -> er.RegistryEntry | None:
+def get_configured_energy_counter(
+    hass: HomeAssistant, config: ConfigType, device_id: str | None
+) -> er.RegistryEntry | None:
     """Validate the saved pair without selecting another counter during setup."""
     counter_id = config.get(CONF_APPLIANCE_ENERGY_SENSOR)
     if not counter_id:
         return None
     power_id = config[CONF_APPLIANCE_POWER_SENSOR]
-    power = er.async_get(hass).async_get(power_id)
-    meters = find_appliance_meters(hass, power.device_id if power else None)
+    meters = find_appliance_meters(hass, device_id)
     if power_id not in meters.power_sensors:
         return None
     return next((counter for counter in meters.energy_counters if counter.entity_id == counter_id), None)

@@ -886,3 +886,20 @@ async def test_calibration_starts_new_periodic_interval(hass: HomeAssistant, fre
     freezer.tick(timedelta(minutes=1))
     async_fire_time_changed_exact(hass)
     assert_entity_state(hass, TOTAL_ENERGY, "3.0017")
+
+
+async def test_power_sensor_id_reused_on_another_device(hass: HomeAssistant) -> None:
+    entry = await enable_plug_totals(hass)
+    registry = er.async_get(hass)
+    registry.async_remove(METER)
+    hass.states.async_remove(METER)
+    await hass.async_block_till_done()
+    mock_device(hass, "another", "test", "smart_switch_with_pm_new")
+    new = registry.async_get_or_create(
+        "sensor", "sensor", "replacement", suggested_object_id="plug_pow_pc_power", **{**POWER, "device_id": "another"}
+    )
+    assert new.entity_id == METER
+    await set_states(hass, [(METER, 500, {ATTR_UNIT_OF_MEASUREMENT: "W"})], block_count=4)
+    assert_entity_state(hass, TOTAL_POWER, STATE_UNAVAILABLE)
+    await reload_totals(hass, entry)
+    assert_entity_state(hass, TOTAL_POWER, STATE_UNAVAILABLE)

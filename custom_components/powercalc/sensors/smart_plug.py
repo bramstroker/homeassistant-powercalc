@@ -12,7 +12,11 @@ from homeassistant.helpers import entity_registry as er, restore_state
 from homeassistant.helpers.event import EventStateChangedData, async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
 
-from custom_components.powercalc.configuration.plug_meters import get_configured_energy_counter, is_energy_counter
+from custom_components.powercalc.configuration.plug_meters import (
+    get_configured_energy_counter,
+    get_plug_device_id,
+    is_energy_counter,
+)
 from custom_components.powercalc.const import (
     ATTR_ENTITIES,
     CONF_APPLIANCE_ENERGY_SENSOR,
@@ -123,6 +127,7 @@ def _create_total_power_sensor(
         sensor_config=config,
         group_type=GroupType.CUSTOM,
     )
+    total_power.plug_device_id = get_plug_device_id(hass, entry.data)
     if use_self_usage_fallback:
         total_power.self_usage_fallback = plug_power_sensor
     return total_power
@@ -143,7 +148,7 @@ def _create_total_energy_sensor(
         registry = er.async_get(hass)
         plug_energy_entry = registry.async_get(plug_energy_sensor.entity_id)
         if not (plug_energy_entry and plug_energy_entry.disabled):
-            counter = get_configured_energy_counter(hass, config)
+            counter = get_configured_energy_counter(hass, config, total_power.plug_device_id)
         if counter and not _needs_counter_reading(hass, energy_entity_id, counter):
             total = PlugTotalEnergySensor(
                 entry_id=entry.entry_id,
@@ -232,6 +237,7 @@ class PlugTotalPowerSensor(GroupedPowerSensor):
 
     _attr_force_update = False
     self_usage_fallback: VirtualPowerSensor | None = None
+    plug_device_id: str | None
 
     @callback
     def on_state_change(self, event: Event[EventStateChangedData]) -> None:
@@ -244,6 +250,9 @@ class PlugTotalPowerSensor(GroupedPowerSensor):
 
     def get_summed_state(self) -> Decimal | str:
         if len(self._member_states) != len(self.entities):
+            return STATE_UNAVAILABLE
+        meter = er.async_get(self.hass).async_get(self._sensor_config[CONF_APPLIANCE_POWER_SENSOR])
+        if not self.plug_device_id or not meter or meter.device_id != self.plug_device_id:
             return STATE_UNAVAILABLE
         total = sum(self._member_states.values(), Decimal(0))
         if self.self_usage_fallback and self.self_usage_fallback.source_entity == DUMMY_ENTITY_ID:
