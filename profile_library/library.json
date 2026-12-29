@@ -9856,7 +9856,7 @@
           ],
           "id": "H6602",
           "manufacturer": "govee",
-          "updated_at": "2026-12-28T13:34:17",
+          "updated_at": "2026-12-28T13:35:48",
           "max_power": 27.6,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-12-28T13:34:17",
@@ -9872,7 +9872,7 @@
             "score": 99.4,
             "color_temp": 99.4
           },
-          "hash": "9c49482968468bc510c9f175e13ec521"
+          "hash": "dbb345647c66122902bc3b6bb64e7e6c"
         },
         {
           "calculation_strategy": "lut",
