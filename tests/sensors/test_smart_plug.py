@@ -31,6 +31,7 @@ from custom_components.powercalc.const import (
     CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_FILTER_OUTLIER_ENABLED,
     CONF_ENERGY_FILTER_OUTLIER_MAX,
+    CONF_ENERGY_INTEGRATION_METHOD,
     CONF_ENERGY_PRICE,
     CONF_ENERGY_SENSOR_UNIT_PREFIX,
     CONF_ENERGY_UPDATE_INTERVAL,
@@ -830,3 +831,17 @@ async def test_reset_during_dip_does_not_recount_lifetime_energy(hass: HomeAssis
     assert_entity_state(hass, TOTAL_ENERGY, "0.0000")
     await set_states(hass, [(COUNTER, 2500.1, KWH)])
     assert_entity_state(hass, TOTAL_ENERGY, "0.1000")
+
+
+@pytest.mark.parametrize("method", ["left", "trapezoidal", "right"])
+async def test_recovery_does_not_bill_offline_interval(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, method: str
+) -> None:
+    result = await discover_plug(hass, domain_config={CONF_ENERGY_INTEGRATION_METHOD: method})
+    await enable_plug_totals(hass, result)
+    hass.states.async_remove(METER)
+    await hass.async_block_till_done()
+    assert_entity_state(hass, TOTAL_POWER, STATE_UNAVAILABLE)
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 1000, {ATTR_UNIT_OF_MEASUREMENT: "W"})], block_count=4)
+    assert_entity_state(hass, TOTAL_ENERGY, "0.0000")

@@ -342,6 +342,10 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
         new_state: State | None,
     ) -> None:
         """Keep both ends of the interval in watts before filtering and integration."""
+        # A right-hand sum would otherwise apply the new load to the entire offline interval.
+        if old_state is not None and old_state.state in UNAVAILABLE_STATES:
+            old_state = None
+            old_timestamp = None
         if old_state is not None:
             old_state = _power_in_watts(old_state)
         if new_state is not None:
