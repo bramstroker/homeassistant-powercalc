@@ -72,6 +72,7 @@ from tests.ha_test import (
     get_start_time,
     statistics_during_period,
 )
+from tests.plug_totals import SELF_POWER, TOTAL_ENERGY, TOTAL_POWER, enable_plug_totals, setup_metered_plug
 
 
 @pytest.fixture
@@ -179,7 +180,7 @@ async def test_yaml_follows_device_name(
     await hass.async_block_till_done()
     for enabled in [True, False]:
         await reload_yaml(hass, config, enabled)
-        assert entity_registry.async_get("sensor.my_energy").has_entity_name is enabled
+        assert entity_registry.async_get("sensor.my_energy").has_entity_name
         assert hass.states.get("sensor.my_energy")
         if enabled:
             assert hass.states.get("sensor.patio_power").name == "Patio Power"
@@ -203,8 +204,10 @@ async def test_yaml_channels_keep_distinct_names(
         ],
         {CONF_FOLLOW_DEVICE_NAME: True},
     )
-    assert not entity_registry.async_get("sensor.patio_power").has_entity_name
-    assert not entity_registry.async_get("sensor.second_power").has_entity_name
+    assert entity_registry.async_get("sensor.patio_power").has_entity_name
+    assert entity_registry.async_get("sensor.second_power").has_entity_name
+    assert hass.states.get("sensor.patio_power").name == "Patio Power"
+    assert hass.states.get("sensor.second_power").name == "Patio second power"
 
 
 @pytest.mark.parametrize("yaml", [True, False])
@@ -306,8 +309,9 @@ async def test_follow_device_name_lifecycle(
 ) -> None:
     entry = await create_mock_config_entry(hass, {**entry_config(), CONF_UTILITY_METER_TARIFFS: tariffs})
     original_entries = er.async_entries_for_config_entry(entity_registry, entry.entry_id)
-    original_names = {item.entity_id: item.original_name for item in original_entries}
-    assert entity_registry.async_get("sensor.patio_power").original_name == "Patio power"
+    assert all(item.has_entity_name for item in original_entries)
+    assert entity_registry.async_get("sensor.patio_power").original_name == "Power"
+    assert hass.states.get("sensor.patio_power").name == "Patio Power"
 
     icons = (await async_get_icons(hass, "entity", [DOMAIN]))[DOMAIN]["sensor"]
     for key in ["energy", "standby_energy", "cost"]:
@@ -368,8 +372,9 @@ async def test_follow_device_name_lifecycle(
     assert hass.states.get("sensor.my_energy").attributes["source"] == "sensor.patio_power"
 
     await set_follow_device_name(hass, False)
-    assert entity_registry.async_get("sensor.patio_power").original_name == original_names["sensor.patio_power"]
-    assert entity_registry.async_get("sensor.my_energy").original_name == original_names["sensor.patio_energy"]
+    assert entity_registry.async_get("sensor.patio_power").original_name == "Power"
+    assert entity_registry.async_get("sensor.my_energy").original_name == "Energy"
+    assert hass.states.get("sensor.my_energy").name == "Garden Energy"
     if tariffs:
         assert entity_registry.async_get("select.my_tariff").device_id == source_device.id
     await set_follow_device_name(hass, True)
@@ -512,7 +517,7 @@ async def test_global_naming_toggle_reloads_entries(
     device_registry: DeviceRegistry,
     entity_registry: er.EntityRegistry,
 ) -> None:
-    config = entry_config()
+    config = {**entry_config(), CONF_NAME: "Lamp"}
     entry = await create_mock_config_entry(hass, config)
     original_config = dict(entry.data)
     global_entry = await create_mock_global_config_entry(hass, {})
@@ -528,12 +533,13 @@ async def test_global_naming_toggle_reloads_entries(
             hass, global_entry, Step.GLOBAL_CONFIGURATION, {CONF_FOLLOW_DEVICE_NAME: enabled}
         )
         await hass.async_block_till_done()
-        power_entry = entity_registry.async_get("sensor.patio_power")
-        assert power_entry.has_entity_name is enabled
+        power_entry = entity_registry.async_get("sensor.lamp_power")
+        assert power_entry.has_entity_name
         if enabled:
-            assert hass.states.get("sensor.patio_power").name == "Terrace Power"
+            assert hass.states.get("sensor.lamp_power").name == "Terrace Power"
         else:
-            assert power_entry.original_name == "Patio power"
+            assert power_entry.original_name == "Lamp power"
+            assert hass.states.get("sensor.lamp_power").name == "Terrace Lamp power"
         assert {
             item.unique_id: item.entity_id
             for item in er.async_entries_for_config_entry(entity_registry, entry.entry_id)
@@ -609,8 +615,9 @@ async def test_global_naming_preserves_custom_patterns(
 ) -> None:
     await create_mock_global_config_entry(hass, {CONF_FOLLOW_DEVICE_NAME: True})
     await create_mock_config_entry(hass, {**entry_config(), CONF_POWER_SENSOR_NAMING: "{} custom"})
-    assert entity_registry.async_get("sensor.patio_custom").original_name == "Patio custom"
-    assert not entity_registry.async_get("sensor.patio_custom").has_entity_name
+    assert entity_registry.async_get("sensor.patio_custom").has_entity_name
+    assert entity_registry.async_get("sensor.patio_custom").original_name == "custom"
+    assert hass.states.get("sensor.patio_custom").name == "Patio custom"
 
 
 @pytest.mark.parametrize("friendly_pattern", [None, "{} power"])
@@ -635,8 +642,9 @@ async def test_global_custom_pattern_with_device_naming(
     await hass.async_block_till_done()
 
     power_entry = entity_registry.async_get("sensor.patio_power")
-    assert power_entry.has_entity_name is (friendly_pattern is not None)
-    assert power_entry.original_name == ("Power" if friendly_pattern else "Patio Power")
+    assert power_entry.has_entity_name
+    assert power_entry.original_name == "Power"
+    assert hass.states.get("sensor.patio_power").name == "Patio Power"
 
 
 async def test_reused_energy_entity_is_untouched(
@@ -661,8 +669,9 @@ async def test_global_naming_preserves_profile_patterns(
         return_value={CONF_POWER_SENSOR_NAMING: "{} custom"},
     ):
         await create_mock_config_entry(hass, {**entry_config(), CONF_MANUFACTURER: "signify", CONF_MODEL: "LCT010"})
-    assert entity_registry.async_get("sensor.patio_custom").original_name == "Patio custom"
-    assert not entity_registry.async_get("sensor.patio_custom").has_entity_name
+    assert entity_registry.async_get("sensor.patio_custom").has_entity_name
+    assert entity_registry.async_get("sensor.patio_custom").original_name == "custom"
+    assert hass.states.get("sensor.patio_custom").name == "Patio custom"
 
 
 @pytest.mark.parametrize("energy_id", ["sensor.patio_energy", "sensor.patio_standby_energy"])
@@ -964,3 +973,215 @@ async def test_generated_cost_does_not_duplicate_active_standalone_name(
     assert entity_registry.async_get("sensor.lighting_cost").original_name == "Lighting cost"
     assert hass.states.get("sensor.lighting_cost").name.endswith("Lighting cost")
     assert hass.states.get("sensor.lighting_power").name == "Patio Power"
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+async def test_dutch_device_names_and_periods(
+    hass: HomeAssistant,
+    source_device: DeviceEntry,
+    device_registry: DeviceRegistry,
+    entity_registry: er.EntityRegistry,
+    enabled: bool,
+) -> None:
+    hass.config.language = "nl"
+    device_registry.async_update_device(source_device.id, name_by_user="Keuken")
+    await create_mock_global_config_entry(hass, {CONF_FOLLOW_DEVICE_NAME: enabled})
+    entry = await create_mock_config_entry(
+        hass, {**entry_config(), CONF_NAME: "Keuken", CONF_UTILITY_METER_TARIFFS: ["general", "Dal"]}
+    )
+    for entity_id, relative in {
+        "sensor.keuken_power": "Vermogen",
+        "sensor.keuken_energy": "Energie",
+        "sensor.keuken_standby_energy": "Stand-by-energie",
+        "sensor.keuken_cost": "Kosten",
+        "sensor.keuken_energy_daily": "Energie per dag",
+        "sensor.keuken_energy_daily_cost": "Energiekosten per dag",
+        "sensor.keuken_energy_monthly_dal": "Energie per maand Dal",
+        "sensor.keuken_energy_monthly_dal_cost": "Energiekosten per maand Dal",
+        "select.keuken_energy_monthly": "Energie per maand",
+    }.items():
+        registered = entity_registry.async_get(entity_id)
+        assert registered.has_entity_name
+        assert registered.original_name == relative
+        assert hass.states.get(entity_id).name == f"Keuken {relative}"
+
+    device_registry.async_update_device(source_device.id, name_by_user="Eetkamer")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.keuken_power").name == "Eetkamer Vermogen"
+    assert hass.states.get("select.keuken_energy_monthly").name == "Eetkamer Energie per maand"
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.keuken_power").name == "Eetkamer Vermogen"
+
+
+async def test_dutch_unregistered_daily_sensor_and_tariff(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    hass.config.language = "nl"
+    await run_powercalc_setup(
+        hass,
+        {
+            CONF_NAME: "Boiler",
+            CONF_DAILY_FIXED_ENERGY: {CONF_VALUE: 1},
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: ["quarter-hourly"],
+            CONF_UTILITY_METER_TARIFFS: ["Spits"],
+            CONF_CREATE_COST_SENSOR: True,
+            CONF_ENERGY_PRICE: 0.25,
+        },
+    )
+    for entity_id, label in {
+        "sensor.boiler_power": "Boiler Vermogen",
+        "sensor.boiler_energy": "Boiler Energie",
+        "sensor.boiler_cost": "Boiler Kosten",
+        "sensor.boiler_energy_quarter_hourly_spits": "Boiler Energie per kwartier Spits",
+        "sensor.boiler_energy_quarter_hourly_spits_cost": "Boiler Energie - kosten per kwartier Spits",
+        "select.boiler_energy_quarter_hourly": "Boiler Energie per kwartier",
+    }.items():
+        assert entity_registry.async_get(entity_id) is None
+        assert hass.states.get(entity_id).name == label
+
+
+async def test_dutch_group_custom_patterns_and_tariff(hass: HomeAssistant, entity_registry: er.EntityRegistry) -> None:
+    hass.config.language = "nl"
+    await create_mock_group_entry(
+        hass,
+        "Buiten",
+        {
+            CONF_GROUP_POWER_ENTITIES: ["sensor.light_power"],
+            CONF_ENERGY_SENSOR_NAMING: "{} kWh",
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: ["weekly"],
+            CONF_UTILITY_METER_TARIFFS: ["WeekEnd"],
+            CONF_CREATE_COST_SENSOR: True,
+            CONF_COST_SENSOR_FRIENDLY_NAMING: "Prijs van {}",
+            CONF_ENERGY_PRICE: 0.35,
+        },
+    )
+    for entity_id, label in {
+        "sensor.buiten_power": "Buiten Vermogen",
+        "sensor.buiten_kwh": "Buiten kWh",
+        "sensor.buiten_cost": "Prijs van Buiten",
+        "sensor.buiten_kwh_weekly_weekend": "Buiten kWh per week WeekEnd",
+        "sensor.buiten_kwh_weekly_weekend_cost": "Prijs van Buiten kWh per week WeekEnd",
+        "select.buiten_kwh_weekly": "Buiten kWh per week",
+    }.items():
+        assert entity_registry.async_get(entity_id).has_entity_name
+        assert hass.states.get(entity_id).name == label
+
+
+async def test_named_channel_after_device_rename(
+    hass: HomeAssistant, source_device: DeviceEntry, device_registry: DeviceRegistry, entity_registry: er.EntityRegistry
+) -> None:
+    hass.config.language = "nl"
+    entity_registry.async_update_entity("light.patio", original_name="Links")
+    await run_powercalc_setup(
+        hass, {CONF_ENTITY_ID: "light.patio", CONF_FIXED: {CONF_POWER: 10}}, {CONF_FOLLOW_DEVICE_NAME: True}
+    )
+    assert entity_registry.async_get("sensor.patio_power").original_name == "Links Vermogen"
+    assert hass.states.get("sensor.patio_power").name == "Patio Links Vermogen"
+    device_registry.async_update_device(source_device.id, name_by_user="Tuin")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.patio_power").name == "Tuin Links Vermogen"
+
+
+@pytest.mark.parametrize("yaml", [True, False])
+async def test_named_sensors_sharing_source(
+    hass: HomeAssistant, source_device: DeviceEntry, entity_registry: er.EntityRegistry, yaml: bool
+) -> None:
+    hass.config.language = "nl"
+    configs = [
+        {CONF_ENTITY_ID: "light.patio", CONF_NAME: name, CONF_UNIQUE_ID: name, CONF_FIXED: {CONF_POWER: 10}}
+        for name in ["Lamp", "Ventilator"]
+    ]
+    if yaml:
+        await run_powercalc_setup(hass, configs, {CONF_FOLLOW_DEVICE_NAME: True})
+    else:
+        await create_mock_global_config_entry(hass, {CONF_FOLLOW_DEVICE_NAME: True})
+        entries = [
+            await create_mock_config_entry(hass, {**config, CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER}, setup=False)
+            for config in configs
+        ]
+        assert await hass.config_entries.async_setup(entries[0].entry_id)
+        await hass.async_block_till_done()
+    for name in ["Lamp", "Ventilator"]:
+        entity_id = f"sensor.{name.lower()}_power"
+        assert entity_registry.async_get(entity_id).original_name == f"{name} Vermogen"
+        assert hass.states.get(entity_id).name == f"Patio {name} Vermogen"
+
+
+async def test_upgrade_legacy_yaml_registry_entry(
+    hass: HomeAssistant, source_device: DeviceEntry, entity_registry: er.EntityRegistry
+) -> None:
+    hass.config.language = "nl"
+    previous = entity_registry.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        "source",
+        suggested_object_id="my_lamp",
+        device_id=source_device.id,
+        has_entity_name=False,
+        original_name="Patio power",
+    )
+    entity_registry.async_update_entity(previous.entity_id, name="Eigen meting")
+    config = {CONF_ENTITY_ID: "light.patio", CONF_FIXED: {CONF_POWER: 10}}
+    await run_powercalc_setup(hass, config.copy())
+    await reload_yaml(hass, config, False)
+    updated = entity_registry.async_get(previous.entity_id)
+    assert updated.id == previous.id
+    assert updated.unique_id == previous.unique_id
+    assert updated.device_id == source_device.id
+    assert updated.has_entity_name
+    assert updated.original_name == "Vermogen"
+    assert updated.name == "Eigen meting"
+    # Before HA 2026.11, a user override replaces the entire friendly name.
+    assert hass.states.get(previous.entity_id).name.removeprefix("Patio ") == "Eigen meting"
+    assert hass.states.get("sensor.patio_power") is None
+
+    entity_registry.async_update_entity(previous.entity_id, name=None)
+    await hass.async_block_till_done()
+    assert hass.states.get(previous.entity_id).name == "Patio Vermogen"
+
+
+async def test_ui_channel_keeps_qualifier_after_rename_and_reload(
+    hass: HomeAssistant, source_device: DeviceEntry, device_registry: DeviceRegistry, entity_registry: er.EntityRegistry
+) -> None:
+    entity_registry.async_update_entity("light.patio", original_name="Left")
+    entry = await create_mock_config_entry(hass, {**entry_config(), CONF_NAME: "Patio Left"})
+    assert hass.states.get("sensor.patio_left_power").name == "Patio Left power"
+    device_registry.async_update_device(source_device.id, name_by_user="Garden")
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.patio_left_power").name == "Garden Left power"
+    assert hass.states.get("sensor.patio_left_energy_daily_cost").name == "Garden Left energy daily cost"
+    assert entry.data[CONF_NAME] == "Patio Left"
+
+
+@pytest.mark.parametrize("use_counter", [True, False])
+async def test_translated_plug_totals(hass: HomeAssistant, use_counter: bool) -> None:
+    hass.config.language = "nl"
+    entry = await setup_metered_plug(hass) if use_counter else await enable_plug_totals(hass)
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: ["daily"],
+            CONF_UTILITY_METER_TARIFFS: ["general", "Dal"],
+            CONF_CREATE_COST_SENSOR: True,
+            CONF_ENERGY_PRICE: 0.25,
+            CONF_COST_SENSOR_FRIENDLY_NAMING: "Prijs van {}",
+        },
+    )
+    await hass.async_block_till_done()
+    for entity_id, label in {
+        SELF_POWER: "Apparaatvermogen",
+        TOTAL_POWER: "Totaal vermogen",
+        TOTAL_ENERGY: "Totale energie",
+        f"{TOTAL_ENERGY}_daily": "Totale energie per dag",
+        f"{TOTAL_ENERGY}_daily_dal": "Totale energie per dag Dal",
+        "select.plug_pow_pc_total_energy_daily": "Totale energie per dag",
+    }.items():
+        assert hass.states.get(entity_id).name == f"{entry.title} {label}"
+    assert hass.states.get(f"{TOTAL_ENERGY}_cost").name == f"Prijs van {entry.title} Totale energie"

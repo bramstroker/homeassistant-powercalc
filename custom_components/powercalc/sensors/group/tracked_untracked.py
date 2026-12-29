@@ -18,6 +18,7 @@ from custom_components.powercalc.const import (
     GroupType,
     UnitPrefix,
 )
+from custom_components.powercalc.device_naming import EntityNaming, translated_label
 from custom_components.powercalc.group_include.filter import LambdaFilter
 from custom_components.powercalc.group_include.include import find_entities
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry
@@ -85,11 +86,14 @@ class TrackedPowerSensorFactory:
         power_sensor: GroupedPowerSensor,
     ) -> list[Entity]:
         """Keep each power sensor together with its optional energy, meter and cost sensors."""
+        naming = EntityNaming(self.config, translated_label(self.hass, sensor_type, sensor_type.label))
+        power_sensor.naming = naming
         entities: list[Entity] = [power_sensor]
         if not self.config.get(CONF_CREATE_ENERGY_SENSOR):
             return entities
 
         energy_sensor = self._create_energy_sensor(sensor_type, power_sensor)
+        energy_sensor.naming = naming
         entities.append(energy_sensor)
         entities.extend(
             create_energy_related_sensors(
@@ -99,6 +103,7 @@ class TrackedPowerSensorFactory:
                 config_entry=self.config_entry,
                 utility_meter_config={CONF_UTILITY_METER_NET_CONSUMPTION: True, **self.config},
                 cost_name=sensor_type.label,
+                naming=naming,
             ),
         )
         return entities

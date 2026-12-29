@@ -32,7 +32,7 @@ from custom_components.powercalc.const import (
     DUMMY_ENTITY_ID,
     SIGNAL_POWER_SENSOR_STATE_CHANGE,
 )
-from custom_components.powercalc.device_naming import DeviceName
+from custom_components.powercalc.device_naming import DeviceName, EntityNaming, translated_label
 from custom_components.powercalc.sensor_naming import get_entity_id_by_unique_id
 from custom_components.powercalc.sensors.energy import create_energy_sensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
@@ -87,10 +87,10 @@ def _create_sensors(
             source_entity,
         )
         sensors.append(energy_sensor)
-        sensors.extend(create_energy_related_sensors(hass, sensor_config, energy_sensor, source_entity))
-        # Meter names and IDs must be built from the original name before translation.
-        energy_sensor.device_name = DeviceName(power_sensor.energy_translation_key)
-        energy_sensor.enable_device_naming()
+        key = power_sensor.energy_translation_key
+        naming = EntityNaming(sensor_config, translated_label(hass, key.removesuffix("_energy"), name))
+        sensors.extend(create_energy_related_sensors(hass, sensor_config, energy_sensor, source_entity, naming=naming))
+        energy_sensor.set_translated_name(DeviceName(key))
     return sensors
 
 
@@ -100,7 +100,6 @@ class SumPowerSensor(PowerSensor, SensorEntity):
     _attr_device_class = SensorDeviceClass.POWER
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.WATT
-    _attr_has_entity_name = True
 
     data_key: str = ""
     energy_translation_key: str

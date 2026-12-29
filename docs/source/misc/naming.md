@@ -1,18 +1,39 @@
 # Sensor Naming
 
-This page described how entities are named by default in Powercalc and the options to change that behaviour.
+Powercalc uses the Home Assistant system language for generated names. You can change
+the display name and the entity ID independently.
 
 ## Default naming convention
 
-Let's assume you have a source sensor `light.patio` with name "Patio".
-Powercalc will create the following sensors by default.
+For a source named **Patio** without a device, the default English names are
+**Patio power** (`sensor.patio_power`) and **Patio energy** (`sensor.patio_energy`).
+Groups and YAML sensors without a unique ID also include their name in the measurement.
 
-- sensor.patio_power (Patio power)
-- sensor.patio_energy (Patio energy)
+For a source that has the same name as its device, Home Assistant adds the device
+name where needed. Here is how a Dutch installation displays a device named **Keuken**.
 
-!!! note
+| Entity ID | Device page | Full name |
+| --- | --- | --- |
+| `sensor.keuken_power` | Vermogen | Keuken Vermogen |
+| `sensor.keuken_energy` | Energie | Keuken Energie |
+| `sensor.keuken_energy_daily` | Energie per dag | Keuken Energie per dag |
+| `sensor.keuken_cost` | Kosten | Keuken Kosten |
 
-    Utility meters will use the energy name as a base and suffix with `_daily`, `_weekly`, `_monthly`
+Utility meters keep their cycle suffixes such as `_daily`, `_weekly` and `_monthly`.
+Tariff names use the spelling and capitalization you configured.
+
+## Upgrading existing sensors
+
+You can keep your current UI and YAML configuration. Powercalc reuses registered entity
+IDs and unique IDs. The naming change preserves meter readings, Recorder statistics
+and custom entity names saved in Home Assistant. Check any templates that compare
+`friendly_name` literally, since the text, capitalization or device prefix can change.
+
+Powercalc remembers a matching device prefix in UI entries so it can still recognize it
+after a device rename and reload. If a device had already been renamed before the
+upgrade, its old name may look like a custom label. Enable **Follow device name** to
+omit that label on supported sensors. If you set an entity name in Home Assistant
+that includes the device name, remove the prefix from that override to avoid showing it twice.
 
 ## Change suffixes
 
@@ -61,9 +82,11 @@ will create:
 
 ## Follow device name
 
-When you rename a device from **Patio** to **Terrace**, Home Assistant can update **Patio Power**
-to **Terrace Power** while keeping the entity ID `sensor.patio_power`. Renaming only the source
-entity does not trigger this change.
+Home Assistant updates the device prefix when you rename a linked device. By default,
+Powercalc keeps a distinct configured label. For example, a UI sensor named **Lamp**
+on a device named **Patio** appears as **Patio Lamp power**. Enable **Follow device name**
+to show **Patio Power** instead. Renaming the device to **Terrace** then changes the
+display name to **Terrace Power**. The entity ID stays `sensor.lamp_power`.
 
 Enable **Follow device name** under **Global configuration → Power sensor** or set it in YAML.
 
@@ -83,12 +106,7 @@ sensors, run the `powercalc.reload` action or restart Home Assistant.
 | Custom group (UI) | The device you explicitly assign to the group. Powercalc never picks a group member's device automatically. |
 | Standalone cost sensor (UI or YAML) | The tracked energy sensor's device |
 
-Home Assistant translates the names of the generated power, energy, standby energy, utility meter,
-cost and tariff selection entities. Powercalc keeps their entity IDs, unique IDs, totals and statistics.
-It also preserves custom names saved in the entity settings. If Home Assistant saved a previous
-device name as a custom entity name, clear that override to follow the device again.
-Turning the option off restores Powercalc's configured names. Home Assistant may still display
-the device name as a prefix.
+Turning the option off restores the configured label. Translations remain active with either setting.
 
 ### When Powercalc keeps the configured name
 

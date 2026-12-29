@@ -5,7 +5,12 @@
     "remarks_smart_switch": "此設定檔僅提供待機功率值。\n 如果您的電器在開啟時會消耗固定功率，可以在設定流程的下一步提供該數值",
     "remarks_smart_dimmer": "輸入所連接燈具在最低和最高亮度時的功率，不計入驅動器本身的耗電。將所有欄位留空，即可只追蹤驅動器本身的耗電。",
     "calculate_from_power": "依功率計算",
-    "view_measurement_details": "檢視量測詳細資訊"
+    "view_measurement_details": "檢視量測詳細資訊",
+    "tracked": "已追蹤",
+    "untracked": "未追蹤",
+    "all_standby": "全部待機",
+    "all_active": "全部運作",
+    "all_domain": "所有 {domain}"
   },
   "config": {
     "abort": {
@@ -895,9 +900,6 @@
           "resumable": "可繼續"
         }
       },
-      "power": {
-        "name": "功率"
-      },
       "energy": {
         "name": "能源"
       },
@@ -918,11 +920,62 @@
       },
       "utility_meter_tariff_cost": {
         "name": "能源 {period} {tariff} 費用"
+      },
+      "device_power": {
+        "name": "裝置功率"
+      },
+      "device_energy": {
+        "name": "裝置能源"
+      },
+      "named_power": {
+        "name": "{source} 功率"
+      },
+      "named_energy": {
+        "name": "{source} 能源"
+      },
+      "named_standby_energy": {
+        "name": "{source} 待機能源"
+      },
+      "named_cost": {
+        "name": "{source} 費用"
+      },
+      "named_device_power": {
+        "name": "{source} 裝置功率"
+      },
+      "named_device_energy": {
+        "name": "{source} 裝置能源"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
+      },
+      "named_utility_meter_cycle_cost": {
+        "name": "{source} {period} 費用"
+      },
+      "named_utility_meter_tariff": {
+        "name": "{source} {period} {tariff}"
+      },
+      "named_utility_meter_tariff_cost": {
+        "name": "{source} {period} {tariff} 費用"
+      },
+      "total_power": {
+        "name": "總功率"
+      },
+      "named_total_power": {
+        "name": "{source} 總功率"
+      },
+      "total_energy": {
+        "name": "總能源"
+      },
+      "named_total_energy": {
+        "name": "{source} 總能源"
       }
     },
     "select": {
       "utility_meter_cycle": {
         "name": "能源 {period}"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
       }
     }
   },
@@ -1570,6 +1623,18 @@
         "power": "固定值",
         "power_template": "模板",
         "states_power": "狀態對應"
+      }
+    },
+    "cycle": {
+      "options": {
+        "quarter-hourly": "每15分鐘",
+        "hourly": "每小時",
+        "daily": "每天",
+        "weekly": "每週",
+        "monthly": "每月",
+        "bimonthly": "每兩個月",
+        "quarterly": "每季",
+        "yearly": "每年"
       }
     }
   },

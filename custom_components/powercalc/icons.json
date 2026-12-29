@@ -38,6 +38,27 @@
           "failed": "mdi:alert-circle",
           "resumable": "mdi:restore"
         }
+      },
+      "named_energy": {
+        "default": "mdi:lightning-bolt"
+      },
+      "named_standby_energy": {
+        "default": "mdi:lightning-bolt"
+      },
+      "named_cost": {
+        "default": "mdi:cash"
+      },
+      "named_utility_meter_cycle_cost": {
+        "default": "mdi:cash"
+      },
+      "named_utility_meter_tariff_cost": {
+        "default": "mdi:cash"
+      },
+      "device_energy": {
+        "default": "mdi:lightning-bolt"
+      },
+      "named_device_energy": {
+        "default": "mdi:lightning-bolt"
       }
     }
   },

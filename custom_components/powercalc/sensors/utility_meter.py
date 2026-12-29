@@ -34,7 +34,7 @@ from custom_components.powercalc.const import (
     DOMAIN,
     EntityType,
 )
-from custom_components.powercalc.device_naming import DeviceName
+from custom_components.powercalc.device_naming import DeviceName, EntityNaming
 from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry, get_runtime_data
 from custom_components.powercalc.sensor_naming import get_entity_id_by_unique_id
@@ -52,9 +52,9 @@ def create_utility_meters(
     energy_sensor: EnergySensor,
     sensor_config: ConfigType,
     config_entry: PowercalcConfigEntry | None = None,
-    follow_device_name: bool = False,
-    device_entry: AnyDeviceEntry | None = None,
     *,
+    naming: EntityNaming,
+    device_entry: AnyDeviceEntry | None = None,
     pending_utility_meter_ids: set[str] | None = None,
 ) -> list[VirtualUtilityMeter]:
     """Create the utility meters."""
@@ -84,7 +84,7 @@ def create_utility_meters(
                 meter_type,
                 tariffs,
                 device_entry=device_entry,
-                follow_device_name=follow_device_name,
+                naming=naming,
             ),
         )
         if isinstance(energy_sensor, RealEnergySensor) and unique_id and pending_general_meter_ids is not None:
@@ -129,7 +129,8 @@ def create_meters_for_type(
     unique_id: str | None,
     meter_type: str,
     tariffs: list[str],
-    follow_device_name: bool = False,
+    *,
+    naming: EntityNaming,
     device_entry: AnyDeviceEntry | None = None,
 ) -> list[VirtualUtilityMeter]:
     """Create meters for a specific meter type."""
@@ -151,6 +152,7 @@ def create_meters_for_type(
             unique_id,
         )
         tariff_sensors.append(utility_meter)
+        utility_meter.naming = naming
         utility_meters.append(utility_meter)
 
     # Create tariff-specific utility meters
@@ -166,7 +168,7 @@ def create_meters_for_type(
             unique_id,
             tariffs,
             device_entry=device_entry,
-            follow_device_name=follow_device_name,
+            naming=naming,
         )
         tariff_sensors.extend(new_tariff_sensors)
         utility_meters.extend(new_tariff_sensors)
@@ -187,7 +189,8 @@ def create_tariff_meters(
     meter_type: str,
     unique_id: str | None,
     tariffs: list[str],
-    follow_device_name: bool = False,
+    *,
+    naming: EntityNaming,
     device_entry: AnyDeviceEntry | None = None,
 ) -> list[VirtualUtilityMeter]:
     """Create utility meters for specific tariffs."""
@@ -199,7 +202,7 @@ def create_tariff_meters(
         name,
         unique_id,
         device_entry=device_entry,
-        follow_device_name=follow_device_name,
+        naming=naming,
         meter_type=meter_type,
     )
 
@@ -216,6 +219,7 @@ def create_tariff_meters(
             tariff,
             tariff_select.entity_id,
         )
+        utility_meter.naming = naming
         tariff_sensors.append(utility_meter)
 
     return tariff_sensors
@@ -227,8 +231,9 @@ def create_tariff_select(
     hass: HomeAssistant,
     name: str,
     unique_id: str | None,
-    follow_device_name: bool = False,
-    meter_type: str = "",
+    *,
+    naming: EntityNaming,
+    meter_type: str,
     device_entry: AnyDeviceEntry | None = None,
 ) -> TariffSelect:
     """Create tariff selection entity."""
@@ -251,9 +256,9 @@ def create_tariff_select(
     if config_entry:
         tariff_select.device_entry = device_entry
     setattr(tariff_select, "_powercalc_device_entry", device_entry)  # noqa: B010
-    if follow_device_name:
-        tariff_select.device_name = DeviceName("utility_meter_cycle", {"period": meter_type})
-        tariff_select.enable_device_naming()
+    tariff_select.device_name = DeviceName("utility_meter_cycle", {"period": meter_type})
+    tariff_select.naming = naming
+    tariff_select.configure_name(hass)
 
     collect_analytics(hass, config_entry).inc(DATA_ENTITY_TYPES, EntityType.TARIFF_SELECT)
     runtime = get_runtime_data(hass, config_entry)
@@ -324,7 +329,7 @@ def create_utility_meter(
 
 # Home Assistant allows live properties to override its writable cached properties.
 class VirtualTariffSelect(BaseEntity, TariffSelect):
-    """Tariff selector supporting opt-in device naming."""
+    """Tariff selector with the same translated name as its meter."""
 
 
 class VirtualUtilityMeter(BaseEntity, UtilityMeterSensor):

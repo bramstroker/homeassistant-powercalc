@@ -5,7 +5,12 @@
     "remarks_smart_switch": "Este perfil fornece apenas valores de potência em standby. \n Quando tiver um aparelho que consome uma quantidade fixa de potência quando ligado, pode fornecer esse valor no próximo passo do fluxo de configuração",
     "remarks_smart_dimmer": "Introduza a potência das luzes ligadas com o brilho mínimo e máximo, sem incluir o consumo do controlador. Deixe todos os campos em branco para monitorizar apenas o consumo do controlador.",
     "calculate_from_power": "Calcular a partir da potência",
-    "view_measurement_details": "Ver detalhes da medição"
+    "view_measurement_details": "Ver detalhes da medição",
+    "tracked": "Monitorizado",
+    "untracked": "Não monitorizado",
+    "all_standby": "Total em espera",
+    "all_active": "Total ativo",
+    "all_domain": "Todos os {domain}"
   },
   "config": {
     "abort": {
@@ -895,9 +900,6 @@
           "resumable": "Resumable"
         }
       },
-      "power": {
-        "name": "Potência"
-      },
       "energy": {
         "name": "Energia"
       },
@@ -918,11 +920,62 @@
       },
       "utility_meter_tariff_cost": {
         "name": "Energia {period} {tariff} custo"
+      },
+      "device_power": {
+        "name": "Potência do dispositivo"
+      },
+      "device_energy": {
+        "name": "Energia do dispositivo"
+      },
+      "named_power": {
+        "name": "{source} Potência"
+      },
+      "named_energy": {
+        "name": "{source} Energia"
+      },
+      "named_standby_energy": {
+        "name": "{source} Energia em espera"
+      },
+      "named_cost": {
+        "name": "{source} Custo"
+      },
+      "named_device_power": {
+        "name": "{source} Potência do dispositivo"
+      },
+      "named_device_energy": {
+        "name": "{source} Energia do dispositivo"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
+      },
+      "named_utility_meter_cycle_cost": {
+        "name": "{source} {period} custo"
+      },
+      "named_utility_meter_tariff": {
+        "name": "{source} {period} {tariff}"
+      },
+      "named_utility_meter_tariff_cost": {
+        "name": "{source} {period} {tariff} custo"
+      },
+      "total_power": {
+        "name": "Potência total"
+      },
+      "named_total_power": {
+        "name": "{source} Potência total"
+      },
+      "total_energy": {
+        "name": "Energia total"
+      },
+      "named_total_energy": {
+        "name": "{source} Energia total"
       }
     },
     "select": {
       "utility_meter_cycle": {
         "name": "Energia {period}"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
       }
     }
   },
@@ -1570,6 +1623,18 @@
         "power": "Power",
         "power_template": "Modelo de potência",
         "states_power": "Potência por estado"
+      }
+    },
+    "cycle": {
+      "options": {
+        "quarter-hourly": "a cada 15 minutos",
+        "hourly": "por hora",
+        "daily": "por dia",
+        "weekly": "por semana",
+        "monthly": "por mês",
+        "bimonthly": "por bimestre",
+        "quarterly": "por trimestre",
+        "yearly": "por ano"
       }
     }
   },

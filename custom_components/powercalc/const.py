@@ -48,6 +48,7 @@ DATA_GROUP_SIZES: Literal["group_sizes"] = "group_sizes"
 DATA_HAS_GROUP_INCLUDE: Literal["has_group_include"] = "has_group_include"
 DATA_POWER_PROFILE_SOURCES: Literal["power_profile_sources"] = "power_profile_sources"
 
+ENTRY_DATA_DEVICE_PREFIX = "_device_prefix"
 ENTRY_DATA_ENERGY_ENTITY = "_energy_entity"
 ENTRY_DATA_POWER_ENTITY = "_power_entity"
 ENTRY_GLOBAL_CONFIG_UNIQUE_ID = "powercalc_global_configuration"

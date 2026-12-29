@@ -13,6 +13,7 @@ from custom_components.powercalc.const import (
     CONF_UTILITY_METER_NET_CONSUMPTION,
     GroupType,
 )
+from custom_components.powercalc.device_naming import EntityNaming
 from custom_components.powercalc.errors import SensorConfigurationError
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry
 from custom_components.powercalc.sensor_naming import POWER_NAMING
@@ -51,6 +52,8 @@ def create_subtract_group_sensors(
         subtract_entities,
         unique_id=unique_id,
     )
+    naming = EntityNaming(config, group_name)
+    power_sensor.naming = naming
     sensors.append(power_sensor)
     if config.get(CONF_CREATE_ENERGY_SENSORS):
         energy_sensor = create_energy_sensor(
@@ -58,10 +61,13 @@ def create_subtract_group_sensors(
             config,
             power_sensor,
         )
+        energy_sensor.naming = naming
         sensors.append(energy_sensor)
 
         config[CONF_UTILITY_METER_NET_CONSUMPTION] = True
-        sensors.extend(create_energy_related_sensors(hass, config, energy_sensor, config_entry=config_entry))
+        sensors.extend(
+            create_energy_related_sensors(hass, config, energy_sensor, config_entry=config_entry, naming=naming)
+        )
     return sensors
 
 

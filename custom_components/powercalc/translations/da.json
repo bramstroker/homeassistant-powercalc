@@ -5,7 +5,12 @@
     "remarks_smart_switch": "Denne profil indeholder kun effektværdier for standby. \n Hvis du har et apparat, der bruger en fast mængde effekt, når det er tændt, kan du angive denne værdi i næste trin i konfigurationsforløbet",
     "remarks_smart_dimmer": "Indtast effekten for de tilsluttede lyskilder ved laveste og højeste lysstyrke uden driverens eget forbrug. Lad alle felter være tomme for kun at registrere driverens eget forbrug.",
     "calculate_from_power": "Beregn ud fra effekt",
-    "view_measurement_details": "Se måledetaljer"
+    "view_measurement_details": "Se måledetaljer",
+    "tracked": "Sporet",
+    "untracked": "Ikke sporet",
+    "all_standby": "Samlet standby",
+    "all_active": "Samlet aktiv",
+    "all_domain": "Alle {domain}"
   },
   "config": {
     "abort": {
@@ -895,9 +900,6 @@
           "resumable": "Resumable"
         }
       },
-      "power": {
-        "name": "Effekt"
-      },
       "energy": {
         "name": "Energi"
       },
@@ -918,11 +920,62 @@
       },
       "utility_meter_tariff_cost": {
         "name": "Energi {period} {tariff} omkostninger"
+      },
+      "device_power": {
+        "name": "Enhedseffekt"
+      },
+      "device_energy": {
+        "name": "Enhedsenergi"
+      },
+      "named_power": {
+        "name": "{source} Effekt"
+      },
+      "named_energy": {
+        "name": "{source} Energi"
+      },
+      "named_standby_energy": {
+        "name": "{source} Standbyenergi"
+      },
+      "named_cost": {
+        "name": "{source} Omkostninger"
+      },
+      "named_device_power": {
+        "name": "{source} Enhedseffekt"
+      },
+      "named_device_energy": {
+        "name": "{source} Enhedsenergi"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
+      },
+      "named_utility_meter_cycle_cost": {
+        "name": "{source} {period} omkostninger"
+      },
+      "named_utility_meter_tariff": {
+        "name": "{source} {period} {tariff}"
+      },
+      "named_utility_meter_tariff_cost": {
+        "name": "{source} {period} {tariff} omkostninger"
+      },
+      "total_power": {
+        "name": "Samlet effekt"
+      },
+      "named_total_power": {
+        "name": "{source} Samlet effekt"
+      },
+      "total_energy": {
+        "name": "Samlet energi"
+      },
+      "named_total_energy": {
+        "name": "{source} Samlet energi"
       }
     },
     "select": {
       "utility_meter_cycle": {
         "name": "Energi {period}"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
       }
     }
   },
@@ -1570,6 +1623,18 @@
         "power": "Fast værdi",
         "power_template": "Skabelon",
         "states_power": "Tilknytning af tilstande"
+      }
+    },
+    "cycle": {
+      "options": {
+        "quarter-hourly": "pr. kvarter",
+        "hourly": "pr. time",
+        "daily": "pr. dag",
+        "weekly": "pr. uge",
+        "monthly": "pr. måned",
+        "bimonthly": "hver anden måned",
+        "quarterly": "pr. kvartal",
+        "yearly": "pr. år"
       }
     }
   },

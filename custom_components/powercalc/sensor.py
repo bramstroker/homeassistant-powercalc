@@ -63,6 +63,7 @@ from .const import (
     DISCOVERY_TYPE,
     DOMAIN,
     DOMAIN_CONFIG,
+    ENTRY_DATA_DEVICE_PREFIX,
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
     ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
@@ -75,8 +76,8 @@ from .device_binding import (
     assign_device_to_entities,
     resolve_source_device,
 )
-from .device_naming import should_follow_device_name
-from .entity import enable_device_naming
+from .device_naming import EntityNaming, should_follow_device_name
+from .entity import BaseEntity, set_entity_naming
 from .errors import (
     PowercalcSetupError,
     SensorAlreadyConfiguredError,
@@ -200,14 +201,15 @@ async def _prepare_sensors(
         discovery_type=discovery_type,
     )
     entities = await create_sensors(hass, config, context, config_entry)
-    if config_entry:
-        save_entity_ids_on_config_entry(hass, config_entry, entities)
-
     assign_device_to_entities(hass, config_entry, entities.new, None, config)
+    if config_entry:
+        save_entity_metadata_on_config_entry(hass, config_entry, entities)
 
     entities_to_add = [entity for entity in entities.new if isinstance(entity, SensorEntity)]
     registry = get_sensor_registry(hass)
     for entity in entities_to_add:
+        if isinstance(entity, BaseEntity):
+            entity.configure_name(hass)
         if isinstance(entity, GroupedSensor | SumPowerSensor):
             continue
         registry.register_sensor(config_entry.entry_id if config_entry else None, entity)
@@ -310,20 +312,26 @@ def _resolve_entity_type(entity: Entity) -> EntityType:
 
 
 @callback
-def save_entity_ids_on_config_entry(
+def save_entity_metadata_on_config_entry(
     hass: HomeAssistant,
     config_entry: PowercalcConfigEntry,
     entities: EntitiesBucket,
 ) -> None:
-    """Save the power and energy sensor entity_id's on the config entry
-    We need this in group sensor logic to differentiate between energy sensor and utility meters.
-    """
+    """Save the device prefix and the entity IDs needed for group membership."""
     _LOGGER.debug("Saving entity ids on config entry %s", config_entry.entry_id)
     if config_entry.data.get(CONF_SENSOR_TYPE) == SensorType.COST:
         # A standalone cost sensor entry has neither a power nor an energy sensor to track.
         return
     power_entities = [e.entity_id for e in entities.all() if isinstance(e, VirtualPowerSensor)]
     new_data = config_entry.data.copy()
+    # UI entries store the full source name. Remember its device prefix so a
+    # rename followed by a reload cannot turn the old name into a channel.
+    if new_data.get(CONF_NAME) and ENTRY_DATA_DEVICE_PREFIX not in new_data:
+        device = next((entity.device_entry for entity in entities.new if entity.device_entry), None)
+        prefix = (device.name_by_user or device.name) if device else None
+        if prefix and (new_data[CONF_NAME] == prefix or new_data[CONF_NAME].startswith(f"{prefix} ")):
+            new_data[ENTRY_DATA_DEVICE_PREFIX] = prefix
+
     if power_entities:
         _LOGGER.debug("Setting power entity_id %s on config entry %s", power_entities[0], config_entry.entry_id)
         new_data.update({ENTRY_DATA_POWER_ENTITY: power_entities[0]})
@@ -606,12 +614,18 @@ async def _create_source_sensors(
             return EntitiesBucket()
         energy_sensor = _add_power_sensors(hass, sensor_config, source_entity, power_sensor, source_entities)
 
+    source_name = sensor_config.get(CONF_NAME) or source_entity.name or source_entity.object_id
+    naming = EntityNaming(
+        sensor_config, source_name, should_follow_device_name(hass, sensor_config, config_entry, source_entity)
+    )
+    set_entity_naming(source_entities, naming)
+
     totals = None
     if config_entry and CONF_APPLIANCE_POWER_SENSOR in sensor_config and isinstance(power_sensor, VirtualPowerSensor):
         totals = create_plug_totals(hass, config_entry, sensor_config, power_sensor, energy_sensor)
         energy_sensor = totals.energy
-
-    follow_device_name = should_follow_device_name(hass, sensor_config, config_entry, source_entity)
+        naming = replace(naming, plug_total=True)
+        set_entity_naming([totals.power, totals.energy], naming)
 
     related: list[Entity] = []
     if energy_sensor:
@@ -622,13 +636,11 @@ async def _create_source_sensors(
             source_entity,
             config_entry,
             cost_name=energy_sensor.name if totals and isinstance(energy_sensor.name, str) else None,
-            follow_device_name=follow_device_name,
+            naming=naming,
             pending_utility_meter_ids=context.pending_utility_meter_ids,
         )
 
     entities = source_entities + related
-    if follow_device_name:
-        enable_device_naming(entities)
     if totals:
         entities.extend([totals.power, totals.energy])
 

@@ -1,4 +1,4 @@
-"""Eligibility and relative names for opt-in device naming."""
+"""Resolve display names independently of the IDs generated during setup."""
 
 from dataclasses import dataclass
 import logging
@@ -7,6 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME
 from homeassistant.core import HomeAssistant
 import homeassistant.helpers.entity_registry as er
+from homeassistant.helpers.translation import async_get_cached_translations
 from homeassistant.helpers.typing import ConfigType
 
 from .common import AnyDeviceEntry, SourceEntity, get_merged_sensor_configuration
@@ -18,8 +19,11 @@ from .const import (
     CONF_MULTI_SWITCH,
     CONF_POWER_SENSOR_ID,
     CONF_SENSOR_TYPE,
+    DEFAULT_SELF_USAGE_ENERGY_NAME_PATTERN,
+    DEFAULT_SELF_USAGE_POWER_NAME_PATTERN,
     DOMAIN,
     DOMAIN_CONFIG,
+    ENTRY_DATA_DEVICE_PREFIX,
     CalculationStrategy,
     SensorType,
 )
@@ -34,6 +38,95 @@ _LOGGER = logging.getLogger(__name__)
 class DeviceName:
     translation_key: str
     placeholders: dict[str, str] | None = None
+
+
+def translated_label(hass: HomeAssistant, key: str, fallback: str) -> str:
+    translations = async_get_cached_translations(hass, hass.config.language, "common", DOMAIN)
+    return translations.get(f"component.{DOMAIN}.common.{key}", fallback)
+
+
+_PATTERNS = {
+    "power": POWER_NAMING,
+    "energy": ENERGY_NAMING,
+    "standby_energy": STANDBY_ENERGY_NAMING,
+    "cost": COST_NAMING,
+}
+
+
+@dataclass(frozen=True)
+class EntityNaming:
+    """Naming choices shared by one source or group and its related entities."""
+
+    config: ConfigType
+    source: str
+    follow_device: bool = False
+    meter_source: str | None = None
+    plug_total: bool = False
+
+    def resolve(self, hass: HomeAssistant, name: DeviceName, device: AnyDeviceEntry | None) -> DeviceName | str:
+        device_name = (device.name_by_user or device.name) if device else None
+        prefix = self.config.get(ENTRY_DATA_DEVICE_PREFIX, device_name) if device_name else None
+        if name.translation_key.startswith("utility_meter_"):
+            return self._meter_name(hass, name, prefix)
+        if self.plug_total and name.translation_key == "cost":
+            energy = self._render_name(hass, self._measurement_name("energy", prefix))
+            pattern = COST_NAMING.friendly_pattern(self.config)
+            if pattern != COST_NAMING.default_pattern:
+                return pattern.format(energy)
+            return DeviceName("named_cost", {"source": energy})
+        return self._measurement_name(name.translation_key, prefix)
+
+    def _measurement_name(self, key: str, prefix: str | None) -> DeviceName | str:
+        naming = _PATTERNS[key]
+        pattern = naming.friendly_pattern(self.config)
+        if self.plug_total:
+            key = f"total_{key}"
+        elif key == "power" and pattern == DEFAULT_SELF_USAGE_POWER_NAME_PATTERN:
+            key = "device_power"
+        elif key == "energy" and pattern == DEFAULT_SELF_USAGE_ENERGY_NAME_PATTERN:
+            key = "device_energy"
+        elif pattern != naming.default_pattern:
+            # Keep custom patterns intact, including text before the placeholder.
+            return _remove_device_prefix(pattern.format(self.source), prefix)
+
+        source = "" if self.follow_device and prefix else _remove_device_prefix(self.source, prefix)
+        if source:
+            return DeviceName(f"named_{key}", {"source": source})
+        return DeviceName(key)
+
+    def _meter_name(self, hass: HomeAssistant, name: DeviceName, prefix: str | None) -> DeviceName | str:
+        placeholders = dict(name.placeholders or {})
+        period = placeholders["period"]
+        cycles = async_get_cached_translations(hass, hass.config.language, "selector", DOMAIN)
+        placeholders["period"] = cycles.get(f"component.{DOMAIN}.selector.cycle.options.{period}", period)
+        key = name.translation_key
+        energy = self._measurement_name("energy", prefix)
+        if self.meter_source and not (self.follow_device and prefix):
+            energy = _remove_device_prefix(self.meter_source, prefix)
+        if energy and energy != DeviceName("energy"):
+            placeholders["source"] = self._render_name(hass, energy)
+            key = f"named_{key}"
+
+        pattern = COST_NAMING.friendly_pattern(self.config)
+        if key.endswith("_cost") and pattern != COST_NAMING.default_pattern:
+            meter = DeviceName(key.removesuffix("_cost"), placeholders)
+            return pattern.format(self._render_name(hass, meter))
+        return DeviceName(key, placeholders)
+
+    @staticmethod
+    def _render_name(hass: HomeAssistant, name: DeviceName | str) -> str:
+        """Resolve a nested label before using it as a translation placeholder."""
+        if isinstance(name, str):
+            return name
+        translations = async_get_cached_translations(hass, hass.config.language, "entity", DOMAIN)
+        template = translations[f"component.{DOMAIN}.entity.sensor.{name.translation_key}.name"]
+        return template.format(**(name.placeholders or {}))
+
+
+def _remove_device_prefix(label: str, prefix: str | None) -> str:
+    if not prefix:
+        return label
+    return "" if label == prefix else label.removeprefix(f"{prefix} ")
 
 
 def get_device_naming_error(

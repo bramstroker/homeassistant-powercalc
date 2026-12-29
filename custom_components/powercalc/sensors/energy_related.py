@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
@@ -6,11 +8,12 @@ from homeassistant.helpers.typing import ConfigType
 from custom_components.powercalc.common import SourceEntity
 from custom_components.powercalc.const import CONF_CREATE_COST_SENSOR
 from custom_components.powercalc.device_binding import get_device_entry
+from custom_components.powercalc.device_naming import EntityNaming
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry
 from custom_components.powercalc.sensor_registry import get_sensor_registry
 
 from .cost import CostSensor, create_cost_sensor
-from .energy import EnergySensor
+from .energy import EnergySensor, RealEnergySensor
 from .utility_meter import create_utility_meters
 
 
@@ -22,8 +25,8 @@ def create_energy_related_sensors(
     config_entry: PowercalcConfigEntry | None = None,
     utility_meter_config: ConfigType | None = None,
     cost_name: str | None = None,
-    follow_device_name: bool = False,
     *,
+    naming: EntityNaming,
     pending_utility_meter_ids: set[str] | None = None,
 ) -> list[Entity]:
     """Create optional utility meters and cost sensor for an energy sensor.
@@ -34,13 +37,15 @@ def create_energy_related_sensors(
     entities: list[Entity] = []
     meter_config = sensor_config if utility_meter_config is None else utility_meter_config
     device_entry = get_device_entry(hass, sensor_config, source_entity, config_entry)
+    if isinstance(energy_sensor, RealEnergySensor):
+        naming = replace(naming, meter_source=energy_sensor.name or energy_sensor.entity_id)
     utility_meters = create_utility_meters(
         hass,
         energy_sensor,
         meter_config,
         config_entry,
         device_entry=device_entry,
-        follow_device_name=follow_device_name,
+        naming=naming,
         pending_utility_meter_ids=pending_utility_meter_ids,
     )
     entities.extend(utility_meters)
@@ -50,11 +55,13 @@ def create_energy_related_sensors(
         # A standalone cost sensor may already be live when a new entry is added.
         # Keep the new cost's configured name without affecting the other sensors.
         if (
-            follow_device_name
+            naming.follow_device
             and device_entry
             and _has_active_device_cost(hass, device_entry.id, cost_sensor.entity_id)
         ):
-            cost_sensor.device_name = None
+            cost_sensor.naming = replace(naming, follow_device=False)
+        else:
+            cost_sensor.naming = naming
         entities.append(cost_sensor)
         # A cost sensor per utility meter, so each meter cycle (daily, monthly, ...) is priced individually.
         for utility_meter in utility_meters:
@@ -69,6 +76,7 @@ def create_energy_related_sensors(
                 reset_on_source_reset=True,
             )
             if meter_cost_sensor:
+                meter_cost_sensor.naming = naming
                 entities.append(meter_cost_sensor)
 
     return entities

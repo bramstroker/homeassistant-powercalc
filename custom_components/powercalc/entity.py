@@ -1,24 +1,35 @@
 from typing import cast
 
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceEntry
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.device_binding import bind_entity_to_registry_metadata
-from custom_components.powercalc.device_naming import DeviceName
+from custom_components.powercalc.device_naming import DeviceName, EntityNaming
 
 
 class BaseEntity(Entity):
+    _attr_has_entity_name = True
     device_name: DeviceName | None = None
+    naming: EntityNaming | None = None
+    _powercalc_device_entry: DeviceEntry | None = None
 
-    def enable_device_naming(self) -> None:
-        """Use a translated relative name after legacy names and IDs have been consumed."""
-        # Without a registry entry HA cannot prefix a relative name with the device.
-        if self.device_name is None or not self.unique_id:
+    def configure_name(self, hass: HomeAssistant) -> None:
+        """Apply translations after all dependent entities have generated their IDs."""
+        if self.device_name is None or self.naming is None:
             return
-        self._attr_has_entity_name = True
-        self._attr_translation_key = self.device_name.translation_key
-        self._attr_translation_placeholders = self.device_name.placeholders or {}
+        device = self._powercalc_device_entry if self.unique_id else None
+        name = self.naming.resolve(hass, self.device_name, device)
+        if isinstance(name, str):
+            self._attr_name = name or None
+            return
+        self.set_translated_name(name)
+
+    def set_translated_name(self, name: DeviceName) -> None:
+        # Power uses the sensor device class. Energy also has an integration icon.
+        self._attr_translation_key = None if name.translation_key == "power" else name.translation_key
+        self._attr_translation_placeholders = name.placeholders or {}
         del self._attr_name
 
     async def async_added_to_hass(self) -> None:
@@ -32,14 +43,14 @@ class BaseEntity(Entity):
         bind_entity_to_registry_metadata(
             self.hass,
             self.entity_id,
-            cast(DeviceEntry | None, getattr(self, "_powercalc_device_entry", None)),
+            self._powercalc_device_entry,
             cast(ConfigType | None, getattr(self, "_sensor_config", None)),
         )
-        if self.has_entity_name and self.registry_entry and self.registry_entry.device_id != previous_device_id:
+        if self.registry_entry and self.registry_entry.device_id != previous_device_id:
             self._async_subscribe_device_updates()
 
 
-def enable_device_naming(entities: list[Entity]) -> None:
+def set_entity_naming(entities: list[Entity], naming: EntityNaming) -> None:
     for entity in entities:
         if isinstance(entity, BaseEntity):
-            entity.enable_device_naming()
+            entity.naming = naming

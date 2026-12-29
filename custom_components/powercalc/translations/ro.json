@@ -5,7 +5,12 @@
     "remarks_smart_switch": "Acest profil furnizează doar valorile puterii de așteptare. \n Când aveți un aparat care consumă o cantitate fixă ​​de energie atunci când este pornit, puteți furniza acea valoare în următorul pas al fluxului de configurare",
     "remarks_smart_dimmer": "Introduceți puterea luminilor conectate la luminozitatea minimă și maximă, fără consumul propriu al driverului. Lăsați toate câmpurile necompletate pentru a monitoriza doar consumul propriu al driverului.",
     "calculate_from_power": "Calculează din putere",
-    "view_measurement_details": "Vedeți detaliile măsurătorii"
+    "view_measurement_details": "Vedeți detaliile măsurătorii",
+    "tracked": "Monitorizat",
+    "untracked": "Nemonitorizat",
+    "all_standby": "Total în standby",
+    "all_active": "Total activ",
+    "all_domain": "Toate {domain}"
   },
   "config": {
     "abort": {
@@ -895,9 +900,6 @@
           "resumable": "Resumable"
         }
       },
-      "power": {
-        "name": "Putere"
-      },
       "energy": {
         "name": "Energie"
       },
@@ -918,11 +920,62 @@
       },
       "utility_meter_tariff_cost": {
         "name": "Energie {period} {tariff} cost"
+      },
+      "device_power": {
+        "name": "Puterea dispozitivului"
+      },
+      "device_energy": {
+        "name": "Energia dispozitivului"
+      },
+      "named_power": {
+        "name": "{source} Putere"
+      },
+      "named_energy": {
+        "name": "{source} Energie"
+      },
+      "named_standby_energy": {
+        "name": "{source} Energie în standby"
+      },
+      "named_cost": {
+        "name": "{source} Cost"
+      },
+      "named_device_power": {
+        "name": "{source} Puterea dispozitivului"
+      },
+      "named_device_energy": {
+        "name": "{source} Energia dispozitivului"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
+      },
+      "named_utility_meter_cycle_cost": {
+        "name": "{source} {period} cost"
+      },
+      "named_utility_meter_tariff": {
+        "name": "{source} {period} {tariff}"
+      },
+      "named_utility_meter_tariff_cost": {
+        "name": "{source} {period} {tariff} cost"
+      },
+      "total_power": {
+        "name": "Putere totală"
+      },
+      "named_total_power": {
+        "name": "{source} Putere totală"
+      },
+      "total_energy": {
+        "name": "Energie totală"
+      },
+      "named_total_energy": {
+        "name": "{source} Energie totală"
       }
     },
     "select": {
       "utility_meter_cycle": {
         "name": "Energie {period}"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
       }
     }
   },
@@ -1570,6 +1623,18 @@
         "power": "Valoare fixă",
         "power_template": "Șablon",
         "states_power": "Mapare stări"
+      }
+    },
+    "cycle": {
+      "options": {
+        "quarter-hourly": "la 15 minute",
+        "hourly": "pe oră",
+        "daily": "pe zi",
+        "weekly": "pe săptămână",
+        "monthly": "pe lună",
+        "bimonthly": "la două luni",
+        "quarterly": "pe trimestru",
+        "yearly": "pe an"
       }
     }
   },
