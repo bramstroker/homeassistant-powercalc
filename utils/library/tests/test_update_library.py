@@ -126,7 +126,7 @@ def test_generate_library_json_sorts_manufacturers_and_models(tmp_path: Path, mo
         (manufacturer_directory / "manufacturer.json").write_text(json.dumps({"name": manufacturer.title()}))
 
     models = [
-        {"id": "Z Model", "manufacturer": "alpha", "device_type": "light"},
+        {"id": "Z Model", "manufacturer": "alpha", "device_type": "light", "sub_profile_count": 2},
         {"id": "A Model", "manufacturer": "zeta", "device_type": "light"},
         {"id": "A Model", "manufacturer": "alpha", "device_type": "light"},
     ]
@@ -134,6 +134,7 @@ def test_generate_library_json_sorts_manufacturers_and_models(tmp_path: Path, mo
     asyncio.run(generate_library_json(models))
 
     library = json.loads((tmp_path / "library.json").read_text())
+    assert library["profile_count"] == 3
     assert [manufacturer["name"] for manufacturer in library["manufacturers"]] == ["alpha", "zeta"]
     assert [model["id"] for model in library["manufacturers"][0]["models"]] == ["A Model", "Z Model"]
 

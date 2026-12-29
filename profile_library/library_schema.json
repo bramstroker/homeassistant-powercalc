@@ -6,6 +6,11 @@
     "manufacturers"
   ],
   "properties": {
+    "profile_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total number of model entries across manufacturers, excluding subprofiles"
+    },
     "manufacturers": {
       "type": "array",
       "items": {
