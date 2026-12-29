@@ -1,0 +1,48 @@
+{
+  "aliases": [
+    "929003151402"
+  ],
+  "authors": [
+    {
+      "github": "posttoast",
+      "name": "Vincent Bovelander"
+    }
+  ],
+  "calculation_strategy": "lut",
+  "created_at": "2026-12-28T21:40:07Z",
+  "device_specs": {
+    "connectivity": [
+      "zigbee",
+      "bluetooth"
+    ],
+    "form_factor": "other",
+    "lumens": 500,
+    "rated_power": 6.8,
+    "socket": "E27"
+  },
+  "device_type": "light",
+  "gtin": [
+    "8720169311978"
+  ],
+  "mains_voltage": 230,
+  "measure_description": "Measured with a 7 W E14 incandescent bulb as resistive dummy load. Standby was checked separately by disconnecting the lamp: about 0.24 W, against 0.26 W in the profile. The sunrise and sunset effects change slowly, so their values only cover the start of the effect and are probably not representative.",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_device_firmware": "2.2.2",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": true,
+    "DUMMY_LOAD_POWER": 7.98,
+    "DUMMY_LOAD_RESISTANCE": 6874.65,
+    "NUM_LIGHTS": 1,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 4.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "Hue White and Color Ambiance Lightguide Triangle E27",
+  "product_url": "https://www.philips-hue.com/en-gb/p/hue-white-and-colour-ambiance-triangle-e27-smart-bulb/8720169311978",
+  "standby_power": 0.26,
+  "voltage_range": {
+    "max": 236.5,
+    "min": 231.7
+  }
+}
