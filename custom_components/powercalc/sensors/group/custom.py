@@ -8,6 +8,7 @@ import logging
 import time
 from typing import Any, TypedDict, cast, override
 
+from homeassistant.components.recorder.db_schema import StatisticsShortTerm
 from homeassistant.components.sensor import (
     RestoreSensor,
     SensorDeviceClass,
@@ -140,6 +141,7 @@ STORAGE_KEY = "powercalc_group"
 STORAGE_VERSION = 2
 # How long between periodically saving the current states to disk
 STATE_DUMP_INTERVAL = timedelta(minutes=10)
+STATISTICS_INTERVAL = StatisticsShortTerm.duration.total_seconds()
 
 
 def create_group_sensors_yaml(
@@ -736,7 +738,7 @@ class GroupedSensor(BaseEntity, SensorEntity):
 
             self._update_interval_exceeded_callback = async_call_later(
                 self.hass,
-                self._update_interval,
+                self._get_update_delay(current_time),
                 _update_interval_callback,
             )
             return
@@ -744,6 +746,15 @@ class GroupedSensor(BaseEntity, SensorEntity):
         self._cancel_update_interval_exceeded_callback()
         self._last_update_time = current_time
         self.async_write_ha_state()
+
+    def _get_update_delay(self, current_time: float) -> float:
+        if not self._is_energy_sensor or self._update_interval > STATISTICS_INTERVAL:
+            return self._update_interval
+
+        # Publish one second before Recorder closes each five-minute period.
+        # Changes after that cutoff belong to the next scheduled update.
+        seconds_until_flush = STATISTICS_INTERVAL - (current_time + 1) % STATISTICS_INTERVAL
+        return min(self._update_interval, seconds_until_flush)
 
     def _should_throttle(self, current_time: float) -> bool:
         if self._update_interval == 0:

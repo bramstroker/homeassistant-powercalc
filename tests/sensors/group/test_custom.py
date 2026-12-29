@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from freezegun import freeze_time
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.components.recorder import Recorder
 from homeassistant.components.sensor import ATTR_STATE_CLASS
 from homeassistant.components.utility_meter.sensor import (
     SensorDeviceClass,
@@ -109,7 +110,10 @@ from tests.common import (
 from tests.ha_test import (
     MockConfigEntry,
     async_fire_time_changed,
+    async_wait_recording_done,
+    do_adhoc_statistics,
     mock_restore_cache_with_extra_data,
+    statistics_during_period,
 )
 
 
@@ -2236,6 +2240,75 @@ async def test_energy_throttle(hass: HomeAssistant, freezer: FrozenDateTimeFacto
     advance(DEFAULT_ENERGY_UPDATE_INTERVAL + 2)
 
     assert_entity_state(hass, "sensor.testgroup_energy", "7.0000")
+
+
+@pytest.mark.parametrize("hour,minute", [(12, 5), (12, 0), (0, 0)])
+async def test_energy_throttle_preserves_statistics(
+    hass: HomeAssistant, recorder_mock: Recorder, freezer: FrozenDateTimeFactory, hour: int, minute: int
+) -> None:
+    """Keep member changes on the correct side of the Recorder boundary."""
+    await hass.async_start()
+    recorder_mock.engine.echo = False
+    boundary = (dt.utcnow() + timedelta(days=2)).replace(hour=hour, minute=minute, second=0, microsecond=0)
+    group = "sensor.testgroup_energy"
+
+    async def move_to(seconds: int) -> None:
+        freezer.move_to(boundary + timedelta(seconds=seconds))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    freezer.move_to(boundary - timedelta(minutes=2))
+    await set_states(hass, [("sensor.a_energy", "2"), ("sensor.b_energy", "3")])
+    await _create_energy_group(hass, "TestGroup", ["sensor.a_energy", "sensor.b_energy"])
+    await move_to(-20)
+    await set_states(hass, [("sensor.a_energy", "2.1"), ("sensor.b_energy", "3.2")])
+    await move_to(-5)
+    await set_states(hass, [("sensor.a_energy", "2.3")])
+    assert_entity_state(hass, group, "5.1000")
+    await move_to(-1)
+    assert_entity_state(hass, group, "5.5000")
+
+    await move_to(1)
+    await set_states(hass, [("sensor.b_energy", "3.4")])
+    await move_to(40)  # The original timer must not publish the next change.
+    assert_entity_state(hass, group, "5.5000")
+    await move_to(61)
+    assert_entity_state(hass, group, "5.7000")
+
+    await async_wait_recording_done(hass)
+    start = boundary - timedelta(minutes=5)
+    freezer.move_to(boundary + timedelta(minutes=6))
+    do_adhoc_statistics(hass, start=start)
+    do_adhoc_statistics(hass, start=boundary)
+    await async_wait_recording_done(hass)
+    statistics = await recorder_mock.async_add_executor_job(
+        lambda: statistics_during_period(hass, start, statistic_ids={group}, period="5minute")
+    )
+    assert [row["sum"] for row in statistics[group]] == pytest.approx([0.5, 0.7])
+    if minute == 0:
+        hourly = await recorder_mock.async_add_executor_job(
+            statistics_during_period, hass, boundary - timedelta(hours=1), boundary, {group}, "hour"
+        )
+        assert hourly[group][0]["sum"] == pytest.approx(0.5)
+
+
+@pytest.mark.parametrize("interval,expected_state", [(300, "3.0000"), (301, "2.0000")])
+async def test_energy_throttle_long_interval(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, interval: int, expected_state: str
+) -> None:
+    """Respect custom intervals longer than the statistics period."""
+    freezer.move_to("2026-01-01T12:04:30Z")
+    await run_powercalc_setup(hass, {}, {CONF_GROUP_ENERGY_UPDATE_INTERVAL: interval})
+    await set_states(hass, [("sensor.a_energy", "2")])
+    await _create_energy_group(hass, "TestGroup", ["sensor.a_energy"])
+    freezer.tick(10)
+    await set_states(hass, [("sensor.a_energy", "3")])
+    freezer.tick(19)
+    async_fire_time_changed(hass)
+    assert_entity_state(hass, "sensor.testgroup_energy", expected_state)
+    freezer.tick(interval - 19)
+    async_fire_time_changed(hass)
+    assert_entity_state(hass, "sensor.testgroup_energy", "3.0000")
 
 
 async def test_energy_throttle_disabled(hass: HomeAssistant) -> None:
