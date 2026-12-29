@@ -42972,6 +42972,7 @@
             "tapo_control"
           ],
           "created_at": "2026-09-23T21:30:00Z",
+          "description": "Infrared night vision increases power use. When the spotlight is on, its brightness determines the total draw. Privacy mode takes priority over both.",
           "device_type": "camera",
           "device_specs": {
             "connectivity": [
@@ -43048,10 +43049,10 @@
           ],
           "id": "C120",
           "manufacturer": "tp-link",
-          "updated_at": "2026-10-01T13:07:45",
+          "updated_at": "2026-12-29T11:58:02",
           "max_power": 0.0,
           "sub_profile_count": 0,
-          "hash": "244f3fded2b28d321df5360339630aaa"
+          "hash": "2c3196ff1167869396d4ab5798588716"
         },
         {
           "calculation_strategy": "fixed",
@@ -43059,6 +43060,7 @@
             "tapo_control"
           ],
           "created_at": "2026-09-23T21:30:00Z",
+          "description": "The camera draws more power with infrared night vision on. Privacy mode closes the lens and switches off the image sensor and infrared LEDs.",
           "device_type": "camera",
           "device_specs": {
             "connectivity": [
@@ -43101,13 +43103,14 @@
           ],
           "id": "C125",
           "manufacturer": "tp-link",
-          "updated_at": "2026-09-24T18:54:26",
+          "updated_at": "2026-12-29T11:58:02",
           "max_power": 0.0,
           "sub_profile_count": 0,
-          "hash": "c3c8b0a1e59cd651db1e2d00b33ca85b"
+          "hash": "8c862160c84bd77595575f48497ce50d"
         },
         {
           "name": "Tapo C320WS",
+          "description": "Power use depends on the night vision mode and spotlight brightness. At night, Smart mode uses the infrared estimate while the spotlight is off.",
           "device_type": "camera",
           "compatible_integrations": [
             "tapo_control"
@@ -43190,13 +43193,14 @@
           "measure_description": "PowerCalc Measure: 3966 samples across seven recordings, no dummy load for final measurement series, C320WS hardware 2.0, firmware 1.6.6, Frigate disabled. Manual grouping; automated held-out validation did not pass. Runtime tested in PowerCalc v1.27.1: forced day, forced infrared night, forced full color night, full color floodlight levels 1-3, privacy with floodlight off, automatic infrared at night, and floodlight levels 4-5 in all three vision modes. Also observed infrared floodlight 3 in auto. Recording 3 includes all eight original functional settings when grouped by relevant conditions (automatic infrared without recorded sun state; some groups small). Recordings 4-5 both cover color floodlight 4-5 and infrared floodlight 4; infrared floodlight 5 with floodlight on only in recording 5. Smart floodlight 4-5 use color estimates checked against spot P115 readings. Recordings 6-7 both cover forced night infrared floodlight 2 and Smart floodlight 1-2; pooled means, with differing infrared 2 readings between runs. These three additional branches were also runtime tested successfully in Home Assistant (17 planned functional checks across profile revisions). Auto uses sun.sun as a proxy; forced Smart night uses IR estimate. Floodlight state may lag physical lighting; privacy with floodlight on separately grouped. Functional checks are not independent electrical validation.",
           "id": "C320WS",
           "manufacturer": "tp-link",
-          "updated_at": "2026-12-14T15:39:24",
+          "updated_at": "2026-12-29T11:58:02",
           "max_power": null,
           "sub_profile_count": 0,
-          "hash": "0ce1a9f3de9646c3da3cdba734911228"
+          "hash": "45efc1a0faabad58caeeb079df0c36ae"
         },
         {
           "name": "Tapo C510W",
+          "description": "With the spotlight off, night vision uses almost twice as much power as daytime operation. Spotlight brightness also affects the estimate. The profile excludes the pan and tilt motors.",
           "device_type": "camera",
           "compatible_integrations": [
             "tapo_control"
@@ -43298,10 +43302,10 @@
           "product_url": "https://tapo.com/us/product/tapo-c510w-security-camera/v1/specs",
           "id": "C510W",
           "manufacturer": "tp-link",
-          "updated_at": "2026-12-26T09:08:20",
+          "updated_at": "2026-12-29T11:58:02",
           "max_power": 0.0,
           "sub_profile_count": 0,
-          "hash": "01ad7da2275008f08dfeedac07a11d53"
+          "hash": "e5784bc618f1057ce1e12eafe18d48d2"
         },
         {
           "calculation_strategy": "fixed",
