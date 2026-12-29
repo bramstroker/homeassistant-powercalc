@@ -7043,7 +7043,7 @@
       "full_name": "eWeLight",
       "dir_name": "ewelight",
       "country": "CN",
-      "description": "Smart-lighting brand used on Wi-Fi lamps made by Zhongshan Julun Technology Lighting.",
+      "description": "Some Zigbee bulbs and LED controllers report eWeLight as their manufacturer. The brand on the packaging may differ.",
       "models": [
         {
           "calculation_strategy": "lut",
@@ -25156,7 +25156,7 @@
     {
       "aliases": [],
       "name": "rye",
-      "full_name": "Rye",
+      "full_name": "RYE",
       "dir_name": "rye",
       "country": "CN",
       "description": "Smart-lighting brand used on Wi-Fi lamps made by Shenzhen Bling Lighting Technologies.",
