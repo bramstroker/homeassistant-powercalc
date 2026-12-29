@@ -942,3 +942,14 @@ async def test_removing_counter_from_registry_switches_to_integration(
     freezer.tick(timedelta(minutes=5))
     await set_states(hass, [(METER, 0)], block_count=4)
     assert_entity_state(hass, TOTAL_ENERGY, "2500.0084")
+
+
+async def test_removing_unrelated_meter_does_not_reload_plug(hass: HomeAssistant) -> None:
+    await setup_metered_plug(hass)
+    with patch.object(hass.config_entries, "async_reload", wraps=hass.config_entries.async_reload) as reload_entry:
+        er.async_get(hass).async_remove("sensor.unrelated")
+        await hass.async_block_till_done()
+        await async_advance_time(hass, 2)
+        reload_entry.assert_not_awaited()
+    await set_states(hass, [(COUNTER, 2500.1, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.1000")
