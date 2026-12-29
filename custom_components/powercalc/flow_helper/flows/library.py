@@ -11,9 +11,9 @@ from homeassistant.helpers.device_registry import DeviceEntry
 from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 
 from custom_components.powercalc.configuration.plug_meters import (
+    ApplianceMeters,
     clear_plug_meters,
-    find_appliance_energy_sensors,
-    find_appliance_power_sensors,
+    find_appliance_meters,
 )
 from custom_components.powercalc.const import (
     CONF_APPLIANCE_ENERGY_SENSOR,
@@ -371,16 +371,18 @@ class LibraryFlow:
     ) -> ConfigFlowResult:
         return await self.async_step_sub_profile(user_input)
 
-    def _get_appliance_power_sensors(self) -> list[str]:
+    def _get_appliance_meters(self) -> ApplianceMeters:
         profile = self.flow.selected_profile
         if not profile or not profile.supports_plug_totals:
-            return []
+            return ApplianceMeters()
         source = self.flow.source_entity
-        return find_appliance_power_sensors(self.flow.hass, source.device_id if source else None)
+        return find_appliance_meters(self.flow.hass, source.device_id if source else None)
 
     def can_configure_plug_totals(self) -> bool:
         # Allow users to disable existing totals even if the profile or meter changed.
-        return CONF_APPLIANCE_POWER_SENSOR in self.flow.sensor_config or bool(self._get_appliance_power_sensors())
+        return CONF_APPLIANCE_POWER_SENSOR in self.flow.sensor_config or bool(
+            self._get_appliance_meters().power_sensors
+        )
 
     async def async_step_plug_totals(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The absence of a power meter means totals are disabled."""
@@ -403,14 +405,15 @@ class LibraryFlow:
         )
 
     async def async_step_appliance_power(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        candidates = self._get_appliance_power_sensors()
+        meters = self._get_appliance_meters()
+        candidates = meters.power_sensors
         if not candidates:
             return self._show_plug_totals("no_appliance_power_sensor")
         counters = {}
-        if len(candidates) == 1 and self.flow.has_energy_sensor():
+        if self.flow.has_energy_sensor():
             counters = {
                 entity.entity_id: entity.name or entity.original_name or entity.entity_id
-                for entity in find_appliance_energy_sensors(self.flow.hass, candidates[0])
+                for entity in meters.energy_counters
             }
 
         config = self.flow.sensor_config
