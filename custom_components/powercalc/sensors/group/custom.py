@@ -104,8 +104,13 @@ from custom_components.powercalc.const import (
     SensorType,
     UnitPrefix,
 )
-from custom_components.powercalc.device_naming import DeviceName, should_follow_device_name
-from custom_components.powercalc.entity import BaseEntity, enable_device_naming
+from custom_components.powercalc.device_naming import (
+    DeviceName,
+    EntityNaming,
+    should_follow_device_name,
+    translated_label,
+)
+from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.errors import SensorConfigurationError
 from custom_components.powercalc.group_include.filter import (
     AreaFilter,
@@ -213,11 +218,15 @@ def create_group_sensors_custom(
     """Create grouped power and energy sensors."""
 
     group_sensors: list[Entity] = []
+    group_type = GroupType(sensor_config.get(CONF_GROUP_TYPE, GroupType.CUSTOM))
+    display_name = group_name
     if CONF_NAME not in sensor_config:
         sensor_config[CONF_NAME] = group_name
-
-    group_type: GroupType = GroupType(sensor_config.get(CONF_GROUP_TYPE, GroupType.CUSTOM))
-    follow_device_name = should_follow_device_name(hass, sensor_config, config_entry)
+        if group_type == GroupType.DOMAIN:
+            display_name = translated_label(hass, "all_domain", "All {domain}").format(
+                domain=sensor_config[CONF_DOMAIN]
+            )
+    naming = EntityNaming(sensor_config, display_name, should_follow_device_name(hass, sensor_config, config_entry))
 
     power_sensor = None
     dynamic = _has_dynamic_members(sensor_config)
@@ -230,6 +239,7 @@ def create_group_sensors_custom(
             power_sensor_ids,
         )
         group_sensors.append(power_sensor)
+        power_sensor.naming = naming
 
     create_energy_sensor: bool = sensor_config.get(CONF_CREATE_ENERGY_SENSOR, True)
     if create_energy_sensor:
@@ -243,16 +253,12 @@ def create_group_sensors_custom(
         )
 
         group_sensors.append(energy_sensor)
+        energy_sensor.naming = naming
 
         sensor_config[CONF_UTILITY_METER_NET_CONSUMPTION] = True
         group_sensors.extend(
-            create_energy_related_sensors(
-                hass, sensor_config, energy_sensor, config_entry=config_entry, follow_device_name=follow_device_name
-            )
+            create_energy_related_sensors(hass, sensor_config, energy_sensor, config_entry=config_entry, naming=naming)
         )
-
-    if follow_device_name:
-        enable_device_naming(group_sensors)
 
     collect_analytics(hass, None).add(DATA_GROUP_SIZES, len(power_sensor_ids) + len(energy_sensor_ids))
 

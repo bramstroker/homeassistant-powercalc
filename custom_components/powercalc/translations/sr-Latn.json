@@ -5,7 +5,12 @@
     "remarks_smart_switch": "Ovaj profil pruža samo vrednosti potrošnje u stanju pripravnosti. \n Kada imate uređaj koji troši fiksnu količinu energije dok je uključen, tu vrednost možete uneti u sledećem koraku konfiguracije",
     "remarks_smart_dimmer": "Ovaj profil pruža samo vrednosti potrošnje u stanju pripravnosti. \n U sledećem koraku opciono možete uneti vrednosti povezanog svetla",
     "calculate_from_power": "Izračunaj iz snage",
-    "view_measurement_details": "Prikaži detalje merenja"
+    "view_measurement_details": "Prikaži detalje merenja",
+    "tracked": "Praćeno",
+    "untracked": "Nepraćeno",
+    "all_standby": "Ukupno u stanju pripravnosti",
+    "all_active": "Ukupno aktivno",
+    "all_domain": "Svi {domain}"
   },
   "config": {
     "abort": {
@@ -895,9 +900,6 @@
           "resumable": "Može se nastaviti"
         }
       },
-      "power": {
-        "name": "Snaga"
-      },
       "energy": {
         "name": "Energija"
       },
@@ -918,11 +920,62 @@
       },
       "utility_meter_tariff_cost": {
         "name": "Trošak energije {period} {tariff}"
+      },
+      "device_power": {
+        "name": "Snaga uređaja"
+      },
+      "device_energy": {
+        "name": "Energija uređaja"
+      },
+      "named_power": {
+        "name": "{source} Snaga"
+      },
+      "named_energy": {
+        "name": "{source} Energija"
+      },
+      "named_standby_energy": {
+        "name": "{source} Energija u stanju pripravnosti"
+      },
+      "named_cost": {
+        "name": "{source} Trošak"
+      },
+      "named_device_power": {
+        "name": "{source} Snaga uređaja"
+      },
+      "named_device_energy": {
+        "name": "{source} Energija uređaja"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
+      },
+      "named_utility_meter_cycle_cost": {
+        "name": "{source} {period} trošak"
+      },
+      "named_utility_meter_tariff": {
+        "name": "{source} {period} {tariff}"
+      },
+      "named_utility_meter_tariff_cost": {
+        "name": "{source} {period} {tariff} trošak"
+      },
+      "total_power": {
+        "name": "Ukupna snaga"
+      },
+      "named_total_power": {
+        "name": "{source} Ukupna snaga"
+      },
+      "total_energy": {
+        "name": "Ukupna energija"
+      },
+      "named_total_energy": {
+        "name": "{source} Ukupna energija"
       }
     },
     "select": {
       "utility_meter_cycle": {
         "name": "Energija {period}"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
       }
     }
   },
@@ -1570,6 +1623,18 @@
         "power": "Fiksna vrednost",
         "power_template": "Šablon",
         "states_power": "Mapiranje stanja"
+      }
+    },
+    "cycle": {
+      "options": {
+        "quarter-hourly": "na 15 minuta",
+        "hourly": "po satu",
+        "daily": "dnevno",
+        "weekly": "nedeljno",
+        "monthly": "mesečno",
+        "bimonthly": "svaka dva meseca",
+        "quarterly": "kvartalno",
+        "yearly": "godišnje"
       }
     }
   },

@@ -5,7 +5,12 @@
     "remarks_smart_switch": "Ez a profil csak készenléti teljesítményértékeket tartalmaz. \n Ha egy eszköz bekapcsolva állandó teljesítményt vesz fel, ezt az értéket a konfiguráció következő lépésében adhatja meg",
     "remarks_smart_dimmer": "Add meg a csatlakoztatott lámpák teljesítményét a legkisebb és a legnagyobb fényerőnél, a meghajtó saját fogyasztása nélkül. Hagyd üresen az összes mezőt, ha csak a meghajtó saját fogyasztását szeretnéd követni.",
     "calculate_from_power": "Számítás a teljesítményből",
-    "view_measurement_details": "Mérési részletek megtekintése"
+    "view_measurement_details": "Mérési részletek megtekintése",
+    "tracked": "Követett",
+    "untracked": "Nem követett",
+    "all_standby": "Összes készenléti",
+    "all_active": "Összes aktív",
+    "all_domain": "Összes {domain}"
   },
   "config": {
     "abort": {
@@ -895,9 +900,6 @@
           "resumable": "Resumable"
         }
       },
-      "power": {
-        "name": "Teljesítmény"
-      },
       "energy": {
         "name": "Energia"
       },
@@ -918,11 +920,62 @@
       },
       "utility_meter_tariff_cost": {
         "name": "Energia {period} {tariff} költség"
+      },
+      "device_power": {
+        "name": "Eszköz teljesítménye"
+      },
+      "device_energy": {
+        "name": "Eszköz energiafogyasztása"
+      },
+      "named_power": {
+        "name": "{source} Teljesítmény"
+      },
+      "named_energy": {
+        "name": "{source} Energia"
+      },
+      "named_standby_energy": {
+        "name": "{source} Készenléti energia"
+      },
+      "named_cost": {
+        "name": "{source} Költség"
+      },
+      "named_device_power": {
+        "name": "{source} Eszköz teljesítménye"
+      },
+      "named_device_energy": {
+        "name": "{source} Eszköz energiafogyasztása"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
+      },
+      "named_utility_meter_cycle_cost": {
+        "name": "{source} {period} költség"
+      },
+      "named_utility_meter_tariff": {
+        "name": "{source} {period} {tariff}"
+      },
+      "named_utility_meter_tariff_cost": {
+        "name": "{source} {period} {tariff} költség"
+      },
+      "total_power": {
+        "name": "Összteljesítmény"
+      },
+      "named_total_power": {
+        "name": "{source} Összteljesítmény"
+      },
+      "total_energy": {
+        "name": "Összes energia"
+      },
+      "named_total_energy": {
+        "name": "{source} Összes energia"
       }
     },
     "select": {
       "utility_meter_cycle": {
         "name": "Energia {period}"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
       }
     }
   },
@@ -1570,6 +1623,18 @@
         "power": "Rögzített érték",
         "power_template": "Sablon",
         "states_power": "Állapottérképezés"
+      }
+    },
+    "cycle": {
+      "options": {
+        "quarter-hourly": "negyedóránként",
+        "hourly": "óránként",
+        "daily": "naponta",
+        "weekly": "hetente",
+        "monthly": "havonta",
+        "bimonthly": "kéthavonta",
+        "quarterly": "negyedévente",
+        "yearly": "évente"
       }
     }
   },

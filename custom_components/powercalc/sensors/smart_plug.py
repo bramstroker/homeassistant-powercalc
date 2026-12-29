@@ -38,6 +38,7 @@ from custom_components.powercalc.const import (
     UNAVAILABLE_STATES,
     GroupType,
 )
+from custom_components.powercalc.device_naming import DeviceName
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry
 from custom_components.powercalc.sensor_naming import (
     ENERGY_NAMING,
@@ -294,6 +295,7 @@ class IntegratedPlugEnergySensor(VirtualEnergySensor):
 class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
     """Count only changes since the last reading, including across entity renames."""
 
+    device_name = DeviceName("energy")
     _attr_should_poll = False
     _attr_device_class = SensorDeviceClass.ENERGY
     _attr_state_class = SensorStateClass.TOTAL_INCREASING

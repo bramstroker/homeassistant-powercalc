@@ -23,11 +23,7 @@ rules:
     comment: Automations use standard Home Assistant triggers. Powercalc provides no custom triggers.
   entity-event-setup: done
   entity-unique-id: done
-  has-entity-name:
-    status: todo
-    comment: >-
-      Device-relative names are opt-in. Sensors without a usable device still use configured names.
-      See https://github.com/bramstroker/homeassistant-powercalc/issues/5427
+  has-entity-name: done
   runtime-data: done
   test-before-configure:
     status: exempt
@@ -80,11 +76,7 @@ rules:
   entity-disabled-by-default:
     status: exempt
     comment: Sensors report requested measurements. Additional meters and cost sensors require explicit configuration.
-  entity-translations:
-    status: todo
-    comment: >-
-      Translated device-relative names are available, but default naming still uses English suffixes.
-      See https://github.com/bramstroker/homeassistant-powercalc/issues/5427
+  entity-translations: done
   exception-translations: done
   icon-translations: done
   reconfiguration-flow: done

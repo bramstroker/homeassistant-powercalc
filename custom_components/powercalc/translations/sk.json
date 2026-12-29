@@ -5,7 +5,12 @@
     "remarks_smart_switch": "Tento profil poskytuje iba hodnoty spotreby energie v pohotovostnom režime. \n Keď máte spotrebič, ktorý po zapnutí spotrebúva pevné množstvo energie, môžete túto hodnotu zadať v ďalšom kroku konfiguračného postupu",
     "remarks_smart_dimmer": "Zadajte príkon pripojených svietidiel pri minimálnom a maximálnom jase bez vlastnej spotreby napájacieho zdroja. Ak chcete sledovať iba vlastnú spotrebu napájacieho zdroja, nechajte všetky polia prázdne.",
     "calculate_from_power": "Vypočítať z príkonu",
-    "view_measurement_details": "Zobraziť podrobnosti merania"
+    "view_measurement_details": "Zobraziť podrobnosti merania",
+    "tracked": "Sledované",
+    "untracked": "Nesledované",
+    "all_standby": "Celkovo v pohotovostnom režime",
+    "all_active": "Celkovo aktívne",
+    "all_domain": "Všetky {domain}"
   },
   "config": {
     "abort": {
@@ -895,9 +900,6 @@
           "resumable": "Resumable"
         }
       },
-      "power": {
-        "name": "Výkon"
-      },
       "energy": {
         "name": "Energia"
       },
@@ -918,11 +920,62 @@
       },
       "utility_meter_tariff_cost": {
         "name": "Energia {period} {tariff} náklady"
+      },
+      "device_power": {
+        "name": "Výkon zariadenia"
+      },
+      "device_energy": {
+        "name": "Energia zariadenia"
+      },
+      "named_power": {
+        "name": "{source} Výkon"
+      },
+      "named_energy": {
+        "name": "{source} Energia"
+      },
+      "named_standby_energy": {
+        "name": "{source} Energia v pohotovostnom režime"
+      },
+      "named_cost": {
+        "name": "{source} Náklady"
+      },
+      "named_device_power": {
+        "name": "{source} Výkon zariadenia"
+      },
+      "named_device_energy": {
+        "name": "{source} Energia zariadenia"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
+      },
+      "named_utility_meter_cycle_cost": {
+        "name": "{source} {period} náklady"
+      },
+      "named_utility_meter_tariff": {
+        "name": "{source} {period} {tariff}"
+      },
+      "named_utility_meter_tariff_cost": {
+        "name": "{source} {period} {tariff} náklady"
+      },
+      "total_power": {
+        "name": "Celkový výkon"
+      },
+      "named_total_power": {
+        "name": "{source} Celkový výkon"
+      },
+      "total_energy": {
+        "name": "Celková energia"
+      },
+      "named_total_energy": {
+        "name": "{source} Celková energia"
       }
     },
     "select": {
       "utility_meter_cycle": {
         "name": "Energia {period}"
+      },
+      "named_utility_meter_cycle": {
+        "name": "{source} {period}"
       }
     }
   },
@@ -1570,6 +1623,18 @@
         "power": "Fixná hodnota",
         "power_template": "Šablóna",
         "states_power": "Mapovanie stavov"
+      }
+    },
+    "cycle": {
+      "options": {
+        "quarter-hourly": "každých 15 minút",
+        "hourly": "za hodinu",
+        "daily": "za deň",
+        "weekly": "za týždeň",
+        "monthly": "za mesiac",
+        "bimonthly": "za dva mesiace",
+        "quarterly": "za štvrťrok",
+        "yearly": "za rok"
       }
     }
   },

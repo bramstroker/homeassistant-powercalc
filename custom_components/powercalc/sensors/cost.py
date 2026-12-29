@@ -33,14 +33,13 @@ from custom_components.powercalc.const import (
     CONF_ENERGY_PRICE_SENSOR,
     CONF_ENERGY_PRICE_SURCHARGE,
     CONF_ENERGY_SENSOR_ID,
-    CONF_FOLLOW_DEVICE_NAME,
     DEFAULT_COST_SENSOR_PRECISION,
     DOMAIN,
     DOMAIN_CONFIG,
     ENERGY_COUNTER_RESET_THRESHOLD,
 )
 from custom_components.powercalc.device_binding import assign_device_to_entities
-from custom_components.powercalc.device_naming import DeviceName, should_follow_device_name
+from custom_components.powercalc.device_naming import DeviceName, EntityNaming, should_follow_device_name
 from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.sensor_naming import COST_NAMING
 from custom_components.powercalc.unit import convert_to_decimal, parse_decimal
@@ -254,11 +253,12 @@ def create_cost_sensor_for_energy_entity(
         name=name,
         unique_id=sensor_config.get(CONF_UNIQUE_ID),
     )
-    if cost_sensor and hass.data[DOMAIN][DOMAIN_CONFIG].get(CONF_FOLLOW_DEVICE_NAME):
+    if cost_sensor:
         source = create_source_entity(energy_sensor_id, hass)
-        if should_follow_device_name(hass, sensor_config, config_entry, source):
+        follow = should_follow_device_name(hass, sensor_config, config_entry, source)
+        if follow:
             assign_device_to_entities(hass, config_entry, [cost_sensor], source, sensor_config)
-            cost_sensor.enable_device_naming()
+        cost_sensor.naming = EntityNaming(sensor_config, name or source.name or source.object_id, follow)
     return cost_sensor
 
 
