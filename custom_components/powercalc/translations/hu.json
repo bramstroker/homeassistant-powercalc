@@ -4,6 +4,7 @@
     "source_device": "Forráseszköz",
     "remarks_smart_switch": "Ez a profil csak készenléti teljesítményértékeket tartalmaz. \n Ha egy eszköz bekapcsolva állandó teljesítményt vesz fel, ezt az értéket a konfiguráció következő lépésében adhatja meg",
     "remarks_smart_dimmer": "Add meg a csatlakoztatott lámpák teljesítményét a legkisebb és a legnagyobb fényerőnél, a meghajtó saját fogyasztása nélkül. Hagyd üresen az összes mezőt, ha csak a meghajtó saját fogyasztását szeretnéd követni.",
+    "calculate_from_power": "Számítás a teljesítményből",
     "view_measurement_details": "Mérési részletek megtekintése"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "A konnektor és a készülék együttes fogyasztása",
         "data": {
-          "appliance_power_sensor": "A készülék teljesítményérzékelője"
+          "appliance_power_sensor": "A készülék teljesítményérzékelője",
+          "appliance_energy_sensor": "Az energiafogyasztás forrása"
         },
         "data_description": {
-          "appliance_power_sensor": "Válassza ki a csatlakoztatott készülék teljesítményét mérő érzékelőt."
+          "appliance_power_sensor": "Válassza ki a csatlakoztatott készülék teljesítményét mérő érzékelőt.",
+          "appliance_energy_sensor": "Az üzembe helyezés óta mért teljes fogyasztás számlálóját válaszd. Kerüld a napi, havi és visszatáplálási számlálókat. Ha bizonytalan vagy, válaszd a teljesítményből történő számítást."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "A konnektor és a készülék együttes fogyasztása",
         "data": {
-          "appliance_power_sensor": "A készülék teljesítményérzékelője"
+          "appliance_power_sensor": "A készülék teljesítményérzékelője",
+          "appliance_energy_sensor": "Az energiafogyasztás forrása"
         },
         "data_description": {
-          "appliance_power_sensor": "Válassza ki a csatlakoztatott készülék teljesítményét mérő érzékelőt."
+          "appliance_power_sensor": "Válassza ki a csatlakoztatott készülék teljesítményét mérő érzékelőt.",
+          "appliance_energy_sensor": "Az üzembe helyezés óta mért teljes fogyasztás számlálóját válaszd. Kerüld a napi, havi és visszatáplálási számlálókat. Ha bizonytalan vagy, válaszd a teljesítményből történő számítást."
         }
       }
     }

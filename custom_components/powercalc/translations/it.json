@@ -4,6 +4,7 @@
     "source_device": "Dispositivo sorgente",
     "remarks_smart_switch": "Questo profilo fornisce solo valori di potenza in standby. Quando hai un dispositivo che consuma una quantità fissa di potenza quando è acceso, puoi fornire quel valore nel passaggio successivo del flusso di configurazione",
     "remarks_smart_dimmer": "Inserisci la potenza delle luci collegate alla luminosità minima e massima, escludendo il consumo dell'alimentatore. Lascia tutti i campi vuoti per monitorare solo il consumo dell'alimentatore.",
+    "calculate_from_power": "Calcola dalla potenza",
     "view_measurement_details": "Visualizza i dettagli della misurazione"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "Consumo totale della presa e dell’apparecchio",
         "data": {
-          "appliance_power_sensor": "Sensore di potenza dell’apparecchio"
+          "appliance_power_sensor": "Sensore di potenza dell’apparecchio",
+          "appliance_energy_sensor": "Fonte dei dati di consumo"
         },
         "data_description": {
-          "appliance_power_sensor": "Seleziona il sensore che misura la potenza dell’apparecchio collegato."
+          "appliance_power_sensor": "Seleziona il sensore che misura la potenza dell’apparecchio collegato.",
+          "appliance_energy_sensor": "Scegli il contatore del consumo totale dalla messa in servizio. Evita i contatori giornalieri, mensili o di energia immessa in rete. In caso di dubbio, scegli il calcolo dalla potenza."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "Consumo totale della presa e dell’apparecchio",
         "data": {
-          "appliance_power_sensor": "Sensore di potenza dell’apparecchio"
+          "appliance_power_sensor": "Sensore di potenza dell’apparecchio",
+          "appliance_energy_sensor": "Fonte dei dati di consumo"
         },
         "data_description": {
-          "appliance_power_sensor": "Seleziona il sensore che misura la potenza dell’apparecchio collegato."
+          "appliance_power_sensor": "Seleziona il sensore che misura la potenza dell’apparecchio collegato.",
+          "appliance_energy_sensor": "Scegli il contatore del consumo totale dalla messa in servizio. Evita i contatori giornalieri, mensili o di energia immessa in rete. In caso di dubbio, scegli il calcolo dalla potenza."
         }
       }
     }

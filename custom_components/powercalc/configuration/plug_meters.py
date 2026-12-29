@@ -8,7 +8,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.unit_conversion import EnergyConverter, PowerConverter
@@ -68,32 +68,31 @@ def _get_single_power_meter_device_id(hass: HomeAssistant, meter_id: str) -> str
     return meter.device_id
 
 
-def _is_energy_counter(hass: HomeAssistant, entity: er.RegistryEntry) -> bool:
+def is_energy_counter(entity: er.RegistryEntry, state: State | None) -> bool:
+    """A decreasing total cannot be distinguished from a meter reset."""
     if entity.unit_of_measurement not in EnergyConverter.VALID_UNITS:
         return False
     if entity.platform == "tasmota" and entity.entity_id.endswith(("_today", "_yesterday")):
         return False
     state_class = (entity.capabilities or {}).get(ATTR_STATE_CLASS)
-    if not state_class and (state := hass.states.get(entity.entity_id)):
-        state_class = state.attributes.get(ATTR_STATE_CLASS)
-    return state_class in {SensorStateClass.TOTAL, SensorStateClass.TOTAL_INCREASING}
+    if state is not None:
+        live_class = state.attributes.get(ATTR_STATE_CLASS)
+        if live_class and live_class != SensorStateClass.TOTAL_INCREASING:
+            return False
+        state_class = state_class or live_class
+    return state_class == SensorStateClass.TOTAL_INCREASING
 
 
-def set_plug_meters(hass: HomeAssistant, config: ConfigType, meter_id: str) -> None:
-    """Pair a counter only on explicit selection. Without one, integrate total power."""
-    clear_plug_meters(config)
-    config[CONF_APPLIANCE_POWER_SENSOR] = meter_id
+def find_appliance_energy_sensors(hass: HomeAssistant, meter_id: str) -> list[er.RegistryEntry]:
+    """Offer eligible counters only for an unambiguous power channel."""
     device_id = _get_single_power_meter_device_id(hass, meter_id)
     if not device_id:
-        return
-
-    counters = [
-        entity.entity_id
+        return []
+    return [
+        entity
         for entity in _find_device_meters(hass, device_id, SensorDeviceClass.ENERGY)
-        if _is_energy_counter(hass, entity)
+        if is_energy_counter(entity, hass.states.get(entity.entity_id))
     ]
-    if len(counters) == 1:
-        config[CONF_APPLIANCE_ENERGY_SENSOR] = counters[0]
 
 
 def get_configured_energy_counter(hass: HomeAssistant, config: ConfigType) -> er.RegistryEntry | None:
@@ -101,9 +100,5 @@ def get_configured_energy_counter(hass: HomeAssistant, config: ConfigType) -> er
     counter_id = config.get(CONF_APPLIANCE_ENERGY_SENSOR)
     if not counter_id:
         return None
-    counter = er.async_get(hass).async_get(counter_id)
-    if not counter or counter.disabled or not counter.device_id:
-        return None
-    if counter.device_id != _get_single_power_meter_device_id(hass, config[CONF_APPLIANCE_POWER_SENSOR]):
-        return None
-    return counter
+    counters = find_appliance_energy_sensors(hass, config[CONF_APPLIANCE_POWER_SENSOR])
+    return next((counter for counter in counters if counter.entity_id == counter_id), None)

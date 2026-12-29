@@ -12,10 +12,11 @@ from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 
 from custom_components.powercalc.configuration.plug_meters import (
     clear_plug_meters,
+    find_appliance_energy_sensors,
     find_appliance_power_sensors,
-    set_plug_meters,
 )
 from custom_components.powercalc.const import (
+    CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
     CONF_AVAILABILITY_ENTITY,
     CONF_FIXED,
@@ -64,6 +65,7 @@ if TYPE_CHECKING:
     from custom_components.powercalc.config_flow import PowercalcCommonFlow, PowercalcConfigFlow, PowercalcOptionsFlow
 
 CONF_INCLUDE_APPLIANCE_POWER = "include_appliance_power"
+CALCULATE_FROM_POWER = "calculate_from_power"
 CONF_CONFIRM_AUTODISCOVERED_MODEL = "confirm_autodisovered_model"
 _LOGGER = logging.getLogger(__name__)
 
@@ -404,25 +406,62 @@ class LibraryFlow:
         candidates = self._get_appliance_power_sensors()
         if not candidates:
             return self._show_plug_totals("no_appliance_power_sensor")
-        if user_input is not None and user_input[CONF_APPLIANCE_POWER_SENSOR] in candidates:
-            set_plug_meters(self.flow.hass, self.flow.sensor_config, user_input[CONF_APPLIANCE_POWER_SENSOR])
-            return self.flow.persist_config_entry()
+        counters = {}
+        if len(candidates) == 1 and self.flow.has_energy_sensor():
+            counters = {
+                entity.entity_id: entity.name or entity.original_name or entity.entity_id
+                for entity in find_appliance_energy_sensors(self.flow.hass, candidates[0])
+            }
 
-        current = self.flow.sensor_config.get(CONF_APPLIANCE_POWER_SENSOR)
+        config = self.flow.sensor_config
+        if user_input is not None:
+            power = user_input[CONF_APPLIANCE_POWER_SENSOR]
+            energy = user_input[CONF_APPLIANCE_ENERGY_SENSOR]
+            if power in candidates and (energy == CALCULATE_FROM_POWER or energy in counters):
+                clear_plug_meters(config)
+                config[CONF_APPLIANCE_POWER_SENSOR] = power
+                if energy != CALCULATE_FROM_POWER:
+                    config[CONF_APPLIANCE_ENERGY_SENSOR] = energy
+                return self.flow.persist_config_entry()
+
+        current = config.get(CONF_APPLIANCE_POWER_SENSOR)
         default = current if current in candidates else vol.UNDEFINED
         if len(candidates) == 1:
             default = candidates[0]
-        field = vol.Required(CONF_APPLIANCE_POWER_SENSOR, default=default)
         meter_selector = selector.EntitySelector(
             selector.EntitySelectorConfig(
                 domain=SENSOR_DOMAIN, device_class=SensorDeviceClass.POWER, include_entities=candidates
             )
         )
+        schema = vol.Schema({vol.Required(CONF_APPLIANCE_POWER_SENSOR, default=default): meter_selector})
+        energy_schema = await self._energy_source_schema(counters)
         return self.flow.async_show_form(
             step_id=Step.APPLIANCE_POWER,
-            data_schema=vol.Schema({field: meter_selector}),
+            data_schema=schema.extend(energy_schema.schema),
             last_step=True,
         )
+
+    async def _energy_source_schema(self, counters: dict[str, str]) -> vol.Schema:
+        """Keep an existing choice and require an explicit choice for ambiguous counters."""
+        config = self.flow.sensor_config
+        default = config.get(CONF_APPLIANCE_ENERGY_SENSOR, vol.UNDEFINED)
+        if CONF_APPLIANCE_POWER_SENSOR in config or not counters:
+            if default not in counters:
+                default = CALCULATE_FROM_POWER
+        elif len(counters) == 1:
+            default = next(iter(counters))
+
+        options = [
+            selector.SelectOptionDict(
+                value=entity_id, label=f"{name} ({entity_id})" if name != entity_id else entity_id
+            )
+            for entity_id, name in counters.items()
+        ]
+        translations = await self._get_translations("common")
+        label = translations[f"component.{DOMAIN}.common.calculate_from_power"]
+        options.append(selector.SelectOptionDict(value=CALCULATE_FROM_POWER, label=label))
+        field = vol.Required(CONF_APPLIANCE_ENERGY_SENSOR, default=default)
+        return build_dropdown_schema(field, options)
 
     async def async_step_smart_switch(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for the power draw of the appliance connected to the smart switch."""

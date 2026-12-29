@@ -4,6 +4,7 @@
     "source_device": "Lähdelaite",
     "remarks_smart_switch": "Tämä profiili sisältää vain valmiustilan tehoarvot. \n Jos laite kuluttaa käynnissä ollessaan kiinteän määrän tehoa, voit antaa arvon määrityksen seuraavassa vaiheessa",
     "remarks_smart_dimmer": "Syötä liitettyjen valojen teho pienimmällä ja suurimmalla kirkkaudella ilman liitäntälaitteen omaa kulutusta. Jätä kaikki kentät tyhjiksi, jos haluat seurata vain liitäntälaitteen omaa kulutusta.",
+    "calculate_from_power": "Laske tehosta",
     "view_measurement_details": "Näytä mittaustiedot"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "Pistorasian ja laitteen kokonaiskulutus",
         "data": {
-          "appliance_power_sensor": "Laitteen tehoanturi"
+          "appliance_power_sensor": "Laitteen tehoanturi",
+          "appliance_energy_sensor": "Energiankulutuksen lähde"
         },
         "data_description": {
-          "appliance_power_sensor": "Valitse anturi, joka mittaa kytketyn laitteen tehoa."
+          "appliance_power_sensor": "Valitse anturi, joka mittaa kytketyn laitteen tehoa.",
+          "appliance_energy_sensor": "Valitse käyttöönotosta lähtien kertynyttä kokonaiskulutusta mittaava laskuri. Vältä päivä- ja kuukausilaskureita sekä verkkoon syötetyn energian laskureita. Jos olet epävarma, valitse laskenta tehosta."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "Pistorasian ja laitteen kokonaiskulutus",
         "data": {
-          "appliance_power_sensor": "Laitteen tehoanturi"
+          "appliance_power_sensor": "Laitteen tehoanturi",
+          "appliance_energy_sensor": "Energiankulutuksen lähde"
         },
         "data_description": {
-          "appliance_power_sensor": "Valitse anturi, joka mittaa kytketyn laitteen tehoa."
+          "appliance_power_sensor": "Valitse anturi, joka mittaa kytketyn laitteen tehoa.",
+          "appliance_energy_sensor": "Valitse käyttöönotosta lähtien kertynyttä kokonaiskulutusta mittaava laskuri. Vältä päivä- ja kuukausilaskureita sekä verkkoon syötetyn energian laskureita. Jos olet epävarma, valitse laskenta tehosta."
         }
       }
     }

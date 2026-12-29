@@ -4,6 +4,7 @@
     "source_device": "Dispozitiv sursă",
     "remarks_smart_switch": "Acest profil furnizează doar valorile puterii de așteptare. \n Când aveți un aparat care consumă o cantitate fixă ​​de energie atunci când este pornit, puteți furniza acea valoare în următorul pas al fluxului de configurare",
     "remarks_smart_dimmer": "Introduceți puterea luminilor conectate la luminozitatea minimă și maximă, fără consumul propriu al driverului. Lăsați toate câmpurile necompletate pentru a monitoriza doar consumul propriu al driverului.",
+    "calculate_from_power": "Calculează din putere",
     "view_measurement_details": "Vedeți detaliile măsurătorii"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "Consumul total al prizei și al aparatului",
         "data": {
-          "appliance_power_sensor": "Senzorul de putere al aparatului"
+          "appliance_power_sensor": "Senzorul de putere al aparatului",
+          "appliance_energy_sensor": "Sursa datelor de consum"
         },
         "data_description": {
-          "appliance_power_sensor": "Selectează senzorul care măsoară puterea aparatului conectat."
+          "appliance_power_sensor": "Selectează senzorul care măsoară puterea aparatului conectat.",
+          "appliance_energy_sensor": "Alege contorul consumului total de la punerea în funcțiune. Evită contoarele zilnice, lunare sau de energie returnată în rețea. Dacă ai dubii, alege calculul din putere."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "Consumul total al prizei și al aparatului",
         "data": {
-          "appliance_power_sensor": "Senzorul de putere al aparatului"
+          "appliance_power_sensor": "Senzorul de putere al aparatului",
+          "appliance_energy_sensor": "Sursa datelor de consum"
         },
         "data_description": {
-          "appliance_power_sensor": "Selectează senzorul care măsoară puterea aparatului conectat."
+          "appliance_power_sensor": "Selectează senzorul care măsoară puterea aparatului conectat.",
+          "appliance_energy_sensor": "Alege contorul consumului total de la punerea în funcțiune. Evită contoarele zilnice, lunare sau de energie returnată în rețea. Dacă ai dubii, alege calculul din putere."
         }
       }
     }

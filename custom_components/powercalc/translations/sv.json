@@ -4,6 +4,7 @@
     "source_device": "Källenhet",
     "remarks_smart_switch": "Denna profil visar endast effekt i standby-läge. \n Har du apparater som förbrukar ett fast effekt-värde när de är påslagna, kan du ange detta värde i nästa steg",
     "remarks_smart_dimmer": "Ange effekten för de anslutna ljuskällorna vid lägsta och högsta ljusstyrka, utan drivdonets egenförbrukning. Lämna alla fält tomma för att bara följa drivdonets egenförbrukning.",
+    "calculate_from_power": "Beräkna från effekt",
     "view_measurement_details": "Visa mätdetaljer"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "Total förbrukning för kontakt och apparat",
         "data": {
-          "appliance_power_sensor": "Apparatens effektsensor"
+          "appliance_power_sensor": "Apparatens effektsensor",
+          "appliance_energy_sensor": "Källa för energiförbrukning"
         },
         "data_description": {
-          "appliance_power_sensor": "Välj sensorn som mäter den anslutna apparatens effekt."
+          "appliance_power_sensor": "Välj sensorn som mäter den anslutna apparatens effekt.",
+          "appliance_energy_sensor": "Välj mätaren för den totala förbrukningen sedan enheten togs i bruk. Undvik dygns- och månadsmätare samt mätare för energi som matats tillbaka till nätet. Välj beräkning från effekt om du är osäker."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "Total förbrukning för kontakt och apparat",
         "data": {
-          "appliance_power_sensor": "Apparatens effektsensor"
+          "appliance_power_sensor": "Apparatens effektsensor",
+          "appliance_energy_sensor": "Källa för energiförbrukning"
         },
         "data_description": {
-          "appliance_power_sensor": "Välj sensorn som mäter den anslutna apparatens effekt."
+          "appliance_power_sensor": "Välj sensorn som mäter den anslutna apparatens effekt.",
+          "appliance_energy_sensor": "Välj mätaren för den totala förbrukningen sedan enheten togs i bruk. Undvik dygns- och månadsmätare samt mätare för energi som matats tillbaka till nätet. Välj beräkning från effekt om du är osäker."
         }
       }
     }

@@ -4,6 +4,7 @@
     "source_device": "Kildeenhed",
     "remarks_smart_switch": "Denne profil indeholder kun effektværdier for standby. \n Hvis du har et apparat, der bruger en fast mængde effekt, når det er tændt, kan du angive denne værdi i næste trin i konfigurationsforløbet",
     "remarks_smart_dimmer": "Indtast effekten for de tilsluttede lyskilder ved laveste og højeste lysstyrke uden driverens eget forbrug. Lad alle felter være tomme for kun at registrere driverens eget forbrug.",
+    "calculate_from_power": "Beregn ud fra effekt",
     "view_measurement_details": "Se måledetaljer"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "Samlet forbrug for stik og apparat",
         "data": {
-          "appliance_power_sensor": "Apparatets effektsensor"
+          "appliance_power_sensor": "Apparatets effektsensor",
+          "appliance_energy_sensor": "Kilde til energiforbrug"
         },
         "data_description": {
-          "appliance_power_sensor": "Vælg den sensor, der måler det tilsluttede apparats effekt."
+          "appliance_power_sensor": "Vælg den sensor, der måler det tilsluttede apparats effekt.",
+          "appliance_energy_sensor": "Vælg måleren for det samlede forbrug siden ibrugtagning. Undgå dags- og månedsmålere og målere for energi leveret til nettet. Vælg beregning ud fra effekt, hvis du er i tvivl."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "Samlet forbrug for stik og apparat",
         "data": {
-          "appliance_power_sensor": "Apparatets effektsensor"
+          "appliance_power_sensor": "Apparatets effektsensor",
+          "appliance_energy_sensor": "Kilde til energiforbrug"
         },
         "data_description": {
-          "appliance_power_sensor": "Vælg den sensor, der måler det tilsluttede apparats effekt."
+          "appliance_power_sensor": "Vælg den sensor, der måler det tilsluttede apparats effekt.",
+          "appliance_energy_sensor": "Vælg måleren for det samlede forbrug siden ibrugtagning. Undgå dags- og månedsmålere og målere for energi leveret til nettet. Vælg beregning ud fra effekt, hvis du er i tvivl."
         }
       }
     }

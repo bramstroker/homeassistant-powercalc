@@ -4,6 +4,7 @@
     "source_device": "Source device",
     "remarks_smart_switch": "This profile only provides standby power values. \n When you have an appliance which consumes a fixed amount of power when turned on, you can provide that value in next step of the config flow",
     "remarks_smart_dimmer": "Enter the power of the connected lights at minimum and maximum brightness, excluding the driver's own consumption. Leave all fields blank to track only the driver's own consumption.",
+    "calculate_from_power": "Calculate from power",
     "view_measurement_details": "View measurement details"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "Plug and appliance totals",
         "data": {
-          "appliance_power_sensor": "Appliance power sensor"
+          "appliance_power_sensor": "Appliance power sensor",
+          "appliance_energy_sensor": "Energy source"
         },
         "data_description": {
-          "appliance_power_sensor": "Select the sensor that measures the connected appliance’s power."
+          "appliance_power_sensor": "Select the sensor that measures the connected appliance’s power.",
+          "appliance_energy_sensor": "Choose the meter for lifetime consumption. Avoid daily, monthly and returned energy meters. If unsure, calculate from power."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "Plug and appliance totals",
         "data": {
-          "appliance_power_sensor": "Appliance power sensor"
+          "appliance_power_sensor": "Appliance power sensor",
+          "appliance_energy_sensor": "Energy source"
         },
         "data_description": {
-          "appliance_power_sensor": "Select the sensor that measures the connected appliance’s power."
+          "appliance_power_sensor": "Select the sensor that measures the connected appliance’s power.",
+          "appliance_energy_sensor": "Choose the meter for lifetime consumption. Avoid daily, monthly and returned energy meters. If unsure, calculate from power."
         }
       }
     }

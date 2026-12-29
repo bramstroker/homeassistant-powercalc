@@ -4,6 +4,7 @@
     "source_device": "Zdrojové zariadenie",
     "remarks_smart_switch": "Tento profil poskytuje iba hodnoty spotreby energie v pohotovostnom režime. \n Keď máte spotrebič, ktorý po zapnutí spotrebúva pevné množstvo energie, môžete túto hodnotu zadať v ďalšom kroku konfiguračného postupu",
     "remarks_smart_dimmer": "Zadajte príkon pripojených svietidiel pri minimálnom a maximálnom jase bez vlastnej spotreby napájacieho zdroja. Ak chcete sledovať iba vlastnú spotrebu napájacieho zdroja, nechajte všetky polia prázdne.",
+    "calculate_from_power": "Vypočítať z príkonu",
     "view_measurement_details": "Zobraziť podrobnosti merania"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "Celková spotreba zásuvky a spotrebiča",
         "data": {
-          "appliance_power_sensor": "Senzor príkonu spotrebiča"
+          "appliance_power_sensor": "Senzor príkonu spotrebiča",
+          "appliance_energy_sensor": "Zdroj údajov o spotrebe"
         },
         "data_description": {
-          "appliance_power_sensor": "Vyberte senzor, ktorý meria príkon pripojeného spotrebiča."
+          "appliance_power_sensor": "Vyberte senzor, ktorý meria príkon pripojeného spotrebiča.",
+          "appliance_energy_sensor": "Vyberte počítadlo celkovej spotreby od uvedenia do prevádzky. Vyhnite sa denným a mesačným počítadlám aj počítadlám energie dodanej do siete. V prípade pochybností zvoľte výpočet z príkonu."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "Celková spotreba zásuvky a spotrebiča",
         "data": {
-          "appliance_power_sensor": "Senzor príkonu spotrebiča"
+          "appliance_power_sensor": "Senzor príkonu spotrebiča",
+          "appliance_energy_sensor": "Zdroj údajov o spotrebe"
         },
         "data_description": {
-          "appliance_power_sensor": "Vyberte senzor, ktorý meria príkon pripojeného spotrebiča."
+          "appliance_power_sensor": "Vyberte senzor, ktorý meria príkon pripojeného spotrebiča.",
+          "appliance_energy_sensor": "Vyberte počítadlo celkovej spotreby od uvedenia do prevádzky. Vyhnite sa denným a mesačným počítadlám aj počítadlám energie dodanej do siete. V prípade pochybností zvoľte výpočet z príkonu."
         }
       }
     }

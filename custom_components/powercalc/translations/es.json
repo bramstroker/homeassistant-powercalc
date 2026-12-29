@@ -4,6 +4,7 @@
     "source_device": "Dispositivo de origen",
     "remarks_smart_switch": "Este perfil solo provee valores de potencia en espera. \nCuando tienes un aparato que encendido consume una cantidad fija de potencia, puedes proveer ese valor en el siguiente paso de la configuración",
     "remarks_smart_dimmer": "Introduce la potencia de las luces conectadas al brillo mínimo y máximo, sin incluir el consumo del controlador. Deja todos los campos en blanco para registrar solo el consumo del controlador.",
+    "calculate_from_power": "Calcular a partir de la potencia",
     "view_measurement_details": "Ver detalles de la medición"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "Consumo total del enchufe y del aparato",
         "data": {
-          "appliance_power_sensor": "Sensor de potencia del aparato"
+          "appliance_power_sensor": "Sensor de potencia del aparato",
+          "appliance_energy_sensor": "Fuente del consumo de energía"
         },
         "data_description": {
-          "appliance_power_sensor": "Selecciona el sensor que mide la potencia del aparato conectado."
+          "appliance_power_sensor": "Selecciona el sensor que mide la potencia del aparato conectado.",
+          "appliance_energy_sensor": "Elige el contador de consumo acumulado desde la puesta en servicio. Evita los contadores diarios, mensuales y de energía devuelta a la red. En caso de duda, calcula a partir de la potencia."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "Consumo total del enchufe y del aparato",
         "data": {
-          "appliance_power_sensor": "Sensor de potencia del aparato"
+          "appliance_power_sensor": "Sensor de potencia del aparato",
+          "appliance_energy_sensor": "Fuente del consumo de energía"
         },
         "data_description": {
-          "appliance_power_sensor": "Selecciona el sensor que mide la potencia del aparato conectado."
+          "appliance_power_sensor": "Selecciona el sensor que mide la potencia del aparato conectado.",
+          "appliance_energy_sensor": "Elige el contador de consumo acumulado desde la puesta en servicio. Evita los contadores diarios, mensuales y de energía devuelta a la red. En caso de duda, calcula a partir de la potencia."
         }
       }
     }

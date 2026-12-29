@@ -4,6 +4,7 @@
     "source_device": "Zdrojové zařízení",
     "remarks_smart_switch": "Tento profil poskytuje pouze hodnoty napájení v pohotovostním režimu. \n Pokud máte spotřebič, který zapnutí spotřebovává pevně dané množství energie, můžete zadat tuto hodnotu v dalším kroku v nastavení",
     "remarks_smart_dimmer": "Zadejte příkon připojených světel při minimálním a maximálním jasu bez vlastní spotřeby napájecího zdroje. Chcete-li sledovat pouze vlastní spotřebu napájecího zdroje, nechte všechna pole prázdná.",
+    "calculate_from_power": "Vypočítat z příkonu",
     "view_measurement_details": "Zobrazit podrobnosti měření"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "Celková spotřeba zásuvky a spotřebiče",
         "data": {
-          "appliance_power_sensor": "Senzor příkonu spotřebiče"
+          "appliance_power_sensor": "Senzor příkonu spotřebiče",
+          "appliance_energy_sensor": "Zdroj údajů o spotřebě"
         },
         "data_description": {
-          "appliance_power_sensor": "Vyberte senzor, který měří příkon připojeného spotřebiče."
+          "appliance_power_sensor": "Vyberte senzor, který měří příkon připojeného spotřebiče.",
+          "appliance_energy_sensor": "Vyberte čítač celkové spotřeby od uvedení do provozu. Nepoužívejte denní ani měsíční čítač nebo čítač dodávky do sítě. V případě pochybností zvolte výpočet z příkonu."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "Celková spotřeba zásuvky a spotřebiče",
         "data": {
-          "appliance_power_sensor": "Senzor příkonu spotřebiče"
+          "appliance_power_sensor": "Senzor příkonu spotřebiče",
+          "appliance_energy_sensor": "Zdroj údajů o spotřebě"
         },
         "data_description": {
-          "appliance_power_sensor": "Vyberte senzor, který měří příkon připojeného spotřebiče."
+          "appliance_power_sensor": "Vyberte senzor, který měří příkon připojeného spotřebiče.",
+          "appliance_energy_sensor": "Vyberte čítač celkové spotřeby od uvedení do provozu. Nepoužívejte denní ani měsíční čítač nebo čítač dodávky do sítě. V případě pochybností zvolte výpočet z příkonu."
         }
       }
     }

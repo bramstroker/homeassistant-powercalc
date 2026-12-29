@@ -73,8 +73,17 @@ For a plug named `plug_pow_pc`, Powercalc adds two sensors to the device.
 | `sensor.plug_pow_pc_total_power` | With the appliance drawing 100 W, the total is 100.7 W. With the relay off and the meter reading 0 W, the total is 0.3 W. |
 | `sensor.plug_pow_pc_total_energy` | Powercalc adds the plug's estimated energy to the appliance's measured energy, or integrates total power. At 100.7 W for one hour, this adds 0.1007 kWh. |
 
-Powercalc pairs the power sensor with a cumulative energy meter only when the device has one suitable sensor of each kind.
-Otherwise it integrates total power. To use a meter added later, select the power sensor again in the plug options.
+When you enable utility meters or cost sensors, they use **Total energy** and include both the plug and the appliance.
+For example, the daily meter is `sensor.plug_pow_pc_total_energy_daily` and the cumulative cost is `sensor.plug_pow_pc_total_cost`.
+Turning off **Include measured appliance power** switches back to separate meters and costs for the plug's own consumption.
+
+Under **Energy source**, Powercalc preselects the appliance's energy meter if there is only one suitable counter.
+If there are several, choose the one that measures lifetime consumption. Avoid daily, monthly and returned energy counters.
+If you're unsure, choose **Calculate from power**. You can change this choice later in the plug options.
+
+Powercalc only offers counters with the `total_increasing` state class. A `total` sensor can decrease during normal operation,
+which could look like a meter reset. If there are no suitable counters or the plug has multiple power sensors,
+Powercalc calculates energy from **Total power**.
 
 The initial total includes readings available at setup. A meter that first reports later contributes only increases after its first reading.
 Resetting **Total energy** leaves the individual readings untouched. If a meter is offline during the reset, its first reading when it comes back becomes the new starting point.

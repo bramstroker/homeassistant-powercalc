@@ -92,7 +92,7 @@ from .sensors.daily_energy import (
     create_daily_fixed_energy_power_sensor,
     create_daily_fixed_energy_sensor,
 )
-from .sensors.energy import EnergySensor, VirtualEnergySensor, create_energy_sensor, create_standby_energy_sensor
+from .sensors.energy import EnergySensor, create_energy_sensor, create_standby_energy_sensor
 from .sensors.energy_related import create_energy_related_sensors
 from .sensors.group.config_entry_utils import add_to_associated_groups
 from .sensors.group.custom import GroupedSensor
@@ -228,15 +228,14 @@ async def _prepare_sensors(
 
 
 def _get_plug_inputs(entry: PowercalcConfigEntry, sensors: list[SensorEntity]) -> set[str]:
-    """Watch the plug's own sensors, plus total power when it feeds the integrator."""
+    """Watch plug inputs so the integrator, meters and cost sensors follow renames."""
     own_sensors = {entry.data.get(ENTRY_DATA_POWER_ENTITY), entry.data.get(ENTRY_DATA_ENERGY_ENTITY)}
-    inputs = set()
-    for sensor in sensors:
-        if sensor.entity_id in own_sensors:
-            inputs.add(sensor.entity_id)
-        elif isinstance(sensor, VirtualEnergySensor) and is_plug_total(entry.entry_id, sensor.unique_id):
-            inputs.add(sensor.source_entity_id)
-    return inputs
+    return {
+        sensor.entity_id
+        for sensor in sensors
+        if sensor.entity_id in own_sensors
+        or (is_plug_total(entry.entry_id, sensor.unique_id) and not isinstance(sensor, CostSensor))
+    }
 
 
 def _watch_sensor_inputs(
@@ -601,6 +600,11 @@ async def _create_source_sensors(
             return EntitiesBucket()
         energy_sensor = _add_power_sensors(hass, sensor_config, source_entity, power_sensor, entities)
 
+    totals = None
+    if config_entry and CONF_APPLIANCE_POWER_SENSOR in sensor_config and isinstance(power_sensor, VirtualPowerSensor):
+        totals = create_plug_totals(hass, config_entry, sensor_config, power_sensor, energy_sensor)
+        energy_sensor = totals.energy
+
     follow_device_name = should_follow_device_name(hass, sensor_config, config_entry, source_entity)
 
     if energy_sensor:
@@ -611,6 +615,7 @@ async def _create_source_sensors(
                 energy_sensor,
                 source_entity,
                 config_entry,
+                cost_name=totals.cost_name if totals else None,
                 follow_device_name=follow_device_name,
                 pending_utility_meter_ids=context.pending_utility_meter_ids,
             ),
@@ -627,8 +632,8 @@ async def _create_source_sensors(
         entities,
     )
 
-    if config_entry and CONF_APPLIANCE_POWER_SENSOR in sensor_config and isinstance(power_sensor, VirtualPowerSensor):
-        entities.extend(create_plug_totals(hass, config_entry, sensor_config, power_sensor, energy_sensor))
+    if totals:
+        entities.extend([totals.power, totals.energy])
 
     assign_device_to_entities(hass, config_entry, entities, source_entity, sensor_config)
     collect_analytics(hass, config_entry).inc(DATA_SOURCE_DOMAINS, source_entity.domain)

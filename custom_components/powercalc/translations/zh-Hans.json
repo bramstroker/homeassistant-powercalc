@@ -4,6 +4,7 @@
     "source_device": "源设备",
     "remarks_smart_switch": "此配置文件仅提供待机功率值。\n 如果设备开启时消耗固定功率，可以在配置流程的下一步提供该值",
     "remarks_smart_dimmer": "输入所连接灯具在最低和最高亮度时的功率，不计入驱动器自身的功耗。将所有字段留空，即可仅跟踪驱动器自身的功耗。",
+    "calculate_from_power": "根据功率计算",
     "view_measurement_details": "查看测量详情"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "插座和电器的总用电量",
         "data": {
-          "appliance_power_sensor": "电器功率传感器"
+          "appliance_power_sensor": "电器功率传感器",
+          "appliance_energy_sensor": "能耗数据来源"
         },
         "data_description": {
-          "appliance_power_sensor": "选择测量所连接电器功率的传感器。"
+          "appliance_power_sensor": "选择测量所连接电器功率的传感器。",
+          "appliance_energy_sensor": "请选择自启用以来的累计用电量计量表。请勿选择日用电量、月用电量或反向送电量计量表。如不确定，请选择根据功率计算。"
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "插座和电器的总用电量",
         "data": {
-          "appliance_power_sensor": "电器功率传感器"
+          "appliance_power_sensor": "电器功率传感器",
+          "appliance_energy_sensor": "能耗数据来源"
         },
         "data_description": {
-          "appliance_power_sensor": "选择测量所连接电器功率的传感器。"
+          "appliance_power_sensor": "选择测量所连接电器功率的传感器。",
+          "appliance_energy_sensor": "请选择自启用以来的累计用电量计量表。请勿选择日用电量、月用电量或反向送电量计量表。如不确定，请选择根据功率计算。"
         }
       }
     }

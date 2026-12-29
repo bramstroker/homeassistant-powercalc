@@ -4,6 +4,7 @@
     "source_device": "Izvorni uređaj",
     "remarks_smart_switch": "Ovaj profil pruža samo vrednosti potrošnje u stanju pripravnosti. \n Kada imate uređaj koji troši fiksnu količinu energije dok je uključen, tu vrednost možete uneti u sledećem koraku konfiguracije",
     "remarks_smart_dimmer": "Ovaj profil pruža samo vrednosti potrošnje u stanju pripravnosti. \n U sledećem koraku opciono možete uneti vrednosti povezanog svetla",
+    "calculate_from_power": "Izračunaj iz snage",
     "view_measurement_details": "Prikaži detalje merenja"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "Ukupna potrošnja utičnice i uređaja",
         "data": {
-          "appliance_power_sensor": "Senzor snage uređaja"
+          "appliance_power_sensor": "Senzor snage uređaja",
+          "appliance_energy_sensor": "Izvor podataka o potrošnji"
         },
         "data_description": {
-          "appliance_power_sensor": "Izaberite senzor koji meri snagu priključenog uređaja."
+          "appliance_power_sensor": "Izaberite senzor koji meri snagu priključenog uređaja.",
+          "appliance_energy_sensor": "Izaberite brojilo ukupne potrošnje od puštanja u rad. Izbegavajte dnevna i mesečna brojila, kao i brojila energije vraćene u mrežu. Ako niste sigurni, izaberite izračunavanje iz snage."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "Ukupna potrošnja utičnice i uređaja",
         "data": {
-          "appliance_power_sensor": "Senzor snage uređaja"
+          "appliance_power_sensor": "Senzor snage uređaja",
+          "appliance_energy_sensor": "Izvor podataka o potrošnji"
         },
         "data_description": {
-          "appliance_power_sensor": "Izaberite senzor koji meri snagu priključenog uređaja."
+          "appliance_power_sensor": "Izaberite senzor koji meri snagu priključenog uređaja.",
+          "appliance_energy_sensor": "Izaberite brojilo ukupne potrošnje od puštanja u rad. Izbegavajte dnevna i mesečna brojila, kao i brojila energije vraćene u mrežu. Ako niste sigurni, izaberite izračunavanje iz snage."
         }
       }
     }

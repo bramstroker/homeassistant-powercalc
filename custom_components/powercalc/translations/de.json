@@ -4,6 +4,7 @@
     "source_device": "Quell-Gerät",
     "remarks_smart_switch": "Dieses Profil liefert nur Werte für die Standby-Leistung. \n Wenn Sie ein Gerät haben, das beim Einschalten eine bestimmte Menge an Strom verbraucht, können Sie diesen Wert im nächsten Schritt des Konfigurationsablaufs angeben",
     "remarks_smart_dimmer": "Gib die Leistung der angeschlossenen Leuchten bei minimaler und maximaler Helligkeit ohne den Eigenverbrauch des LED-Treibers ein. Lass alle Felder leer, um nur den Eigenverbrauch des LED-Treibers zu erfassen.",
+    "calculate_from_power": "Aus der Leistung berechnen",
     "view_measurement_details": "Messdetails anzeigen"
   },
   "config": {
@@ -775,10 +776,12 @@
       "appliance_power": {
         "title": "Gesamtverbrauch von Steckdose und Gerät",
         "data": {
-          "appliance_power_sensor": "Leistungssensor des Geräts"
+          "appliance_power_sensor": "Leistungssensor des Geräts",
+          "appliance_energy_sensor": "Quelle für den Energieverbrauch"
         },
         "data_description": {
-          "appliance_power_sensor": "Wähle den Sensor aus, der die Leistung des angeschlossenen Geräts misst."
+          "appliance_power_sensor": "Wähle den Sensor aus, der die Leistung des angeschlossenen Geräts misst.",
+          "appliance_energy_sensor": "Wähle den Zähler für den Gesamtverbrauch seit der Inbetriebnahme. Vermeide Tages-, Monats- und Einspeisezähler. Wähle im Zweifel die Berechnung aus der Leistung."
         }
       }
     }
@@ -1519,10 +1522,12 @@
       "appliance_power": {
         "title": "Gesamtverbrauch von Steckdose und Gerät",
         "data": {
-          "appliance_power_sensor": "Leistungssensor des Geräts"
+          "appliance_power_sensor": "Leistungssensor des Geräts",
+          "appliance_energy_sensor": "Quelle für den Energieverbrauch"
         },
         "data_description": {
-          "appliance_power_sensor": "Wähle den Sensor aus, der die Leistung des angeschlossenen Geräts misst."
+          "appliance_power_sensor": "Wähle den Sensor aus, der die Leistung des angeschlossenen Geräts misst.",
+          "appliance_energy_sensor": "Wähle den Zähler für den Gesamtverbrauch seit der Inbetriebnahme. Vermeide Tages-, Monats- und Einspeisezähler. Wähle im Zweifel die Berechnung aus der Leistung."
         }
       }
     }

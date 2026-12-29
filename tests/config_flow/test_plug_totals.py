@@ -3,6 +3,7 @@ from unittest.mock import PropertyMock, patch
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.sensor import ATTR_STATE_CLASS, SensorStateClass
+from homeassistant.components.utility_meter.const import DAILY
 from homeassistant.config_entries import SOURCE_RECONFIGURE, ConfigEntry
 from homeassistant.const import CONF_ENTITY_ID, CONF_NAME, STATE_ON
 from homeassistant.core import HomeAssistant
@@ -15,14 +16,19 @@ from custom_components.powercalc.config_flow import Step
 from custom_components.powercalc.const import (
     CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
+    CONF_CREATE_COST_SENSOR,
     CONF_CREATE_ENERGY_SENSOR,
+    CONF_CREATE_UTILITY_METERS,
+    CONF_ENERGY_PRICE,
     CONF_GROUP_POWER_ENTITIES,
     CONF_HIDE_MEMBERS,
+    CONF_UTILITY_METER_TARIFFS,
+    CONF_UTILITY_METER_TYPES,
     DOMAIN,
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
 )
-from custom_components.powercalc.flow_helper.flows.library import CONF_INCLUDE_APPLIANCE_POWER
+from custom_components.powercalc.flow_helper.flows.library import CALCULATE_FROM_POWER, CONF_INCLUDE_APPLIANCE_POWER
 from custom_components.powercalc.power_profile.power_profile import PowerProfile
 from tests.common import assert_entity_state, create_mock_group_entry, set_states
 from tests.config_flow.common import (
@@ -34,6 +40,8 @@ from tests.config_flow.common import (
 from tests.plug_totals import (
     COUNTER,
     ENERGY,
+    KWH,
+    KWH_COUNTER,
     METER,
     POWER,
     SECOND_METER,
@@ -44,6 +52,7 @@ from tests.plug_totals import (
     TOTAL_POWER,
     WH,
     discover_plug,
+    enable_plug_totals,
     reload_totals,
     setup_metered_plug,
 )
@@ -73,7 +82,7 @@ async def test_plug_meter_selection(hass: HomeAssistant, capabilities: dict[str,
     await set_states(hass, [(COUNTER, 2500, WH)])
     result = await submit_form_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
     assert result["step_id"] == Step.APPLIANCE_POWER
-    assert result["data_schema"]({}) == {CONF_APPLIANCE_POWER_SENSOR: METER}
+    assert result["data_schema"]({}) == {CONF_APPLIANCE_POWER_SENSOR: METER, CONF_APPLIANCE_ENERGY_SENSOR: COUNTER}
     result = await submit_form_step(hass, result)
     assert result["type"] == FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
@@ -92,6 +101,74 @@ async def test_plug_meter_selection(hass: HomeAssistant, capabilities: dict[str,
         assert not registry.async_get(entity_id).hidden
 
 
+@pytest.mark.parametrize(
+    "other_meters",
+    [
+        ["sensor.consumption_today", "sensor.consumption_this_month"],
+        ["sensor.returned_energy"],
+    ],
+)
+async def test_choose_lifetime_energy_meter(hass: HomeAssistant, other_meters: list[str]) -> None:
+    result = await discover_plug(
+        hass,
+        {
+            COUNTER: {**KWH_COUNTER, "original_name": "Lifetime consumption"},
+            **dict.fromkeys(other_meters, KWH_COUNTER),
+            "sensor.other_device": {**KWH_COUNTER, "device_id": None},
+            "sensor.net": {**KWH_COUNTER, "capabilities": {ATTR_STATE_CLASS: SensorStateClass.TOTAL}},
+        },
+    )
+    await set_states(hass, [(COUNTER, 10, KWH), (other_meters[0], 5, KWH)])
+    result = await submit_form_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
+    schema = result["data_schema"]
+    options = schema.schema[CONF_APPLIANCE_ENERGY_SENSOR].config["options"]
+    assert {option["value"] for option in options} == {COUNTER, *other_meters, CALCULATE_FROM_POWER}
+    assert options[-1]["label"] == "Calculate from power"
+    with pytest.raises(vol.Invalid):
+        schema({})
+    with pytest.raises(vol.Invalid):
+        schema({CONF_APPLIANCE_ENERGY_SENSOR: "sensor.other_device"})
+
+    result = await submit_form_step(hass, result, {CONF_APPLIANCE_ENERGY_SENSOR: COUNTER})
+    entry = result["result"]
+    await hass.async_block_till_done()
+    assert entry.data[CONF_APPLIANCE_ENERGY_SENSOR] == COUNTER
+    assert_entity_state(hass, TOTAL_ENERGY, "10.0000")
+    await reload_totals(hass, entry)
+    await set_states(hass, [(other_meters[0], 6, KWH), (COUNTER, 10.1, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "10.1000")
+
+    result = await initialize_options_flow(hass, entry, Step.PLUG_TOTALS)
+    result = await submit_options_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
+    assert result["data_schema"]({})[CONF_APPLIANCE_ENERGY_SENSOR] == COUNTER
+    await submit_options_step(hass, result, {CONF_APPLIANCE_ENERGY_SENSOR: CALCULATE_FROM_POWER})
+    await hass.async_block_till_done()
+    assert CONF_APPLIANCE_ENERGY_SENSOR not in entry.data
+    await set_states(hass, [(COUNTER, 20, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "10.1000")
+
+
+async def test_keep_explicit_power_integration_with_one_counter(hass: HomeAssistant) -> None:
+    result = await discover_plug(hass, {COUNTER: KWH_COUNTER})
+    entry = await enable_plug_totals(hass, result, energy_source=CALCULATE_FROM_POWER)
+    assert CONF_APPLIANCE_ENERGY_SENSOR not in entry.data
+    result = await initialize_options_flow(hass, entry, Step.PLUG_TOTALS)
+    result = await submit_options_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
+    assert result["data_schema"]({})[CONF_APPLIANCE_ENERGY_SENSOR] == CALCULATE_FROM_POWER
+    await submit_options_step(hass, result, {CONF_APPLIANCE_ENERGY_SENSOR: COUNTER})
+    await hass.async_block_till_done()
+    assert entry.data[CONF_APPLIANCE_ENERGY_SENSOR] == COUNTER
+
+
+async def test_counter_removed_while_choosing_meter(hass: HomeAssistant) -> None:
+    result = await discover_plug(hass, {COUNTER: ENERGY})
+    result = await submit_form_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
+    er.async_get(hass).async_remove(COUNTER)
+    result = await submit_form_step(hass, result, {CONF_APPLIANCE_ENERGY_SENSOR: COUNTER})
+    assert result["step_id"] == Step.APPLIANCE_POWER
+    assert result["data_schema"]({})[CONF_APPLIANCE_ENERGY_SENSOR] == CALCULATE_FROM_POWER
+
+
 async def _setup_plug_without_totals(hass: HomeAssistant) -> ConfigEntry:
     result = await discover_plug(hass)
     entry = (await submit_form_step(hass, result))["result"]
@@ -104,6 +181,44 @@ async def _enable_totals_in_options(hass: HomeAssistant, entry: ConfigEntry) -> 
     result = await submit_options_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
     await submit_options_step(hass, result, {CONF_APPLIANCE_POWER_SENSOR: METER})
     await hass.async_block_till_done()
+
+
+async def test_switching_totals_keeps_meter_and_cost_histories_separate(hass: HomeAssistant) -> None:
+    entry = await _setup_plug_without_totals(hass)
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: [DAILY],
+            CONF_UTILITY_METER_TARIFFS: ["general", "peak"],
+            CONF_CREATE_COST_SENSOR: True,
+            CONF_ENERGY_PRICE: 0.25,
+        },
+    )
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    own = [f"{SELF_ENERGY}_daily", f"{SELF_ENERGY}_daily_cost", "sensor.plug_pow_pc_cost"]
+    original_ids = [registry.async_get(entity_id).id for entity_id in own]
+    await _enable_totals_in_options(hass, entry)
+    derived = [
+        f"{TOTAL_ENERGY}_daily",
+        f"{TOTAL_ENERGY}_daily_peak_cost",
+        "sensor.plug_pow_pc_total_cost",
+        "select.plug_pow_pc_total_energy_daily",
+    ]
+    for entity_id in derived:
+        assert registry.async_get(entity_id).device_id == "plug"
+    for entity_id in own:
+        assert registry.async_get(entity_id).hidden
+
+    await handle_options_flow_update(hass, entry, Step.PLUG_TOTALS, {CONF_INCLUDE_APPLIANCE_POWER: False})
+    for entity_id in derived:
+        assert registry.async_get(entity_id) is None
+    assert [registry.async_get(entity_id).id for entity_id in own] == original_ids
+    for entity_id in own:
+        assert not registry.async_get(entity_id).hidden
+        assert hass.states.get(entity_id) is not None
 
 
 async def test_plug_visibility_follows_totals_and_respects_user_changes(hass: HomeAssistant) -> None:
@@ -234,7 +349,10 @@ async def test_change_and_disable_totals_preserves_original_entities(hass: HomeA
             with pytest.raises(vol.Invalid):
                 schema({})
         else:
-            assert schema({}) == {CONF_APPLIANCE_POWER_SENSOR: METER}
+            assert schema({}) == {
+                CONF_APPLIANCE_POWER_SENSOR: METER,
+                CONF_APPLIANCE_ENERGY_SENSOR: CALCULATE_FROM_POWER,
+            }
         await submit_options_step(hass, result, {CONF_APPLIANCE_POWER_SENSOR: selected})
         await hass.async_block_till_done()
         assert_entity_state(hass, TOTAL_POWER, expected)

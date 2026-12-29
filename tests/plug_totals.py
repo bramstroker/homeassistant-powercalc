@@ -9,7 +9,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.config_flow import Step
-from custom_components.powercalc.const import CONF_APPLIANCE_POWER_SENSOR, DOMAIN
+from custom_components.powercalc.const import CONF_APPLIANCE_ENERGY_SENSOR, CONF_APPLIANCE_POWER_SENSOR, DOMAIN
 from custom_components.powercalc.flow_helper.flows.library import CONF_INCLUDE_APPLIANCE_POWER
 from tests.common import mock_device, mock_entities_in_registry, run_powercalc_setup, set_states
 from tests.config_flow.common import confirm_auto_discovered_model, submit_form_step
@@ -58,12 +58,15 @@ async def discover_plug(
 
 
 async def enable_plug_totals(
-    hass: HomeAssistant, result: FlowResult | None = None, meter_id: str = METER
+    hass: HomeAssistant, result: FlowResult | None = None, meter_id: str = METER, *, energy_source: str | None = None
 ) -> ConfigEntry:
     if result is None:
         result = await discover_plug(hass)
     result = await submit_form_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
-    result = await submit_form_step(hass, result, {CONF_APPLIANCE_POWER_SENSOR: meter_id})
+    selection = {CONF_APPLIANCE_POWER_SENSOR: meter_id}
+    if energy_source is not None:
+        selection[CONF_APPLIANCE_ENERGY_SENSOR] = energy_source
+    result = await submit_form_step(hass, result, selection)
     assert result["type"] == FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     return result["result"]

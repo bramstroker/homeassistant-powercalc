@@ -2,6 +2,8 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.components.sensor import ATTR_STATE_CLASS, SensorStateClass
+from homeassistant.components.utility_meter.const import DAILY
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_ENTITY_ID,
@@ -21,9 +23,14 @@ import pytest
 
 from custom_components.powercalc.const import (
     ATTR_ENTITIES,
+    CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
+    CONF_CREATE_COST_SENSOR,
+    CONF_CREATE_ENERGY_SENSOR,
+    CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_FILTER_OUTLIER_ENABLED,
     CONF_ENERGY_FILTER_OUTLIER_MAX,
+    CONF_ENERGY_PRICE,
     CONF_ENERGY_SENSOR_UNIT_PREFIX,
     CONF_ENERGY_UPDATE_INTERVAL,
     CONF_GROUP_ENERGY_ENTITIES,
@@ -35,6 +42,8 @@ from custom_components.powercalc.const import (
     CONF_MANUFACTURER,
     CONF_MODEL,
     CONF_SENSOR_TYPE,
+    CONF_UTILITY_METER_TARIFFS,
+    CONF_UTILITY_METER_TYPES,
     DOMAIN,
     DUMMY_ENTITY_ID,
     SERVICE_CALIBRATE_ENERGY,
@@ -43,6 +52,7 @@ from custom_components.powercalc.const import (
     SensorType,
     UnitPrefix,
 )
+from custom_components.powercalc.flow_helper.flows.library import CALCULATE_FROM_POWER
 from tests.common import (
     assert_entity_state,
     async_advance_time,
@@ -80,10 +90,78 @@ async def _run_plug_for_one_hour(
 ) -> None:
     """Get a first energy reading for both the plug and the total."""
     result = await discover_plug(hass, counters)
-    await enable_plug_totals(hass, result)
+    await enable_plug_totals(hass, result, energy_source=CALCULATE_FROM_POWER if len(counters) > 1 else None)
 
     freezer.tick(timedelta(hours=1))
     await set_states(hass, [(METER, 0), (SWITCH, STATE_OFF)], block_count=3)
+
+
+@pytest.mark.parametrize("use_counter", [True, False])
+async def test_meters_and_costs_use_total_energy(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, use_counter: bool
+) -> None:
+    freezer.move_to("2026-03-04 18:00:00")
+    entry = await setup_metered_plug(hass, initial_kwh=100) if use_counter else await enable_plug_totals(hass)
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            CONF_CREATE_ENERGY_SENSOR: use_counter,
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: [DAILY],
+            CONF_UTILITY_METER_TARIFFS: ["general", "peak", "offpeak"],
+            CONF_CREATE_COST_SENSOR: True,
+            CONF_ENERGY_PRICE: 2,
+        },
+    )
+    await hass.async_block_till_done()
+    daily = f"{TOTAL_ENERGY}_daily"
+    cost = "sensor.plug_pow_pc_total_cost"
+    assert hass.states.get(f"{SELF_ENERGY}_daily") is None
+    assert hass.states.get("sensor.plug_pow_pc_cost") is None
+    assert_entity_state(hass, "select.plug_pow_pc_total_energy_daily", "peak")
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(COUNTER, 100.1, KWH), (METER, 0), (SWITCH, STATE_OFF)], block_count=5)
+    assert_entity_state(hass, TOTAL_ENERGY, "100.1007" if use_counter else "0.1007")
+    assert_entity_state(hass, daily, "0.1007")
+    assert_entity_state(hass, cost, "0.2014")
+    assert_entity_state(hass, f"{daily}_cost", "0.2014")
+
+    await reload_totals(hass, entry)
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 100), (SWITCH, STATE_ON)], block_count=5)
+    assert_entity_state(hass, TOTAL_ENERGY, "100.1010" if use_counter else "0.1010")
+    assert_entity_state(hass, daily, "0.1010")
+    assert_entity_state(hass, f"{daily}_peak", "0.1010")
+    assert_entity_state(hass, f"{daily}_offpeak", "0.0000")
+    for entity_id in [cost, f"{daily}_cost", f"{daily}_peak_cost"]:
+        assert_entity_state(hass, entity_id, "0.2020")
+
+
+async def test_total_costs_follow_renamed_energy_and_meter(hass: HomeAssistant) -> None:
+    entry = await setup_metered_plug(hass, initial_kwh=10)
+    hass.config_entries.async_update_entry(
+        entry,
+        options={
+            **entry.options,
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: [DAILY],
+            CONF_CREATE_COST_SENSOR: True,
+            CONF_ENERGY_PRICE: 0.25,
+        },
+    )
+    await hass.async_block_till_done()
+    daily = f"{TOTAL_ENERGY}_daily"
+    registry = er.async_get(hass)
+    registry.async_update_entity(TOTAL_ENERGY, new_entity_id="sensor.renamed_total")
+    registry.async_update_entity(daily, new_entity_id="sensor.renamed_daily")
+    await hass.async_block_till_done()
+    await async_advance_time(hass, 2)
+    await set_states(hass, [(COUNTER, 11, KWH)], block_count=4)
+    assert_entity_state(hass, "sensor.renamed_total", "11.0000")
+    assert_entity_state(hass, "sensor.renamed_daily", "1.0000")
+    assert_entity_state(hass, "sensor.plug_pow_pc_total_cost", "0.2500")
+    assert_entity_state(hass, f"{daily}_cost", "0.2500")
 
 
 async def test_hardware_counter_in_wh(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
@@ -314,6 +392,36 @@ async def test_late_counter_starts_at_current_reading(hass: HomeAssistant, freez
     assert_entity_state(hass, TOTAL_ENERGY, "0.0007")
     await set_states(hass, [(COUNTER, 2500.1, KWH)])
     assert_entity_state(hass, TOTAL_ENERGY, "0.1007")
+
+
+async def test_decreasing_total_is_not_a_consumption_counter(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    total = {**KWH, ATTR_STATE_CLASS: SensorStateClass.TOTAL}
+    result = await discover_plug(hass, {COUNTER: {**KWH_COUNTER, "capabilities": None}})
+    await set_states(hass, [(COUNTER, 10, total)])
+    entry = await enable_plug_totals(hass, result)
+    assert CONF_APPLIANCE_ENERGY_SENSOR not in entry.data
+    await set_states(hass, [(COUNTER, 8, total), (COUNTER, 8.5, total)])
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 0)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "0.1007")
+
+
+@pytest.mark.parametrize("reload_entry", [True, False])
+async def test_saved_counter_becoming_total_switches_to_integration(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, reload_entry: bool
+) -> None:
+    entry = await setup_metered_plug(hass, initial_kwh=10)
+    total = {**KWH, ATTR_STATE_CLASS: SensorStateClass.TOTAL}
+    if reload_entry:
+        er.async_get(hass).async_update_entity(COUNTER, capabilities={ATTR_STATE_CLASS: SensorStateClass.TOTAL})
+        await reload_totals(hass, entry)
+    await set_states(hass, [(COUNTER, 8, total)], block_count=3)
+    await set_states(hass, [(COUNTER, 8.5, total)], block_count=3)
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 0)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "10.1007")
 
 
 async def test_invalid_counter_readings_preserve_last_valid_total(hass: HomeAssistant) -> None:

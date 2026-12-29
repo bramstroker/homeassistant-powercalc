@@ -84,10 +84,11 @@ def generate_plug_total_unique_id(entry_id: str, device_class: SensorDeviceClass
 
 
 def is_plug_total(entry_id: str, unique_id: str | None) -> bool:
-    return unique_id in {
-        generate_plug_total_unique_id(entry_id, SensorDeviceClass.POWER),
-        generate_plug_total_unique_id(entry_id, SensorDeviceClass.ENERGY),
-    }
+    """Include the cost sensors, utility meters and tariff selects derived from total energy."""
+    energy_id = generate_plug_total_unique_id(entry_id, SensorDeviceClass.ENERGY)
+    return unique_id in {generate_plug_total_unique_id(entry_id, SensorDeviceClass.POWER), energy_id} or bool(
+        unique_id and unique_id.startswith(f"{energy_id}_")
+    )
 
 
 def get_entity_id_by_unique_id(
