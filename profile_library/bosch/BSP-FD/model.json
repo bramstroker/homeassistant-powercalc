@@ -1,0 +1,46 @@
+{
+  "aliases": [
+    "Plug +M",
+    "12310"
+  ],
+  "calculation_strategy": "fixed",
+  "created_at": "2026-12-29T14:48:39Z",
+  "device_type": "smart_switch",
+  "device_specs": {
+    "form_factor": "plug",
+    "max_load_watts": 3680,
+    "power_monitoring": true,
+    "connectivity": [
+      "matter",
+      "thread",
+      "zigbee"
+    ],
+    "rated_power": 0.5
+  },
+  "measure_description": "measured using the PowerCalc HA app with a resistive dummy load (25W Osram E14 incandescent oven bulb), operated over Matter (Thread)",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": true,
+    "DUMMY_LOAD_POWER": 25.57,
+    "DUMMY_LOAD_RESISTANCE": 2174.23,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 3,
+    "VERSION": "v0.14.3:app"
+  },
+  "mains_voltage": 230,
+  "voltage_range": {
+    "max": 236.4,
+    "min": 235.0
+  },
+  "name": "Smart Plug Compact [+M]",
+  "only_self_usage": true,
+  "standby_power": 0.4,
+  "standby_power_on": 1.233,
+  "authors": [
+    {
+      "name": "ps1noob",
+      "github": "ps1noob"
+    }
+  ]
+}
