@@ -177,8 +177,7 @@ def _create_total_energy_sensor(
         sensor_config=config,
         unit_prefix=get_unit_prefix(config),
     )
-    if CONF_APPLIANCE_ENERGY_SENSOR in config:
-        entry.runtime_data.flush_plug_energy = integrated.flush_pending_interval
+    entry.runtime_data.flush_plug_energy = integrated.flush_pending_interval
     if counter:
         integrated.wait_for_counter(hass, entry, counter)
     return integrated

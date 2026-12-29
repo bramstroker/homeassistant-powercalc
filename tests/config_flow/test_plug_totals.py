@@ -21,6 +21,7 @@ from custom_components.powercalc.const import (
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_PRICE,
+    CONF_ENERGY_UPDATE_INTERVAL,
     CONF_GROUP_POWER_ENTITIES,
     CONF_HIDE_MEMBERS,
     CONF_UTILITY_METER_TARIFFS,
@@ -469,3 +470,19 @@ async def test_changing_switch_on_same_device_keeps_totals(hass: HomeAssistant) 
     assert entry.data[CONF_APPLIANCE_ENERGY_SENSOR] == COUNTER
     assert_entity_state(hass, TOTAL_POWER, "100.70")
     assert_entity_state(hass, TOTAL_ENERGY, "2500.0000")
+
+
+async def test_switching_from_explicit_integration_keeps_elapsed_interval(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    result = await discover_plug(hass, {COUNTER: KWH_COUNTER}, domain_config={CONF_ENERGY_UPDATE_INTERVAL: 300})
+    await set_states(hass, [(COUNTER, 10, KWH)])
+    entry = await enable_plug_totals(hass, result, energy_source=CALCULATE_FROM_POWER)
+    freezer.tick(timedelta(minutes=4))
+    result = await initialize_options_flow(hass, entry, Step.PLUG_TOTALS)
+    result = await submit_options_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
+    await submit_options_step(hass, result, {CONF_APPLIANCE_ENERGY_SENSOR: COUNTER})
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=1))
+    await set_states(hass, [(COUNTER, 10.01, KWH)], block_count=5)
+    assert_entity_state(hass, TOTAL_ENERGY, "0.0084")
