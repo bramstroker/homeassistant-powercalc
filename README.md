@@ -2,6 +2,7 @@
 ![Version](https://img.shields.io/github/v/release/bramstroker/homeassistant-powercalc?style=for-the-badge)
 ![Downloads](https://img.shields.io/github/downloads/bramstroker/homeassistant-powercalc/total?style=for-the-badge)
 ![Contributors](https://img.shields.io/github/contributors/bramstroker/homeassistant-powercalc?style=for-the-badge)
+![Marketplace installs](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.powercalc.nl%2Fanalytics%2Fsummary%3Fsource%3Dreadme&query=%24.marketplace_installs&label=Marketplace%20installs&color=0075b8&style=for-the-badge)
 [![Coverage Status](https://img.shields.io/coveralls/github/bramstroker/homeassistant-powercalc/badge.svg?branch=master&style=for-the-badge)](https://coveralls.io/github/bramstroker/homeassistant-powercalc?branch=master)
 <!-- ha-marketplace:exclude-end -->
 
