@@ -3,9 +3,10 @@ from collections import Counter
 from collections.abc import Hashable
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from itertools import chain
 import logging
-from typing import Any, Literal, TypedDict
+from typing import Any, TypedDict
 import uuid
 
 import aiohttp
@@ -52,8 +53,6 @@ STORAGE_VERSION = 1
 
 _LOGGER = logging.getLogger(__name__)
 
-_SEEN_KEY: Literal["_seen"] = "_seen"
-
 
 class RuntimeAnalyticsData(TypedDict, total=False):
     sensor_types: Counter[SensorType]
@@ -66,7 +65,7 @@ class RuntimeAnalyticsData(TypedDict, total=False):
     power_profile_sources: Counter[PowerProfileSource]
     entity_types: Counter[EntityType]
     uses_include: bool
-    _seen: dict[str, set[str]]
+    _by_entry: dict[str, dict[str, Hashable]]
 
 
 @dataclass
@@ -99,32 +98,46 @@ class AnalyticsCollector:
         config_entry: ConfigEntry | None,
     ) -> None:
         self._data = data
-        self._entry_id = config_entry.entry_id if config_entry else None
-        self._seen: dict[str, set[str]] = data.setdefault(_SEEN_KEY, {})
+        self._entry_metrics: dict[str, Hashable] | None = None
+        if config_entry:
+            entries = data.setdefault("_by_entry", {})
+            entry_id = config_entry.entry_id
+            if entry_id not in entries:
+                entries[entry_id] = {}
+                config_entry.async_on_unload(partial(self._remove_entry, entry_id))
+            self._entry_metrics = entries[entry_id]
 
-    def _already_seen(self, key: str) -> bool:
-        """Check whether we already collected analytics for a give config entry"""
-        if not self._entry_id:
-            return False
+    def _remove_entry(self, entry_id: str) -> None:
+        """Undo this entry's contributions before a reload or permanent removal."""
+        for key, value in self._data["_by_entry"].pop(entry_id).items():
+            metric = self._data.get(key)
+            if isinstance(metric, Counter):
+                metric[value] -= 1
+                if not metric[value]:
+                    del metric[value]
+            elif isinstance(metric, list):
+                metric.remove(value)
 
-        seen_for_key = self._seen.setdefault(key, set())
-        if self._entry_id in seen_for_key:
+    def _record_once(self, key: str, value: Hashable) -> bool:
+        """Count each metric once per loaded config entry. YAML is rebuilt as a whole."""
+        if self._entry_metrics is None:
             return True
-
-        seen_for_key.add(self._entry_id)
-        return False
+        if key in self._entry_metrics:
+            return False
+        self._entry_metrics[key] = value
+        return True
 
     def inc(self, key: str, value: Hashable) -> None:
         """Increment counter"""
-        if self._already_seen(key):
+        if not self._record_once(key, value):
             return
 
         counter: Counter[Hashable] = self._data.setdefault(key, Counter())  # type:ignore
         counter[value] += 1
 
-    def add(self, key: str, value: object) -> None:
+    def add(self, key: str, value: Hashable | None) -> None:
         """Add value to listing"""
-        if self._already_seen(key) or value is None:
+        if value is None or not self._record_once(key, value):
             return
 
         lst: list[Any] = self._data.setdefault(key, [])  # type:ignore

@@ -44,8 +44,10 @@ from custom_components.powercalc.const import (
     CalculationStrategy,
     SensorType,
 )
+from custom_components.powercalc.sensor_registry import get_sensor_registry
 from tests.common import (
     assert_entity_state,
+    async_advance_time,
     create_mock_config_entry,
     create_mocked_virtual_power_sensor_entry,
     mock_device,
@@ -53,6 +55,31 @@ from tests.common import (
     run_powercalc_setup,
     set_states,
 )
+
+
+async def test_hourly_resets_reuse_removal_callback(hass: HomeAssistant) -> None:
+    entry = await create_mocked_virtual_power_sensor_entry(
+        hass,
+        extra_config={
+            CONF_FIXED: {CONF_POWER: 0},
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: [HOURLY],
+        },
+    )
+    entity_id = "sensor.test_energy_hourly"
+    meter = get_sensor_registry(hass).get_by_entity_id(entity_id)
+    assert meter is not None
+    with patch.object(meter, "async_on_remove", wraps=meter.async_on_remove) as register_cleanup:
+        for hour in range(1, 4):
+            await hass.services.async_call(
+                DOMAIN, SERVICE_CALIBRATE_UTILITY_METER, {CONF_ENTITY_ID: entity_id, "value": "12.5"}, blocking=True
+            )
+            await async_advance_time(hass, timedelta(hours=hour))
+            assert float(hass.states.get(entity_id).attributes["last_period"]) == 12.5
+            assert float(hass.states.get(entity_id).state) == 0
+        register_cleanup.assert_not_called()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await async_advance_time(hass, timedelta(hours=4))
 
 
 async def test_calibrate_utility_meter(hass: HomeAssistant) -> None:

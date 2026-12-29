@@ -55,3 +55,6 @@ class PowerCalculationStrategyInterface:
 
     async def on_start(self, hass: HomeAssistant) -> None:
         """Called after HA has started"""
+
+    def shutdown(self) -> None:
+        """Release resources when the sensor is removed or replaces this strategy."""

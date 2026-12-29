@@ -254,7 +254,7 @@ def create_group_sensors_custom(
     if follow_device_name:
         enable_device_naming(group_sensors)
 
-    collect_analytics(hass, None).add(DATA_GROUP_SIZES, len(power_sensor_ids) + len(energy_sensor_ids))
+    collect_analytics(hass, config_entry).add(DATA_GROUP_SIZES, len(power_sensor_ids) + len(energy_sensor_ids))
 
     return group_sensors
 
@@ -1172,6 +1172,7 @@ class PreviousStateStore:
             _LOGGER.exception("Error loading previous energy sensor states")
 
         instance.async_setup_dump()
+        hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, instance._registry_changed)
 
         return instance
 
@@ -1194,6 +1195,19 @@ class PreviousStateStore:
     def set_entity_state(self, group: str, entity_id: str, state: State) -> None:
         """Set the state for an energy sensor."""
         self.states.setdefault(group, {})[entity_id] = state
+
+    @callback
+    def _registry_changed(self, event: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        """Keep readings across reloads and renames, and drop permanently removed groups."""
+        data = event.data
+        entity_id = data["entity_id"]
+        if data["action"] == "remove" and entity_id in self.states:
+            del self.states[entity_id]
+        elif data["action"] == "update" and (old_id := data.get("old_entity_id")) and old_id in self.states:
+            self.states[entity_id] = self.states.pop(old_id)
+        else:
+            return
+        self.hass.async_create_task(self.persist_states())
 
     def cleanup_entity_states(self, group: str, current_entities: set[str]) -> None:
         """Remove entity states that are no longer part of the group."""

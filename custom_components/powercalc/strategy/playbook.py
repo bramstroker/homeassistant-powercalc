@@ -63,6 +63,7 @@ class PlaybookStrategy(PowerCalculationStrategyInterface):
         self._start_time: datetime = dt.utcnow()
         self._cancel_timer: CALLBACK_TYPE | None = None
         self._cancel_stop_listener: CALLBACK_TYPE | None = None
+        self._closed = False
         self._config = config
         self._repeat: bool = bool(config.get(CONF_REPEAT))
         self._autostart: str | None = config.get(CONF_AUTOSTART)
@@ -75,6 +76,8 @@ class PlaybookStrategy(PowerCalculationStrategyInterface):
         Register update callback which allows to give the strategy instance access to the power sensor
         and manipulate the state
         """
+        # HA can re-add the same sensor after an entity ID change.
+        self._closed = False
         self._update_callback = update_callback
 
     async def calculate(self, entity_state: State) -> Decimal | None:
@@ -98,6 +101,9 @@ class PlaybookStrategy(PowerCalculationStrategyInterface):
     async def activate_playbook(self, playbook_id: str) -> None:
         """Keep the current playbook running until its replacement has loaded."""
         playbook = await self._load_playbook(playbook_id)
+        # The sensor may have been unloaded while reading the CSV.
+        if self._closed:
+            return
         if self._active_playbook:
             await self.stop_playbook()
 
@@ -105,6 +111,7 @@ class PlaybookStrategy(PowerCalculationStrategyInterface):
         playbook.queue.reset()
         self._active_playbook = playbook
         self._start_time = dt.utcnow()
+        self._cancel_stop_listener = self._hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, self._on_stop)
 
         self._execute_playbook_entry()
 
@@ -114,8 +121,21 @@ class PlaybookStrategy(PowerCalculationStrategyInterface):
             return
 
         _LOGGER.debug("Stopping playbook")
-        self._active_playbook = None
         self._power = Decimal(0)
+        self._finish_playbook()
+
+    @callback
+    def _on_stop(self, _: Event) -> None:
+        self._cancel_stop_listener = None
+        self.shutdown()
+
+    def shutdown(self) -> None:
+        self._closed = True
+        self._finish_playbook()
+
+    def _finish_playbook(self) -> None:
+        """Release both subscriptions, keeping the final reading on normal completion."""
+        self._active_playbook = None
         self._cancel_pending_timer()
         if self._cancel_stop_listener is not None:
             self._cancel_stop_listener()
@@ -161,7 +181,7 @@ class PlaybookStrategy(PowerCalculationStrategyInterface):
             return True
 
         _LOGGER.debug("Playbook %s completed", playbook.key)
-        self._active_playbook = None
+        self._finish_playbook()
         return True
 
     @callback
@@ -177,21 +197,6 @@ class PlaybookStrategy(PowerCalculationStrategyInterface):
             _LOGGER.debug("playbook %s: Update power %.2f", active_playbook.key, self._power)
             self._update_callback(self._power)
             self._execute_playbook_entry()
-
-        @callback
-        def _cancel_pending_updates_on_stop(_: Event) -> None:
-            self._cancel_pending_timer()
-            if self._cancel_stop_listener is not None:
-                self._cancel_stop_listener()
-                self._cancel_stop_listener = None
-            self._active_playbook = None
-
-        if self._cancel_stop_listener is not None:
-            self._cancel_stop_listener()
-        self._cancel_stop_listener = self._hass.bus.async_listen_once(
-            EVENT_HOMEASSISTANT_STOP,
-            _cancel_pending_updates_on_stop,
-        )
 
         # Schedule update in the future
         self._cancel_timer = async_track_point_in_time(

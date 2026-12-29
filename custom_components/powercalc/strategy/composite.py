@@ -350,6 +350,10 @@ class CompositeStrategy(PowerCalculationStrategyInterface):
         for sub_strategy in self.strategies:
             await sub_strategy.strategy.on_start(hass)
 
+    def shutdown(self) -> None:
+        for sub_strategy in self.strategies:
+            sub_strategy.strategy.shutdown()
+
     def resolve_track_templates_from_condition(
         self,
         condition_config: ConfigType,

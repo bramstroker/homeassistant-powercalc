@@ -24,6 +24,7 @@ from custom_components.powercalc.analytics.analytics import ENDPOINT_ANALYTICS, 
 from custom_components.powercalc.const import (
     CONF_CREATE_GROUP,
     CONF_ENABLE_ANALYTICS,
+    CONF_GROUP_POWER_ENTITIES,
     CONF_MANUFACTURER,
     CONF_MODEL,
     CONF_SENSORS,
@@ -38,7 +39,13 @@ from custom_components.powercalc.const import (
     SensorType,
 )
 from custom_components.powercalc.measure import MeasureAppCoordinator
-from tests.common import async_advance_time, create_mock_config_entry, get_simple_fixed_config, run_powercalc_setup
+from tests.common import (
+    async_advance_time,
+    create_mock_config_entry,
+    create_mock_group_entry,
+    get_simple_fixed_config,
+    run_powercalc_setup,
+)
 from tests.ha_test import AiohttpClientMocker
 
 MOCK_PAYLOAD = {
@@ -251,6 +258,22 @@ async def test_no_duplicate_count_after_config_reload(hass: HomeAssistant) -> No
     payload = await analytics._prepare_payload()  # noqa: SLF001
 
     assert payload["counts"]["by_config_type"] == {"yaml": 2}
+
+
+async def test_group_sizes_follow_loaded_entries(hass: HomeAssistant) -> None:
+    members = {CONF_GROUP_POWER_ENTITIES: ["sensor.light_power"]}
+    entry = await create_mock_group_entry(hass, "Kitchen", members)
+    await create_mock_group_entry(hass, "House", members)
+    analytics = Analytics(hass)
+    for _ in range(2):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+    payload = await analytics._prepare_payload()  # noqa: SLF001
+    assert payload["group_sizes"] == {1: 2}
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    payload = await analytics._prepare_payload()  # noqa: SLF001
+    assert payload["group_sizes"] == {1: 1}
+    assert payload["counts"]["by_group_type"][GroupType.CUSTOM] == 1
 
 
 async def test_group_sizes(hass: HomeAssistant) -> None:

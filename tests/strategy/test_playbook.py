@@ -6,6 +6,7 @@ from homeassistant.const import (
     ATTR_ENTITY_ID,
     CONF_ENTITY_ID,
     CONF_NAME,
+    EVENT_HOMEASSISTANT_STOP,
     STATE_IDLE,
     STATE_OFF,
     STATE_ON,
@@ -14,16 +15,19 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant, State
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers.entity_registry import EntityRegistry
 import pytest
 
 from custom_components.powercalc import CONF_IGNORE_UNAVAILABLE_STATE
 from custom_components.powercalc.const import (
     CONF_AUTOSTART,
+    CONF_COMPOSITE,
     CONF_CUSTOM_MODEL_DIRECTORY,
     CONF_MULTIPLY_FACTOR,
     CONF_PLAYBOOK,
     CONF_PLAYBOOKS,
     CONF_REPEAT,
+    CONF_SENSOR_TYPE,
     CONF_STANDBY_POWER,
     CONF_STATE_TRIGGER,
     DOMAIN,
@@ -31,6 +35,7 @@ from custom_components.powercalc.const import (
     SERVICE_ACTIVATE_PLAYBOOK,
     SERVICE_GET_ACTIVE_PLAYBOOK,
     SERVICE_STOP_PLAYBOOK,
+    SensorType,
 )
 from custom_components.powercalc.errors import StrategyConfigurationError
 from custom_components.powercalc.strategy import profile_data
@@ -38,6 +43,7 @@ from custom_components.powercalc.strategy.playbook import PlaybookStrategy
 from tests.common import (
     assert_entity_state,
     async_advance_time,
+    create_mock_config_entry,
     get_simple_fixed_config,
     get_test_profile_dir,
     run_powercalc_setup,
@@ -45,6 +51,52 @@ from tests.common import (
 )
 
 POWER_SENSOR_ID = "sensor.test_power"
+
+
+async def test_completed_playbook_releases_stop_listener(hass: HomeAssistant) -> None:
+    strategy = PlaybookStrategy(hass, {CONF_PLAYBOOKS: {"cycle": "test2.csv"}})
+    before = hass.bus.async_listeners().get(EVENT_HOMEASSISTANT_STOP, 0)
+    for _ in range(2):
+        await strategy.activate_playbook("cycle")
+        await async_advance_time(hass, 2.5)
+        await async_advance_time(hass, 4.5)
+        assert strategy.get_active_playbook() is None
+        assert strategy.current_power == 40
+        assert hass.bus.async_listeners().get(EVENT_HOMEASSISTANT_STOP, 0) == before
+
+
+async def test_shutdown_prevents_late_playbook_activation(hass: HomeAssistant) -> None:
+    strategy = PlaybookStrategy(hass, {CONF_PLAYBOOKS: {"cycle": "test2.csv"}})
+    strategy.shutdown()
+    await strategy.activate_playbook("cycle")
+    assert strategy.get_active_playbook() is None
+
+
+async def test_unload_composite_playbook(hass: HomeAssistant, entity_registry: EntityRegistry) -> None:
+    await run_powercalc_setup(hass)
+    await set_states(hass, [("switch.test", STATE_ON)])
+    before = hass.bus.async_listeners().get(EVENT_HOMEASSISTANT_STOP, 0)
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_ENTITY_ID: "switch.test",
+            CONF_NAME: "Test",
+            CONF_COMPOSITE: [{CONF_PLAYBOOK: {CONF_PLAYBOOKS: {"cycle": "test2.csv"}, CONF_REPEAT: True}}],
+        },
+    )
+    await elapse_and_assert_power(hass, 2.5, "20.00")
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    await elapse_and_assert_power(hass, 2.5, "20.00")
+    entity_registry.async_update_entity(POWER_SENSOR_ID, new_entity_id="sensor.renamed_power")
+    await hass.async_block_till_done()
+    await async_advance_time(hass, 2.5)
+    await async_advance_time(hass, 4.5)
+    assert_entity_state(hass, "sensor.renamed_power", "40.00")
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert hass.bus.async_listeners().get(EVENT_HOMEASSISTANT_STOP, 0) == before
+    await async_advance_time(hass, 5)
 
 
 async def test_activate_playbook_service(hass: HomeAssistant) -> None:
