@@ -26,6 +26,7 @@ from custom_components.powercalc.const import (
     CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
     CONF_CREATE_COST_SENSOR,
+    CONF_CREATE_COST_SENSORS,
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_FILTER_OUTLIER_ENABLED,
@@ -780,3 +781,40 @@ async def test_device_discovered_plug_uses_on_power_without_relay(
     await set_states(hass, [(METER, 0)], block_count=3)
     assert_entity_state(hass, "sensor.washer_total_power", "0.98")
     assert_entity_state(hass, "sensor.washer_total_energy", "0.1010")
+
+
+async def test_daily_cost_preserved_across_prefix_change(hass: HomeAssistant) -> None:
+    result = await discover_plug(
+        hass,
+        {COUNTER: KWH_COUNTER},
+        domain_config={
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: [DAILY],
+            CONF_UTILITY_METER_TARIFFS: ["general", "peak", "offpeak"],
+            CONF_CREATE_COST_SENSORS: True,
+            CONF_ENERGY_PRICE: 0.25,
+        },
+    )
+    await set_states(hass, [(COUNTER, 2500, KWH)])
+    entry = await enable_plug_totals(hass, result)
+    daily = TOTAL_ENERGY + "_daily"
+    await set_states(hass, [(COUNTER, 2501, KWH)], block_count=4)
+    assert_entity_state(hass, daily, "1.0000")
+    await _change_energy_prefix(hass, entry, UnitPrefix.NONE)
+    await set_states(hass, [(COUNTER, 2502, KWH)], block_count=4)
+    assert_entity_state(hass, TOTAL_ENERGY + "_cost", "0.5000")
+    assert_entity_state(hass, daily, "2000.0000", {ATTR_UNIT_OF_MEASUREMENT: "Wh"})
+    assert_entity_state(hass, f"{daily}_cost", "0.5000")
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {CONF_ENTITY_ID: "select.plug_pow_pc_total_energy_daily", "option": "offpeak"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    await set_states(hass, [(COUNTER, 2502.5, KWH)], block_count=4)
+    assert_entity_state(hass, f"{daily}_offpeak", "500.0000")
+    await _change_energy_prefix(hass, entry, UnitPrefix.KILO)
+    await set_states(hass, [(COUNTER, 2503, KWH)], block_count=4)
+    assert_entity_state(hass, daily, "3.0000", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
+    assert_entity_state(hass, f"{daily}_cost", "0.7500")
