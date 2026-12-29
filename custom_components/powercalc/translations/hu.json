@@ -954,6 +954,17 @@
       "title": "A költségszámítás eltérő pénznemek miatt szünetel",
       "description": "A(z) `{entity_id}` költségérzékelő összesített értékének pénzneme {total_currency}. Az ár pénzneme {price_currency}. A számítás folytatásához állítsa vissza az ár eredeti pénznemét.\n\nTartós váltás esetén hozzon létre külön költségérzékelőt ugyanahhoz az energiaérzékelőhöz, új entitásazonosítóval."
     },
+    "cost_currency_unconfirmed": {
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Erősítse meg a költségérzékelők pénznemét",
+            "description": "Ezeknek a költségérzékelőknek a mentett összesített értékei a(z) `{symbol}` szimbólumot használják, amely több pénznemet is jelölhet. Az energiaáruk pénzneme {currency}, ezért a Powercalc szüneteltette a számítást.\n\nKüldje el ezt az űrlapot, ha mindegyik összesített érték pénzneme {currency}. Az érzékelők megőrzik összesített értékeiket és statisztikáikat, és egy új mérőállástól folytatják a számítást. A szünet alatt felhasznált energia nem adódik hozzá a költséghez.\n\nHa valamelyik összesített érték más pénznemben van, zárja be ezt az űrlapot, így az érzékelők szüneteltetve maradnak.\n\nÉrintett költségérzékelők: {count}\n\n{entities}"
+          }
+        }
+      },
+      "title": "Erősítse meg, hogy a költségérzékelőknél a(z) {symbol} jelentése {currency}"
+    },
     "deprecated_platform_yaml": {
       "description": "Az érzékelők „sensor->platform” alatti beállítása elavult. Helyezze át a konfigurációt a „powercalc->sensors” alá. További útmutatásért kattintson a További információ lehetőségre.",
       "title": "A Powercalc YAML-konfigurációja áthelyezésre került"

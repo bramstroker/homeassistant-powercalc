@@ -954,6 +954,17 @@
       "title": "Výpočet nákladů byl pozastaven kvůli rozdílným měnám",
       "description": "Celková částka senzoru nákladů `{entity_id}` je v měně {total_currency}. Cena je v měně {price_currency}. Chcete-li pokračovat ve výpočtu, obnovte původní měnu ceny.\n\nPři trvalé změně vytvořte pro stejný senzor energie samostatný senzor nákladů s novým ID entity."
     },
+    "cost_currency_unconfirmed": {
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Potvrďte měnu svých senzorů nákladů",
+            "description": "Uložené celkové částky těchto senzorů nákladů používají symbol `{symbol}`, který může označovat více měn. Jejich cena energie je v měně {currency}, proto Powercalc výpočet pozastavil.\n\nPokud jsou všechny tyto částky v měně {currency}, odešlete tento formulář. Senzory si zachovají celkové částky i statistiky a budou pokračovat od nového odečtu měřiče. Energie spotřebovaná během pozastavení se do nákladů nezapočítá.\n\nPokud je některá částka v jiné měně, zavřete tento formulář a senzory zůstanou pozastavené.\n\nDotčené senzory nákladů: {count}\n\n{entities}"
+          }
+        }
+      },
+      "title": "Potvrďte, že {symbol} u vašich senzorů nákladů znamená {currency}"
+    },
     "deprecated_platform_yaml": {
       "description": "Konfigurace senzorů pomocí `sensor->platform` je zastaralá. Musíte změnit konfiguraci na `powercalc->sensors`. Další pokyny zobrazíte kliknutím na 'Další informace'.",
       "title": "Nastavení Powercalc YAML bylo přesunuto"

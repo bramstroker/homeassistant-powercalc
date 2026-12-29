@@ -954,6 +954,17 @@
       "title": "Calcul des coûts suspendu en raison d’une différence de devise",
       "description": "Le total du capteur de coûts `{entity_id}` est en {total_currency}. Le prix est exprimé en {price_currency}. Rétablissez la devise d’origine du prix pour reprendre le calcul.\n\nPour un changement permanent, créez un capteur de coûts indépendant pour le même capteur d’énergie avec un nouvel identifiant d’entité."
     },
+    "cost_currency_unconfirmed": {
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Confirmez la devise de vos capteurs de coûts",
+            "description": "Les totaux enregistrés de ces capteurs de coûts utilisent `{symbol}`, qui peut désigner plusieurs devises. Leur prix de l’énergie est exprimé en {currency}. Powercalc a donc suspendu le calcul.\n\nValidez ce formulaire si tous ces totaux sont en {currency}. Les capteurs conservent leurs totaux et leurs statistiques, et reprennent à partir d’un nouveau relevé du compteur. L’énergie consommée pendant la suspension n’est pas ajoutée au coût.\n\nSi un total est dans une autre devise, fermez ce formulaire pour laisser les capteurs suspendus.\n\nCapteurs de coûts concernés : {count}\n\n{entities}"
+          }
+        }
+      },
+      "title": "Confirmez que {symbol} signifie {currency} pour vos capteurs de coûts"
+    },
     "deprecated_platform_yaml": {
       "description": "La configuration des capteurs à l'aide de `sensor->platform` est obsolète. Vous devez changer votre configuration en `powercalc->sensors`. Cliquez sur 'En savoir plus' pour plus d'instructions.",
       "title": "La configuration Powercalc YAML a été déplacée"

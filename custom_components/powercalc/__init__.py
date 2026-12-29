@@ -92,6 +92,7 @@ from .const import (
     DATA_MISSING_ENTITY_REPAIRS,
     DATA_SENSOR_REGISTRY,
     DATA_STANDBY_POWER_SENSORS,
+    DATA_UNCONFIRMED_COST_SENSORS,
     DATA_YAML_CONFIG,
     DATA_YAML_RUNTIME,
     DOMAIN,
@@ -233,6 +234,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         DATA_SENSOR_REGISTRY: SensorRegistry(),
         DATA_STANDBY_POWER_SENSORS: {},
         DATA_ACTIVE_POWER_SENSORS: {},
+        DATA_UNCONFIRMED_COST_SENSORS: {},
         DATA_ANALYTICS: {},
     }
 

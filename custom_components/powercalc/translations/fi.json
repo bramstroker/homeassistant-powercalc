@@ -954,6 +954,17 @@
       "title": "Kustannuslaskenta keskeytetty valuuttaeron vuoksi",
       "description": "Kustannusanturin `{entity_id}` kokonaissumma on valuutassa {total_currency}. Hinta on valuutassa {price_currency}. Palauta hinnan alkuperäinen valuutta, jotta laskenta jatkuu.\n\nJos muutos on pysyvä, luo samalle energia-anturille erillinen kustannusanturi uudella entiteettitunnuksella."
     },
+    "cost_currency_unconfirmed": {
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Vahvista kustannusantureidesi valuutta",
+            "description": "Näiden kustannusantureiden tallennetuissa kokonaissummissa käytetään symbolia `{symbol}`, joka voi tarkoittaa useampaa kuin yhtä valuuttaa. Niiden energian hinta on valuutassa {currency}, joten Powercalc keskeytti laskennan.\n\nLähetä tämä lomake, jos kaikki nämä kokonaissummat ovat valuutassa {currency}. Anturit säilyttävät kokonaissummansa ja tilastonsa ja jatkavat uudesta mittarilukemasta. Keskeytyksen aikana käytettyä energiaa ei lisätä kustannuksiin.\n\nJos jokin kokonaissumma on toisessa valuutassa, sulje tämä lomake, jolloin anturit pysyvät keskeytettyinä.\n\nKustannusanturit, joita tämä koskee: {count}\n\n{entities}"
+          }
+        }
+      },
+      "title": "Vahvista, että {symbol} tarkoittaa kustannusantureissasi valuuttaa {currency}"
+    },
     "deprecated_platform_yaml": {
       "description": "Anturien määrittäminen kohdassa \"sensor->platform\" on vanhentunut. Siirrä määritys kohtaan \"Powercalc->sensors\". Napsauta Lisätietoja nähdäksesi lisäohjeet.",
       "title": "Powercalc YAML -määritys on siirtynyt"

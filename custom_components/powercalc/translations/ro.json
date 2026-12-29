@@ -954,6 +954,17 @@
       "title": "Calculul costurilor a fost suspendat din cauza monedelor diferite",
       "description": "Totalul senzorului de costuri `{entity_id}` este în {total_currency}. Prețul este exprimat în {price_currency}. Restabilește moneda inițială a prețului pentru a relua calculul.\n\nPentru o schimbare permanentă, creează un senzor de costuri independent pentru același senzor de energie, cu un ID de entitate nou."
     },
+    "cost_currency_unconfirmed": {
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Confirmă moneda senzorilor tăi de costuri",
+            "description": "Totalurile salvate ale acestor senzori de costuri folosesc `{symbol}`, care poate reprezenta mai multe monede. Prețul energiei pentru acești senzori este exprimat în {currency}, așa că Powercalc a suspendat calculul.\n\nTrimite acest formular dacă toate aceste totaluri sunt în {currency}. Senzorii își păstrează totalurile și statisticile și continuă de la o nouă citire a contorului. Energia consumată în timpul suspendării nu se adaugă la cost.\n\nDacă un total este în altă monedă, închide acest formular pentru a lăsa senzorii suspendați.\n\nSenzori de costuri afectați: {count}\n\n{entities}"
+          }
+        }
+      },
+      "title": "Confirmă că {symbol} înseamnă {currency} pentru senzorii tăi de costuri"
+    },
     "deprecated_platform_yaml": {
       "description": "Configurarea senzorilor folosind `senzor->platform` a fost retrasă. Trebuie să vă schimbați configurația la `powercalc->senzori`. Faceți clic pe 'Aflați mai multe' pentru instrucțiuni suplimentare.",
       "title": "Configurația Powercalc YAML a fost mutată"

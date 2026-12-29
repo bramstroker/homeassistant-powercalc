@@ -34,10 +34,12 @@ from custom_components.powercalc.const import (
     CONF_ENERGY_PRICE_SURCHARGE,
     CONF_ENERGY_SENSOR_ID,
     CONF_FOLLOW_DEVICE_NAME,
+    DATA_UNCONFIRMED_COST_SENSORS,
     DEFAULT_COST_SENSOR_PRECISION,
     DOMAIN,
     DOMAIN_CONFIG,
     ENERGY_COUNTER_RESET_THRESHOLD,
+    ISSUE_COST_CURRENCY_UNCONFIRMED,
 )
 from custom_components.powercalc.device_binding import assign_device_to_entities
 from custom_components.powercalc.device_naming import DeviceName, should_follow_device_name
@@ -298,6 +300,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         self._last_energy: Decimal | None = None
         self._current_price: Decimal | None = None
         self._conflicting_currency: str | None = None
+        self._confirmation_issue_id: str | None = None
         # Only a resetting (per utility meter cycle) sensor uses last_reset; a lifetime cost
         # sensor accumulates monotonically and leaves it None.
         self._attr_last_reset: datetime | None = None
@@ -311,6 +314,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         self._update_price(self._read_price_state())
         self._update_currency_issue()
         self.async_on_remove(partial(ir.async_delete_issue, self.hass, DOMAIN, self._currency_issue_id))
+        self.async_on_remove(self._withdraw_currency_confirmation)
         self.async_on_remove(self.hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, self._handle_config_change))
 
         if self._price_entity_id is not None:
@@ -441,12 +445,19 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
     @callback
     def _update_currency_issue(self) -> None:
         price_currency = self._conflicting_currency
-        if price_currency is None:
+        total_currency = self._total_currency
+        # A confirmed total still awaits a meter reading when both currencies are equal.
+        if price_currency is None or total_currency is None or price_currency == total_currency:
+            self._withdraw_currency_confirmation()
             ir.async_delete_issue(self.hass, DOMAIN, self._currency_issue_id)
             return
 
-        total_currency = self._total_currency
-        assert total_currency is not None
+        if price_currency in _LOCAL_CURRENCY_SYMBOLS.get(total_currency, ()):
+            ir.async_delete_issue(self.hass, DOMAIN, self._currency_issue_id)
+            self._request_currency_confirmation(total_currency, price_currency)
+            return
+
+        self._withdraw_currency_confirmation()
         ir.async_create_issue(
             self.hass,
             DOMAIN,
@@ -461,6 +472,51 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
             },
             learn_more_url="https://docs.powercalc.nl/sensor-types/cost-sensor/#how-the-cost-is-calculated",
         )
+
+    def _request_currency_confirmation(self, symbol: str, currency: str) -> None:
+        """Add this sensor to the repair shared by all totals with the same symbol and price currency."""
+        issue_id = f"{ISSUE_COST_CURRENCY_UNCONFIRMED}_{symbol}_{currency}"
+        if self._confirmation_issue_id == issue_id:
+            return
+
+        self._withdraw_currency_confirmation()
+        self._confirmation_issue_id = issue_id
+        affected_sensors = self.hass.data[DOMAIN][DATA_UNCONFIRMED_COST_SENSORS].setdefault(issue_id, set())
+        affected_sensors.add(self)
+        if len(affected_sensors) > 1:
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            issue_id,
+            data={"symbol": symbol, "currency": currency},
+            is_fixable=True,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=ISSUE_COST_CURRENCY_UNCONFIRMED,
+            translation_placeholders={"symbol": symbol, "currency": currency},
+        )
+
+    @callback
+    def _withdraw_currency_confirmation(self) -> None:
+        """Leave the shared repair, which disappears with its last affected sensor."""
+        issue_id = self._confirmation_issue_id
+        if issue_id is None:
+            return
+
+        self._confirmation_issue_id = None
+        unconfirmed_sensors = self.hass.data[DOMAIN][DATA_UNCONFIRMED_COST_SENSORS]
+        unconfirmed_sensors[issue_id].remove(self)
+        if not unconfirmed_sensors[issue_id]:
+            del unconfirmed_sensors[issue_id]
+            ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+
+    @callback
+    def confirm_currency(self) -> None:
+        """Establish the price currency as the currency of the total and resume from a fresh meter reading."""
+        self._total_currency = self._conflicting_currency
+        self._update_price(self._read_price_state())
+        self._update_currency_issue()
+        self.async_write_ha_state()
 
     def equivalent_currency_units(self) -> dict[str | None, str]:
         """Return the Recorder units equivalent to the total's established currency."""

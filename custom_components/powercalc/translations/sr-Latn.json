@@ -954,6 +954,17 @@
       "title": "Obračun troškova je pauziran zbog različitih valuta",
       "description": "Ukupan iznos senzora troškova `{entity_id}` izražen je u valuti {total_currency}. Cena je izražena u valuti {price_currency}. Vratite prvobitnu valutu cene da biste nastavili obračun.\n\nZa trajnu promenu napravite samostalni senzor troškova za isti senzor energije sa novim ID-jem entiteta."
     },
+    "cost_currency_unconfirmed": {
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Potvrdite valutu svojih senzora troškova",
+            "description": "Sačuvani ukupni iznosi ovih senzora troškova koriste simbol `{symbol}`, koji može da označava više valuta. Njihova cena energije izražena je u valuti {currency}, pa je Powercalc pauzirao obračun.\n\nPošaljite ovaj obrazac ako su svi ovi iznosi u valuti {currency}. Senzori zadržavaju ukupne iznose i statistiku i nastavljaju od novog očitavanja brojila. Energija potrošena tokom pauze ne dodaje se troškovima.\n\nAko je neki iznos u drugoj valuti, zatvorite ovaj obrazac da bi senzori ostali pauzirani.\n\nObuhvaćeni senzori troškova: {count}\n\n{entities}"
+          }
+        }
+      },
+      "title": "Potvrdite da {symbol} označava {currency} za vaše senzore troškova"
+    },
     "deprecated_platform_yaml": {
       "description": "Konfigurisanje senzora pomoću `sensor->platform` je zastarelo. Potrebno je da promenite konfiguraciju u `powercalc->sensors`. Kliknite na 'Saznaj više' za dalja uputstva.",
       "title": "Powercalc YAML konfiguracija je premeštena"

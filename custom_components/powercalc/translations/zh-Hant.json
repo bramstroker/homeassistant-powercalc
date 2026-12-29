@@ -954,6 +954,17 @@
       "title": "幣別不一致，已暫停費用計算",
       "description": "費用感測器 `{entity_id}` 的累計金額以 {total_currency} 計價。費率使用 {price_currency}。將費率恢復為原幣別即可繼續計算。\n\n如需永久更換幣別，請為同一能源感測器建立獨立的費用感測器，並使用新的實體 ID。"
     },
+    "cost_currency_unconfirmed": {
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "確認費用感測器的幣別",
+            "description": "這些費用感測器已儲存的累計金額使用符號 `{symbol}`，該符號可能代表多種貨幣。其能源費率使用 {currency}，因此 Powercalc 已暫停計算。\n\n如果所有這些累計金額均以 {currency} 計價，請提交此表單。感測器會保留累計金額和統計資料，並從新的電表讀數開始繼續計算。暫停期間消耗的能源不會計入費用。\n\n如果有任何累計金額使用其他幣別，請關閉此表單，感測器將維持暫停狀態。\n\n受影響的費用感測器：{count}\n\n{entities}"
+          }
+        }
+      },
+      "title": "請確認費用感測器中的 {symbol} 代表 {currency}"
+    },
     "deprecated_platform_yaml": {
       "description": "使用 `sensor->platform` 設定感測器的方式已棄用。您需要將設定改為 `powercalc->sensors`。點擊「了解更多」以取得進一步說明。",
       "title": "Powercalc YAML 設定已搬移"

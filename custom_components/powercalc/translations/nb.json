@@ -954,6 +954,17 @@
       "title": "Kostnadsberegningen er satt på pause på grunn av ulike valutaer",
       "description": "Kostnadssensoren `{entity_id}` har et totalbeløp i {total_currency}. Prisen er oppgitt i {price_currency}. Bytt tilbake til den opprinnelige prisvalutaen for å fortsette beregningen.\n\nVed en permanent endring, opprett en egen kostnadssensor for den samme energisensoren med en ny entitets-ID."
     },
+    "cost_currency_unconfirmed": {
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Bekreft valutaen for kostnadssensorene dine",
+            "description": "De lagrede totalbeløpene for disse kostnadssensorene bruker `{symbol}`, som kan stå for flere valutaer. Energiprisen deres er oppgitt i {currency}, så Powercalc har satt beregningen på pause.\n\nSend inn dette skjemaet hvis alle disse totalbeløpene er i {currency}. Sensorene beholder totalbeløpene og statistikken og fortsetter fra en ny måleravlesning. Energi som er brukt under pausen, legges ikke til kostnaden.\n\nHvis et totalbeløp er i en annen valuta, lukker du dette skjemaet for å la sensorene stå på pause.\n\nBerørte kostnadssensorer: {count}\n\n{entities}"
+          }
+        }
+      },
+      "title": "Bekreft at {symbol} betyr {currency} for kostnadssensorene dine"
+    },
     "deprecated_platform_yaml": {
       "description": "Konfigurasjon av sensorer med `sensor->platform` er avviklet. Du må endre konfigurasjonen til `powercalc->sensors`. Klikk på «Les mer» for flere instruksjoner.",
       "title": "Powercalc YAML-konfigurasjonen har flyttet"

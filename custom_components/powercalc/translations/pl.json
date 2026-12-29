@@ -954,6 +954,17 @@
       "title": "Obliczanie kosztów wstrzymane z powodu różnicy walut",
       "description": "Łączna kwota czujnika kosztów `{entity_id}` jest wyrażona w walucie {total_currency}. Cena jest podana w walucie {price_currency}. Przywróć pierwotną walutę ceny, aby wznowić obliczanie.\n\nW przypadku trwałej zmiany utwórz osobny czujnik kosztów dla tego samego czujnika energii z nowym identyfikatorem encji."
     },
+    "cost_currency_unconfirmed": {
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Potwierdź walutę swoich czujników kosztów",
+            "description": "Zapisane łączne kwoty tych czujników kosztów używają symbolu `{symbol}`, który może oznaczać więcej niż jedną walutę. Ich cena energii jest podana w walucie {currency}, dlatego Powercalc wstrzymał obliczanie.\n\nPrześlij ten formularz, jeśli wszystkie te kwoty są wyrażone w walucie {currency}. Czujniki zachowają łączne kwoty i statystyki oraz wznowią obliczanie od nowego odczytu licznika. Energia zużyta podczas wstrzymania nie zostanie doliczona do kosztów.\n\nJeśli któraś kwota jest w innej walucie, zamknij ten formularz, aby czujniki pozostały wstrzymane.\n\nCzujniki kosztów, których to dotyczy: {count}\n\n{entities}"
+          }
+        }
+      },
+      "title": "Potwierdź, że {symbol} oznacza {currency} w Twoich czujnikach kosztów"
+    },
     "deprecated_platform_yaml": {
       "description": "Konfigurowanie czujników przy użyciu `sensor->platform` zostało uznane za przestarzałe. Musisz zmienić konfigurację na `powercalc->sensors`. Aby uzyskać dalsze instrukcje, kliknij 'Dowiedz się więcej'.",
       "title": "Konfiguracja Powercalc w trybie YAML została zmieniona (breaking change)"
