@@ -394,10 +394,14 @@ class PlugTotalEnergySensor(RestoreSensor, EnergySensor):
             factor = convert_to_decimal(1, data.get("native_unit_of_measurement"), self.native_unit_of_measurement)
             scale = factor or Decimal(1)
             self._total = (parse_decimal(data.get("last_valid_state")) or Decimal(0)) * scale
-            self._previous_readings = {key: Decimal(value) * scale for key, value in data.get("readings", {}).items()}
-            self._pending_resets = {
-                key: Decimal(value) * scale for key, value in data.get("pending_resets", {}).items()
-            }
+            # A reselected counter must start fresh because another meter covered the gap.
+            readings = data.get("readings", {})
+            pending_resets = data.get("pending_resets", {})
+            for key in self._reading_keys.values():
+                if key in readings:
+                    self._previous_readings[key] = Decimal(readings[key]) * scale
+                if key in pending_resets:
+                    self._pending_resets[key] = Decimal(pending_resets[key]) * scale
         self._read_meters(initial=previous is None)
         self.async_on_remove(async_track_state_change_event(self.hass, list(self._reading_keys), self._on_state_change))
 

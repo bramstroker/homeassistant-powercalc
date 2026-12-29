@@ -75,7 +75,11 @@ For a plug named `plug_pow_pc`, Powercalc adds two sensors to the device.
 
 When you enable utility meters or cost sensors, they use **Total energy** and include both the plug and the appliance.
 For example, the daily meter is `sensor.plug_pow_pc_total_energy_daily` and the cumulative cost is `sensor.plug_pow_pc_total_cost`.
-Turning off **Include measured appliance power** switches back to separate meters and costs for the plug's own consumption.
+
+!!! warning "Existing dashboards and automations"
+    Enabling **Include measured appliance power** on an existing plug hides its self-consumption utility meters and cost sensors.
+    They stop updating and become unavailable. Update any dashboards and automations that use them to reference the new total-based sensors.
+    Turning the option off restores the original meters and cost sensors with their existing entity IDs.
 
 Under **Energy source**, Powercalc preselects the appliance's energy meter if there is only one suitable counter.
 If there are several, choose the one that measures lifetime consumption. Avoid daily, monthly and returned energy counters.
@@ -86,6 +90,7 @@ which could look like a meter reset. If there are no suitable counters or the pl
 Powercalc calculates energy from **Total power**.
 
 The initial total includes readings available at setup. A meter that first reports later contributes only increases after its first reading.
+When you switch counters, Powercalc keeps the total and uses the selected counter's first reading as its new starting point, even if you used that counter before.
 Resetting **Total energy** leaves the individual readings untouched. If a meter is offline during the reset, its first reading when it comes back becomes the new starting point.
 
 Powercalc ignores counter drops of up to 10%. A larger drop may indicate a reset. Powercalc counts from zero once the counter rises again and is still more than 10% below its pre-drop value.

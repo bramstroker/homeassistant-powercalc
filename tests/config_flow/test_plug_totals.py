@@ -17,6 +17,7 @@ from custom_components.powercalc.const import (
     CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
     CONF_CREATE_COST_SENSOR,
+    CONF_CREATE_COST_SENSORS,
     CONF_CREATE_ENERGY_SENSOR,
     CONF_CREATE_UTILITY_METERS,
     CONF_ENERGY_PRICE,
@@ -146,6 +147,45 @@ async def test_choose_lifetime_energy_meter(hass: HomeAssistant, other_meters: l
     assert CONF_APPLIANCE_ENERGY_SENSOR not in entry.data
     await set_states(hass, [(COUNTER, 20, KWH)])
     assert_entity_state(hass, TOTAL_ENERGY, "10.1000")
+
+
+@pytest.mark.parametrize("pending_reset", [False, True])
+async def test_reselecting_counter_does_not_count_consumption_twice(hass: HomeAssistant, pending_reset: bool) -> None:
+    monthly = "sensor.consumption_this_month"
+    result = await discover_plug(
+        hass,
+        {COUNTER: KWH_COUNTER, monthly: KWH_COUNTER},
+        domain_config={
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: [DAILY],
+            CONF_CREATE_COST_SENSORS: True,
+            CONF_ENERGY_PRICE: 0.25,
+        },
+    )
+    await set_states(hass, [(COUNTER, 2500, KWH), (monthly, 20, KWH)])
+    entry = await enable_plug_totals(hass, result, energy_source=COUNTER)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0000")
+
+    async def select_counter(entity_id: str) -> None:
+        result = await initialize_options_flow(hass, entry, Step.PLUG_TOTALS)
+        result = await submit_options_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
+        await submit_options_step(hass, result, {CONF_APPLIANCE_ENERGY_SENSOR: entity_id})
+        await hass.async_block_till_done()
+
+    if pending_reset:
+        await set_states(hass, [(COUNTER, 0, KWH)])
+    await select_counter(monthly)
+    reading = 10 if pending_reset else 2510
+    await set_states(hass, [(COUNTER, reading, KWH), (monthly, 30, KWH)], block_count=4)
+    assert_entity_state(hass, TOTAL_ENERGY, "2510.0000")
+
+    await select_counter(COUNTER)
+    assert_entity_state(hass, TOTAL_ENERGY, "2510.0000")
+    assert_entity_state(hass, f"{TOTAL_ENERGY}_daily", "10.0000")
+    assert_entity_state(hass, "sensor.plug_pow_pc_total_cost", "2.5000")
+    await set_states(hass, [(COUNTER, reading + 1, KWH)], block_count=4)
+    assert_entity_state(hass, TOTAL_ENERGY, "2511.0000")
+    assert_entity_state(hass, f"{TOTAL_ENERGY}_daily_cost", "2.7500")
 
 
 async def test_keep_explicit_power_integration_with_one_counter(hass: HomeAssistant) -> None:
