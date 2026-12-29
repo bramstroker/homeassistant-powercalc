@@ -399,6 +399,8 @@ async def apply_global_gui_configuration_changes(hass: HomeAssistant) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, config_entry: PowercalcConfigEntry) -> bool:
     """Unload a config entry."""
+    if config_entry.runtime_data.flush_plug_energy:
+        config_entry.runtime_data.flush_plug_energy()
     return await hass.config_entries.async_unload_platforms(config_entry, PLATFORMS)
 
 

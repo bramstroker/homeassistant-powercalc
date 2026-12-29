@@ -284,9 +284,12 @@ def _watch_sensor_inputs(
             renamed[references[old_id]] = data["entity_id"]
             return
 
-        # Home Assistant already reloads this entry when an owned sensor is enabled.
-        disabled = "disabled_by" in data["changes"] and data["changes"]["disabled_by"] is None
-        if reload_debouncer and (old_id or data["entity_id"]) in plug_inputs and (old_id or disabled):
+        # HA reloads an enabled sensor's own entry. An external counter belongs to another entry.
+        changed = "disabled_by" in data["changes"]
+        counter_changed = changed and references.get(data["entity_id"]) == CONF_APPLIANCE_ENERGY_SENSOR
+        disabled = changed and data["changes"]["disabled_by"] is None
+        own_input_changed = (old_id or data["entity_id"]) in plug_inputs and (old_id or disabled)
+        if reload_debouncer and (counter_changed or own_input_changed):
             reload_debouncer.async_schedule_call()
 
     inputs = references.keys() | plug_inputs

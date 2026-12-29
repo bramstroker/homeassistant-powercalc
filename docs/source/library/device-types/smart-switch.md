@@ -90,6 +90,10 @@ You can disable either or both of the plug's own consumption sensors. Powercalc 
 If the plug's own power sensor is disabled, Powercalc uses the profile's on and off values. Plugs without a relay entity use the on value.
 Powercalc follows sensor renames and keeps the accumulated total when you disable or re-enable the plug's own sensors.
 
+Disabling the appliance energy meter also switches Powercalc to integrating **Total power**.
+When you re-enable the sensors, Powercalc keeps integrating until it has a fresh meter reading. That reading becomes the starting point for future increases, so a delayed reading cannot add the same consumption twice.
+If the meter is only temporarily unavailable, Powercalc keeps its last reading and counts the increase when the meter comes back.
+
 Keep **Total power** enabled whenever Powercalc uses it to calculate **Total energy**. You can hide **Total power** in Home Assistant if you only want to see the energy sensor.
 
 Use **Total energy** alone for this plug in the Energy dashboard. Adding the individual energy sensors as well would count consumption twice.

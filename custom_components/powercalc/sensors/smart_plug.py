@@ -8,10 +8,11 @@ from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, RestoreSens
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, CONF_NAME, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant, State, callback
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import entity_registry as er, restore_state
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.event import EventStateChangedData, async_track_state_change_event
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
 
 from custom_components.powercalc.configuration.plug_meters import get_configured_energy_counter
 from custom_components.powercalc.const import (
@@ -39,6 +40,7 @@ from custom_components.powercalc.const import (
     UNAVAILABLE_STATES,
     GroupType,
 )
+from custom_components.powercalc.runtime_data import PowercalcConfigEntry
 from custom_components.powercalc.sensor_naming import (
     ENERGY_NAMING,
     POWER_NAMING,
@@ -61,7 +63,7 @@ _SELF_USAGE_KEY = "self"
 
 def create_plug_totals(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: PowercalcConfigEntry,
     sensor_config: ConfigType,
     plug_power_sensor: VirtualPowerSensor,
     plug_energy_sensor: EnergySensor | None,
@@ -124,7 +126,7 @@ def _create_total_power_sensor(
 
 def _create_total_energy_sensor(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: PowercalcConfigEntry,
     config: ConfigType,
     total_power: PlugTotalPowerSensor,
     plug_energy_sensor: EnergySensor | None,
@@ -132,11 +134,13 @@ def _create_total_energy_sensor(
     energy_unique_id = generate_plug_total_unique_id(entry.entry_id, SensorDeviceClass.ENERGY)
     energy_entity_id = ENERGY_NAMING.generate_entity_id(hass, config, unique_id=energy_unique_id)
     name = ENERGY_NAMING.generate_name(config)
+    counter = None
     if plug_energy_sensor and not total_power.self_usage_fallback:
         registry = er.async_get(hass)
         plug_energy_entry = registry.async_get(plug_energy_sensor.entity_id)
-        counter = get_configured_energy_counter(hass, config)
-        if counter and not (plug_energy_entry and plug_energy_entry.disabled):
+        if not (plug_energy_entry and plug_energy_entry.disabled):
+            counter = get_configured_energy_counter(hass, config)
+        if counter and not _needs_counter_reading(hass, energy_entity_id, counter):
             total = PlugTotalEnergySensor(
                 name=name,
                 entity_id=energy_entity_id,
@@ -158,7 +162,7 @@ def _create_total_energy_sensor(
                 registry.async_update_entity(energy_entity_id, unit_of_measurement=total.native_unit_of_measurement)
             return total
 
-    return VirtualEnergySensor(
+    integrated = IntegratedPlugEnergySensor(
         hass=hass,
         source_entity=total_power.entity_id,
         entity_id=energy_entity_id,
@@ -167,6 +171,11 @@ def _create_total_energy_sensor(
         sensor_config=config,
         unit_prefix=get_unit_prefix(config),
     )
+    if CONF_APPLIANCE_ENERGY_SENSOR in config:
+        entry.runtime_data.flush_plug_energy = integrated.flush_pending_interval
+    if counter:
+        integrated.wait_for_counter(hass, entry, counter)
+    return integrated
 
 
 @callback
@@ -243,7 +252,7 @@ class PlugTotalPowerSensor(GroupedPowerSensor):
 
 @dataclass
 class PlugTotalEnergyExtraStoredData(VirtualEnergyExtraStoredData):
-    """The integration fallback can restore this total, but writes no counter baselines."""
+    """Preserve the total and the counter baselines across reloads and method changes."""
 
     readings: dict[str, str]
     pending_resets: dict[str, str]
@@ -251,6 +260,65 @@ class PlugTotalEnergyExtraStoredData(VirtualEnergyExtraStoredData):
     @override
     def as_dict(self) -> dict[str, Any]:
         return {**super().as_dict(), "readings": self.readings, "pending_resets": self.pending_resets}
+
+
+def _needs_counter_reading(hass: HomeAssistant, energy_id: str, counter: er.RegistryEntry) -> bool:
+    """A cached reading older than the integrated total can include energy already counted."""
+    store = restore_state.async_get(hass)
+    # Older HA versions index stored states by entity ID only.
+    lookup = getattr(store, "async_get_stored_state", None)
+    previous = lookup(energy_id) if lookup else getattr(store, "last_states", {}).get(energy_id)
+    if not previous or not previous.extra_data or "readings" in previous.extra_data.as_dict():
+        return False
+    state = hass.states.get(counter.entity_id)
+    if state is None or state.last_changed < previous.state.last_reported:
+        return True
+    reading = parse_decimal(state)
+    return reading is None or not reading.is_finite() or reading < 0
+
+
+class IntegratedPlugEnergySensor(VirtualEnergySensor):
+    """Continue integrating until the hardware counter supplies a fresh baseline."""
+
+    _baseline: dict[str, str] | None = None
+
+    @callback
+    def flush_pending_interval(self) -> None:
+        """Close the current interval before HA saves the total and removes its power source."""
+        if self.hass and (power := self.hass.states.get(self.source_entity_id)):
+            self._integrate_on_state_change(power.last_reported, dt_util.utcnow(), None, power)
+
+    def wait_for_counter(self, hass: HomeAssistant, entry: ConfigEntry, counter: er.RegistryEntry) -> None:
+        @callback
+        def counter_changed(event: Event[EventStateChangedData]) -> None:
+            state = event.data["new_state"]
+            old_state = event.data["old_state"]
+            if not state or self._baseline is not None or (old_state and state.state == old_state.state):
+                return
+            reading = convert_to_decimal(
+                state, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), self.native_unit_of_measurement
+            )
+            if reading is None or not reading.is_finite() or reading < 0:
+                return
+            # The reload restores the integrated total with this counter reading as its baseline.
+            self._baseline = {counter.id: str(reading)}
+            hass.config_entries.async_schedule_reload(entry.entry_id)
+
+        self.async_on_remove(async_track_state_change_event(hass, counter.entity_id, counter_changed))
+
+    @property
+    def extra_restore_state_data(self) -> VirtualEnergyExtraStoredData:
+        data = super().extra_restore_state_data
+        if self._baseline is None:
+            return data
+        return PlugTotalEnergyExtraStoredData(
+            data.native_value,
+            data.native_unit_of_measurement,
+            data.source_entity,
+            data.last_valid_state,
+            readings=self._baseline,
+            pending_resets={},
+        )
 
 
 class PlugTotalEnergySensor(RestoreSensor, EnergySensor):

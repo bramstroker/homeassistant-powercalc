@@ -1,5 +1,6 @@
 """Runtime data for Powercalc config entries and the YAML platform."""
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from homeassistant.components.select import SelectEntity
@@ -20,6 +21,7 @@ class PowercalcRuntimeData:
     pending_sensors: list[SensorEntity] = field(default_factory=list)
     pending_selects: list[SelectEntity] = field(default_factory=list)
     add_selects: AddEntitiesCallback | None = None
+    flush_plug_energy: Callable[[], None] | None = None
 
     def clear_meters(self, hass: HomeAssistant) -> None:
         """Leave meters from other configurations and integrations intact."""

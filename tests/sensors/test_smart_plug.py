@@ -235,8 +235,10 @@ async def test_plug_total_changes_unit_and_calculation_together(
 
     registry.async_update_entity(COUNTER, disabled_by=None)
     await _change_energy_prefix(hass, entry, UnitPrefix.KILO)
-    await set_states(hass, [(COUNTER, 2.6, KWH)])
-    assert_entity_state(hass, TOTAL_ENERGY, "2.7007", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
+    await set_states(hass, [(COUNTER, 2.6, KWH)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "2.6007", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
+    await set_states(hass, [(COUNTER, 2.7, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2.7007")
 
 
 async def test_plug_total_converts_pending_counter_reset(hass: HomeAssistant) -> None:
@@ -359,6 +361,77 @@ async def test_ambiguous_power_meters_integrate_selected_meter(
     freezer.tick(timedelta(hours=1))
     await set_states(hass, [(SECOND_METER, 0), (COUNTER, 2510, KWH)], block_count=3)
     assert_entity_state(hass, TOTAL_ENERGY, "0.0427")
+
+
+@pytest.mark.parametrize("disabled", [COUNTER, SELF_ENERGY])
+async def test_plug_integrates_until_counter_catches_up(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, disabled: str
+) -> None:
+    entry = await setup_metered_plug(hass)
+    registry = er.async_get(hass)
+    registry.async_update_entity(disabled, disabled_by=er.RegistryEntryDisabler.USER)
+    if disabled == COUNTER:
+        hass.states.async_remove(COUNTER)
+    await hass.async_block_till_done()
+    await async_advance_time(hass, 2)
+
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 200)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.1007")
+
+    registry.async_update_entity(disabled, disabled_by=None)
+    await hass.async_block_till_done()
+    await async_advance_time(hass, 31)
+    if disabled == SELF_ENERGY:
+        # A change in signal quality alone does not provide a fresh reading.
+        await set_states(hass, [(COUNTER, 2500, {**KWH, "linkquality": 75})], block_count=3)
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 100)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.3014")
+
+    await reload_totals(hass, entry)
+    await set_states(hass, [(COUNTER, STATE_UNAVAILABLE), (COUNTER, "invalid", KWH)])
+    await reload_totals(hass, entry)
+    freezer.tick(timedelta(hours=1))
+    # No power event before the first fresh reading. Include this hour exactly once.
+    await set_states(hass, [(COUNTER, 2500.4, KWH)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.4021")
+    await set_states(hass, [(COUNTER, 2500.5, KWH)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.5021")
+
+
+async def test_constant_load_is_integrated_across_counter_reload(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    result = await discover_plug(hass, {COUNTER: KWH_COUNTER}, domain_config={CONF_ENERGY_UPDATE_INTERVAL: 300})
+    await set_states(hass, [(COUNTER, 2500, KWH)])
+    await enable_plug_totals(hass, result)
+    registry = er.async_get(hass)
+    registry.async_update_entity(COUNTER, disabled_by=er.RegistryEntryDisabler.USER)
+    await hass.async_block_till_done()
+    await async_advance_time(hass, 2)
+    freezer.tick(timedelta(minutes=5))
+    async_fire_time_changed_exact(hass)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0084")
+
+    freezer.tick(timedelta(minutes=2))
+    registry.async_update_entity(COUNTER, disabled_by=None)
+    await hass.async_block_till_done()
+    await async_advance_time(hass, 2)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0117")
+    freezer.tick(timedelta(minutes=3))
+    await set_states(hass, [(COUNTER, 2500.02, KWH)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0168")
+
+
+async def test_unavailable_counter_keeps_its_baseline(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    await setup_metered_plug(hass)
+    await set_states(hass, [(COUNTER, STATE_UNAVAILABLE)])
+    freezer.tick(timedelta(hours=1))
+    await set_states(hass, [(METER, 0), (SWITCH, STATE_OFF)], block_count=3)
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.0007")
+    await set_states(hass, [(COUNTER, 2500.1, KWH)])
+    assert_entity_state(hass, TOTAL_ENERGY, "2500.1007")
 
 
 @pytest.mark.parametrize("disabled", [[SELF_ENERGY], [SELF_POWER], [SELF_POWER, SELF_ENERGY]])
