@@ -1,6 +1,7 @@
 {
   "aliases": [
-    "STOFTMOLN ceiling/wall lamp 24 warm light dimmable"
+    "STOFTMOLN ceiling/wall lamp 24 warm light dimmable",
+    "STOFTMOLN ceiling/wall lamp WW24"
   ],
   "calculation_strategy": "lut",
   "created_at": "2023-03-04T11:53:20Z",
@@ -14,14 +15,22 @@
       "zigbee"
     ]
   },
-  "measure_description": "Measured with utils/measure script",
-  "measure_device": "Shelly Plug S",
+  "measure_description": "measured using the PowerCalc HA app with a resistive dummy load (25W Osram E14 incandescent oven bulb)",
+  "measure_device": "Shelly Plug S Gen3",
   "measure_method": "script",
   "mains_voltage": 230,
+  "voltage_range": {
+    "max": 235.7,
+    "min": 231.9
+  },
   "measure_settings": {
-    "SAMPLE_COUNT": 2,
-    "SLEEP_TIME": 3,
-    "VERSION": "v1.3.5:docker"
+    "DUMMY_LOAD": true,
+    "DUMMY_LOAD_POWER": 25.5,
+    "DUMMY_LOAD_RESISTANCE": 2155.27,
+    "NUM_LIGHTS": 1,
+    "SAMPLE_COUNT": 3,
+    "SLEEP_TIME": 2,
+    "VERSION": "v0.14.3:app"
   },
   "name": "STOFTMOLN LED Ceiling/Wall Lamp (24 cm)",
   "product_url": "https://www.ikea.com/fi/fi/p/stoftmoln-led-katto-seinaevalaisin-aelylaite-langaton-himmennettaevae-laemmin-valkoinen-valkoinen-30497490/",
@@ -32,6 +41,10 @@
       "name": "vyruz1986",
       "email": "alex.goris@fastlikehell.com",
       "github": "vyruz1986"
+    },
+    {
+      "name": "ps1noob",
+      "github": "ps1noob"
     }
   ]
 }
