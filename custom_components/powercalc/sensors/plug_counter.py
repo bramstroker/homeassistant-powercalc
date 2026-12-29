@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from decimal import Decimal
 
+from custom_components.powercalc.const import ENERGY_COUNTER_RESET_THRESHOLD
+
 SELF_USAGE_KEY = "self"
 
 
@@ -32,7 +34,7 @@ class PlugCounter:
                 # The plug's own calibration takes effect immediately.
                 self.previous = reading
                 return Decimal(0)
-            if reading >= previous * Decimal("0.9"):
+            if reading >= previous * ENERGY_COUNTER_RESET_THRESHOLD:
                 return Decimal(0)
             # Ignore a transient zero until the lower counter advances.
             if pending is None or reading <= pending:

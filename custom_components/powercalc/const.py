@@ -1,5 +1,6 @@
 """The Powercalc constants."""
 
+from decimal import Decimal
 from enum import StrEnum
 from typing import Literal
 
@@ -216,6 +217,7 @@ CONF_WLED = "wled"
 # Has been refactored in HA 2022.4, we need to support older HA versions as well.
 ENERGY_INTEGRATION_METHOD_LEFT = "left"
 ENERGY_INTEGRATION_METHOD_RIGHT = "right"
+ENERGY_COUNTER_RESET_THRESHOLD = Decimal("0.9")
 ENERGY_INTEGRATION_METHOD_TRAPEZODIAL = "trapezoidal"
 ENERGY_INTEGRATION_METHODS = [
     ENERGY_INTEGRATION_METHOD_LEFT,
