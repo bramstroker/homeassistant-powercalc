@@ -25,6 +25,7 @@ from custom_components.powercalc.const import (
     CONF_GROUP_MEMBER_DEVICES,
     CONF_GROUP_POWER_ENTITIES,
     CONF_GROUP_TYPE,
+    CONF_HIDE_MEMBERS,
     CONF_INCLUDE_NON_POWERCALC_SENSORS,
     CONF_MANUFACTURER,
     CONF_MODEL,
@@ -134,9 +135,12 @@ async def test_groups_only_include_plug_totals_when_explicitly_selected(
         "Automatic",
         {
             CONF_GROUP_MEMBER_DEVICES: ["plug"],
+            CONF_HIDE_MEMBERS: False,
             CONF_INCLUDE_NON_POWERCALC_SENSORS: True,
         },
     )
+    for entity_id in [SELF_POWER, SELF_ENERGY]:
+        assert er.async_get(hass).async_get(entity_id).hidden_by == er.RegistryEntryHider.INTEGRATION
     for name in ["automatic", "everything"]:
         power = hass.states.get(f"sensor.{name}_power").attributes[ATTR_ENTITIES]
         energy = hass.states.get(f"sensor.{name}_energy").attributes[ATTR_ENTITIES]

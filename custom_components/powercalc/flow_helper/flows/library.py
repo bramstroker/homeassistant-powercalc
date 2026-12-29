@@ -370,16 +370,15 @@ class LibraryFlow:
         return await self.async_step_sub_profile(user_input)
 
     def _get_appliance_power_sensors(self) -> list[str]:
+        profile = self.flow.selected_profile
+        if not profile or not profile.supports_plug_totals:
+            return []
         source = self.flow.source_entity
         return find_appliance_power_sensors(self.flow.hass, source.device_id if source else None)
 
     def can_configure_plug_totals(self) -> bool:
-        profile = self.flow.selected_profile
-        return bool(
-            profile
-            and profile.supports_plug_totals
-            and (CONF_APPLIANCE_POWER_SENSOR in self.flow.sensor_config or self._get_appliance_power_sensors())
-        )
+        # Allow users to disable existing totals even if the profile or meter changed.
+        return CONF_APPLIANCE_POWER_SENSOR in self.flow.sensor_config or bool(self._get_appliance_power_sensors())
 
     async def async_step_plug_totals(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The absence of a power meter means totals are disabled."""

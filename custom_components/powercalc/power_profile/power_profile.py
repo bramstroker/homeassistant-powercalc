@@ -337,6 +337,7 @@ class PowerProfile:
             self.device_type == DeviceType.SMART_SWITCH
             and self.only_self_usage
             and self.calculation_strategy == CalculationStrategy.FIXED
+            and self._json_data.get("device_specs", {}).get("power_monitoring") is True
         )
 
     @property

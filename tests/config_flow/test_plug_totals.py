@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import PropertyMock, patch
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.sensor import ATTR_STATE_CLASS, SensorStateClass
@@ -20,6 +21,7 @@ from custom_components.powercalc.const import (
     ENTRY_DATA_POWER_ENTITY,
 )
 from custom_components.powercalc.flow_helper.flows.library import CONF_INCLUDE_APPLIANCE_POWER
+from custom_components.powercalc.power_profile.power_profile import PowerProfile
 from tests.common import assert_entity_state, set_states
 from tests.config_flow.common import (
     handle_options_flow_update,
@@ -81,6 +83,73 @@ async def test_plug_meter_selection(hass: HomeAssistant, capabilities: dict[str,
     registry = er.async_get(hass)
     for entity_id in [TOTAL_POWER, TOTAL_ENERGY, SELF_POWER, SELF_ENERGY]:
         assert registry.async_get(entity_id).device_id == "plug"
+    for entity_id in [SELF_POWER, SELF_ENERGY]:
+        assert registry.async_get(entity_id).hidden_by == er.RegistryEntryHider.INTEGRATION
+        assert not registry.async_get(entity_id).disabled
+    for entity_id in [TOTAL_POWER, TOTAL_ENERGY, METER, COUNTER]:
+        assert not registry.async_get(entity_id).hidden
+
+
+async def _setup_plug_without_totals(hass: HomeAssistant) -> ConfigEntry:
+    result = await discover_plug(hass)
+    entry = (await submit_form_step(hass, result))["result"]
+    await hass.async_block_till_done()
+    return entry
+
+
+async def _enable_totals_in_options(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    result = await initialize_options_flow(hass, entry, Step.PLUG_TOTALS)
+    result = await submit_options_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
+    await submit_options_step(hass, result, {CONF_APPLIANCE_POWER_SENSOR: METER})
+    await hass.async_block_till_done()
+
+
+async def test_plug_visibility_follows_totals_and_respects_user_changes(hass: HomeAssistant) -> None:
+    entry = await _setup_plug_without_totals(hass)
+    registry = er.async_get(hass)
+    assert not registry.async_get(SELF_POWER).hidden
+    assert not registry.async_get(SELF_ENERGY).hidden
+
+    await _enable_totals_in_options(hass, entry)
+    assert registry.async_get(SELF_POWER).hidden_by == er.RegistryEntryHider.INTEGRATION
+    assert registry.async_get(SELF_ENERGY).hidden_by == er.RegistryEntryHider.INTEGRATION
+    registry.async_update_entity(SELF_POWER, hidden_by=None)
+    registry.async_update_entity(SELF_ENERGY, new_entity_id="sensor.renamed_energy")
+    await reload_totals(hass, entry)
+    assert not registry.async_get(SELF_POWER).hidden
+    assert registry.async_get("sensor.renamed_energy").hidden
+
+    await handle_options_flow_update(hass, entry, Step.PLUG_TOTALS, {CONF_INCLUDE_APPLIANCE_POWER: False})
+    assert not registry.async_get(SELF_POWER).hidden
+    assert not registry.async_get("sensor.renamed_energy").hidden
+
+    await _enable_totals_in_options(hass, entry)
+    assert not registry.async_get(SELF_POWER).hidden
+    assert registry.async_get("sensor.renamed_energy").hidden
+
+
+async def test_plug_totals_preserve_existing_integration_hiding(hass: HomeAssistant) -> None:
+    entry = await _setup_plug_without_totals(hass)
+    registry = er.async_get(hass)
+    registry.async_update_entity(SELF_POWER, hidden_by=er.RegistryEntryHider.INTEGRATION)
+    await _enable_totals_in_options(hass, entry)
+    registry.async_update_entity(SELF_ENERGY, hidden_by=er.RegistryEntryHider.USER)
+    await handle_options_flow_update(hass, entry, Step.PLUG_TOTALS, {CONF_INCLUDE_APPLIANCE_POWER: False})
+    assert registry.async_get(SELF_POWER).hidden_by == er.RegistryEntryHider.INTEGRATION
+    assert registry.async_get(SELF_ENERGY).hidden_by == er.RegistryEntryHider.USER
+
+
+async def test_can_disable_totals_after_profile_loses_support(hass: HomeAssistant) -> None:
+    entry = await setup_metered_plug(hass)
+    with patch.object(PowerProfile, "supports_plug_totals", new_callable=PropertyMock, return_value=False):
+        result = await initialize_options_flow(hass, entry, Step.PLUG_TOTALS)
+        result = await submit_options_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
+        assert result["errors"] == {"base": "no_appliance_power_sensor"}
+        await submit_options_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: False})
+        await hass.async_block_till_done()
+        menu = await hass.config_entries.options.async_init(entry.entry_id)
+        assert Step.PLUG_TOTALS not in menu["menu_options"]
+    assert not er.async_get(hass).async_get(SELF_POWER).hidden
 
 
 async def test_change_and_disable_totals_preserves_original_entities(hass: HomeAssistant) -> None:

@@ -42,6 +42,9 @@ The built-in meter measures the connected appliance. By default, Powercalc estim
   "standby_power": 0.3,
   "standby_power_on": 0.7,
   "device_type": "smart_switch",
+  "device_specs": {
+    "power_monitoring": true
+  },
   "calculation_strategy": "fixed",
   "only_self_usage": true
 }
@@ -59,7 +62,8 @@ Following the example above, the following power values will be calculated:
 
 If the meter excludes the plug's own consumption, enable **Include measured appliance power** during setup.
 For an existing plug, open its Powercalc options and choose **Plug and appliance totals**.
-This option is off by default. It appears for single-relay `only_self_usage` profiles with a power sensor on the same Home Assistant device.
+This option is off by default. It appears for single-relay `only_self_usage` profiles with `device_specs.power_monitoring`
+set to `true` and a suitable power sensor on the same Home Assistant device.
 Powercalc preselects the sensor if there is only one. If there are several, choose the one that measures the connected appliance.
 
 For a plug named `plug_pow_pc`, Powercalc adds two sensors to the device.
@@ -77,6 +81,10 @@ Resetting **Total energy** leaves the individual readings untouched. If a meter 
 
 Powercalc ignores counter drops of up to 10%. A larger drop may indicate a reset. Powercalc counts from zero once the counter rises again and is still more than 10% below its pre-drop value.
 This prevents a brief zero reading from doubling the total.
+
+When you enable totals, Powercalc hides **Device power** and **Device energy**. They keep recording the plug's own consumption.
+You can make them visible again in Home Assistant. Turning off totals restores the sensors that Powercalc hid for this option.
+The appliance meters keep their existing visibility settings.
 
 You can disable either or both of the plug's own consumption sensors. Powercalc then integrates **Total power** and applies your energy outlier filter settings.
 If the plug's own power sensor is disabled, Powercalc uses the profile's on and off values. Plugs without a relay entity use the on value.

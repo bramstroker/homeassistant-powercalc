@@ -50,6 +50,7 @@ DATA_POWER_PROFILE_SOURCES: Literal["power_profile_sources"] = "power_profile_so
 ENTRY_DATA_ENERGY_ENTITY = "_energy_entity"
 ENTRY_DATA_POWER_ENTITY = "_power_entity"
 ENTRY_GLOBAL_CONFIG_UNIQUE_ID = "powercalc_global_configuration"
+HIDDEN_BY_PLUG_TOTALS = "hidden_by_plug_totals"
 
 PLACEHOLDER_ENTITY_BY_DEVICE_CLASS = "entity_by_device_class:"
 PLACEHOLDER_ENTITY_BY_TRANSLATION_KEY = "entity_by_translation_key:"

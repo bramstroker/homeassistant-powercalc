@@ -35,7 +35,11 @@ from custom_components.powercalc.const import (
     CONF_POWER_SENSOR_NAMING,
     CONF_POWER_SENSOR_PRECISION,
     DEFAULT_ENERGY_SENSOR_PRECISION,
+    DOMAIN,
     DUMMY_ENTITY_ID,
+    ENTRY_DATA_ENERGY_ENTITY,
+    ENTRY_DATA_POWER_ENTITY,
+    HIDDEN_BY_PLUG_TOTALS,
     GroupType,
     UnitPrefix,
 )
@@ -61,7 +65,7 @@ def create_plug_totals(
     plug_power_sensor: VirtualPowerSensor,
     plug_energy_sensor: EnergySensor | None,
 ) -> list[Entity]:
-    """Create both totals without changing the original sensors or their visibility."""
+    """Create both totals from the plug and appliance sensors."""
     config = _build_plug_total_config(entry, sensor_config)
     total_power = _create_total_power_sensor(hass, entry, config, plug_power_sensor)
     total_energy = _create_total_energy_sensor(hass, entry, config, total_power, plug_energy_sensor)
@@ -178,12 +182,40 @@ def _create_total_energy_sensor(
     )
 
 
+@callback
+def hide_plug_self_consumption(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Hide the plug's own sensors once, after Home Assistant registers them."""
+    registry = er.async_get(hass)
+    self_entities = {entry.data.get(ENTRY_DATA_POWER_ENTITY), entry.data.get(ENTRY_DATA_ENERGY_ENTITY)}
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.entity_id not in self_entities or entity.hidden or entity.disabled:
+            continue
+        options = dict(entity.options.get(DOMAIN, {}))
+        if HIDDEN_BY_PLUG_TOTALS in options:
+            # The user made this sensor visible again.
+            continue
+        options[HIDDEN_BY_PLUG_TOTALS] = True
+        registry.async_update_entity(entity.entity_id, hidden_by=er.RegistryEntryHider.INTEGRATION)
+        registry.async_update_entity_options(entity.entity_id, DOMAIN, options)
+
+
 def remove_plug_totals(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Remove only this entry's two totals, including ones renamed by the user."""
+    """Remove the totals and restore only the sensors they hid."""
     registry = er.async_get(hass)
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         if is_plug_total(entry.entry_id, entity.unique_id):
             registry.async_remove(entity.entity_id)
+            continue
+        options = dict(entity.options.get(DOMAIN, {}))
+        if not options.get(HIDDEN_BY_PLUG_TOTALS):
+            continue
+        if entity.hidden_by == er.RegistryEntryHider.INTEGRATION:
+            registry.async_update_entity(entity.entity_id, hidden_by=None)
+            del options[HIDDEN_BY_PLUG_TOTALS]
+        else:
+            # Remember the user's override if totals are enabled again.
+            options[HIDDEN_BY_PLUG_TOTALS] = False
+        registry.async_update_entity_options(entity.entity_id, DOMAIN, options or None)
 
 
 class PlugTotalPowerSensor(GroupedPowerSensor):

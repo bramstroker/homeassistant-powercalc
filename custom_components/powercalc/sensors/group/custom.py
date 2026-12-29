@@ -96,6 +96,7 @@ from custom_components.powercalc.const import (
     DOMAIN,
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
+    HIDDEN_BY_PLUG_TOTALS,
     SERVICE_RESET_ENERGY,
     UNAVAILABLE_STATES,
     GroupType,
@@ -560,8 +561,10 @@ class GroupedSensor(BaseEntity, SensorEntity):
             if not registry_entry:
                 continue
 
-            # We don't want to touch devices which are forced hidden by the user
             if registry_entry.hidden_by == er.RegistryEntryHider.USER:
+                continue
+            options = registry_entry.options.get(DOMAIN)
+            if not hide and options and options.get(HIDDEN_BY_PLUG_TOTALS):
                 continue
 
             hidden_by = er.RegistryEntryHider.INTEGRATION if hide else None
