@@ -2,5 +2,5 @@
   "name": "eWeLight",
   "aliases": [],
   "country": "CN",
-  "description": "Smart-lighting brand used on Wi-Fi lamps made by Zhongshan Julun Technology Lighting."
+  "description": "Some Zigbee bulbs and LED controllers report eWeLight as their manufacturer. The brand on the packaging may differ."
 }
