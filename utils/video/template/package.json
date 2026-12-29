@@ -16,8 +16,8 @@
     "remotion": "4.0.552"
   },
   "devDependencies": {
-    "@types/react": "19.3.0",
-    "@types/web": "0.0.166",
+    "@types/react": "19.3.4",
+    "@types/web": "0.0.369",
     "typescript": "5.9.3"
   }
 }
