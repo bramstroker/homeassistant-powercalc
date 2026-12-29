@@ -43035,6 +43035,8 @@
             }
           },
           "measure_description": "Measured manually with a Shelly Plus Plug UK, polling its Switch.GetStatus apower every 2 s and averaging, with the camera on its own USB adapter (the adapter's draw is included). Privacy mode on: 2.1 W; watching by day (night vision forced off, colour image): 2.3 W; watching at night (night vision forced on, IR LEDs lit, black-and-white image): 3.2 W. 60-90 s per state after settling, repeated privacy readings agreed within 0.05 W. tapo_control has no day/night sensor, so the Night Vision Switching select decides: forced on uses the IR figure, forced off the day figure, and on auto the sun is the proxy for IR. Firmware 1.9.3 Build 260521. Spotlight: when it is lit it replaces the IR LEDs rather than adding to them. Total draw by spotlight intensity (mean of two sessions, Full Color at night): 1 = 2.54, 2 = 2.67, 3 = 3.07, 4 = 3.46, 5 = 3.89 W; a manual activation measured the same as Full Color at the same intensity (3.93 vs 3.88 W at 5). Privacy mode takes precedence: turning it on while the spotlight was lit dropped the draw to privacy level (1.99 W) and the light entity switched off within 2 s. In Smart mode a motion trigger lit the spotlight for about 50 s, then the camera returned to IR. tapo_control's intensity number advertises 1-50, but this camera only accepts 1-5 (JurajNyiri/HomeAssistant-Tapo-Control#1443); values outside 1-5 are clamped. The light entity is polled, so the estimate can lag the real spotlight by about 30 s.",
+          "typical_power": 2.75,
+          "typical_power_description": "Assumes 12 hours in daylight and 12 hours with infrared night vision. Privacy mode and the spotlight stay off.",
           "measure_device": "Shelly Plus Plug UK",
           "measure_method": "manual",
           "mains_voltage": 230,
@@ -43049,10 +43051,10 @@
           ],
           "id": "C120",
           "manufacturer": "tp-link",
-          "updated_at": "2026-12-29T11:58:02",
+          "updated_at": "2026-12-29T12:11:56",
           "max_power": 0.0,
           "sub_profile_count": 0,
-          "hash": "2c3196ff1167869396d4ab5798588716"
+          "hash": "aefb4d124e347febcadae4d81bc50f39"
         },
         {
           "calculation_strategy": "fixed",
@@ -43089,6 +43091,8 @@
             }
           },
           "measure_description": "Measured manually with a Shelly Plus Plug UK, polling its Switch.GetStatus apower every 2 s and averaging, with the camera on its own USB adapter (the adapter's draw is included). Privacy mode on: 1.95 W; watching by day (night vision forced off, colour image): 2.23 W; watching at night (night vision forced on, IR LEDs lit, black-and-white image): 3.32 W. 60-90 s per state after settling, repeated privacy readings agreed within 0.05 W. tapo_control has no day/night sensor, so the Night Vision Switching select decides: forced on uses the IR figure, forced off the day figure, and on auto the sun is the proxy for IR. Firmware 1.4.2 Build 260302.",
+          "typical_power": 2.775,
+          "typical_power_description": "Assumes 12 hours in daylight and 12 hours with infrared night vision. Privacy mode stays off.",
           "measure_device": "Shelly Plus Plug UK",
           "measure_method": "manual",
           "mains_voltage": 230,
@@ -43103,10 +43107,10 @@
           ],
           "id": "C125",
           "manufacturer": "tp-link",
-          "updated_at": "2026-12-29T11:58:02",
+          "updated_at": "2026-12-29T12:11:56",
           "max_power": 0.0,
           "sub_profile_count": 0,
-          "hash": "8c862160c84bd77595575f48497ce50d"
+          "hash": "2a041d5ce161d594bdab223b453b24a5"
         },
         {
           "name": "Tapo C320WS",
@@ -43188,15 +43192,17 @@
           },
           "created_at": "2026-12-11T00:00:00Z",
           "mains_voltage": 120,
+          "typical_power": 2.795,
+          "typical_power_description": "Assumes 12 hours in daylight and 12 hours with infrared night vision. Privacy mode and the spotlight stay off.",
           "measure_device": "TP-Link Tapo P115",
           "measure_method": "script",
           "measure_description": "PowerCalc Measure: 3966 samples across seven recordings, no dummy load for final measurement series, C320WS hardware 2.0, firmware 1.6.6, Frigate disabled. Manual grouping; automated held-out validation did not pass. Runtime tested in PowerCalc v1.27.1: forced day, forced infrared night, forced full color night, full color floodlight levels 1-3, privacy with floodlight off, automatic infrared at night, and floodlight levels 4-5 in all three vision modes. Also observed infrared floodlight 3 in auto. Recording 3 includes all eight original functional settings when grouped by relevant conditions (automatic infrared without recorded sun state; some groups small). Recordings 4-5 both cover color floodlight 4-5 and infrared floodlight 4; infrared floodlight 5 with floodlight on only in recording 5. Smart floodlight 4-5 use color estimates checked against spot P115 readings. Recordings 6-7 both cover forced night infrared floodlight 2 and Smart floodlight 1-2; pooled means, with differing infrared 2 readings between runs. These three additional branches were also runtime tested successfully in Home Assistant (17 planned functional checks across profile revisions). Auto uses sun.sun as a proxy; forced Smart night uses IR estimate. Floodlight state may lag physical lighting; privacy with floodlight on separately grouped. Functional checks are not independent electrical validation.",
           "id": "C320WS",
           "manufacturer": "tp-link",
-          "updated_at": "2026-12-29T11:58:02",
+          "updated_at": "2026-12-29T12:11:56",
           "max_power": null,
           "sub_profile_count": 0,
-          "hash": "45efc1a0faabad58caeeb079df0c36ae"
+          "hash": "24c1dfe3c9beaea29b8fd37d0537bb5f"
         },
         {
           "name": "Tapo C510W",
@@ -43291,6 +43297,8 @@
           },
           "created_at": "2026-12-19T00:00:00Z",
           "mains_voltage": 120,
+          "typical_power": 2.345,
+          "typical_power_description": "Assumes 12 hours in daylight and 12 hours with infrared night vision. Privacy mode and the spotlight stay off. Excludes pan and tilt motor power.",
           "measure_device": "TP-Link Tapo P115",
           "measure_method": "script",
           "measure_description": "PowerCalc Measure: 6691 samples across 14 valid recordings, hardware 1.0, firmware 1.3.5 Build 260424 Rel.27892n. One recording from the wrong meter excluded, as were previous preliminary recordings. Frigate disabled for the baseline and most tests; streaming separately tested. Manual grouping of stable intervals. The automated analysis reported insufficient_data, not a numerical validation failure: the latest recording did not contain at least five samples of every learned state (835 samples analysed). No held-out error metrics or affected-mode breakdown were reported. No independent electrical validation yet. All five spotlight levels measured in forced day and each forced-night vision mode (Infrared, Full Color, Smart). Spotlight-on values are total power, not additive to infrared power. Privacy with floodlight on uses a pooled approximate value because the requested levels showed no clear relationship to power and physical brightness was not confirmed. Auto in an illuminated outdoor location remained in color at night; automatic dark operation was not measured. Auto setting 0 uses the measured lit baseline; 1 uses sun.sun as an unvalidated proxy; 2 assumes night. Night estimates in Auto reuse forced-night measurements. Forced day uses the measured day curve across all vision selections. Unknown vision falls back to Infrared at night; unknown switching to day; unknown intensity to level 3; other unknown switch states are treated as off. Motor power was measured separately: observed active vertical movement 6.3-6.5 W and horizontal movement 8.0-8.9 W in forced day. Motor increments are deliberately omitted because Tapo Control resets the Patrol Mode select to unknown on coordinator refresh and does not expose reliable actual motor activity; preset patrol status is not a reliable indicator of movement. The Tapo Control maintainer confirmed that motor activity is not reported by the API (https://github.com/JurajNyiri/HomeAssistant-Tapo-Control/issues/1560). Manual movement and automatic tracking are likewise not modeled. Siren, speaker, volume, SD/audio recording, LED, microphone, detection sensitivity and streams showed no reliably separable power effect at this meter resolution or lacked reliable activity feedback; no separate increments assigned. The original profile was tested in Home Assistant with PowerCalc 1.27.1 using the P115: all 24 forced-mode lighting combinations (including lights off), privacy with floodlight off/on, and illuminated Auto were spot-checked. These are instantaneous comparisons, not independent integrated-energy validation. The revised motor-free profile preserves the exact validated base template. The single-template composite strategy was subsequently converted to fixed without modifying the power template. Runtime retest successfully completed on 2026-12-21 in Home Assistant: stationary power 1.80 W, horizontal movement 9.30 W, and vertical movement 6.20 W. PowerCalc maintained a numerical estimate of 1.69 W during all three tests. PTZ motor consumption remains intentionally excluded. The local profile was configured manually by selecting the Tapo Control HD Stream source because discovery initially selected the TP-Link Smart Home integration and did not resolve fields.",
@@ -43302,10 +43310,10 @@
           "product_url": "https://tapo.com/us/product/tapo-c510w-security-camera/v1/specs",
           "id": "C510W",
           "manufacturer": "tp-link",
-          "updated_at": "2026-12-29T11:58:02",
+          "updated_at": "2026-12-29T12:11:56",
           "max_power": 0.0,
           "sub_profile_count": 0,
-          "hash": "e5784bc618f1057ce1e12eafe18d48d2"
+          "hash": "329d8b38f5f83288902b7b33690f8ad0"
         },
         {
           "calculation_strategy": "fixed",
@@ -43538,6 +43546,8 @@
             "845973084356"
           ],
           "discovery_by": "device",
+          "typical_power": 2.85,
+          "typical_power_description": "Assumes three outlets stay on and three stay off all day. Covers the strip itself and excludes connected devices.",
           "measure_device": "P3 P4400 Kill A Watt Usage Monitor",
           "measure_method": "manual",
           "mains_voltage": 120,
@@ -43557,10 +43567,10 @@
           ],
           "id": "HS300",
           "manufacturer": "tp-link",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2026-12-29T12:11:56",
           "max_power": null,
           "sub_profile_count": 0,
-          "hash": "43377f8dbf7517857b77235be61c54ed"
+          "hash": "0c3c4b97be716190cedeb76f047316e2"
         },
         {
           "aliases": [
