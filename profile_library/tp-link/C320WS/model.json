@@ -1,5 +1,6 @@
 {
   "name": "Tapo C320WS",
+  "description": "Power use depends on the night vision mode and spotlight brightness. At night, Smart mode uses the infrared estimate while the spotlight is off.",
   "device_type": "camera",
   "compatible_integrations": [
     "tapo_control"
