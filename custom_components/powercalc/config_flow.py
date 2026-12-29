@@ -28,6 +28,7 @@ from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 from custom_components.powercalc.configuration.entry import get_entry_config, split_entry_config
+from custom_components.powercalc.configuration.plug_meters import clear_plug_meters_if_device_changed
 from custom_components.powercalc.validation import vol
 
 from .common import SourceEntity, create_source_entity
@@ -402,12 +403,12 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
             user_input,
         )
 
-    def has_energy_sensor(self) -> bool:
+    def has_main_energy_sensor(self) -> bool:
         default = get_global_powercalc_config(self).get(CONF_CREATE_ENERGY_SENSORS, True)
-        return bool(
-            self.sensor_config.get(CONF_CREATE_ENERGY_SENSOR, default)
-            or self.sensor_config.get(CONF_CREATE_STANDBY_ENERGY_SENSOR)
-        )
+        return bool(self.sensor_config.get(CONF_CREATE_ENERGY_SENSOR, default))
+
+    def has_energy_sensor(self) -> bool:
+        return self.has_main_energy_sensor() or bool(self.sensor_config.get(CONF_CREATE_STANDBY_ENERGY_SENSOR))
 
     def get_energy_form_data(self) -> dict[str, Any]:
         defaults = get_global_powercalc_config(self).copy()
@@ -562,6 +563,7 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
         # Remove omitted optional fields while retaining settings outside this form.
         data = {key: value for key, value in entry.data.items() if key not in schema.schema}
         data.update(values)
+        clear_plug_meters_if_device_changed(self.hass, entry, data)
         title = entry.title
         if CONF_NAME in values:
             data[CONF_NAME] = values[CONF_NAME].strip()
@@ -731,6 +733,8 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
             menu.append(STRATEGY_STEP_MAPPING[self.strategy])
         if self.selected_profile:
             menu.append(Step.LIBRARY_OPTIONS)
+            if self.flow_handlers[FlowType.LIBRARY].can_configure_plug_totals():
+                menu.append(Step.PLUG_TOTALS)
         if self.should_add_select_device_to_menu():
             menu.append(Step.SELECT_DEVICE)
         menu.append(Step.ADVANCED_OPTIONS)
@@ -833,6 +837,7 @@ class PowercalcOptionsFlow(PowercalcCommonFlow, OptionsFlow):
                 else:
                     data.pop(key, None)
 
+        clear_plug_meters_if_device_changed(self.hass, self.config_entry, data)
         settings = split_entry_config(data, self.config_entry)
         # Home Assistant saves the returned options. Commit mixed changes together
         # so the update listener never reloads a half-updated sensor.

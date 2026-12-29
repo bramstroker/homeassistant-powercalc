@@ -4,6 +4,7 @@
     "source_device": "Forráseszköz",
     "remarks_smart_switch": "Ez a profil csak készenléti teljesítményértékeket tartalmaz. \n Ha egy eszköz bekapcsolva állandó teljesítményt vesz fel, ezt az értéket a konfiguráció következő lépésében adhatja meg",
     "remarks_smart_dimmer": "Add meg a csatlakoztatott lámpák teljesítményét a legkisebb és a legnagyobb fényerőnél, a meghajtó saját fogyasztása nélkül. Hagyd üresen az összes mezőt, ha csak a meghajtó saját fogyasztását szeretnéd követni.",
+    "calculate_from_power": "Számítás a teljesítményből",
     "view_measurement_details": "Mérési részletek megtekintése"
   },
   "config": {
@@ -35,7 +36,8 @@
       "history_save_failed": "Az importálási tervet nem sikerült menteni. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
       "history_preview_updated": "Az előnézet már frissebb statisztikákat tartalmaz. Ellenőrizze, majd erősítse meg újra.",
       "invalid_name": "Adj meg egy nevet.",
-      "invalid_source": "Válassz érvényes forrást ezen a konfiguráción kívül."
+      "invalid_source": "Válassz érvényes forrást ezen a konfiguráción kívül.",
+      "no_appliance_power_sensor": "Ehhez a konnektorhoz nincs megfelelő teljesítményérzékelő."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -764,6 +766,26 @@
           "area": "Hozzáadja az összes teljesítményérzékelőt a megadott területről",
           "floor": "Hozzáadja az összes teljesítményérzékelőt a megadott emeletről"
         }
+      },
+      "plug_totals": {
+        "title": "A konnektor és a készülék együttes fogyasztása",
+        "data": {
+          "include_appliance_power": "A készülék mért teljesítményének beszámítása"
+        },
+        "data_description": {
+          "include_appliance_power": "Csak akkor kapcsolja be, ha a mérő nem méri a konnektor saját fogyasztását. A Powercalc két érzékelőt ad hozzá az összteljesítmény és a teljes energiafogyasztás méréséhez."
+        }
+      },
+      "appliance_power": {
+        "title": "A konnektor és a készülék együttes fogyasztása",
+        "data": {
+          "appliance_power_sensor": "A készülék teljesítményérzékelője",
+          "appliance_energy_sensor": "Az energiafogyasztás forrása"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Válassza ki a csatlakoztatott készülék teljesítményét mérő érzékelőt.",
+          "appliance_energy_sensor": "Az üzembe helyezés óta mért teljes fogyasztás számlálóját válassza. Kerülje a napi, havi és visszatáplálási számlálókat. Ha bizonytalan, válassza a teljesítményből történő számítást."
+        }
       }
     }
   },
@@ -990,7 +1012,8 @@
       "history_read_failed": "A Recorder nem tudta beolvasni a csoport előzményeit. Próbálkozzon újra, vagy folytassa az előzmények importálása nélkül.",
       "history_save_failed": "Az importálási tervet nem sikerült menteni. Próbálja újra, vagy folytassa az előzmények importálása nélkül.",
       "history_no_existing_statistics": "A Recorder még nem tárol statisztikákat ehhez a csoporthoz. Próbálkozzon újra, ha már rögzített adatokat.",
-      "history_group_changed": "A csoport vagy az importálás állapota megváltozott. Nyissa meg újra a csoport beállításait, majd próbálkozzon újra."
+      "history_group_changed": "A csoport vagy az importálás állapota megváltozott. Nyissa meg újra a csoport beállításait, majd próbálkozzon újra.",
+      "no_appliance_power_sensor": "Ehhez a konnektorhoz nincs megfelelő teljesítményérzékelő."
     },
     "step": {
       "group_history": {
@@ -1371,7 +1394,8 @@
           "select_device": "Eszköz",
           "utility_meter_options": "Közüzemi mérő beállításai",
           "wled": "WLED beállításai",
-          "cost_options": "Költségbeállítások"
+          "cost_options": "Költségbeállítások",
+          "plug_totals": "A konnektor és a készülék együttes fogyasztása"
         }
       },
       "library_options": {
@@ -1521,6 +1545,26 @@
         "data_description": {
           "domain": "A tartomány entitásainak felvétele a csoportba.",
           "exclude_entities": "Ezek az entitások ne számítsanak bele a csoport összegébe."
+        }
+      },
+      "plug_totals": {
+        "title": "A konnektor és a készülék együttes fogyasztása",
+        "data": {
+          "include_appliance_power": "A készülék mért teljesítményének beszámítása"
+        },
+        "data_description": {
+          "include_appliance_power": "Csak akkor kapcsolja be, ha a mérő nem méri a konnektor saját fogyasztását. A Powercalc két érzékelőt ad hozzá az összteljesítmény és a teljes energiafogyasztás méréséhez."
+        }
+      },
+      "appliance_power": {
+        "title": "A konnektor és a készülék együttes fogyasztása",
+        "data": {
+          "appliance_power_sensor": "A készülék teljesítményérzékelője",
+          "appliance_energy_sensor": "Az energiafogyasztás forrása"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Válassza ki a csatlakoztatott készülék teljesítményét mérő érzékelőt.",
+          "appliance_energy_sensor": "Az üzembe helyezés óta mért teljes fogyasztás számlálóját válassza. Kerülje a napi, havi és visszatáplálási számlálókat. Ha bizonytalan, válassza a teljesítményből történő számítást."
         }
       }
     }

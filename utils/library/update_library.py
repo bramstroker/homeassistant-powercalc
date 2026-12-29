@@ -123,6 +123,7 @@ async def generate_library_json(model_listing: list[dict[str, Any]]) -> None:
 
     json_data = {
         "discovery_low_priority_domains": DISCOVERY_LOW_PRIORITY_DOMAINS,
+        "profile_count": len(model_listing),
         "manufacturers": list(manufacturers.values()),
     }
 

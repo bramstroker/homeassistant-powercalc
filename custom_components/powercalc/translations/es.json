@@ -4,6 +4,7 @@
     "source_device": "Dispositivo de origen",
     "remarks_smart_switch": "Este perfil solo provee valores de potencia en espera. \nCuando tienes un aparato que encendido consume una cantidad fija de potencia, puedes proveer ese valor en el siguiente paso de la configuración",
     "remarks_smart_dimmer": "Introduce la potencia de las luces conectadas al brillo mínimo y máximo, sin incluir el consumo del controlador. Deja todos los campos en blanco para registrar solo el consumo del controlador.",
+    "calculate_from_power": "Calcular a partir de la potencia",
     "view_measurement_details": "Ver detalles de la medición"
   },
   "config": {
@@ -35,7 +36,8 @@
       "history_save_failed": "No se pudo guardar el plan de importación. Inténtalo de nuevo o continúa sin importar el historial.",
       "history_preview_updated": "La vista previa ahora incluye estadísticas más recientes. Revísala y vuelve a confirmar.",
       "invalid_name": "Introduce un nombre.",
-      "invalid_source": "Selecciona una fuente válida fuera de esta configuración."
+      "invalid_source": "Selecciona una fuente válida fuera de esta configuración.",
+      "no_appliance_power_sensor": "Este enchufe no tiene ningún sensor de potencia adecuado."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -764,6 +766,26 @@
           "area": "Añade todos los sensores de potencia del área especificada",
           "floor": "Añade todos los sensores de potencia de la planta especificada"
         }
+      },
+      "plug_totals": {
+        "title": "Consumo total del enchufe y del aparato",
+        "data": {
+          "include_appliance_power": "Incluir la potencia medida del aparato"
+        },
+        "data_description": {
+          "include_appliance_power": "Activa esta opción solo si el medidor excluye el consumo del propio enchufe. Powercalc añade dos sensores para la potencia total y la energía total."
+        }
+      },
+      "appliance_power": {
+        "title": "Consumo total del enchufe y del aparato",
+        "data": {
+          "appliance_power_sensor": "Sensor de potencia del aparato",
+          "appliance_energy_sensor": "Fuente del consumo de energía"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Selecciona el sensor que mide la potencia del aparato conectado.",
+          "appliance_energy_sensor": "Elige el contador de consumo acumulado desde la puesta en servicio. Evita los contadores diarios, mensuales y de energía devuelta a la red. En caso de duda, calcula a partir de la potencia."
+        }
       }
     }
   },
@@ -990,7 +1012,8 @@
       "history_read_failed": "Recorder no pudo leer el historial del grupo. Inténtalo de nuevo o continúa sin importar el historial.",
       "history_save_failed": "No se pudo guardar el plan de importación. Inténtalo de nuevo o continúa sin importar el historial.",
       "history_no_existing_statistics": "Recorder aún no tiene estadísticas para este grupo. Vuelve a intentarlo cuando haya datos registrados.",
-      "history_group_changed": "El grupo o el estado de su importación ha cambiado. Vuelve a abrir las opciones del grupo e inténtalo de nuevo."
+      "history_group_changed": "El grupo o el estado de su importación ha cambiado. Vuelve a abrir las opciones del grupo e inténtalo de nuevo.",
+      "no_appliance_power_sensor": "Este enchufe no tiene ningún sensor de potencia adecuado."
     },
     "step": {
       "group_history": {
@@ -1371,7 +1394,8 @@
           "select_device": "Dispositivo",
           "utility_meter_options": "Opciones de contador eléctrico",
           "wled": "Opciones de WLED",
-          "cost_options": "Opciones de costos"
+          "cost_options": "Opciones de costos",
+          "plug_totals": "Consumo total del enchufe y del aparato"
         }
       },
       "library_options": {
@@ -1521,6 +1545,26 @@
         "data_description": {
           "domain": "Incluye las entidades de este dominio en el grupo.",
           "exclude_entities": "Excluye estas entidades del total del grupo."
+        }
+      },
+      "plug_totals": {
+        "title": "Consumo total del enchufe y del aparato",
+        "data": {
+          "include_appliance_power": "Incluir la potencia medida del aparato"
+        },
+        "data_description": {
+          "include_appliance_power": "Activa esta opción solo si el medidor excluye el consumo del propio enchufe. Powercalc añade dos sensores para la potencia total y la energía total."
+        }
+      },
+      "appliance_power": {
+        "title": "Consumo total del enchufe y del aparato",
+        "data": {
+          "appliance_power_sensor": "Sensor de potencia del aparato",
+          "appliance_energy_sensor": "Fuente del consumo de energía"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Selecciona el sensor que mide la potencia del aparato conectado.",
+          "appliance_energy_sensor": "Elige el contador de consumo acumulado desde la puesta en servicio. Evita los contadores diarios, mensuales y de energía devuelta a la red. En caso de duda, calcula a partir de la potencia."
         }
       }
     }

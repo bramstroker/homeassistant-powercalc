@@ -12,8 +12,8 @@ from homeassistant.components.utility_meter.const import (
 )
 from homeassistant.components.utility_meter.select import TariffSelect
 from homeassistant.components.utility_meter.sensor import UtilityMeterSensor
-from homeassistant.const import ATTR_RESTORED
-from homeassistant.core import HomeAssistant
+from homeassistant.const import ATTR_RESTORED, ATTR_UNIT_OF_MEASUREMENT
+from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers.entity import async_generate_entity_id
 import homeassistant.helpers.entity_registry as er
 from homeassistant.helpers.typing import ConfigType, StateType
@@ -38,6 +38,7 @@ from custom_components.powercalc.device_naming import DeviceName
 from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry, get_runtime_data
 from custom_components.powercalc.sensor_naming import get_entity_id_by_unique_id
+from custom_components.powercalc.unit import convert_to_decimal
 
 from .energy import EnergySensor, RealEnergySensor
 
@@ -335,6 +336,24 @@ class VirtualUtilityMeter(BaseEntity, UtilityMeterSensor):
     def unique_id(self) -> str | None:  # ty: ignore[incompatible-property-override]
         """Return the unique id."""
         return self._attr_unique_id
+
+    def calculate_adjustment(self, old_state: State | None, new_state: State) -> Decimal | None:
+        """Keep the saved meter values and the source reading in the same energy unit."""
+        unit = new_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+        previous_unit = self.native_unit_of_measurement
+        if previous_unit and unit != previous_unit:
+            factor = convert_to_decimal(1, previous_unit, unit)
+            if factor is not None:
+                self._attr_native_value = Decimal(str(self._attr_native_value)) * factor
+                self._last_period *= factor
+                if self._last_valid_state is not None:
+                    self._last_valid_state *= factor
+                elif old_state:
+                    # A tariff change clears HA's baseline, leaving only the previous source state.
+                    self._last_valid_state = convert_to_decimal(
+                        old_state, old_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT), unit
+                    )
+        return super().calculate_adjustment(old_state, new_state)
 
     @property
     def suggested_display_precision(self) -> int | None:  # ty: ignore[incompatible-property-override]

@@ -15,6 +15,11 @@
     "calculation_strategy",
     "created_at"
   ],
+  "dependentRequired": {
+    "typical_power_description": [
+      "typical_power"
+    ]
+  },
   "allOf": [
     {
       "if": {
@@ -809,6 +814,16 @@
           "description": "List of matchers which will be checked"
         }
       }
+    },
+    "typical_power": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Average power in watts over a representative 24-hour day, including inactive periods. Used for energy estimates in the library, independent of the runtime calculation strategy."
+    },
+    "typical_power_description": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "How the 24-hour average was measured or estimated, including the assumed schedule and exclusions."
     },
     "battery_rate_config": {
       "$ref": "#/definitions/battery_rate"

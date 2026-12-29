@@ -4,6 +4,7 @@
     "source_device": "Izvorni uređaj",
     "remarks_smart_switch": "Ovaj profil pruža samo vrednosti potrošnje u stanju pripravnosti. \n Kada imate uređaj koji troši fiksnu količinu energije dok je uključen, tu vrednost možete uneti u sledećem koraku konfiguracije",
     "remarks_smart_dimmer": "Ovaj profil pruža samo vrednosti potrošnje u stanju pripravnosti. \n U sledećem koraku opciono možete uneti vrednosti povezanog svetla",
+    "calculate_from_power": "Izračunaj iz snage",
     "view_measurement_details": "Prikaži detalje merenja"
   },
   "config": {
@@ -35,7 +36,8 @@
       "history_save_failed": "Nije moguće sačuvati plan uvoza. Pokušajte ponovo ili nastavite bez uvoza istorije.",
       "history_preview_updated": "Pregled sada sadrži noviju statistiku. Proverite je i ponovo potvrdite.",
       "invalid_name": "Unesite naziv.",
-      "invalid_source": "Izaberite važeći izvor van ove konfiguracije."
+      "invalid_source": "Izaberite važeći izvor van ove konfiguracije.",
+      "no_appliance_power_sensor": "Ova utičnica nema odgovarajući senzor snage."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -764,6 +766,26 @@
           "area": "Dodaje sve senzore snage iz navedene prostorije",
           "floor": "Dodaje sve senzore snage sa navedenog sprata"
         }
+      },
+      "plug_totals": {
+        "title": "Ukupna potrošnja utičnice i uređaja",
+        "data": {
+          "include_appliance_power": "Uključi izmerenu snagu uređaja"
+        },
+        "data_description": {
+          "include_appliance_power": "Omogućite ovo samo ako merač ne računa sopstvenu potrošnju utičnice. Powercalc dodaje dva senzora za ukupnu snagu i ukupnu potrošnju energije."
+        }
+      },
+      "appliance_power": {
+        "title": "Ukupna potrošnja utičnice i uređaja",
+        "data": {
+          "appliance_power_sensor": "Senzor snage uređaja",
+          "appliance_energy_sensor": "Izvor podataka o potrošnji"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Izaberite senzor koji meri snagu priključenog uređaja.",
+          "appliance_energy_sensor": "Izaberite brojilo ukupne potrošnje od puštanja u rad. Izbegavajte dnevna i mesečna brojila, kao i brojila energije vraćene u mrežu. Ako niste sigurni, izaberite izračunavanje iz snage."
+        }
       }
     }
   },
@@ -990,7 +1012,8 @@
       "history_read_failed": "Recorder nije mogao da pročita istoriju grupe. Pokušajte ponovo ili nastavite bez uvoza istorije.",
       "history_save_failed": "Nije moguće sačuvati plan uvoza. Pokušajte ponovo ili nastavite bez uvoza istorije.",
       "history_no_existing_statistics": "Recorder još nema statistiku za ovu grupu. Pokušajte ponovo kad se zabeleže podaci.",
-      "history_group_changed": "Grupa ili stanje njenog uvoza su se promenili. Ponovo otvorite opcije grupe i pokušajte ponovo."
+      "history_group_changed": "Grupa ili stanje njenog uvoza su se promenili. Ponovo otvorite opcije grupe i pokušajte ponovo.",
+      "no_appliance_power_sensor": "Ova utičnica nema odgovarajući senzor snage."
     },
     "step": {
       "group_history": {
@@ -1371,7 +1394,8 @@
           "select_device": "Uređaj",
           "utility_meter_options": "Opcije brojila potrošnje",
           "wled": "WLED opcije",
-          "cost_options": "Opcije troškova"
+          "cost_options": "Opcije troškova",
+          "plug_totals": "Ukupna potrošnja utičnice i uređaja"
         }
       },
       "library_options": {
@@ -1521,6 +1545,26 @@
         "data_description": {
           "domain": "Uključite entitete iz ovog domena u grupu.",
           "exclude_entities": "Izostavite ove entitete iz zbira grupe."
+        }
+      },
+      "plug_totals": {
+        "title": "Ukupna potrošnja utičnice i uređaja",
+        "data": {
+          "include_appliance_power": "Uključi izmerenu snagu uređaja"
+        },
+        "data_description": {
+          "include_appliance_power": "Omogućite ovo samo ako merač ne računa sopstvenu potrošnju utičnice. Powercalc dodaje dva senzora za ukupnu snagu i ukupnu potrošnju energije."
+        }
+      },
+      "appliance_power": {
+        "title": "Ukupna potrošnja utičnice i uređaja",
+        "data": {
+          "appliance_power_sensor": "Senzor snage uređaja",
+          "appliance_energy_sensor": "Izvor podataka o potrošnji"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Izaberite senzor koji meri snagu priključenog uređaja.",
+          "appliance_energy_sensor": "Izaberite brojilo ukupne potrošnje od puštanja u rad. Izbegavajte dnevna i mesečna brojila, kao i brojila energije vraćene u mrežu. Ako niste sigurni, izaberite izračunavanje iz snage."
         }
       }
     }

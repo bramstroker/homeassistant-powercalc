@@ -8,6 +8,7 @@ import logging
 import time
 from typing import Any, TypedDict, cast, override
 
+from homeassistant.components.recorder.db_schema import StatisticsShortTerm
 from homeassistant.components.sensor import (
     RestoreSensor,
     SensorDeviceClass,
@@ -96,6 +97,7 @@ from custom_components.powercalc.const import (
     DOMAIN,
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
+    HIDDEN_BY_PLUG_TOTALS,
     SERVICE_RESET_ENERGY,
     UNAVAILABLE_STATES,
     GroupType,
@@ -116,7 +118,7 @@ from custom_components.powercalc.group_include.filter import (
 )
 from custom_components.powercalc.group_include.include import find_entities
 from custom_components.powercalc.runtime_data import PowercalcConfigEntry
-from custom_components.powercalc.sensor_naming import ENERGY_NAMING, POWER_NAMING
+from custom_components.powercalc.sensor_naming import ENERGY_NAMING, POWER_NAMING, is_plug_total
 from custom_components.powercalc.sensor_registry import get_sensor_registry
 from custom_components.powercalc.sensors.energy import EnergySensor, VirtualEnergySensor, VirtualStandbyEnergySensor
 from custom_components.powercalc.sensors.energy_related import create_energy_related_sensors
@@ -140,6 +142,7 @@ STORAGE_KEY = "powercalc_group"
 STORAGE_VERSION = 2
 # How long between periodically saving the current states to disk
 STATE_DUMP_INTERVAL = timedelta(minutes=10)
+STATISTICS_INTERVAL = StatisticsShortTerm.duration.total_seconds()
 
 
 def create_group_sensors_yaml(
@@ -562,13 +565,20 @@ class GroupedSensor(BaseEntity, SensorEntity):
     def _async_hide_members(self, hide: bool, members: set[str] | None = None) -> None:
         """Hide/unhide group members."""
         registry = er.async_get(self.hass)
+        sensors = get_sensor_registry(self.hass)
         for entity_id in self._entities if members is None else members:
+            sensors.set_group_member_hidden(self.entity_id, entity_id, hide)
             registry_entry = registry.async_get(entity_id)
             if not registry_entry:
                 continue
 
-            # We don't want to touch devices which are forced hidden by the user
             if registry_entry.hidden_by == er.RegistryEntryHider.USER:
+                continue
+            options = registry_entry.options.get(DOMAIN)
+            # While totals own visibility, preserve any manual change the user made.
+            if options and options.get(HIDDEN_BY_PLUG_TOTALS):
+                continue
+            if not hide and sensors.is_hidden_by_group(entity_id):
                 continue
 
             hidden_by = er.RegistryEntryHider.INTEGRATION if hide else None
@@ -605,7 +615,9 @@ class GroupedSensor(BaseEntity, SensorEntity):
         if entity.config_entry_id is None:
             return get_sensor_registry(self.hass).get_by_entity_id(entity.entity_id) is None
         entry = self.hass.config_entries.async_get_entry(entity.config_entry_id)
-        return bool(entry and entry.data.get(CONF_SENSOR_TYPE) == SensorType.GROUP)
+        return is_plug_total(entity.config_entry_id, entity.unique_id) or bool(
+            entry and entry.data.get(CONF_SENSOR_TYPE) == SensorType.GROUP
+        )
 
     async def init_domain_group(self) -> None:
         if self._group_type == GroupType.DOMAIN:
@@ -736,7 +748,7 @@ class GroupedSensor(BaseEntity, SensorEntity):
 
             self._update_interval_exceeded_callback = async_call_later(
                 self.hass,
-                self._update_interval,
+                self._get_update_delay(current_time),
                 _update_interval_callback,
             )
             return
@@ -744,6 +756,15 @@ class GroupedSensor(BaseEntity, SensorEntity):
         self._cancel_update_interval_exceeded_callback()
         self._last_update_time = current_time
         self.async_write_ha_state()
+
+    def _get_update_delay(self, current_time: float) -> float:
+        if not self._is_energy_sensor or self._update_interval > STATISTICS_INTERVAL:
+            return self._update_interval
+
+        # Publish one second before Recorder closes each five-minute period.
+        # Changes after that cutoff belong to the next scheduled update.
+        seconds_until_flush = STATISTICS_INTERVAL - (current_time + 1) % STATISTICS_INTERVAL
+        return min(self._update_interval, seconds_until_flush)
 
     def _should_throttle(self, current_time: float) -> bool:
         if self._update_interval == 0:

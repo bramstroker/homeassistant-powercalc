@@ -38,6 +38,7 @@ from custom_components.powercalc.const import (
     DEFAULT_COST_SENSOR_PRECISION,
     DOMAIN,
     DOMAIN_CONFIG,
+    ENERGY_COUNTER_RESET_THRESHOLD,
     ISSUE_COST_CURRENCY_UNCONFIRMED,
 )
 from custom_components.powercalc.device_binding import assign_device_to_entities
@@ -565,7 +566,7 @@ class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
         elif delta == 0:
             # An unchanged reading can still establish the baseline for recovery.
             return skipping_cost and price is not None
-        elif self._last_energy > new_energy >= self._last_energy * Decimal("0.9"):
+        elif self._last_energy > new_energy >= self._last_energy * ENERGY_COUNTER_RESET_THRESHOLD:
             # Ignore small downward corrections on lifetime meters.
             return False
         elif not skipping_cost and price is not None:

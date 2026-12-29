@@ -1,0 +1,23 @@
+{
+  "name": "powercalc-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "remotion studio",
+    "check": "node check.mjs && tsc --noEmit",
+    "export": "npm run check && node export.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "@remotion/cli": "4.0.552",
+    "@remotion/media": "4.0.552",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.552"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/web": "0.0.369",
+    "typescript": "7.1.2"
+  }
+}

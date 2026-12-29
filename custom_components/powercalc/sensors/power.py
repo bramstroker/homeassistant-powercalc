@@ -802,7 +802,7 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         power = self._apply_multiply_factor(power)
 
         if self._standby_power_on and not standby_power:
-            standby_power_on = self._apply_standby_multiply_factor(self._standby_power_on)
+            standby_power_on = self._resolve_standby_power(self._standby_power_on)
             self._track_standby_power(standby_power_on)
             power += standby_power_on
 
@@ -815,8 +815,9 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         """Apply the configured multiply factor to a power value."""
         return power * self._multiply_factor if self._multiply_factor is not None else power
 
-    def _apply_standby_multiply_factor(self, power: Decimal) -> Decimal:
-        """Apply the multiply factor to a standby power value, only when enabled for standby."""
+    def _resolve_standby_power(self, value: Decimal | Template) -> Decimal:
+        """Resolve the configured draw and apply the optional standby multiplier."""
+        power = value if isinstance(value, Decimal) else evaluate_to_decimal(value) or Decimal(0)
         return self._apply_multiply_factor(power) if self._multiply_factor_standby else power
 
     async def _switch_sub_profile_dynamically(self, state: State) -> None:
@@ -844,6 +845,13 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         )
         await self.ensure_strategy_instance(True)
 
+    def calculate_fixed_self_usage(self, state: State | None = None) -> Decimal:
+        """Estimate a fixed plug's own draw when its virtual power entity is disabled."""
+        if state is None:
+            state = self._get_source_state()
+        power = self._standby_power if state and state.state in self._off_states else self._standby_power_on
+        return round(self._resolve_standby_power(power), self._rounding_digits)
+
     async def calculate_standby_power(self, state: State) -> Decimal:
         """Calculate the power of the device in OFF state."""
         assert self._strategy_instance is not None
@@ -853,7 +861,7 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
         if self._strategy_instance.can_calculate_standby():
             standby_power = await self._strategy_instance.calculate(state) or self._standby_power
 
-        return self._apply_standby_multiply_factor(evaluate_to_decimal(standby_power) or Decimal(0))
+        return self._resolve_standby_power(standby_power)
 
     def _schedule_sleep_power(self) -> None:
         """Switch the sensor over to the configured sleep power, after the device has been OFF for the delay."""
@@ -863,7 +871,7 @@ class VirtualPowerSensor(PowerSensor, SensorEntity):
 
         @callback
         def _update_sleep_power(*_: object) -> None:
-            power = self._apply_standby_multiply_factor(Decimal(sleep_power.get(CONF_POWER) or 0))
+            power = self._resolve_standby_power(Decimal(sleep_power.get(CONF_POWER) or 0))
             self._track_standby_power(power)
             self._update_power_and_write_state(power)
 

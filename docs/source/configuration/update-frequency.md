@@ -34,8 +34,13 @@ key, or configured via the GUI Global Configuration entry.
 
 -   Updates are throttled using `group_energy_update_interval` (default:
     **60 seconds**).
--   All underlying member state changes are processed, but writes to
-    Home Assistant respect the throttle interval.
+-   Powercalc processes every member state change. For intervals up to
+    **300 seconds**, Powercalc publishes pending updates one second before
+    each five-minute statistics period ends if they would otherwise run later.
+    For example, an update due at 12:05:20 runs at 12:04:59 instead.
+    This helps Home Assistant count the energy in the correct period.
+-   Changes received in the final second can still appear in the next period.
+    Intervals longer than 300 seconds keep their normal schedule.
 -   Set to `0` to disable throttling entirely.
 
 ### Daily Energy Sensors

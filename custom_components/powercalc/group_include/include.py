@@ -7,7 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_registry import RegistryEntry
 
-from custom_components.powercalc.common import create_source_entity
+from custom_components.powercalc.common import create_source_entity, is_tasmota_daily_meter
 from custom_components.powercalc.const import (
     CONF_SENSOR_TYPE,
     DOMAIN,
@@ -152,11 +152,7 @@ def _build_filter(
                 ),
             ),
             LambdaFilter(lambda entity: "tracked_" not in str(entity.unique_id)),
-            LambdaFilter(
-                lambda entity: (
-                    entity.platform != "tasmota" or not str(entity.entity_id).endswith(("_yesterday", "_today"))
-                ),
-            ),
+            LambdaFilter(lambda entity: not is_tasmota_daily_meter(entity)),
         ],
     )
     if not entity_filter:

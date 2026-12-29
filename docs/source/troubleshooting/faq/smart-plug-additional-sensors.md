@@ -1,4 +1,9 @@
-# Why does Powercalc create additional power sensor for my smart plug?
+# Why does Powercalc create extra sensors for my smart plug?
 
-Powercalc provides profiles for some smart plugs which don't provide their self usage. Even though their consumption is very small, they will add up to your total consumption in your house. So you'll get a power sensor so you'll know how much the smart plug itself uses. Hence the naming `_device_power` and `_device_energy`.
-When you don't want these in your installation you can remove them by using the [exclude_self usage](../../library/discovery.md#excluding-self-usage) option.
+Some smart plugs measure the appliance plugged into them but leave out the power they use themselves.
+Powercalc estimates the plug's own consumption with the `_device_power` and `_device_energy` sensors.
+
+To see the combined consumption, enable [Include measured appliance power](../../library/device-types/smart-switch.md#include-measured-appliance-power).
+Use **Total energy** in the Energy dashboard and leave out the two individual energy sensors to avoid double counting.
+
+To skip discovery of self-consumption profiles, use [exclude_self_usage](../../library/discovery.md#excluding-self-usage).

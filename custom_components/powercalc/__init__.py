@@ -37,6 +37,7 @@ from .configuration.global_config import (
 from .configuration.sensor_config import SENSOR_CONFIG
 from .configuration.yaml import setup_domain_groups, setup_standby_group, setup_yaml_sensors
 from .const import (
+    CONF_APPLIANCE_POWER_SENSOR,
     CONF_COST_SENSOR_FRIENDLY_NAMING,
     CONF_COST_SENSOR_NAMING,
     CONF_CREATE_ACTIVE_GROUP,
@@ -122,6 +123,7 @@ from .sensors.group.config_entry_utils import (
     get_entries_having_subgroup,
     remove_power_sensor_from_associated_groups,
 )
+from .sensors.plug_visibility import hide_plug_self_consumption
 from .services import async_setup_services
 
 PLATFORMS = [Platform.SENSOR, Platform.SELECT]
@@ -325,6 +327,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: PowercalcConfigEntry) ->
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
+    if CONF_APPLIANCE_POWER_SENSOR in entry.data:
+        hide_plug_self_consumption(hass, entry)
+
     hass.data[DOMAIN][DATA_MISSING_ENTITY_REPAIRS].track_entry(entry)
     entry.async_on_unload(entry.add_update_listener(async_update_entry))
 
@@ -405,6 +410,8 @@ async def apply_global_gui_configuration_changes(hass: HomeAssistant) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, config_entry: PowercalcConfigEntry) -> bool:
     """Unload a config entry."""
+    if config_entry.runtime_data.flush_plug_energy:
+        config_entry.runtime_data.flush_plug_energy()
     return await hass.config_entries.async_unload_platforms(config_entry, PLATFORMS)
 
 

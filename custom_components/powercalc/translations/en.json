@@ -4,6 +4,7 @@
     "source_device": "Source device",
     "remarks_smart_switch": "This profile only provides standby power values. \n When you have an appliance which consumes a fixed amount of power when turned on, you can provide that value in next step of the config flow",
     "remarks_smart_dimmer": "Enter the power of the connected lights at minimum and maximum brightness, excluding the driver's own consumption. Leave all fields blank to track only the driver's own consumption.",
+    "calculate_from_power": "Calculate from power",
     "view_measurement_details": "View measurement details"
   },
   "config": {
@@ -35,7 +36,8 @@
       "history_save_failed": "Could not save the import plan. Try again or continue without importing history.",
       "history_preview_updated": "The preview now includes newer statistics. Review it and confirm again.",
       "invalid_name": "Enter a name.",
-      "invalid_source": "Select a valid source outside this configuration."
+      "invalid_source": "Select a valid source outside this configuration.",
+      "no_appliance_power_sensor": "No suitable power sensor is available on this plug."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -764,6 +766,26 @@
           "area": "Include sensors from this area.",
           "floor": "Include sensors from this floor."
         }
+      },
+      "plug_totals": {
+        "title": "Plug and appliance totals",
+        "data": {
+          "include_appliance_power": "Include measured appliance power"
+        },
+        "data_description": {
+          "include_appliance_power": "Enable this only if the meter excludes the plug’s own consumption. Powercalc adds two sensors for total power and total energy."
+        }
+      },
+      "appliance_power": {
+        "title": "Plug and appliance totals",
+        "data": {
+          "appliance_power_sensor": "Appliance power sensor",
+          "appliance_energy_sensor": "Energy source"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Select the sensor that measures the connected appliance’s power.",
+          "appliance_energy_sensor": "Choose the meter for lifetime consumption. Avoid daily, monthly and returned energy meters. If unsure, calculate from power."
+        }
       }
     }
   },
@@ -990,7 +1012,8 @@
       "history_read_failed": "Recorder could not read the group history. Try again or continue without importing history.",
       "history_save_failed": "Could not save the import plan. Try again or continue without importing history.",
       "history_no_existing_statistics": "Recorder has no statistics for this group yet. Try again after it has recorded some data.",
-      "history_group_changed": "The group or its import status has changed. Reopen the group options and try again."
+      "history_group_changed": "The group or its import status has changed. Reopen the group options and try again.",
+      "no_appliance_power_sensor": "No suitable power sensor is available on this plug."
     },
     "step": {
       "group_history": {
@@ -1371,7 +1394,8 @@
           "select_device": "Device",
           "utility_meter_options": "Utility meter options",
           "wled": "WLED options",
-          "cost_options": "Cost options"
+          "cost_options": "Cost options",
+          "plug_totals": "Plug and appliance totals"
         }
       },
       "library_options": {
@@ -1521,6 +1545,26 @@
         "data_description": {
           "domain": "Include entities from this domain in the group.",
           "exclude_entities": "Leave these entities out of the group total."
+        }
+      },
+      "plug_totals": {
+        "title": "Plug and appliance totals",
+        "data": {
+          "include_appliance_power": "Include measured appliance power"
+        },
+        "data_description": {
+          "include_appliance_power": "Enable this only if the meter excludes the plug’s own consumption. Powercalc adds two sensors for total power and total energy."
+        }
+      },
+      "appliance_power": {
+        "title": "Plug and appliance totals",
+        "data": {
+          "appliance_power_sensor": "Appliance power sensor",
+          "appliance_energy_sensor": "Energy source"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Select the sensor that measures the connected appliance’s power.",
+          "appliance_energy_sensor": "Choose the meter for lifetime consumption. Avoid daily, monthly and returned energy meters. If unsure, calculate from power."
         }
       }
     }

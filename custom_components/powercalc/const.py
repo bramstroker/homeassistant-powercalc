@@ -1,5 +1,6 @@
 """The Powercalc constants."""
 
+from decimal import Decimal
 from enum import StrEnum
 from typing import Literal
 
@@ -52,6 +53,7 @@ DATA_POWER_PROFILE_SOURCES: Literal["power_profile_sources"] = "power_profile_so
 ENTRY_DATA_ENERGY_ENTITY = "_energy_entity"
 ENTRY_DATA_POWER_ENTITY = "_power_entity"
 ENTRY_GLOBAL_CONFIG_UNIQUE_ID = "powercalc_global_configuration"
+HIDDEN_BY_PLUG_TOTALS = "hidden_by_plug_totals"
 
 PLACEHOLDER_ENTITY_BY_DEVICE_CLASS = "entity_by_device_class:"
 PLACEHOLDER_ENTITY_BY_TRANSLATION_KEY = "entity_by_translation_key:"
@@ -62,6 +64,8 @@ DUMMY_ENTITY_ID = "sensor.dummy"
 
 CONF_ALL = "all"
 CONF_AND = "and"
+CONF_APPLIANCE_ENERGY_SENSOR = "appliance_energy_sensor"
+CONF_APPLIANCE_POWER_SENSOR = "appliance_power_sensor"
 CONF_APPLY_TO_ALL = "apply_to_all"
 CONF_ENABLE_ANALYTICS = "enable_analytics"
 CONF_AREA = "area"
@@ -215,6 +219,7 @@ CONF_WLED = "wled"
 # Has been refactored in HA 2022.4, we need to support older HA versions as well.
 ENERGY_INTEGRATION_METHOD_LEFT = "left"
 ENERGY_INTEGRATION_METHOD_RIGHT = "right"
+ENERGY_COUNTER_RESET_THRESHOLD = Decimal("0.9")
 ENERGY_INTEGRATION_METHOD_TRAPEZODIAL = "trapezoidal"
 ENERGY_INTEGRATION_METHODS = [
     ENERGY_INTEGRATION_METHOD_LEFT,

@@ -4,6 +4,7 @@
     "source_device": "Kildeenhed",
     "remarks_smart_switch": "Denne profil indeholder kun effektværdier for standby. \n Hvis du har et apparat, der bruger en fast mængde effekt, når det er tændt, kan du angive denne værdi i næste trin i konfigurationsforløbet",
     "remarks_smart_dimmer": "Indtast effekten for de tilsluttede lyskilder ved laveste og højeste lysstyrke uden driverens eget forbrug. Lad alle felter være tomme for kun at registrere driverens eget forbrug.",
+    "calculate_from_power": "Beregn ud fra effekt",
     "view_measurement_details": "Se måledetaljer"
   },
   "config": {
@@ -35,7 +36,8 @@
       "history_save_failed": "Importplanen kunne ikke gemmes. Prøv igen, eller fortsæt uden at importere historikken.",
       "history_preview_updated": "Forhåndsvisningen indeholder nu nyere statistikker. Gennemgå den, og bekræft igen.",
       "invalid_name": "Angiv et navn.",
-      "invalid_source": "Vælg en gyldig kilde uden for denne konfiguration."
+      "invalid_source": "Vælg en gyldig kilde uden for denne konfiguration.",
+      "no_appliance_power_sensor": "Der er ingen egnet effektsensor på dette stik."
     },
     "flow_title": "{name} ({manufacturer} {model})",
     "step": {
@@ -764,6 +766,26 @@
           "area": "Tilføjer alle effektsensorer fra det angivne område",
           "floor": "Tilføjer alle effektsensorer fra den angivne etage"
         }
+      },
+      "plug_totals": {
+        "title": "Samlet forbrug for stik og apparat",
+        "data": {
+          "include_appliance_power": "Medregn apparatets målte effekt"
+        },
+        "data_description": {
+          "include_appliance_power": "Aktivér kun dette, hvis måleren udelader stikkets eget forbrug. Powercalc tilføjer to sensorer for samlet effekt og samlet energiforbrug."
+        }
+      },
+      "appliance_power": {
+        "title": "Samlet forbrug for stik og apparat",
+        "data": {
+          "appliance_power_sensor": "Apparatets effektsensor",
+          "appliance_energy_sensor": "Kilde til energiforbrug"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Vælg den sensor, der måler det tilsluttede apparats effekt.",
+          "appliance_energy_sensor": "Vælg måleren for det samlede forbrug siden ibrugtagning. Undgå dags- og månedsmålere og målere for energi leveret til nettet. Vælg beregning ud fra effekt, hvis du er i tvivl."
+        }
       }
     }
   },
@@ -990,7 +1012,8 @@
       "history_read_failed": "Recorder kunne ikke læse gruppens historik. Prøv igen, eller fortsæt uden at importere historikken.",
       "history_save_failed": "Importplanen kunne ikke gemmes. Prøv igen, eller fortsæt uden at importere historikken.",
       "history_no_existing_statistics": "Recorder har endnu ingen statistik for gruppen. Prøv igen, når der er registreret data.",
-      "history_group_changed": "Gruppen eller dens importstatus er ændret. Åbn gruppeindstillingerne igen, og prøv igen."
+      "history_group_changed": "Gruppen eller dens importstatus er ændret. Åbn gruppeindstillingerne igen, og prøv igen.",
+      "no_appliance_power_sensor": "Der er ingen egnet effektsensor på dette stik."
     },
     "step": {
       "group_history": {
@@ -1371,7 +1394,8 @@
           "select_device": "Enhed",
           "utility_meter_options": "Indstillinger for forbrugsmålere",
           "wled": "WLED-indstillinger",
-          "cost_options": "Omkostningsindstillinger"
+          "cost_options": "Omkostningsindstillinger",
+          "plug_totals": "Samlet forbrug for stik og apparat"
         }
       },
       "library_options": {
@@ -1521,6 +1545,26 @@
         "data_description": {
           "domain": "Medtag entiteter fra dette domæne i gruppen.",
           "exclude_entities": "Udelad disse entiteter fra gruppens samlede værdi."
+        }
+      },
+      "plug_totals": {
+        "title": "Samlet forbrug for stik og apparat",
+        "data": {
+          "include_appliance_power": "Medregn apparatets målte effekt"
+        },
+        "data_description": {
+          "include_appliance_power": "Aktivér kun dette, hvis måleren udelader stikkets eget forbrug. Powercalc tilføjer to sensorer for samlet effekt og samlet energiforbrug."
+        }
+      },
+      "appliance_power": {
+        "title": "Samlet forbrug for stik og apparat",
+        "data": {
+          "appliance_power_sensor": "Apparatets effektsensor",
+          "appliance_energy_sensor": "Kilde til energiforbrug"
+        },
+        "data_description": {
+          "appliance_power_sensor": "Vælg den sensor, der måler det tilsluttede apparats effekt.",
+          "appliance_energy_sensor": "Vælg måleren for det samlede forbrug siden ibrugtagning. Undgå dags- og månedsmålere og målere for energi leveret til nettet. Vælg beregning ud fra effekt, hvis du er i tvivl."
         }
       }
     }

@@ -4,7 +4,11 @@ import inspect
 import logging
 from typing import Any
 
-from homeassistant.components.integration.sensor import IntegrationSensor, IntegrationSensorExtraStoredData
+from homeassistant.components.integration.sensor import (
+    IntegrationSensor,
+    IntegrationSensorExtraStoredData,
+    _IntegrationTrigger,
+)
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
@@ -16,6 +20,8 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, State, callback
 import homeassistant.helpers.entity_registry as er
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import PowerConverter
 
 from custom_components.powercalc.common import SourceEntity
 from custom_components.powercalc.const import (
@@ -43,6 +49,7 @@ from custom_components.powercalc.entity import BaseEntity
 from custom_components.powercalc.errors import SensorConfigurationError
 from custom_components.powercalc.filter.outlier import OutlierFilter
 from custom_components.powercalc.sensor_naming import ENERGY_NAMING, STANDBY_ENERGY_NAMING
+from custom_components.powercalc.unit import convert_to_decimal
 
 from .power import PowerSensor, RealPowerSensor, VirtualPowerSensor
 
@@ -59,14 +66,21 @@ def _numeric_state_value(state: State | None) -> float | None:
         return None
 
 
-def _state_with_power(state: State | None, power: Decimal | float) -> State | None:
-    """Replace the power reading while preserving timestamps and context for integration."""
-    if state is None or state.state in UNAVAILABLE_STATES:
+def _power_in_watts(state: State) -> State:
+    """Normalize each sample independently, including the first one after a unit change."""
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    if unit == UnitOfPower.WATT or unit not in PowerConverter.VALID_UNITS:
         return state
+    watts = convert_to_decimal(state, unit, UnitOfPower.WATT)
+    return _state_with_power(state, watts)
+
+
+def _state_with_power(state: State, power: Decimal | float | None) -> State:
+    """Replace the power reading while preserving timestamps and context for integration."""
     return State(
         state.entity_id,
-        str(power),
-        state.attributes,
+        state.state if power is None or state.state in UNAVAILABLE_STATES else str(power),
+        {**state.attributes, ATTR_UNIT_OF_MEASUREMENT: UnitOfPower.WATT},
         last_changed=state.last_changed,
         last_reported=state.last_reported,
         last_updated=state.last_updated,
@@ -101,7 +115,7 @@ def create_standby_energy_sensor(
     unique_id = f"{power_sensor.unique_id}_standby_energy" if power_sensor.unique_id is not None else None
     entity_id = STANDBY_ENERGY_NAMING.generate_entity_id(hass, sensor_config, source_entity, unique_id=unique_id)
     entity_category = sensor_config.get(CONF_ENERGY_SENSOR_CATEGORY)
-    unit_prefix = get_unit_prefix(hass, sensor_config, power_sensor)
+    unit_prefix = get_unit_prefix(sensor_config)
 
     _LOGGER.debug(
         "Creating standby energy sensor (entity_id=%s, source_entity=%s, unit_prefix=%s)",
@@ -180,7 +194,7 @@ def _create_virtual_energy_sensor(
     unique_id = f"{power_sensor.unique_id}_energy" if power_sensor.unique_id is not None else None
     entity_id = ENERGY_NAMING.generate_entity_id(hass, sensor_config, source_entity, unique_id=unique_id)
     entity_category = sensor_config.get(CONF_ENERGY_SENSOR_CATEGORY)
-    unit_prefix = get_unit_prefix(hass, sensor_config, power_sensor)
+    unit_prefix = get_unit_prefix(sensor_config)
 
     _LOGGER.debug(
         "Creating energy sensor (entity_id=%s, source_entity=%s, unit_prefix=%s)",
@@ -203,31 +217,9 @@ def _create_virtual_energy_sensor(
     )
 
 
-def get_unit_prefix(
-    hass: HomeAssistant,
-    sensor_config: ConfigType,
-    power_sensor: PowerSensor,
-) -> str | None:
-    unit_prefix = sensor_config.get(CONF_ENERGY_SENSOR_UNIT_PREFIX)
-
-    try:
-        power_unit: UnitOfPower | str | None = (
-            UnitOfPower(power_sensor.unit_of_measurement) if power_sensor.unit_of_measurement else None
-        )
-    except ValueError:
-        power_unit = None
-    power_state = hass.states.get(power_sensor.entity_id)
-    if power_unit is None and power_state:
-        power_unit = power_state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)  # pragma: no cover
-
-    # When the power sensor is in kW, we don't want to add an extra k prefix.
-    # As this would result in an energy sensor having kkWh unit, which is obviously invalid
-    if power_unit == UnitOfPower.KILO_WATT and unit_prefix == UnitPrefix.KILO:
-        unit_prefix = UnitPrefix.NONE
-
-    if unit_prefix == UnitPrefix.NONE:
-        unit_prefix = None
-    return unit_prefix
+def get_unit_prefix(sensor_config: ConfigType) -> str | None:
+    prefix = sensor_config.get(CONF_ENERGY_SENSOR_UNIT_PREFIX)
+    return None if prefix == UnitPrefix.NONE else prefix
 
 
 @callback
@@ -269,7 +261,7 @@ class VirtualEnergyExtraStoredData(IntegrationSensorExtraStoredData):
 
 
 class VirtualEnergySensor(IntegrationSensor, EnergySensor):
-    """Virtual energy sensor, totalling kWh."""
+    """Integrate power in the configured energy unit."""
 
     device_name = DeviceName("energy")
     _attr_translation_key = "energy"
@@ -336,36 +328,41 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
         self._last_accepted_value: float | None = None
         self._last_rejected_value: float | None = None
 
-    def _integrate_on_state_change(self, *args: Any, **kwargs: Any) -> None:  # noqa: ANN401
-        """Override to add outlier filtering.
-
-        Simply skipping integration when an outlier arrives as the ``new_state`` is not
-        enough: the energy sensor integrates over consecutive states, and depending on the
-        integration method the outlier also contributes when it is the *old* state of the
-        following event. With the default ``left`` Riemann method the contribution of a
-        state change is ``old_state * elapsed_time``, so a rejected spike still leaks into
-        the total on the next update. Instead of skipping, we substitute any outlier reading
-        with the last accepted value wherever it appears (as old and as new state), so it can
-        never affect the energy total regardless of the integration method.
-        """
-        if not self._filter_outliers:
-            super()._integrate_on_state_change(*args, **kwargs)
+    def _derive_and_set_attributes_from_state(self, source_state: State) -> None:
+        """Rescale restored energy when HA derives a different unit from the power source."""
+        previous_unit = self.native_unit_of_measurement
+        super()._derive_and_set_attributes_from_state(_power_in_watts(source_state))
+        if previous_unit == self.native_unit_of_measurement or self._state is None:
             return
+        factor = convert_to_decimal(1, previous_unit, self.native_unit_of_measurement)
+        if factor is not None:
+            self._state *= factor
+            self._last_valid_state = self._state
 
-        arg_list = list(args)
-        state_positions = [index for index, value in enumerate(arg_list) if isinstance(value, State)]
+    def _integrate_on_state_change(
+        self,
+        old_timestamp: datetime | None,
+        new_timestamp: datetime | None,
+        old_state: State | None,
+        new_state: State | None,
+    ) -> None:
+        """Keep both ends of the interval in watts before filtering and integration."""
+        # A right-hand sum would otherwise apply the new load to the entire offline interval.
+        if old_state is not None and old_state.state in UNAVAILABLE_STATES:
+            old_state = None
+            old_timestamp = None
+        if old_state is not None:
+            old_state = _power_in_watts(old_state)
+        if new_state is not None:
+            new_state = _power_in_watts(new_state)
+        if self._filter_outliers:
+            # A rejected spike can also be the left endpoint of the next interval.
+            old_state = self._replace_outlier_state(old_state)
+            new_state = self._sanitize_new_state(new_state)
 
-        # The integration sensor passes the states positionally (old_state, new_state being
-        # the last two). Sanitize old_state first, then new_state, since processing new_state
-        # updates the tracking used to detect the outlier as a subsequent old_state.
-        if len(state_positions) >= 2:
-            old_index = state_positions[-2]
-            arg_list[old_index] = self._replace_outlier_state(arg_list[old_index])
-        if state_positions:
-            new_index = state_positions[-1]
-            arg_list[new_index] = self._sanitize_new_state(arg_list[new_index])
-
-        super()._integrate_on_state_change(*arg_list, **kwargs)
+        super()._integrate_on_state_change(old_timestamp, new_timestamp, old_state, new_state)
+        # Without a periodic timer HA does not reset this after the first event.
+        self._last_integration_trigger = _IntegrationTrigger.StateEvent
 
     def _schedule_max_sub_interval_exceeded_if_state_is_numeric(self, source_state: State | None) -> None:
         """Prevent a rejected outlier from being integrated as the assumed constant value.
@@ -375,6 +372,8 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
         change arrives. Substitute the outlier with the last accepted value so this fallback
         does not leak the spike either.
         """
+        if source_state is not None:
+            source_state = _power_in_watts(source_state)
         if self._filter_outliers:
             source_state = self._replace_outlier_state(source_state)
         super()._schedule_max_sub_interval_exceeded_if_state_is_numeric(source_state)
@@ -425,6 +424,11 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
         return attrs
 
     @property
+    def unrounded_value(self) -> Decimal | None:
+        """Accumulated energy in the native unit, independent of display precision."""
+        return self._state
+
+    @property
     def native_value(self) -> Decimal | None:
         # Home Assistant treats zero digits as no rounding.
         if self._round_digits == 0 and self._state is not None:
@@ -446,17 +450,30 @@ class VirtualEnergySensor(IntegrationSensor, EnergySensor):
         """Let the frontend use icons.json even when IntegrationSensor sets a fallback icon."""
         return None
 
+    def _start_interval(self, now: datetime) -> None:
+        # Use the same time boundary as a periodic HA integration, even for an unchanged source.
+        self._last_integration_time = now
+        self._last_integration_trigger = _IntegrationTrigger.TimeElapsed
+
+    @callback
+    def flush_pending_interval(self) -> None:
+        """Account for constant power up to the moment of a reload or baseline change."""
+        if self.hass and (power := self.hass.states.get(self.source_entity_id)):
+            now = dt_util.utcnow()
+            self._integrate_on_state_change(power.last_reported, now, None, power)
+            self._start_interval(now)
+
     @callback
     def async_reset(self) -> None:
-        _LOGGER.debug("%s: Reset energy sensor", self.entity_id)
-        self._state = Decimal(0)
-        self._last_valid_state = self._state
-        self.async_write_ha_state()
+        self._set_energy(Decimal(0))
 
     async def async_calibrate(self, value: str) -> None:
-        _LOGGER.debug("%s: Calibrate energy sensor to: %s", self.entity_id, value)
-        self._state = Decimal(value)
-        self._last_valid_state = self._state
+        self._set_energy(Decimal(value))
+
+    def _set_energy(self, value: Decimal) -> None:
+        _LOGGER.debug("%s: Set energy to %s", self.entity_id, value)
+        self._start_interval(dt_util.utcnow())
+        self._state = self._last_valid_state = value
         self.async_write_ha_state()
 
 
@@ -509,16 +526,18 @@ class VirtualStandbyEnergySensor(VirtualEnergySensor):
     ) -> None:
         """Replace total power states with their standby component before integrating."""
         current_standby_power = self._power_sensor.current_standby_power
-        old_state = _state_with_power(old_state, self._last_standby_power)
-        new_state = _state_with_power(new_state, current_standby_power)
+        if old_state is not None:
+            old_state = _state_with_power(old_state, self._last_standby_power)
+        if new_state is not None:
+            new_state = _state_with_power(new_state, current_standby_power)
         self._last_standby_power = current_standby_power
         super()._integrate_on_state_change(old_timestamp, new_timestamp, old_state, new_state)
 
     def _schedule_max_sub_interval_exceeded_if_state_is_numeric(self, source_state: State | None) -> None:
         """Schedule periodic integration using standby power rather than total power."""
-        super()._schedule_max_sub_interval_exceeded_if_state_is_numeric(
-            _state_with_power(source_state, self._power_sensor.current_standby_power),
-        )
+        if source_state is not None:
+            source_state = _state_with_power(source_state, self._power_sensor.current_standby_power)
+        super()._schedule_max_sub_interval_exceeded_if_state_is_numeric(source_state)
 
 
 class RealEnergySensor(EnergySensor):
