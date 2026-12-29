@@ -936,12 +936,12 @@
       "fix_flow": {
         "step": {
           "confirm": {
-            "title": "Confirm the currency of your cost sensors",
-            "description": "The saved totals of these cost sensors use `{symbol}`, which can stand for more than one currency. Their energy price uses {currency}, so Powercalc paused the calculation.\n\nSubmit this form if all these totals are in {currency}. The sensors keep their totals and statistics and resume from a fresh meter reading. Energy used while they were paused is not added to the cost.\n\nIf a total is in another currency, close this form to keep the sensors paused.\n\nAffected cost sensors: {count}\n\n{entities}"
+            "title": "確認費用感測器的幣別",
+            "description": "這些費用感測器已儲存的累計金額使用符號 `{symbol}`，該符號可能代表多種貨幣。其能源費率使用 {currency}，因此 Powercalc 已暫停計算。\n\n如果所有這些累計金額均以 {currency} 計價，請提交此表單。感測器會保留累計金額和統計資料，並從新的電表讀數開始繼續計算。暫停期間消耗的能源不會計入費用。\n\n如果有任何累計金額使用其他幣別，請關閉此表單，感測器將維持暫停狀態。\n\n受影響的費用感測器：{count}\n\n{entities}"
           }
         }
       },
-      "title": "Confirm that {symbol} means {currency} for your cost sensors"
+      "title": "請確認費用感測器中的 {symbol} 代表 {currency}"
     },
     "deprecated_platform_yaml": {
       "description": "使用 `sensor->platform` 設定感測器的方式已棄用。您需要將設定改為 `powercalc->sensors`。點擊「了解更多」以取得進一步說明。",

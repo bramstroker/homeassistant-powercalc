@@ -936,12 +936,12 @@
       "fix_flow": {
         "step": {
           "confirm": {
-            "title": "Confirm the currency of your cost sensors",
-            "description": "The saved totals of these cost sensors use `{symbol}`, which can stand for more than one currency. Their energy price uses {currency}, so Powercalc paused the calculation.\n\nSubmit this form if all these totals are in {currency}. The sensors keep their totals and statistics and resume from a fresh meter reading. Energy used while they were paused is not added to the cost.\n\nIf a total is in another currency, close this form to keep the sensors paused.\n\nAffected cost sensors: {count}\n\n{entities}"
+            "title": "Potvrdite valutu svojih senzora troškova",
+            "description": "Sačuvani ukupni iznosi ovih senzora troškova koriste simbol `{symbol}`, koji može da označava više valuta. Njihova cena energije izražena je u valuti {currency}, pa je Powercalc pauzirao obračun.\n\nPošaljite ovaj obrazac ako su svi ovi iznosi u valuti {currency}. Senzori zadržavaju ukupne iznose i statistiku i nastavljaju od novog očitavanja brojila. Energija potrošena tokom pauze ne dodaje se troškovima.\n\nAko je neki iznos u drugoj valuti, zatvorite ovaj obrazac da bi senzori ostali pauzirani.\n\nObuhvaćeni senzori troškova: {count}\n\n{entities}"
           }
         }
       },
-      "title": "Confirm that {symbol} means {currency} for your cost sensors"
+      "title": "Potvrdite da {symbol} označava {currency} za vaše senzore troškova"
     },
     "deprecated_platform_yaml": {
       "description": "Konfigurisanje senzora pomoću `sensor->platform` je zastarelo. Potrebno je da promenite konfiguraciju u `powercalc->sensors`. Kliknite na 'Saznaj više' za dalja uputstva.",

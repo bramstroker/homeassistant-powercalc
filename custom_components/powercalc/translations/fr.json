@@ -936,12 +936,12 @@
       "fix_flow": {
         "step": {
           "confirm": {
-            "title": "Confirm the currency of your cost sensors",
-            "description": "The saved totals of these cost sensors use `{symbol}`, which can stand for more than one currency. Their energy price uses {currency}, so Powercalc paused the calculation.\n\nSubmit this form if all these totals are in {currency}. The sensors keep their totals and statistics and resume from a fresh meter reading. Energy used while they were paused is not added to the cost.\n\nIf a total is in another currency, close this form to keep the sensors paused.\n\nAffected cost sensors: {count}\n\n{entities}"
+            "title": "Confirmez la devise de vos capteurs de coûts",
+            "description": "Les totaux enregistrés de ces capteurs de coûts utilisent `{symbol}`, qui peut désigner plusieurs devises. Leur prix de l’énergie est exprimé en {currency}. Powercalc a donc suspendu le calcul.\n\nValidez ce formulaire si tous ces totaux sont en {currency}. Les capteurs conservent leurs totaux et leurs statistiques, et reprennent à partir d’un nouveau relevé du compteur. L’énergie consommée pendant la suspension n’est pas ajoutée au coût.\n\nSi un total est dans une autre devise, fermez ce formulaire pour laisser les capteurs suspendus.\n\nCapteurs de coûts concernés : {count}\n\n{entities}"
           }
         }
       },
-      "title": "Confirm that {symbol} means {currency} for your cost sensors"
+      "title": "Confirmez que {symbol} signifie {currency} pour vos capteurs de coûts"
     },
     "deprecated_platform_yaml": {
       "description": "La configuration des capteurs à l'aide de `sensor->platform` est obsolète. Vous devez changer votre configuration en `powercalc->sensors`. Cliquez sur 'En savoir plus' pour plus d'instructions.",

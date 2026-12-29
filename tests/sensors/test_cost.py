@@ -1,3 +1,4 @@
+from dataclasses import dataclass, field
 from datetime import timedelta
 import logging
 
@@ -760,6 +761,14 @@ async def test_restored_cost_currency_issue_is_removed_with_sensor(
     assert issue_registry.async_get_issue(DOMAIN, issue_id) is None
 
 
+@dataclass
+class SavedTotal:
+    """The unit and extra attributes of a cost total restored from an earlier version."""
+
+    unit: str
+    attributes: dict[str, str] = field(default_factory=dict)
+
+
 _AMBIGUOUS_TOTALS = [
     pytest.param({}, id="saved-before-1.28"),
     pytest.param({ATTR_CURRENCY_CODE: "$", ATTR_PRICE_CURRENCY_CONFLICT: "USD"}, id="saved-by-1.28"),
@@ -767,22 +776,25 @@ _AMBIGUOUS_TOTALS = [
 
 
 async def _setup_restored_cost_sensors(
-    hass: HomeAssistant, totals: dict[str, tuple[str, dict[str, str]]], price: tuple[str, str] | None
+    hass: HomeAssistant, totals: dict[str, SavedTotal], price_unit: str | None
 ) -> None:
     """Set up a standalone cost sensor for each saved total, all using the same price sensor."""
     mock_restore_cache(
         hass,
         [
-            State(f"sensor.{name}_cost", "125", {ATTR_UNIT_OF_MEASUREMENT: unit, "last_energy": "100", **attributes})
-            for name, (unit, attributes) in totals.items()
+            State(
+                f"sensor.{name}_cost",
+                "125",
+                {ATTR_UNIT_OF_MEASUREMENT: total.unit, "last_energy": "100", **total.attributes},
+            )
+            for name, total in totals.items()
         ],
     )
     energy_ids = [f"sensor.{name}_energy" for name in totals]
     mock_sensors_in_registry(hass, energy_entities=energy_ids)
     await set_states(hass, [(energy_id, "110", _KWH) for energy_id in energy_ids])
-    if price is not None:
-        value, unit = price
-        await set_states(hass, [("sensor.energy_price", value, {ATTR_UNIT_OF_MEASUREMENT: unit})])
+    if price_unit is not None:
+        await set_states(hass, [("sensor.energy_price", "0.20", {ATTR_UNIT_OF_MEASUREMENT: price_unit})])
     await run_powercalc_setup(
         hass,
         [{CONF_NAME: name, CONF_COST: {CONF_ENERGY_SENSOR_ID: f"sensor.{name}_energy"}} for name in totals],
@@ -802,7 +814,7 @@ async def _confirm_currency(hass: HomeAssistant, issue_id: str) -> dict[str, str
     return form["description_placeholders"]
 
 
-def _powercalc_issue_ids(issue_registry: ir.IssueRegistry) -> set[str]:
+def _get_powercalc_issue_ids(issue_registry: ir.IssueRegistry) -> set[str]:
     return {issue_id for domain, issue_id in issue_registry.issues if domain == DOMAIN}
 
 
@@ -815,11 +827,11 @@ async def test_confirming_currency_resumes_all_affected_cost_sensors(
     hass.config.currency = currency
     attributes = {ATTR_CURRENCY_CODE: symbol, ATTR_PRICE_CURRENCY_CONFLICT: currency} if saved_by_1_28 else {}
     await _setup_restored_cost_sensors(
-        hass, {"fridge": (symbol, attributes), "dryer": (symbol, attributes)}, ("0.20", f"{symbol}/kWh")
+        hass, {"fridge": SavedTotal(symbol, attributes), "dryer": SavedTotal(symbol, attributes)}, f"{symbol}/kWh"
     )
     cost_ids = ["sensor.dryer_cost", "sensor.fridge_cost"]
     issue_id = f"cost_currency_unconfirmed_{symbol}_{currency}"
-    assert _powercalc_issue_ids(issue_registry) == {issue_id}
+    assert _get_powercalc_issue_ids(issue_registry) == {issue_id}
     issue = issue_registry.async_get_issue(DOMAIN, issue_id)
     assert issue
     assert issue.is_fixable
@@ -832,7 +844,7 @@ async def test_confirming_currency_resumes_all_affected_cost_sensors(
         "count": "2",
         "entities": "- `sensor.dryer_cost`\n- `sensor.fridge_cost`",
     }
-    assert _powercalc_issue_ids(issue_registry) == set()
+    assert _get_powercalc_issue_ids(issue_registry) == set()
     for cost_id in cost_ids:
         assert_entity_state(
             hass,
@@ -860,10 +872,10 @@ async def test_confirmed_currency_survives_restart_before_next_meter_reading(
     cost_id = "sensor.fridge_cost"
     energy_id = "sensor.fridge_energy"
     hass.config.currency = "USD"
-    await _setup_restored_cost_sensors(hass, {"fridge": ("$", attributes)}, ("0.20", "$/kWh"))
+    await _setup_restored_cost_sensors(hass, {"fridge": SavedTotal("$", attributes)}, "$/kWh")
     await set_states(hass, [(energy_id, STATE_UNAVAILABLE)])
     await _confirm_currency(hass, "cost_currency_unconfirmed_$_USD")
-    assert _powercalc_issue_ids(issue_registry) == set()
+    assert _get_powercalc_issue_ids(issue_registry) == set()
 
     platform = next(platform for platform in async_get_platforms(hass, DOMAIN) if cost_id in platform.entities)
     unique_id = platform.entities[cost_id].unique_id
@@ -872,7 +884,7 @@ async def test_confirmed_currency_survives_restart_before_next_meter_reading(
     await platform.async_add_entities(
         [CostSensor(energy_id, cost_id, {}, unique_id=unique_id, price_config=price_config)]
     )
-    assert _powercalc_issue_ids(issue_registry) == set()
+    assert _get_powercalc_issue_ids(issue_registry) == set()
 
     await set_states(hass, [(energy_id, "150", _KWH)])
     _assert_cost(hass, 125, cost_id)
@@ -887,7 +899,7 @@ async def test_currency_can_be_confirmed_before_price_sensor_is_available(
     cost_id = "sensor.fridge_cost"
     hass.config.currency = "USD"
     attributes = {ATTR_CURRENCY_CODE: "$", ATTR_PRICE_CURRENCY_CONFLICT: "USD"}
-    await _setup_restored_cost_sensors(hass, {"fridge": ("$", attributes)}, None)
+    await _setup_restored_cost_sensors(hass, {"fridge": SavedTotal("$", attributes)}, None)
     await _confirm_currency(hass, "cost_currency_unconfirmed_$_USD")
 
     await set_states(hass, [("sensor.fridge_energy", "120", _KWH)])
@@ -895,7 +907,7 @@ async def test_currency_can_be_confirmed_before_price_sensor_is_available(
     _assert_cost(hass, 125, cost_id)
     await set_states(hass, [("sensor.fridge_energy", "130", _KWH)])
     _assert_cost(hass, 127, cost_id)
-    assert _powercalc_issue_ids(issue_registry) == set()
+    assert _get_powercalc_issue_ids(issue_registry) == set()
 
 
 async def test_confirming_currency_leaves_other_currency_conflicts_paused(
@@ -905,20 +917,25 @@ async def test_confirming_currency_leaves_other_currency_conflicts_paused(
     hass.config.currency = "USD"
     await _setup_restored_cost_sensors(
         hass,
-        {"fridge": ("$", {}), "dryer": ("EUR", {}), "washer": ("£", {}), "oven": ("$", {ATTR_CURRENCY_CODE: "CAD"})},
-        ("0.20", "$/kWh"),
+        {
+            "fridge": SavedTotal("$"),
+            "dryer": SavedTotal("EUR"),
+            "washer": SavedTotal("£"),
+            "oven": SavedTotal("$", {ATTR_CURRENCY_CODE: "CAD"}),
+        },
+        "$/kWh",
     )
     other_issue_ids = {
         "cost_currency_conflict_sensor.dryer_cost",
         "cost_currency_conflict_sensor.washer_cost",
         "cost_currency_conflict_sensor.oven_cost",
     }
-    assert _powercalc_issue_ids(issue_registry) == {"cost_currency_unconfirmed_$_USD", *other_issue_ids}
+    assert _get_powercalc_issue_ids(issue_registry) == {"cost_currency_unconfirmed_$_USD", *other_issue_ids}
 
     details = await _confirm_currency(hass, "cost_currency_unconfirmed_$_USD")
 
     assert details["entities"] == "- `sensor.fridge_cost`"
-    assert _powercalc_issue_ids(issue_registry) == other_issue_ids
+    assert _get_powercalc_issue_ids(issue_registry) == other_issue_ids
     await set_states(hass, [(f"sensor.{name}_energy", "120", _KWH) for name in ["fridge", "dryer", "washer", "oven"]])
     _assert_cost(hass, 127, "sensor.fridge_cost")
     for cost_id in ["sensor.dryer_cost", "sensor.washer_cost", "sensor.oven_cost"]:
@@ -930,7 +947,7 @@ async def test_currency_repair_remains_until_last_affected_sensor_is_removed(
 ) -> None:
     hass.config.currency = "USD"
     issue_id = "cost_currency_unconfirmed_$_USD"
-    await _setup_restored_cost_sensors(hass, {"fridge": ("$", {}), "dryer": ("$", {})}, ("0.20", "$/kWh"))
+    await _setup_restored_cost_sensors(hass, {"fridge": SavedTotal("$"), "dryer": SavedTotal("$")}, "$/kWh")
     issue_registry.async_ignore(DOMAIN, issue_id, True)
 
     for cost_id, remaining_issues in [("sensor.fridge_cost", {issue_id}), ("sensor.dryer_cost", set())]:
@@ -939,25 +956,25 @@ async def test_currency_repair_remains_until_last_affected_sensor_is_removed(
         assert issue
         assert issue.dismissed_version is not None
         await platform.async_remove_entity(cost_id)
-        assert _powercalc_issue_ids(issue_registry) == remaining_issues
+        assert _get_powercalc_issue_ids(issue_registry) == remaining_issues
 
 
 async def test_currency_repair_follows_price_currency(hass: HomeAssistant, issue_registry: ir.IssueRegistry) -> None:
     """An unconfirmed total is offered the current price currency, or none that its symbol cannot denote."""
     price_id = "sensor.energy_price"
     hass.config.currency = "USD"
-    await _setup_restored_cost_sensors(hass, {"fridge": ("$", {})}, ("0.20", "$/kWh"))
-    assert _powercalc_issue_ids(issue_registry) == {"cost_currency_unconfirmed_$_USD"}
+    await _setup_restored_cost_sensors(hass, {"fridge": SavedTotal("$")}, "$/kWh")
+    assert _get_powercalc_issue_ids(issue_registry) == {"cost_currency_unconfirmed_$_USD"}
 
     await hass.config.async_update(currency="CAD")
     await hass.async_block_till_done()
-    assert _powercalc_issue_ids(issue_registry) == {"cost_currency_unconfirmed_$_CAD"}
+    assert _get_powercalc_issue_ids(issue_registry) == {"cost_currency_unconfirmed_$_CAD"}
 
     await set_states(hass, [(price_id, "0.20", {ATTR_UNIT_OF_MEASUREMENT: "EUR/kWh"})])
-    assert _powercalc_issue_ids(issue_registry) == {"cost_currency_conflict_sensor.fridge_cost"}
+    assert _get_powercalc_issue_ids(issue_registry) == {"cost_currency_conflict_sensor.fridge_cost"}
 
     await set_states(hass, [(price_id, "0.20", {ATTR_UNIT_OF_MEASUREMENT: "$/kWh"})])
-    assert _powercalc_issue_ids(issue_registry) == {"cost_currency_unconfirmed_$_CAD"}
+    assert _get_powercalc_issue_ids(issue_registry) == {"cost_currency_unconfirmed_$_CAD"}
     _assert_cost(hass, 125, "sensor.fridge_cost")
 
 
