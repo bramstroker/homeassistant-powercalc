@@ -16,6 +16,8 @@
     "845973084356"
   ],
   "discovery_by": "device",
+  "typical_power": 2.85,
+  "typical_power_description": "Assumes three outlets stay on and three stay off all day. Covers the strip itself and excludes connected devices.",
   "measure_device": "P3 P4400 Kill A Watt Usage Monitor",
   "measure_method": "manual",
   "mains_voltage": 120,

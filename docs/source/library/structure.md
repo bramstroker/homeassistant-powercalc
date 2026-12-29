@@ -68,6 +68,26 @@ Below is a comprehensive table of all fields that can be used in a `model.json` 
 | `standby_power_estimated`         | boolean          | No | Set when `standby_power` holds an assumed value you could not measure, so the library website does not present a guess as a measurement |
 | `standby_power_on`                | number           | No | Power draw when the device is turned on                                                                                                 |
 | `sub_profile_select`              | object           | No | Configuration to automatically select a sub profile, see [sub profiles](sub-profiles.md)                                                |
+| `typical_power`                   | number           | No | Average power in watts over a representative 24-hour day, including time spent idle or in standby |
+| `typical_power_description`       | string           | No | How the average was measured or estimated. Requires `typical_power`. |
+
+#### Typical power
+
+The library website uses `typical_power` to estimate daily, monthly and yearly energy use and cost.
+This value does not affect the calculation strategy in Home Assistant.
+
+Use a measured daily average or weight the power in each operating mode by the hours spent in that mode.
+For example, a camera drawing 2.3 W for 12 hours and 3.2 W for the other 12 hours averages 2.75 W.
+
+```json
+{
+  "typical_power": 2.75,
+  "typical_power_description": "Assumes 12 hours in daylight and 12 hours with infrared night vision."
+}
+```
+
+Include the assumptions and any excluded loads when estimating from individual modes.
+Leave both fields out if the profile already has a single constant draw or if the available data cannot support a representative day.
 
 #### Device specs
 

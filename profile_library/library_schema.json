@@ -54,6 +54,11 @@
   "$defs": {
     "model": {
       "type": "object",
+      "dependentRequired": {
+        "typical_power_description": [
+          "typical_power"
+        ]
+      },
       "required": [
         "id",
         "device_type",
@@ -73,6 +78,16 @@
           "items": {
             "type": "string"
           }
+        },
+        "typical_power": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Average power in watts over a representative 24-hour day, including inactive periods. Used for energy estimates in the library, independent of the runtime calculation strategy."
+        },
+        "typical_power_description": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "How the 24-hour average was measured or estimated, including the assumed schedule and exclusions."
         },
         "max_power": {
           "type": [
