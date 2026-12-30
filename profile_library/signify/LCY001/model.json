@@ -25,7 +25,7 @@
     "8720169311978"
   ],
   "mains_voltage": 230,
-  "measure_description": "Measured with a 7 W E14 incandescent bulb as resistive dummy load. Standby was checked separately by disconnecting the lamp: about 0.24 W, against 0.26 W in the profile. The sunrise and sunset effects change slowly, so their values only cover the start of the effect and are probably not representative.",
+  "measure_description": "Measured with a 7 W E14 incandescent bulb as resistive dummy load. Standby was checked separately by disconnecting the lamp: about 0.24 W, against 0.26 W in the profile.",
   "measure_device": "Shelly Plug S Gen3",
   "measure_device_firmware": "2.2.2",
   "measure_method": "script",
