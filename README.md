@@ -45,6 +45,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and the [Code of Conduct]
 
 ---
 
+## Licensing
+
+The [Powercalc profile dataset](profile_library/LICENSE.md) is available under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The software remains
+under the [MIT License](LICENSE).
+
 ## Support the project
 
 If Powercalc helps you track your energy use, [star Powercalc on GitHub](https://github.com/bramstroker/homeassistant-powercalc) or [buy me a coffee](https://www.buymeacoffee.com/bramski).
