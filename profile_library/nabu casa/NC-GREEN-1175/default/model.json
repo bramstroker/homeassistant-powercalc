@@ -1,0 +1,6 @@
+{
+  "name": "No USB devices",
+  "fixed_config": {
+    "power": 1.7
+  }
+}

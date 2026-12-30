@@ -1,0 +1,24 @@
+{
+  "name": "Home Assistant Green",
+  "device_type": "generic_iot",
+  "discovery_by": "manual",
+  "calculation_strategy": "fixed",
+  "config_flow_sub_profile_remarks": "Select the profile that matches what is plugged into the USB ports of your Green.\nThe measured values only apply to the configuration named in the profile; any other USB device changes the power draw.",
+  "measure_method": "manual",
+  "measure_device": "IKEA GRILLPLATS smart plug",
+  "measure_description": "Measured at the wall on 230 V UK mains, including the supplied 12 V power supply, with Ethernet connected and Home Assistant OS in normal use. Both sub profiles were measured on the same Green with the same plug.\n\n- No USB devices: mean 1.69 W over 70 minutes, with both USB ports empty and Zigbee2MQTT stopped.\n- Sonoff ZBDongle-P: mean 2.00 W over 18 hours, with the stick powered from a USB port and running Zigbee2MQTT. Hourly means were 1.96 to 2.06 W.\n\nThe 0.3 W difference therefore covers the stick and the Zigbee2MQTT workload together. These are absolute readings from a plug with 0.1 W resolution. An earlier 8 day run of the same Green with the stick on an IKEA INSPELNING gave 2.19 W, so treat the figures as +/- 0.2 W.",
+  "mains_voltage": 230,
+  "device_specs": {
+    "connectivity": [
+      "ethernet"
+    ]
+  },
+  "product_url": "https://www.home-assistant.io/green/",
+  "created_at": "2026-12-07T21:05:03Z",
+  "authors": [
+    {
+      "name": "Tom Moses",
+      "github": "tomhmoses"
+    }
+  ]
+}

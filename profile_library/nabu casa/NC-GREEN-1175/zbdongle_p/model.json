@@ -1,0 +1,6 @@
+{
+  "name": "With Sonoff ZBDongle-P Zigbee coordinator",
+  "fixed_config": {
+    "power": 2.0
+  }
+}
