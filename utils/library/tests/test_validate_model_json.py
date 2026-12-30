@@ -20,6 +20,28 @@ MODEL_SCHEMA = Path(__file__).parents[3] / "profile_library" / "model_schema.jso
 
 
 @pytest.mark.parametrize(
+    "voltage,valid",
+    [
+        (100, True),
+        (110, True),
+        (120, True),
+        (127, True),
+        (220, True),
+        (230, True),
+        (240, True),
+        (231, False),
+        (229.5, False),
+        ("230", False),
+    ],
+)
+def test_mains_voltage_schema(tmp_path: Path, voltage: object, valid: bool) -> None:
+    """Only the nominal supply is restricted. Measurements can include other voltages."""
+    profile = complete_model("generic_iot", mains_voltage=voltage, voltage_range={"min": 229.5, "max": 231})
+    path = write_json(tmp_path / "model.json", profile)
+    assert validate_file(str(path), load_json(str(MODEL_SCHEMA))) is valid
+
+
+@pytest.mark.parametrize(
     "fields,valid",
     [
         ({}, True),
