@@ -1,0 +1,256 @@
+/* Match the Profile Library even while Zensical restores an older saved palette. */
+body[data-md-color-scheme] {
+  --pc-header-height: 80px;
+  --pc-bar: #303f9f;
+  --pc-table-head: #f6f7fb;
+  --md-primary-fg-color: #3f51b5;
+  --md-primary-fg-color--light: #7986cb;
+  --md-primary-fg-color--dark: #303f9f;
+  --md-typeset-a-color: #3f51b5;
+  --md-accent-fg-color: #303f9f;
+  --md-accent-fg-color--transparent: #3f51b51a;
+}
+
+body[data-md-color-scheme="slate"][data-md-color-primary] {
+  --pc-bar: #4350a8;
+  --pc-table-head: #202020;
+  --md-default-bg-color: #121212;
+  --md-default-bg-color--light: #121212b3;
+  --md-default-bg-color--lighter: #1212124d;
+  --md-default-bg-color--lightest: #1212121f;
+  --md-typeset-color: #f5f5f5;
+  --md-typeset-a-color: #95a3ec;
+  --md-accent-fg-color: #bbc5ff;
+  --md-accent-fg-color--transparent: #95a3ec26;
+}
+
+/* Keep the native drawer, palette and search controls. */
+.md-header {
+  background: var(--pc-bar);
+  box-shadow: 0 2px 6px #0003;
+}
+
+.md-header__inner {
+  max-width: 1536px;
+  height: var(--pc-header-height);
+  padding: 0 16px 0 24px;
+}
+
+.pc-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-right: 24px;
+  font: 700 20px/23px monospace;
+  letter-spacing: 3.2px;
+}
+
+.pc-brand small {
+  display: block;
+  font: 400 12px/20px var(--md-text-font-family);
+  letter-spacing: 0.12em;
+  opacity: 0.8;
+}
+
+.md-header .md-search {
+  margin-right: auto;
+}
+
+.md-header .md-search__button {
+  width: min(360px, 32vw);
+  height: 40px;
+  padding: 0 100px 0 14px;
+  background: #ffffff24;
+  font-size: 16px;
+}
+
+.md-header .md-search__button::before {
+  top: 10px;
+  left: auto;
+  right: 72px;
+}
+
+.md-header .md-search__button::after {
+  top: 10px;
+  background: transparent;
+}
+
+.md-header .md-search__button:hover {
+  background: #ffffff38;
+}
+
+.md-header :focus-visible,
+.md-header .md-option:focus-visible + label {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+.pc-link {
+  margin-right: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.pc-link:hover {
+  text-decoration: underline;
+}
+
+@media screen and (max-width: 59.984375em) {
+  .pc-brand {
+    margin-right: auto;
+  }
+
+  .pc-link {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 37.49em) {
+  body[data-md-color-scheme] {
+    --pc-header-height: 56px;
+  }
+
+  .md-header__inner {
+    padding: 0 4px 0 16px;
+  }
+
+  .pc-brand {
+    gap: 10px;
+    font-size: 16px;
+    line-height: 20px;
+    letter-spacing: 2.4px;
+  }
+
+  .pc-brand img {
+    width: 32px;
+    height: 39px;
+  }
+
+  .pc-brand small {
+    font-size: 11px;
+    line-height: 16px;
+  }
+
+  .md-header__button {
+    margin: 0 2px;
+    padding-block: 10px;
+  }
+}
+
+/* The chapter tabs scroll away while the brand stays visible. */
+.md-tabs {
+  background: var(--md-default-bg-color);
+  color: var(--md-typeset-color);
+  box-shadow: inset 0 -1px var(--md-default-fg-color--lightest);
+}
+
+.md-tabs .md-grid,
+.md-main__inner {
+  max-width: 1184px;
+}
+
+.md-tabs__item {
+  height: 44px;
+  padding: 0 11px;
+}
+
+.md-tabs__link {
+  align-items: center;
+  height: 100%;
+  margin-top: 0;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.md-tabs__item--active .md-tabs__link {
+  color: var(--md-typeset-a-color);
+  box-shadow: inset 0 -3px currentColor;
+}
+
+.md-main__inner {
+  margin-top: 8px;
+}
+
+@media screen and (max-width: 37.49em) {
+  .md-main__inner {
+    margin-top: 4px;
+  }
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-sidebar {
+    top: var(--pc-header-height);
+  }
+}
+
+.md-typeset :target {
+  --md-scroll-margin: calc(var(--pc-header-height) + 24px);
+}
+
+.md-nav__link--active {
+  font-weight: 700;
+}
+
+.md-typeset h1 {
+  margin-bottom: 20px;
+  color: var(--md-typeset-color);
+  font-size: clamp(30px, 4vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+}
+
+.md-typeset h2 {
+  margin: 28px 0 14px;
+  font-size: clamp(22px, 3vw, 24px);
+  font-weight: 700;
+  line-height: 1.33;
+}
+
+.md-typeset p a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.md-typeset .md-typeset__table {
+  display: block;
+}
+
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.md-typeset table:not([class]) th {
+  background: var(--pc-table-head);
+}
+
+.md-typeset table:not([class]) :is(th, td) {
+  padding: 12px 16px;
+}
+
+/* Classic uses fixed colours for tip and info callouts. */
+.md-typeset :is(.admonition, details):is(.tip, .info) {
+  border-color: var(--md-typeset-a-color);
+}
+
+.md-typeset :is(.admonition, details):is(.tip, .info):focus-within {
+  box-shadow: 0 0 0 0.2rem var(--md-accent-fg-color--transparent);
+}
+
+.md-typeset :is(.tip, .info) > :is(.admonition-title, summary) {
+  background-color: var(--md-accent-fg-color--transparent);
+}
+
+.md-typeset :is(.tip, .info) > :is(.admonition-title, summary)::before {
+  background-color: var(--md-typeset-a-color);
+}
+
+.md-typeset :is(.tip, .info) > :is(.admonition-title, summary)::after {
+  color: var(--md-typeset-a-color);
+}

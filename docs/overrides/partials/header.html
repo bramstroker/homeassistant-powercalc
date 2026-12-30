@@ -1,0 +1,28 @@
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="{{ lang.t('header') }}">
+    <a class="pc-brand" href="{{ nav.homepage.url | url }}" data-md-component="logo">
+      <img src="{{ config.theme.logo | url }}" alt="" width="40" height="48">
+      <span>Powercalc<small>Documentation</small></span>
+    </a>
+
+    {% if "search" in config.plugins %}
+      <label class="md-header__button md-icon" for="__search">
+        {% include ".icons/material/magnify.svg" %}
+        <span class="md-visually-hidden">{{ lang.t('search') }}</span>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog" aria-label="{{ lang.t('search') }}">
+        <button type="button" class="md-search__button">{{ lang.t('search') }} documentation</button>
+      </div>
+    {% endif %}
+
+    <a class="pc-link" href="https://library.powercalc.nl/">Profile Library <span aria-hidden="true">↗</span></a>
+    <a class="pc-link" href="{{ config.repo_url }}">GitHub <span aria-hidden="true">↗</span></a>
+
+    {% include "partials/palette.html" %}
+    {% include "partials/javascripts/palette.html" %}
+    <label class="md-header__button md-icon" for="__drawer">
+      {% include ".icons/material/menu.svg" %}
+      <span class="md-visually-hidden">{{ lang.t('nav') }}</span>
+    </label>
+  </nav>
+</header>
