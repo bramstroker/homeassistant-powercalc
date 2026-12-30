@@ -1,6 +1,6 @@
 # Powercalc profile data
 
-Powercalc and its contributors license the profile dataset under
+Powercalc offers the entire profile dataset, including existing and new profiles, under
 [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 The [full license terms](https://creativecommons.org/licenses/by/4.0/legalcode.en) apply.
 
@@ -23,10 +23,3 @@ appropriate to the medium, for example on a credits page.
 
 For one device, link to its profile page with the contributor credits. For a modified
 dataset, add a note such as “Filtered to smart plugs and rounded to 0.1 W.”
-
-## Earlier releases
-
-This notice does not revoke permissions previously granted under the [MIT License](../LICENSE).
-Earlier contributions released only under MIT retain those terms. Include the original
-MIT copyright and permission notice when copying that material or substantial portions
-of it. The CC license does not restrict uses that do not require permission.

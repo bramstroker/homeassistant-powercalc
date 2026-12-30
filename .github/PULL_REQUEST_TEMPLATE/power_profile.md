@@ -18,7 +18,6 @@
   Please check all the boxes when applicable.
 -->
 
-- [ ] I have the right to share my profile data and agree to license my contribution under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - [ ] I have created a single PR per device. When you have multiple submissions please create separate PR's.
 - [ ] The model name does not repeat the manufacturer name.
 - [ ] I have checked existing profiles for this manufacturer for consistent naming and metadata.

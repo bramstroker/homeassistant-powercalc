@@ -91,12 +91,13 @@ profile_library/acme/manufacturer.json
 !!! important
     Never edit or include `profile_library/library.json`. It is generated automatically.
 
-## Profile data license
+## Sharing your profile
 
-By submitting profile data, you agree to share your contribution under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Only submit data you have
-the right to license and include the contributor credits. See the
-[attribution guidance](https://library.powercalc.nl/about#license-heading).
+When you submit a profile, you share it under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Others can copy and adapt your measurements, even in paid products. When they share
+the data, they must give credit, link to the license and indicate any changes.
+Only submit data you have permission to share and include the contributors’ names.
+See [how to give credit](https://library.powercalc.nl/about#license-heading).
 
 ## Contribute from the Home Assistant app
 
