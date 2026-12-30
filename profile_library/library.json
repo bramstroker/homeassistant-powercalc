@@ -40957,7 +40957,7 @@
           "measure_description": "Manually measured.",
           "measure_device": "Trotec BX09",
           "measure_method": "manual",
-          "mains_voltage": 231,
+          "mains_voltage": 230,
           "name": "iPlug Zigbee Smart Plug S60",
           "only_self_usage": true,
           "standby_power": 0.3,
@@ -40971,14 +40971,14 @@
           ],
           "id": "S60ZBTPF",
           "manufacturer": "sonoff",
-          "updated_at": "2026-09-13T12:57:03",
+          "updated_at": "2026-12-30T10:11:29",
           "max_power": 0.8,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.3,
             "max": 0.8
           },
-          "hash": "e45e253778d4ddc2caee53a367ec6d9c"
+          "hash": "7d9f0e3278ce7d449f3b74ed8e99b3f2"
         },
         {
           "name": "Zigbee USB Smart Adaptor",
