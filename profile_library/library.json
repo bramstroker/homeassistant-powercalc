@@ -8,7 +8,7 @@
     "unifi",
     "wake_on_lan"
   ],
-  "profile_count": 878,
+  "profile_count": 879,
   "manufacturers": [
     {
       "aliases": [
@@ -9350,44 +9350,48 @@
           "gtin": [
             "6974316991038"
           ],
-          "measure_description": "Measured with utils/measure script",
-          "measure_device": "Shelly 1PM",
+          "measure_description": "Measured with 10 panels on the 24 V 1.5 A US adapter (hardware 3.01.01 and 1.00.10, firmware 1.03.08 and 1.02.11, as reported over the LAN API). Measured with a custom script that set each colour over the Govee LAN API and read the plug over its local API. The light's reported state was checked before and after every reading, and two samples 1 second apart had to agree. The LAN API takes brightness in whole percent, so each brightness value was rounded to the nearest percent. Colour temperature was limited to the light's 2000-9000 K range. Values are for a warmed-up light showing solid colours; scenes are not included. Standby is the plug's energy counter averaged over about 7 hours with the light off.",
+          "measure_device": "Shelly Plus Plug US",
+          "measure_device_firmware": "1.7.6",
           "measure_method": "script",
-          "mains_voltage": 230,
+          "mains_voltage": 120,
           "measure_settings": {
             "SAMPLE_COUNT": 2,
-            "SLEEP_TIME": 3,
-            "VERSION": "v1.1.1:docker"
+            "SLEEP_TIME": 2.6
           },
           "name": "Glide Hexa Light Panels (10 panels)",
-          "standby_power": 0.85,
+          "standby_power": 0.79,
           "product_url": "https://us.govee.com/products/govee-glide-hexa-light-panels",
           "authors": [
             {
               "name": "Kenneth Fribert",
               "email": "fribse@gmail.com",
               "github": "fribse"
+            },
+            {
+              "name": "Brian Egge",
+              "github": "brianegge"
             }
           ],
           "id": "H6061",
           "manufacturer": "govee",
-          "updated_at": "2026-09-24T18:09:05",
-          "max_power": 23.75,
+          "updated_at": "2026-12-30T07:31:25",
+          "max_power": 26.7,
           "sub_profile_count": 0,
-          "measurement_updated_at": "2026-09-24T18:09:05",
+          "measurement_updated_at": "2026-12-30T07:31:25",
           "power_range": {
-            "min": 0.85,
-            "max": 23.75
+            "min": 5.0,
+            "max": 26.7
           },
           "color_modes": [
             "color_temp",
             "hs"
           ],
           "lut_quality": {
-            "score": 98.9,
-            "color_temp": 98.9
+            "score": 98.7,
+            "color_temp": 98.7
           },
-          "hash": "e7cc33862cc0293d9ccbaa336bf28a24"
+          "hash": "bbf4b1631e092e709adbc326d2da106f"
         },
         {
           "calculation_strategy": "lut",
@@ -9803,7 +9807,7 @@
           ],
           "id": "H61A2",
           "manufacturer": "govee",
-          "updated_at": "2026-12-30T07:31:09",
+          "updated_at": "2026-12-30T07:32:38",
           "max_power": 51.55,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-12-30T07:31:09",
@@ -9819,7 +9823,7 @@
             "score": 99.1,
             "color_temp": 99.1
           },
-          "hash": "09c968f41c5471006d1ffc6a3fb518a1"
+          "hash": "56a227a98d3436c64527b36fb91de47c"
         },
         {
           "calculation_strategy": "lut",
@@ -21092,6 +21096,59 @@
             "max": 0.5
           },
           "hash": "8310108b0d5db31fc32556799acaf55b"
+        }
+      ],
+      "device_types": [
+        "generic_iot"
+      ]
+    },
+    {
+      "aliases": [],
+      "name": "lonsonho",
+      "full_name": "Lonsonho",
+      "dir_name": "lonsonho",
+      "models": [
+        {
+          "authors": [
+            {
+              "github": "Dr-Seltsam",
+              "name": "Dr-Seltsam"
+            }
+          ],
+          "calculation_strategy": "fixed",
+          "created_at": "2026-12-29T21:29:23Z",
+          "device_specs": {
+            "connectivity": [
+              "zigbee"
+            ]
+          },
+          "device_type": "generic_iot",
+          "discovery_by": "device",
+          "mains_voltage": 230,
+          "measure_description": "Measured with Powercalc Measure, only average power without active relay",
+          "measure_device": "TP-Link Kasa HS110",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.14.3:app"
+          },
+          "name": "Curtain/blind motor controller",
+          "voltage_range": {
+            "max": 236.04,
+            "min": 236.04
+          },
+          "id": "QS-Zigbee-C03",
+          "manufacturer": "lonsonho",
+          "updated_at": "2026-12-30T07:33:22",
+          "max_power": 0.32,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 0.32,
+            "max": 0.32
+          },
+          "hash": "653a1e62a1dfd233ab6282d4650b20f3"
         }
       ],
       "device_types": [
