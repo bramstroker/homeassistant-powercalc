@@ -1,0 +1,65 @@
+{
+  "authors": [
+    {
+      "github": "toot",
+      "name": "toot"
+    }
+  ],
+  "calculation_strategy": "composite",
+  "composite_config": {
+    "mode": "stop_at_first",
+    "strategies": [
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:day_night_state]]",
+          "state": "day"
+        },
+        "fixed": {
+          "power": 1.9,
+          "states_power": {
+            "off": 1.9
+          }
+        }
+      },
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity_by_translation_key:day_night_state]]",
+          "state": "night"
+        },
+        "fixed": {
+          "power": 4.5,
+          "states_power": {
+            "off": 4.5
+          }
+        }
+      }
+    ]
+  },
+  "created_at": "2026-12-30T22:12:48Z",
+  "device_specs": {
+    "connectivity": [
+      "wifi",
+      "ethernet"
+    ]
+  },
+  "device_type": "camera",
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure in two independent runs, each covering infrared off (day) and infrared on (night), connected via Wi-Fi",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_device_firmware": "2.2.2",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "E1 Zoom",
+  "product_url": "https://reolink.com/product/e1-zoom",
+  "voltage_range": {
+    "max": 239.8,
+    "min": 238.6
+  }
+}
