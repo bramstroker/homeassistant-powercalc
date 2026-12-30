@@ -591,10 +591,17 @@
       "description": "DEPRECATED: use voltage_range.max instead. Maximum voltage observed during measurement"
     },
     "mains_voltage": {
-      "type": "number",
-      "minimum": 90,
-      "maximum": 260,
-      "description": "Nominal mains voltage the measurements were taken on, e.g. 230 or 120. Derived from voltage_range when that is present"
+      "type": "integer",
+      "enum": [
+        100,
+        110,
+        120,
+        127,
+        220,
+        230,
+        240
+      ],
+      "description": "Nominal mains voltage in volts. Record the observed voltages in voltage_range."
     },
     "min_version": {
       "type": "string",

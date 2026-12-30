@@ -53,7 +53,8 @@ Below is a comprehensive table of all fields that can be used in a `model.json` 
 | `fixed_config`                    | object           | No | Configuration for [fixed](../strategies/fixed.md) calculation strategy                                                                  |
 | `linear_config`                   | object           | No | Configuration for [linear](../strategies/linear.md) calculation strategy                                                                |
 | `linked_profile`                  | string           | No | Use data from another model                                                                                                             |
-| `mains_voltage`                   | number           | No | Nominal mains voltage the measurements were taken on, e.g. `230` or `120`                                                                |
+| `mains_voltage`                   | integer          | No | Nominal supply voltage in volts. Allowed values are `100`, `110`, `120`, `127`, `220`, `230` and `240`.                                  |
+| `voltage_range`                   | object           | No | Observed voltages in volts, with `min` and `max` values.                                                                                 |
 | `measure_description`             | string           | No | Additional information about how the device was measured                                                                                |
 | `measure_device_firmware`         | string           | No | Firmware version of the device used to measure                                                                                          |
 | `measure_settings`                | object           | No | Settings used for measure script, for future reference                                                                                  |
