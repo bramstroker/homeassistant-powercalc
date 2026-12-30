@@ -4,6 +4,7 @@ docs_dir: source
 theme:
   name: material
   variant: classic
+  custom_dir: overrides
   features:
     - navigation.tabs
     - navigation.sections
@@ -18,18 +19,22 @@ theme:
     - content.code.copy
     - content.action.edit
   palette:
-    - schema: default
+    - scheme: default
       toggle:
-        icon: material/toggle-switch-off-outline
+        icon: material/weather-night
         name: Switch to dark mode
-      primary: teal
-      accent: purple
+      primary: indigo
+      accent: indigo
     - scheme: slate
+      primary: indigo
+      accent: indigo
       toggle:
-        icon: material/toggle-switch
+        icon: material/white-balance-sunny
         name: Switch to light mode
   logo: img/logo.svg
   favicon: img/logo_light.svg
+extra_css:
+  - stylesheets/powercalc.css
 extra:
   generator: false
   analytics:
