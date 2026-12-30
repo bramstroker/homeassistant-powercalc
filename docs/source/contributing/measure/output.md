@@ -91,6 +91,13 @@ profile_library/acme/manufacturer.json
 !!! important
     Never edit or include `profile_library/library.json`. It is generated automatically.
 
+## Profile data license
+
+By submitting profile data, you agree to share your contribution under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Only submit data you have
+the right to license and include the contributor credits. See the
+[attribution guidance](https://library.powercalc.nl/about#license-heading).
+
 ## Contribute from the Home Assistant app
 
 Completed light, speaker, fan, and charging measurements that generated a valid `model.json` can prepare and open a pull request directly from the result page.

@@ -16,6 +16,14 @@ The full guides live at **[docs.powercalc.nl/contributing](https://docs.powercal
 
 New device profiles are the most valuable contribution of all: they are what makes Powercalc accurate for everyone.
 
+## Profile data license
+
+By submitting new profile data, you agree to share your contribution under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Only submit material
+you have permission to license and include the contributor credits. See the
+[profile data license](profile_library/LICENSE.md) for attribution and earlier releases.
+Software contributions remain under the [MIT License](LICENSE).
+
 ## Development setup
 
 Powercalc uses [uv](https://docs.astral.sh/uv/) and targets the Python version pinned in `pyproject.toml`.

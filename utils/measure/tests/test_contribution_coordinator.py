@@ -437,6 +437,7 @@ def test_pull_request_body_reports_the_integration_of_the_measured_entity() -> N
     )
 
     body = pull_request_body(job)
+    assert "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)" in body
 
     assert "## Home Assistant Device information\n\n- Measure type: light\n- Integration: hue\n" in body
     assert "- Integration:" not in pull_request_body(without_integration)
