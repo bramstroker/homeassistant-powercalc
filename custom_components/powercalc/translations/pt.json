@@ -977,6 +977,26 @@
       "title": "Falta a entidade {entity_id} em {name}",
       "description": "Verifique `{locations}` na configuração do Powercalc. Restaure `{entity_id}` ou atualize a referência."
     },
+    "missing_source": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "Esta reparação já não é necessária."
+        },
+        "error": {
+          "invalid_source": "Selecione uma origem válida fora desta configuração."
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "Entidade de origem"
+            },
+            "description": "Selecione uma nova origem. Os sensores do Powercalc manterão o histórico.",
+            "title": "Falta a entidade {entity_id} em {name}"
+          }
+        }
+      },
+      "title": "Falta a entidade {entity_id} em {name}"
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

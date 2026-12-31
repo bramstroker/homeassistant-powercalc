@@ -9,7 +9,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, issue_registry as ir, selector
 
 from custom_components.powercalc.common import create_source_entity, get_main_device_entry
-from custom_components.powercalc.configuration.entry import get_entry_config
+from custom_components.powercalc.configuration.entry import get_entry_config, is_duplicate_virtual_power
+from custom_components.powercalc.configuration.plug_meters import clear_plug_meters_if_device_changed
 from custom_components.powercalc.const import (
     CONF_MODEL,
     CONF_SUB_PROFILE,
@@ -19,13 +20,60 @@ from custom_components.powercalc.const import (
     ISSUE_COST_CURRENCY_UNCONFIRMED,
 )
 from custom_components.powercalc.device_binding import is_composite_device_id
-from custom_components.powercalc.flow_helper.schema import build_sub_profile_schema
+from custom_components.powercalc.flow_helper.common import Step
+from custom_components.powercalc.flow_helper.schema import (
+    build_sub_profile_schema,
+    get_source_selector,
+    is_valid_source_entity,
+)
+from custom_components.powercalc.missing_entities import is_missing_entity
 from custom_components.powercalc.power_profile.factory import get_power_profile
 from custom_components.powercalc.sensors.cost import CostSensor
 from custom_components.powercalc.validation import vol
 
 if TYPE_CHECKING:
     from homeassistant.components.repairs import RepairsFlowResult
+
+
+class MissingSourceRepairFlow(RepairsFlow):
+    """Replace a missing input without recreating the Powercalc sensors."""
+
+    def __init__(self, entry_id: str, source: str) -> None:
+        self._entry_id = entry_id
+        self._source = source
+
+    async def async_step_init(self, _: dict[str, Any] | None = None) -> RepairsFlowResult:
+        return await self.async_step_select_source()
+
+    async def async_step_select_source(self, user_input: dict[str, str] | None = None) -> RepairsFlowResult:
+        entry = self.hass.config_entries.async_get_entry(self._entry_id)
+        # The source may have returned or been reconfigured while the form was open.
+        if (
+            entry is None
+            or entry.data.get(CONF_ENTITY_ID) != self._source
+            or not is_missing_entity(self.hass, self._source)
+            or (source_selector := get_source_selector(entry)) is None
+        ):
+            return self.async_abort(reason="no_longer_applicable")
+
+        errors = {}
+        if user_input is not None:
+            replacement = user_input[CONF_ENTITY_ID]
+            data = {**entry.data, CONF_ENTITY_ID: replacement}
+            if is_valid_source_entity(
+                self.hass, entry, replacement, source_selector
+            ) and not is_duplicate_virtual_power(self.hass, data, entry):
+                clear_plug_meters_if_device_changed(self.hass, entry, data)
+                self.hass.config_entries.async_update_entry(entry, data=data)
+                return self.async_create_entry(title="", data={})
+            errors[CONF_ENTITY_ID] = "invalid_source"
+
+        return self.async_show_form(
+            step_id=Step.SELECT_SOURCE,
+            data_schema=vol.Schema({vol.Required(CONF_ENTITY_ID): source_selector}),
+            description_placeholders={"entity_id": self._source, "name": entry.title},
+            errors=errors,
+        )
 
 
 class SubProfileRepairFlow(RepairsFlow):
@@ -65,7 +113,7 @@ class SubProfileRepairFlow(RepairsFlow):
             remarks = "\n\n" + remarks
 
         return self.async_show_form(
-            step_id="sub_profile",
+            step_id=Step.SUB_PROFILE,
             data_schema=sub_profile_schema,
             description_placeholders={
                 "entity_id": source_entity.entity_id,
@@ -123,7 +171,7 @@ class CompositeDeviceIdRepairFlow(RepairsFlow):
                 return self.async_create_entry(title="", data={})
 
         return self.async_show_form(
-            step_id="select_device",
+            step_id=Step.SELECT_DEVICE,
             data_schema=vol.Schema({vol.Optional(CONF_DEVICE): selector.DeviceSelector()}),
             errors=errors,
             description_placeholders={"name": self._entry_title},
@@ -157,7 +205,7 @@ class CostCurrencyRepairFlow(RepairsFlow):
 
         self._shown_entity_ids = entity_ids
         return self.async_show_form(
-            step_id="confirm",
+            step_id=Step.CONFIRM,
             data_schema=vol.Schema({}),
             description_placeholders={
                 "symbol": self._symbol,
@@ -181,6 +229,10 @@ async def async_create_fix_flow(
         raise ValueError("Missing config entry ID for repair flow")
 
     config_entry_id = str(data["config_entry_id"])
+    missing_prefix = f"missing_entity_{config_entry_id}_"
+    if issue_id.startswith(missing_prefix):
+        return MissingSourceRepairFlow(config_entry_id, issue_id.removeprefix(missing_prefix))
+
     config_entry = hass.config_entries.async_get_entry(config_entry_id)
     if issue_id == f"{ISSUE_COMPOSITE_DEVICE_ID}_{config_entry_id}":
         return CompositeDeviceIdRepairFlow(

@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_ENTITY_ID, CONF_NAME
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.typing import ConfigType
 
 from custom_components.powercalc.const import (
@@ -43,13 +45,17 @@ from custom_components.powercalc.const import (
     CONF_POWER_SENSOR_PRECISION,
     CONF_POWER_UPDATE_INTERVAL,
     CONF_SELF_USAGE_INCLUDED,
+    CONF_SENSOR_TYPE,
     CONF_STANDBY_POWER,
     CONF_UNAVAILABLE_POWER,
     CONF_UTILITY_METER_NET_CONSUMPTION,
     CONF_UTILITY_METER_OFFSET,
     CONF_UTILITY_METER_TARIFFS,
     CONF_UTILITY_METER_TYPES,
+    DOMAIN,
+    DUMMY_ENTITY_ID,
     ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
+    SensorType,
 )
 
 # Keep source references, strategy inputs, profile-specific fields and internal IDs
@@ -123,3 +129,24 @@ def split_entry_config(config: ConfigType, entry: ConfigEntry | None = None) -> 
         else:
             settings.data[key] = value
     return settings
+
+
+def is_duplicate_virtual_power(hass: HomeAssistant, data: ConfigType, current: ConfigEntry | None = None) -> bool:
+    """A single source can control several appliances with distinct names."""
+    source = data.get(CONF_ENTITY_ID)
+    if (
+        not source
+        or source == DUMMY_ENTITY_ID
+        or data.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER) != SensorType.VIRTUAL_POWER
+    ):
+        return False
+
+    name = str(data.get(CONF_NAME) or "").strip().casefold()
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if entry is current or entry.data.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER) != SensorType.VIRTUAL_POWER:
+            continue
+        if entry.data.get(CONF_ENTITY_ID) != source:
+            continue
+        if (entry.data.get(CONF_NAME) or entry.title).strip().casefold() == name:
+            return True
+    return False

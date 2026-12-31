@@ -27,7 +27,11 @@ from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.helpers.schema_config_entry_flow import SchemaFlowError
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
-from custom_components.powercalc.configuration.entry import get_entry_config, split_entry_config
+from custom_components.powercalc.configuration.entry import (
+    get_entry_config,
+    is_duplicate_virtual_power,
+    split_entry_config,
+)
 from custom_components.powercalc.configuration.plug_meters import clear_plug_meters_if_device_changed
 from custom_components.powercalc.validation import vol
 
@@ -190,6 +194,9 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
         self.flow_handlers = {flow_type: handlers[flow_key](self) for flow_type, handlers in FLOW_HANDLERS.items()}
 
         for step in Step:
+            # Only Repairs provides handlers for these steps.
+            if step in {Step.SELECT_SOURCE, Step.CONFIRM}:
+                continue
             step_method = f"async_step_{step}"
             if hasattr(self, step_method):
                 continue
@@ -533,29 +540,6 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    def _is_duplicate_virtual_power(self, data: ConfigType, current: ConfigEntry | None = None) -> bool:
-        """A single source can control several appliances with distinct names."""
-        source = data.get(CONF_ENTITY_ID)
-        if (
-            not source
-            or source == DUMMY_ENTITY_ID
-            or data.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER) != SensorType.VIRTUAL_POWER
-        ):
-            return False
-
-        name = str(data.get(CONF_NAME) or "").strip().casefold()
-        for entry in self.hass.config_entries.async_entries(DOMAIN):
-            if (
-                entry is current
-                or entry.data.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER) != SensorType.VIRTUAL_POWER
-            ):
-                continue
-            if entry.data.get(CONF_ENTITY_ID) != source:
-                continue
-            if (entry.data.get(CONF_NAME) or entry.title).strip().casefold() == name:
-                return True
-        return False
-
     @callback
     def _update_reconfigured_entry(
         self, entry: ConfigEntry, schema: vol.Schema, values: ConfigType
@@ -569,7 +553,7 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
             data[CONF_NAME] = values[CONF_NAME].strip()
             if title == entry.data.get(CONF_NAME):
                 title = data[CONF_NAME]
-        if self._is_duplicate_virtual_power(data, entry):
+        if is_duplicate_virtual_power(self.hass, data, entry):
             return self.async_abort(reason="already_configured")
         if entry.state in {ConfigEntryState.SETUP_ERROR, ConfigEntryState.SETUP_RETRY}:
             return self.async_update_reload_and_abort(entry, data=data, title=title)
@@ -629,7 +613,7 @@ class PowercalcConfigFlow(PowercalcCommonFlow, ConfigFlow, domain=DOMAIN):
             if device_scoped:
                 entry_data[CONF_DEVICE] = resolve_device_discovery_source(self.hass, source_entity.device_entry).id
 
-        if self._is_duplicate_virtual_power(entry_data):
+        if is_duplicate_virtual_power(self.hass, entry_data):
             return self.async_abort(reason="already_configured")
         settings = split_entry_config(entry_data)
         return self.async_create_entry(title=str(self.name), data=settings.data, options=settings.options)

@@ -977,6 +977,26 @@
       "title": "Brak encji {entity_id} w {name}",
       "description": "Sprawdź `{locations}` w konfiguracji Powercalc. Przywróć encję `{entity_id}` lub zaktualizuj odwołanie."
     },
+    "missing_source": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "Ta naprawa nie jest już potrzebna."
+        },
+        "error": {
+          "invalid_source": "Wybierz prawidłowe źródło spoza tej konfiguracji."
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "Encja źródłowa"
+            },
+            "description": "Wybierz nowe źródło. Historia czujników Powercalc zostanie zachowana.",
+            "title": "Brak encji {entity_id} w {name}"
+          }
+        }
+      },
+      "title": "Brak encji {entity_id} w {name}"
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

@@ -1,7 +1,14 @@
-from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
+from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN, SensorDeviceClass
 from homeassistant.components.utility_meter.const import CONF_METER_TYPE, METER_TYPES
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_DEVICE_CLASS, ATTR_UNIT_OF_MEASUREMENT, CONF_NAME, UnitOfPower
+from homeassistant.const import (
+    ATTR_DEVICE_CLASS,
+    ATTR_UNIT_OF_MEASUREMENT,
+    CONF_DEVICE,
+    CONF_ENTITY_ID,
+    CONF_NAME,
+    UnitOfPower,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import device_registry as dr, entity_registry as er, selector
@@ -26,19 +33,23 @@ from custom_components.powercalc.const import (
     CONF_ENERGY_PRICE_SURCHARGE,
     CONF_ENERGY_SENSOR_PRECISION,
     CONF_ENERGY_SENSOR_UNIT_PREFIX,
+    CONF_SENSOR_TYPE,
     CONF_SUB_PROFILE,
     CONF_UTILITY_METER_NET_CONSUMPTION,
     CONF_UTILITY_METER_OFFSET,
     CONF_UTILITY_METER_TARIFFS,
     CONF_UTILITY_METER_TYPES,
+    DUMMY_ENTITY_ID,
     ENERGY_INTEGRATION_METHOD_LEFT,
     ENERGY_INTEGRATION_METHODS,
+    SensorType,
     UnitPrefix,
 )
 from custom_components.powercalc.flow_helper.common import FormFieldError
 from custom_components.powercalc.power_profile.power_profile import PowerProfile
 from custom_components.powercalc.validation import vol
 
+REAL_POWER_SOURCE = selector.EntitySelector(selector.EntitySelectorConfig(device_class=SensorDeviceClass.POWER))
 SCHEMA_RECONFIGURE_NAME = vol.Schema({vol.Required(CONF_NAME): selector.TextSelector()})
 
 SCHEMA_UTILITY_METER_TOGGLE = vol.Schema(
@@ -269,7 +280,21 @@ async def build_sub_profile_schema(
     )
 
 
-def _is_valid_source_entity(
+def get_source_selector(entry: ConfigEntry) -> selector.Selector[selector.EntitySelectorConfig] | None:
+    """Offer the same source choices in Repairs and Reconfigure."""
+    source = entry.data.get(CONF_ENTITY_ID)
+    if not source or source == DUMMY_ENTITY_ID:
+        return None
+    sensor_type = entry.data.get(CONF_SENSOR_TYPE, SensorType.VIRTUAL_POWER)
+    if sensor_type == SensorType.REAL_POWER:
+        return REAL_POWER_SOURCE
+    # Device profiles can bind several channels to the same physical device.
+    if sensor_type != SensorType.VIRTUAL_POWER or entry.data.get(CONF_DEVICE):
+        return None
+    return selector.EntitySelector(selector.EntitySelectorConfig(domain=source.split(".", 1)[0]))
+
+
+def is_valid_source_entity(
     hass: HomeAssistant, entry: ConfigEntry, entity_id: str, field: selector.Selector[selector.EntitySelectorConfig]
 ) -> bool:
     registered = er.async_get(hass).async_get(entity_id)
@@ -292,7 +317,7 @@ def validate_sources(hass: HomeAssistant, entry: ConfigEntry, schema: vol.Schema
         field = schema.schema[key]
         items = value if isinstance(value, list) else [value]
         if isinstance(field, selector.EntitySelector) and not all(
-            _is_valid_source_entity(hass, entry, item, field) for item in items
+            is_valid_source_entity(hass, entry, item, field) for item in items
         ):
             raise FormFieldError(key, "invalid_source")
         if isinstance(field, selector.DeviceSelector) and not all(dr.async_get(hass).async_get(item) for item in items):

@@ -15,7 +15,13 @@ from custom_components.powercalc.configuration.entry import get_entry_config
 
 from .const import CONF_CREATE_GROUP, CONF_ENERGY_PRICE_SENSOR, CONF_POWER_SENSOR_ID, CONF_SENSORS, DOMAIN
 from .entity_references import collect_entity_references
+from .flow_helper.schema import get_source_selector
 from .issues import async_create_config_entry_issue
+
+
+def is_missing_entity(hass: HomeAssistant, entity_id: str) -> bool:
+    # Entities without a unique ID may exist only in the state machine.
+    return not er.async_get(hass).async_is_registered(entity_id) and hass.states.get(entity_id) is None
 
 
 @dataclass
@@ -63,22 +69,26 @@ class MissingEntityRepairs:
             self._update_issue(entity_id, reference)
 
     def _update_issue(self, entity_id: str, reference: Reference) -> None:
-        # Entities without a unique ID may exist only in the state machine.
-        if er.async_get(self.hass).async_is_registered(entity_id) or self.hass.states.get(entity_id) is not None:
+        if not is_missing_entity(self.hass, entity_id):
             ir.async_delete_issue(self.hass, DOMAIN, reference.issue_id)
             return
+
+        is_fixable = (
+            reference.entry is not None
+            and reference.locations == [CONF_ENTITY_ID]
+            and get_source_selector(reference.entry) is not None
+        )
+        placeholders = {"name": reference.name, "entity_id": entity_id}
+        if not is_fixable:
+            placeholders["locations"] = "`, `".join(reference.locations)
 
         async_create_config_entry_issue(
             self.hass,
             reference.entry,
             reference.issue_id,
-            is_fixable=False,
-            translation_key="missing_entity",
-            translation_placeholders={
-                "name": reference.name,
-                "entity_id": entity_id,
-                "locations": "`, `".join(reference.locations),
-            },
+            is_fixable=is_fixable,
+            translation_key="missing_source" if is_fixable else "missing_entity",
+            translation_placeholders=placeholders,
         )
 
     def track_entry(self, entry: ConfigEntry) -> None:

@@ -977,6 +977,26 @@
       "title": "Entità {entity_id} mancante in {name}",
       "description": "Controlla `{locations}` nella configurazione di Powercalc. Ripristina `{entity_id}` o aggiorna il riferimento."
     },
+    "missing_source": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "Questa riparazione non è più necessaria."
+        },
+        "error": {
+          "invalid_source": "Seleziona una sorgente valida esterna a questa configurazione."
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "Entità sorgente"
+            },
+            "description": "Seleziona una nuova sorgente. I sensori Powercalc manterranno la loro cronologia.",
+            "title": "Entità {entity_id} mancante in {name}"
+          }
+        }
+      },
+      "title": "Entità {entity_id} mancante in {name}"
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

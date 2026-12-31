@@ -977,6 +977,26 @@
       "title": "Отсутствует объект {entity_id} в конфигурации {name}",
       "description": "Проверьте `{locations}` в конфигурации Powercalc. Восстановите объект `{entity_id}` или обновите ссылку."
     },
+    "missing_source": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "Это исправление больше не требуется."
+        },
+        "error": {
+          "invalid_source": "Выберите допустимый источник вне этой конфигурации."
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "Исходный объект"
+            },
+            "description": "Выберите новый источник. История датчиков Powercalc сохранится.",
+            "title": "Отсутствует объект {entity_id} в конфигурации {name}"
+          }
+        }
+      },
+      "title": "Отсутствует объект {entity_id} в конфигурации {name}"
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

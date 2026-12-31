@@ -977,6 +977,26 @@
       "title": "实体 {entity_id} 在 {name} 中缺失",
       "description": "请检查 Powercalc 配置中的 `{locations}`。请恢复 `{entity_id}` 或更新引用。"
     },
+    "missing_source": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "此修复已不再适用。"
+        },
+        "error": {
+          "invalid_source": "请选择此配置之外的有效来源。"
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "源实体"
+            },
+            "description": "请选择新的来源。Powercalc 传感器将保留历史记录。",
+            "title": "实体 {entity_id} 在 {name} 中缺失"
+          }
+        }
+      },
+      "title": "实体 {entity_id} 在 {name} 中缺失"
+    },
     "sub_profile": {
       "fix_flow": {
         "step": {

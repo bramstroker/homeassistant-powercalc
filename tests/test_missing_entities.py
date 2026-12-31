@@ -2,10 +2,20 @@
 
 from unittest.mock import patch
 
-from homeassistant.const import CONF_ENTITY_ID, EVENT_HOMEASSISTANT_STARTED, STATE_UNAVAILABLE
+from homeassistant.components.repairs import RepairsFlowManager
+from homeassistant.const import (
+    ATTR_DEVICE_CLASS,
+    ATTR_UNIT_OF_MEASUREMENT,
+    CONF_ENTITY_ID,
+    CONF_NAME,
+    EVENT_HOMEASSISTANT_STARTED,
+    STATE_UNAVAILABLE,
+)
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
 from homeassistant.helpers.template import Template
+from homeassistant.setup import async_setup_component
+import pytest
 
 from custom_components.powercalc.const import (
     CONF_COMPOSITE,
@@ -22,6 +32,7 @@ from custom_components.powercalc.const import (
     SensorType,
 )
 from custom_components.powercalc.entity_references import collect_entity_references
+from custom_components.powercalc.validation import vol
 from tests.common import create_mock_config_entry, create_mock_group_entry, run_powercalc_setup
 
 
@@ -29,7 +40,7 @@ def missing_issues(registry: ir.IssueRegistry) -> list[ir.IssueEntry]:
     return [
         issue
         for (domain, _), issue in registry.issues.items()
-        if domain == DOMAIN and issue.translation_key == "missing_entity"
+        if domain == DOMAIN and issue.translation_key in {"missing_entity", "missing_source"}
     ]
 
 
@@ -112,9 +123,10 @@ async def test_check_after_startup(hass: HomeAssistant, issue_registry: ir.Issue
     await hass.async_block_till_done()
     [issue] = missing_issues(issue_registry)
     assert issue.severity == ir.IssueSeverity.WARNING
-    assert not issue.is_fixable
+    assert issue.is_fixable
     assert issue.data == {"config_entry_id": entry.entry_id}
-    assert issue.translation_placeholders == {"name": "Fan", "entity_id": "switch.fan", "locations": "entity_id"}
+    assert issue.translation_key == "missing_source"
+    assert issue.translation_placeholders == {"name": "Fan", "entity_id": "switch.fan"}
 
     hass.states.async_set("switch.fan", "unknown")
     await hass.async_block_till_done()
@@ -123,6 +135,108 @@ async def test_check_after_startup(hass: HomeAssistant, issue_registry: ir.Issue
     await hass.async_block_till_done()
     [reopened] = missing_issues(issue_registry)
     assert reopened.issue_id == issue.issue_id
+
+
+async def test_repair_missing_source(
+    hass: HomeAssistant, issue_registry: ir.IssueRegistry, entity_registry: er.EntityRegistry
+) -> None:
+    """Relink a removed source while keeping the registry entries and energy history."""
+    hass.states.async_set("switch.fan", "off")
+    entry = await create_mock_config_entry(
+        hass,
+        {CONF_NAME: "Fan", CONF_ENTITY_ID: "switch.fan", CONF_FIXED: {CONF_POWER: 20}},
+    )
+    power = entity_registry.async_get("sensor.fan_power")
+    energy = entity_registry.async_get("sensor.fan_energy")
+    assert power
+    assert energy
+    hass.states.async_remove("switch.fan")
+    await hass.async_block_till_done()
+    [issue] = missing_issues(issue_registry)
+    assert await async_setup_component(hass, "repairs", {})
+    manager = RepairsFlowManager(hass)
+    form = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
+    assert form["step_id"] == "select_source"
+    assert form["description_placeholders"] == {"name": "Fan", "entity_id": "switch.fan"}
+    with pytest.raises(vol.Invalid):
+        form["data_schema"]({CONF_ENTITY_ID: "light.fan"})
+
+    hass.states.async_set("switch.occupied", "off")
+    await create_mock_config_entry(
+        hass,
+        {CONF_NAME: "Fan", CONF_ENTITY_ID: "switch.occupied", CONF_FIXED: {CONF_POWER: 10}},
+    )
+    for invalid in ["switch.missing", "switch.occupied"]:
+        form = await manager.async_configure(form["flow_id"], {CONF_ENTITY_ID: invalid})
+        assert form["errors"] == {CONF_ENTITY_ID: "invalid_source"}
+        assert entry.data[CONF_ENTITY_ID] == "switch.fan"
+
+    hass.states.async_set("switch.new_fan", "on")
+    result = await manager.async_configure(form["flow_id"], {CONF_ENTITY_ID: "switch.new_fan"})
+    assert result["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert not missing_issues(issue_registry)
+    assert entry.data[CONF_ENTITY_ID] == "switch.new_fan"
+    assert entity_registry.async_get(power.entity_id).id == power.id
+    assert entity_registry.async_get(energy.entity_id).id == energy.id
+    assert float(hass.states.get(power.entity_id).state) == 20
+
+
+async def test_repair_real_power_source(
+    hass: HomeAssistant, issue_registry: ir.IssueRegistry, entity_registry: er.EntityRegistry
+) -> None:
+    entry = await create_mock_config_entry(
+        hass, {CONF_SENSOR_TYPE: SensorType.REAL_POWER, CONF_ENTITY_ID: "sensor.old", CONF_NAME: "Plug"}
+    )
+    energy = entity_registry.async_get("sensor.plug_energy")
+    assert energy
+    [issue] = missing_issues(issue_registry)
+    assert await async_setup_component(hass, "repairs", {})
+    manager = RepairsFlowManager(hass)
+    form = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
+    hass.states.async_set("sensor.temperature", "18", {ATTR_DEVICE_CLASS: "temperature"})
+    form = await manager.async_configure(form["flow_id"], {CONF_ENTITY_ID: "sensor.temperature"})
+    assert form["errors"] == {CONF_ENTITY_ID: "invalid_source"}
+    hass.states.async_set("sensor.watts", "15", {ATTR_DEVICE_CLASS: "power", ATTR_UNIT_OF_MEASUREMENT: "W"})
+    result = await manager.async_configure(form["flow_id"], {CONF_ENTITY_ID: "sensor.watts"})
+    assert result["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert entry.data[CONF_ENTITY_ID] == "sensor.watts"
+    assert entity_registry.async_get(energy.entity_id).id == energy.id
+    assert not missing_issues(issue_registry)
+
+
+async def test_source_also_used_in_template(hass: HomeAssistant, issue_registry: ir.IssueRegistry) -> None:
+    """A source change alone would leave the template broken."""
+    await create_mock_config_entry(
+        hass,
+        {
+            CONF_ENTITY_ID: "switch.old",
+            CONF_FIXED: {CONF_POWER: "{{ 20 if is_state('switch.old', 'on') else 0 }}"},
+        },
+    )
+    [issue] = missing_issues(issue_registry)
+    assert not issue.is_fixable
+
+
+@pytest.mark.parametrize("change", ["restored", "reconfigured", "removed"])
+async def test_stale_source_repair(hass: HomeAssistant, issue_registry: ir.IssueRegistry, change: str) -> None:
+    entry = await create_mock_config_entry(hass, {CONF_ENTITY_ID: "switch.old", CONF_FIXED: {CONF_POWER: 20}})
+    [issue] = missing_issues(issue_registry)
+    assert await async_setup_component(hass, "repairs", {})
+    manager = RepairsFlowManager(hass)
+    form = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
+    if change == "restored":
+        hass.states.async_set("switch.old", "on")
+    elif change == "reconfigured":
+        hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_ENTITY_ID: "switch.other"})
+    else:
+        await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    hass.states.async_set("switch.new", "on")
+    result = await manager.async_configure(form["flow_id"], {CONF_ENTITY_ID: "switch.new"})
+    assert result["reason"] == "no_longer_applicable"
+    assert entry.data[CONF_ENTITY_ID] != "switch.new"
 
 
 async def test_registry_changes(
@@ -136,6 +250,8 @@ async def test_registry_changes(
     entity_registry.async_update_entity("sensor.plug", new_entity_id="sensor.renamed")
     await hass.async_block_till_done()
     [issue] = missing_issues(issue_registry)
+    assert not issue.is_fixable
+    assert issue.translation_key == "missing_entity"
     assert issue.translation_placeholders == {
         "name": "Kitchen",
         "entity_id": "sensor.plug",
@@ -234,6 +350,7 @@ async def test_yaml_reload(hass: HomeAssistant, issue_registry: ir.IssueRegistry
         "sensor.price",
     }
     assert all(issue.data is None for issue in issues)
+    assert all(not issue.is_fixable for issue in issues)
     with patch("homeassistant.config.load_yaml_config_file", return_value={DOMAIN: {}}):
         await hass.services.async_call(DOMAIN, SERVICE_RELOAD, blocking=True)
     assert not missing_issues(issue_registry)
