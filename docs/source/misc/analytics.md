@@ -43,7 +43,7 @@ Powercalc sends aggregate counts and installation details, including the followi
 - installation date
 - your country-code (derived server-side from your IP-address), example: "NL" for Netherlands.
 
-Powercalc reports source integrations from a fixed list. Other platforms are grouped under `other`.
+Powercalc reports the domain of each source integration, including custom integrations.
 If Powercalc cannot identify a single source integration, it reports `unknown`.
 
 Each discovery candidate contributes one outcome per phase. A scan can skip a low-priority integration,
@@ -90,7 +90,7 @@ No per-device identifiers or unmatched model names are included.
         "by_source_integration": {
           "hue": 4,
           "shelly": 2,
-          "other": 1
+          "custom_plug": 1
         },
         "by_discovery_entity": {
           "low_priority_integration": 1,

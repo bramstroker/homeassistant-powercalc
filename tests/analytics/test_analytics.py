@@ -428,7 +428,7 @@ async def test_source_integration_counts(hass: HomeAssistant) -> None:
     assert await hass.config_entries.async_reload(entry.entry_id)
     analytics = Analytics(hass)
     payload = await analytics._prepare_payload()  # noqa: SLF001
-    assert payload["counts"]["by_source_integration"] == {"hue": 1, "mqtt": 1, "other": 1, "unknown": 1}
+    assert payload["counts"]["by_source_integration"] == {"hue": 1, "mqtt": 1, "private_component": 1, "unknown": 1}
 
     await hass.config_entries.async_remove(entry.entry_id)
     payload = await analytics._prepare_payload()  # noqa: SLF001
@@ -436,7 +436,7 @@ async def test_source_integration_counts(hass: HomeAssistant) -> None:
 
 
 async def test_device_source_integration(hass: HomeAssistant) -> None:
-    owner = MockConfigEntry(domain="shelly")
+    owner = MockConfigEntry(domain="custom_plug")
     owner.add_to_hass(hass)
     mock_devices(
         hass,
@@ -456,7 +456,7 @@ async def test_device_source_integration(hass: HomeAssistant) -> None:
             },
         )
     payload = await Analytics(hass)._prepare_payload()  # noqa: SLF001
-    assert payload["counts"]["by_source_integration"] == {"shelly": 1, "unknown": 1}
+    assert payload["counts"]["by_source_integration"] == {"custom_plug": 1, "unknown": 1}
 
 
 async def test_discovery_outcomes_follow_last_scan(hass: HomeAssistant) -> None:

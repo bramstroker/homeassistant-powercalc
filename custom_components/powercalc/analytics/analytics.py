@@ -58,48 +58,19 @@ STORAGE_VERSION = 1
 _LOGGER = logging.getLogger(__name__)
 
 
-# Never send arbitrary platform names from custom integrations.
-SOURCE_INTEGRATIONS = {
-    "cast",
-    "deconz",
-    "esphome",
-    "hue",
-    "lifx",
-    "matter",
-    "mqtt",
-    "shelly",
-    "smartthings",
-    "sonos",
-    "tasmota",
-    "template",
-    "tplink",
-    "tradfri",
-    "tuya",
-    "unifi",
-    "wiz",
-    "wled",
-    "yeelight",
-    "zha",
-    "zwave_js",
-}
-
-
 def get_source_integration(hass: HomeAssistant, source: SourceEntity, power_sensor_id: str | None) -> str:
     """Identify a source by its entity platform or the sole owner of a device-only source."""
     entity = source.entity_entry
     if source.is_dummy and power_sensor_id:
         entity = entity_registry.async_get(hass).async_get(power_sensor_id)
     if entity:
-        platform = entity.platform
-    elif source.device_entry:
-        owners = get_config_entry_ids(source.device_entry)
-        owner = hass.config_entries.async_get_entry(next(iter(owners))) if len(owners) == 1 else None
-        if not owner:
-            return "unknown"
-        platform = owner.domain
-    else:
+        return entity.platform
+    if not source.device_entry:
         return "unknown"
-    return platform if platform in SOURCE_INTEGRATIONS else "other"
+
+    owners = get_config_entry_ids(source.device_entry)
+    owner = hass.config_entries.async_get_entry(next(iter(owners))) if len(owners) == 1 else None
+    return owner.domain if owner else "unknown"
 
 
 class RuntimeAnalyticsData(TypedDict, total=False):
