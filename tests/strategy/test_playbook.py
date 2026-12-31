@@ -99,19 +99,25 @@ async def test_unload_composite_playbook(hass: HomeAssistant, entity_registry: E
     await async_advance_time(hass, 5)
 
 
+async def _setup_playbooks(
+    hass: HomeAssistant,
+    files: dict[str, str],
+    *,
+    options: dict[str, object] | None = None,
+    multiply_factor: int | None = None,
+) -> None:
+    config = {
+        CONF_ENTITY_ID: DUMMY_ENTITY_ID,
+        CONF_NAME: "Test",
+        CONF_PLAYBOOK: {CONF_PLAYBOOKS: files, **(options or {})},
+    }
+    if multiply_factor is not None:
+        config[CONF_MULTIPLY_FACTOR] = multiply_factor
+    await run_powercalc_setup(hass, config)
+
+
 async def test_activate_playbook_service(hass: HomeAssistant) -> None:
-    await run_powercalc_setup(
-        hass,
-        {
-            CONF_ENTITY_ID: DUMMY_ENTITY_ID,
-            CONF_NAME: "Test",
-            CONF_PLAYBOOK: {
-                CONF_PLAYBOOKS: {
-                    "playbook1": "test.csv",
-                },
-            },
-        },
-    )
+    await _setup_playbooks(hass, {"playbook1": "test.csv"})
 
     assert_entity_state(hass, "sensor.test_power", "0.00")
 
@@ -124,18 +130,7 @@ async def test_activate_playbook_service(hass: HomeAssistant) -> None:
 
 
 async def test_stop_playbook_service(hass: HomeAssistant) -> None:
-    await run_powercalc_setup(
-        hass,
-        {
-            CONF_ENTITY_ID: DUMMY_ENTITY_ID,
-            CONF_NAME: "Test",
-            CONF_PLAYBOOK: {
-                CONF_PLAYBOOKS: {
-                    "playbook1": "test.csv",
-                },
-            },
-        },
-    )
+    await _setup_playbooks(hass, {"playbook1": "test.csv"})
 
     # Calling stop on a non running playbook should not raise an error.
     await _stop_playbook(hass)
@@ -151,19 +146,7 @@ async def test_stop_playbook_service(hass: HomeAssistant) -> None:
 
 
 async def test_get_active_playbook_service(hass: HomeAssistant) -> None:
-    await run_powercalc_setup(
-        hass,
-        {
-            CONF_ENTITY_ID: DUMMY_ENTITY_ID,
-            CONF_NAME: "Test",
-            CONF_PLAYBOOK: {
-                CONF_PLAYBOOKS: {
-                    "playbook1": "test.csv",
-                    "playbook2": "test2.csv",
-                },
-            },
-        },
-    )
+    await _setup_playbooks(hass, {"playbook1": "test.csv", "playbook2": "test2.csv"})
 
     assert await _get_active_playbook(hass) is None
 
@@ -182,20 +165,7 @@ async def test_get_active_playbook_service(hass: HomeAssistant) -> None:
 
 @pytest.mark.parametrize("replacement", ["unknown", "missing", "invalid"])
 async def test_failed_activation_keeps_playbook_running(hass: HomeAssistant, replacement: str) -> None:
-    await run_powercalc_setup(
-        hass,
-        {
-            CONF_ENTITY_ID: DUMMY_ENTITY_ID,
-            CONF_NAME: "Test",
-            CONF_PLAYBOOK: {
-                CONF_PLAYBOOKS: {
-                    "playbook1": "test2.csv",
-                    "missing": "missing.csv",
-                    "invalid": "invalid.csv",
-                },
-            },
-        },
-    )
+    await _setup_playbooks(hass, {"playbook1": "test2.csv", "missing": "missing.csv", "invalid": "invalid.csv"})
     await _activate_playbook(hass, "playbook1")
     await elapse_and_assert_power(hass, 2.5, "20.00")
 
@@ -274,19 +244,7 @@ async def test_get_active_playbook_raises_error_on_non_playbook_sensor(
 
 
 async def test_repeat(hass: HomeAssistant) -> None:
-    await run_powercalc_setup(
-        hass,
-        {
-            CONF_ENTITY_ID: DUMMY_ENTITY_ID,
-            CONF_NAME: "Test",
-            CONF_PLAYBOOK: {
-                CONF_PLAYBOOKS: {
-                    "playbook": "test2.csv",
-                },
-                CONF_REPEAT: True,
-            },
-        },
-    )
+    await _setup_playbooks(hass, {"playbook": "test2.csv"}, options={CONF_REPEAT: True})
 
     await _activate_playbook(hass, "playbook")
 
@@ -305,19 +263,7 @@ async def test_repeat(hass: HomeAssistant) -> None:
 
 
 async def test_autostart(hass: HomeAssistant) -> None:
-    await run_powercalc_setup(
-        hass,
-        {
-            CONF_ENTITY_ID: DUMMY_ENTITY_ID,
-            CONF_NAME: "Test",
-            CONF_PLAYBOOK: {
-                CONF_PLAYBOOKS: {
-                    "playbook": "test2.csv",
-                },
-                CONF_AUTOSTART: "playbook",
-            },
-        },
-    )
+    await _setup_playbooks(hass, {"playbook": "test2.csv"}, options={CONF_AUTOSTART: "playbook"})
 
     await elapse_and_assert_power(hass, 2, "20.00")
     await elapse_and_assert_power(hass, 4, "40.00")
@@ -399,18 +345,7 @@ async def test_oversized_playbook_is_rejected(hass: HomeAssistant, tmp_path: Pat
 
 
 async def test_load_csv_from_subdirectory(hass: HomeAssistant) -> None:
-    await run_powercalc_setup(
-        hass,
-        {
-            CONF_ENTITY_ID: DUMMY_ENTITY_ID,
-            CONF_NAME: "Test",
-            CONF_PLAYBOOK: {
-                CONF_PLAYBOOKS: {
-                    "playbook1": "subdir/test.csv",
-                },
-            },
-        },
-    )
+    await _setup_playbooks(hass, {"playbook1": "subdir/test.csv"})
 
     await _activate_playbook(hass, "playbook1")
 
@@ -418,19 +353,7 @@ async def test_load_csv_from_subdirectory(hass: HomeAssistant) -> None:
 
 
 async def test_multiply_factor(hass: HomeAssistant) -> None:
-    await run_powercalc_setup(
-        hass,
-        {
-            CONF_ENTITY_ID: DUMMY_ENTITY_ID,
-            CONF_NAME: "Test",
-            CONF_PLAYBOOK: {
-                CONF_PLAYBOOKS: {
-                    "playbook": "test2.csv",
-                },
-            },
-            CONF_MULTIPLY_FACTOR: 3,
-        },
-    )
+    await _setup_playbooks(hass, {"playbook": "test2.csv"}, multiply_factor=3)
 
     await _activate_playbook(hass, "playbook")
 

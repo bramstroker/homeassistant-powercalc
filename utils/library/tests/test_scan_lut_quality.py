@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import csv
 import gzip
+import json
 from pathlib import Path
+import sys
 
 import pytest
 
@@ -15,6 +17,7 @@ from utils.library.scan_lut_quality import (
     find_lut_files,
     fix_lut_issues,
     format_text_report,
+    main,
     read_lut,
     scan_library,
     score_profile_directory,
@@ -143,17 +146,7 @@ def test_spiky_lut_reports_outlier(tmp_path: Path) -> None:
 
 
 def test_brightness_lut_reports_outlier(tmp_path: Path) -> None:
-    lut_path = tmp_path / "brightness.csv"
-    write_lut(
-        lut_path,
-        [
-            (1, None, 1.0),
-            (25, None, 2.0),
-            (50, None, 8.0),
-            (75, None, 4.0),
-            (100, None, 5.0),
-        ],
-    )
+    lut_path = write_brightness_outlier(tmp_path)
 
     result = analyze_lut(lut_path, root=tmp_path)
 
@@ -215,17 +208,7 @@ def test_brightness_lut_reports_two_low_points_in_alternating_psb30_case(tmp_pat
 
 
 def test_fix_lut_issues_removes_outlier_point(tmp_path: Path) -> None:
-    lut_path = tmp_path / "brightness.csv"
-    write_lut(
-        lut_path,
-        [
-            (1, None, 1.0),
-            (25, None, 2.0),
-            (50, None, 8.0),
-            (75, None, 4.0),
-            (100, None, 5.0),
-        ],
-    )
+    lut_path = write_brightness_outlier(tmp_path)
     result = analyze_lut(lut_path, root=tmp_path)
 
     fix_result = fix_lut_issues(lut_path, result.issues, fix_mode="remove")
@@ -241,17 +224,7 @@ def test_fix_lut_issues_removes_outlier_point(tmp_path: Path) -> None:
 
 
 def test_fix_lut_issues_sets_outlier_to_expected_watt(tmp_path: Path) -> None:
-    lut_path = tmp_path / "brightness.csv"
-    write_lut(
-        lut_path,
-        [
-            (1, None, 1.0),
-            (25, None, 2.0),
-            (50, None, 8.0),
-            (75, None, 4.0),
-            (100, None, 5.0),
-        ],
-    )
+    lut_path = write_brightness_outlier(tmp_path)
     result = analyze_lut(lut_path, root=tmp_path)
 
     fix_result = fix_lut_issues(lut_path, result.issues, fix_mode="expected")
@@ -265,6 +238,24 @@ def test_fix_lut_issues_sets_outlier_to_expected_watt(tmp_path: Path) -> None:
         (100, 5.0),
     ]
     assert analyze_lut(lut_path, root=tmp_path).issues == []
+
+
+@pytest.mark.parametrize("target", ["brightness.csv", "."])
+def test_cli_reports_rescanned_lut_after_fix(
+    tmp_path: Path, target: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write_brightness_outlier(tmp_path)
+    monkeypatch.setattr(
+        sys, "argv", ["scan_lut_quality", str(tmp_path / target), "--fix", "expected", "--format", "json"]
+    )
+
+    main()
+
+    output = capsys.readouterr()
+    assert "Fixed 1 LUT point" in output.err
+    [result] = json.loads(output.out)
+    assert result["path"] == "brightness.csv"
+    assert result["issues"] == []
 
 
 def test_scan_library_finds_supported_gzipped_luts(tmp_path: Path) -> None:
@@ -479,6 +470,13 @@ def test_score_profile_directory_scores_manually_verified_models(tmp_path: Path)
 
     assert find_lut_files(tmp_path) == []
     assert score_profile_directory(model_directory)["score"] < 100.0
+
+
+def write_brightness_outlier(tmp_path: Path) -> Path:
+    lut_path = tmp_path / "brightness.csv"
+    rows = [(1, None, 1.0), (25, None, 2.0), (50, None, 8.0), (75, None, 4.0), (100, None, 5.0)]
+    write_lut(lut_path, rows)
+    return lut_path
 
 
 def smooth_brightness_rows() -> list[tuple[int, int | None, float]]:

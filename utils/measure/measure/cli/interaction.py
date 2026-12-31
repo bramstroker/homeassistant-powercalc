@@ -1,11 +1,8 @@
-from collections.abc import Mapping
-import time
-
-from measure.runner.interaction import OperatingPoint, RunInteraction
+from measure.runner.interaction import ImmediateInteraction
 from measure.start import MeasurementStart
 
 
-class ConsoleInteraction(RunInteraction):
+class ConsoleInteraction(ImmediateInteraction):
     """Interactive terminal implementation of the execution boundary."""
 
     def __init__(self, start: MeasurementStart | None = None) -> None:
@@ -26,30 +23,3 @@ class ConsoleInteraction(RunInteraction):
         if not answer:
             return default
         return answer in {"y", "yes"}
-
-    def phase(self, message: str) -> None:
-        return
-
-    def progress(
-        self,
-        completed: int,
-        total: int,
-        *,
-        phase: str,
-        remaining_seconds: float | None = None,
-        skipped: int = 0,
-        waiting_for_entities: bool = False,
-    ) -> None:
-        return
-
-    def wait(self, seconds: float) -> None:
-        time.sleep(seconds)
-
-    def checkpoint(self) -> None:
-        return
-
-    def operating_point(self, point: OperatingPoint) -> None:
-        return
-
-    def entity_states(self, states: Mapping[str, str]) -> None:
-        return

@@ -548,26 +548,6 @@ class VirtualPowerOptionsFlow(VirtualPowerFlow):
             strategy_options[key] = user_input[key]
         return strategy_options
 
-    async def async_step_fixed(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Handle the basic options flow."""
-        return await self.async_handle_strategy_options_step(user_input)
-
-    async def async_step_linear(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Handle the basic options flow."""
-        return await self.async_handle_strategy_options_step(user_input)
-
-    async def async_step_wled(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Handle the basic options flow."""
-        return await self.async_handle_strategy_options_step(user_input)
-
-    async def async_step_multi_switch(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Handle the basic options flow."""
-        return await self.async_handle_strategy_options_step(user_input)
-
-    async def async_step_playbook(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Handle the basic options flow."""
-        return await self.async_handle_strategy_options_step(user_input)
-
     async def async_handle_strategy_options_step(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the option processing for the selected strategy."""
         step = STRATEGY_STEP_MAPPING.get(self.flow.strategy or CalculationStrategy.FIXED, Step.FIXED)
@@ -595,3 +575,9 @@ class VirtualPowerOptionsFlow(VirtualPowerFlow):
             step,
             form_kwarg=form_kwarg,
         )
+
+    async_step_fixed = async_handle_strategy_options_step
+    async_step_linear = async_handle_strategy_options_step
+    async_step_wled = async_handle_strategy_options_step
+    async_step_multi_switch = async_handle_strategy_options_step
+    async_step_playbook = async_handle_strategy_options_step

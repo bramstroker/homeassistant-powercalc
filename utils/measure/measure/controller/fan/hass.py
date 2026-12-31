@@ -3,18 +3,9 @@ from homeassistant_api.errors import HomeassistantAPIError
 from measure.controller.errors import ControllerError
 from measure.controller.fan.controller import FanController
 from measure.controller.hass_controller import HassControllerBase
-from measure.home_assistant.client import HomeAssistantManager
 
 
 class HassFanController(HassControllerBase, FanController):
-    def __init__(
-        self,
-        home_assistant: HomeAssistantManager,
-        *,
-        entity_id: str | None = None,
-    ) -> None:
-        super().__init__(home_assistant, entity_id=entity_id)
-
     def set_percentage(self, percentage: int) -> None:
         assert percentage >= 0
         assert percentage <= 100

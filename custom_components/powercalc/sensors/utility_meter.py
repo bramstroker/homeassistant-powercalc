@@ -137,89 +137,45 @@ def create_meters_for_type(
     name = f"{energy_sensor.name} {meter_type}"
     entity_id = f"{energy_sensor.entity_id}_{slugify(meter_type)}"
 
-    tariff_sensors: list[UtilityMeterSensor] = []
-    utility_meters = []
+    meters: list[VirtualUtilityMeter] = []
 
-    # Create generic utility meter
-    if not tariffs or GENERAL_TARIFF in tariffs:
-        utility_meter = create_utility_meter(
-            hass,
-            energy_sensor.entity_id,
-            entity_id,
-            name,
-            sensor_config,
-            meter_type,
-            unique_id,
+    def add_meter(tariff: str | None = None, tariff_entity: str | None = None) -> None:
+        meters.append(
+            create_utility_meter(
+                hass,
+                energy_sensor.entity_id,
+                entity_id,
+                name,
+                sensor_config,
+                meter_type,
+                unique_id,
+                tariff,
+                tariff_entity,
+            )
         )
-        tariff_sensors.append(utility_meter)
-        utility_meters.append(utility_meter)
 
-    # Create tariff-specific utility meters
+    if not tariffs or GENERAL_TARIFF in tariffs:
+        add_meter()
+
     if tariffs:
-        new_tariff_sensors = create_tariff_meters(
-            hass,
-            energy_sensor,
-            entity_id,
-            name,
-            sensor_config,
+        filtered_tariffs = [t for t in tariffs if t != GENERAL_TARIFF]
+        tariff_select = create_tariff_select(
             config_entry,
-            meter_type,
+            filtered_tariffs,
+            hass,
+            name,
             unique_id,
-            tariffs,
             device_entry=device_entry,
             follow_device_name=follow_device_name,
+            meter_type=meter_type,
         )
-        tariff_sensors.extend(new_tariff_sensors)
-        utility_meters.extend(new_tariff_sensors)
+        for tariff in filtered_tariffs:
+            add_meter(tariff, tariff_select.entity_id)
 
-    info: MeterInformation = {DATA_TARIFF_SENSORS: tariff_sensors}
+    info: MeterInformation = {DATA_TARIFF_SENSORS: list(meters)}
     hass.data[DATA_UTILITY][entity_id] = info
     get_runtime_data(hass, config_entry).meters[entity_id] = info
-    return utility_meters
-
-
-def create_tariff_meters(
-    hass: HomeAssistant,
-    energy_sensor: EnergySensor,
-    entity_id: str,
-    name: str,
-    sensor_config: ConfigType,
-    config_entry: PowercalcConfigEntry | None,
-    meter_type: str,
-    unique_id: str | None,
-    tariffs: list[str],
-    follow_device_name: bool = False,
-    device_entry: AnyDeviceEntry | None = None,
-) -> list[VirtualUtilityMeter]:
-    """Create utility meters for specific tariffs."""
-    filtered_tariffs = [t for t in tariffs if t != GENERAL_TARIFF]
-    tariff_select = create_tariff_select(
-        config_entry,
-        filtered_tariffs,
-        hass,
-        name,
-        unique_id,
-        device_entry=device_entry,
-        follow_device_name=follow_device_name,
-        meter_type=meter_type,
-    )
-
-    tariff_sensors: list[VirtualUtilityMeter] = []
-    for tariff in filtered_tariffs:
-        utility_meter = create_utility_meter(
-            hass,
-            energy_sensor.entity_id,
-            entity_id,
-            name,
-            sensor_config,
-            meter_type,
-            unique_id,
-            tariff,
-            tariff_select.entity_id,
-        )
-        tariff_sensors.append(utility_meter)
-
-    return tariff_sensors
+    return meters
 
 
 def create_tariff_select(

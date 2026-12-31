@@ -71,7 +71,7 @@ def test_console_notifications_print_without_live_session_events(capsys: pytest.
 
 def test_console_wait_uses_requested_duration(monkeypatch: pytest.MonkeyPatch) -> None:
     wait = MagicMock()
-    monkeypatch.setattr("measure.cli.interaction.time.sleep", wait)
+    monkeypatch.setattr("measure.runner.interaction.time.sleep", wait)
 
     ConsoleInteraction().wait(1.5)
 

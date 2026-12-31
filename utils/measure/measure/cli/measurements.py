@@ -7,9 +7,7 @@ from measure.cli.questions import (
     average_questions,
     charging_questions,
     hass_charging_controller_questions,
-    hass_fan_controller_questions,
-    hass_light_controller_questions,
-    hass_media_controller_questions,
+    hass_entity_questions,
     hass_power_meter_questions,
     hue_light_controller_questions,
     light_questions,
@@ -22,7 +20,7 @@ from measure.controller.charging.const import ChargingControllerType
 from measure.controller.fan.const import FanControllerType
 from measure.controller.light.const import LightControllerType
 from measure.controller.media.const import MediaControllerType
-from measure.home_assistant.entities import HomeAssistantEntityCatalog
+from measure.home_assistant.entities import EntityDomain, HomeAssistantEntityCatalog
 from measure.powermeter.const import PowerMeterType
 
 type CliQuestionBuilder = Callable[[CliEnvironment, HomeAssistantEntityCatalog | None], list[Question]]
@@ -37,7 +35,9 @@ def _require_entity_catalog(entity_catalog: HomeAssistantEntityCatalog | None) -
 def _light(environment: CliEnvironment, entity_catalog: HomeAssistantEntityCatalog | None) -> list[Question]:
     controller_questions: list[Question] = []
     if environment.selected_light_controller == LightControllerType.HASS:
-        controller_questions = hass_light_controller_questions(_require_entity_catalog(entity_catalog))
+        controller_questions = hass_entity_questions(
+            _require_entity_catalog(entity_catalog), EntityDomain.LIGHT, "Select the light entity"
+        )
     elif environment.selected_light_controller == LightControllerType.HUE:
         controller_questions = hue_light_controller_questions()
     supports_effects = environment.selected_light_controller != LightControllerType.HUE
@@ -46,7 +46,9 @@ def _light(environment: CliEnvironment, entity_catalog: HomeAssistantEntityCatal
 
 def _speaker(environment: CliEnvironment, entity_catalog: HomeAssistantEntityCatalog | None) -> list[Question]:
     controller_questions = (
-        hass_media_controller_questions(_require_entity_catalog(entity_catalog))
+        hass_entity_questions(
+            _require_entity_catalog(entity_catalog), EntityDomain.MEDIA_PLAYER, "Select the media player"
+        )
         if environment.selected_media_controller == MediaControllerType.HASS
         else []
     )
@@ -72,7 +74,7 @@ def _charging(environment: CliEnvironment, entity_catalog: HomeAssistantEntityCa
 
 def _fan(environment: CliEnvironment, entity_catalog: HomeAssistantEntityCatalog | None) -> list[Question]:
     if environment.selected_fan_controller == FanControllerType.HASS:
-        return hass_fan_controller_questions(_require_entity_catalog(entity_catalog))
+        return hass_entity_questions(_require_entity_catalog(entity_catalog), EntityDomain.FAN, "Select the fan entity")
     return []
 
 

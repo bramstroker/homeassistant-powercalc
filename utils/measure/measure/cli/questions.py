@@ -126,15 +126,15 @@ def hass_charging_controller_questions(entity_catalog: HomeAssistantEntityCatalo
     ]
 
 
-def hass_fan_controller_questions(entity_catalog: HomeAssistantEntityCatalog) -> list[Question]:
+def hass_entity_questions(
+    entity_catalog: HomeAssistantEntityCatalog, domain: EntityDomain, message: str
+) -> list[Question]:
     return [
         inquirer.List(
             name=QUESTION_ENTITY_ID,
-            message="Select the fan entity",
-            choices=lambda _: _entity_choices(
-                entity_catalog.load_snapshot().select(domain=EntityDomain.FAN),
-            ),
-        ),
+            message=message,
+            choices=lambda _: _entity_choices(entity_catalog.load_snapshot().select(domain=domain)),
+        )
     ]
 
 
@@ -155,18 +155,6 @@ def smart_switch_questions(entity_catalog: HomeAssistantEntityCatalog) -> list[Q
     ]
 
 
-def hass_light_controller_questions(entity_catalog: HomeAssistantEntityCatalog) -> list[Question]:
-    return [
-        inquirer.List(
-            name=QUESTION_ENTITY_ID,
-            message="Select the light entity",
-            choices=lambda _: _entity_choices(
-                entity_catalog.load_snapshot().select(domain=EntityDomain.LIGHT),
-            ),
-        ),
-    ]
-
-
 def hue_light_controller_questions() -> list[Question]:
     def get_message(answers: dict[str, Any]) -> str:
         target = "group" if answers.get(QUESTION_MULTIPLE_LIGHTS) else "light"
@@ -177,18 +165,6 @@ def hue_light_controller_questions() -> list[Question]:
             name="light",
             message=get_message,
             validate=lambda _, current: re.fullmatch(r"(?:light|group):\d+", current) is not None,
-        ),
-    ]
-
-
-def hass_media_controller_questions(entity_catalog: HomeAssistantEntityCatalog) -> list[Question]:
-    return [
-        inquirer.List(
-            name=QUESTION_ENTITY_ID,
-            message="Select the media player",
-            choices=lambda _: _entity_choices(
-                entity_catalog.load_snapshot().select(domain=EntityDomain.MEDIA_PLAYER),
-            ),
         ),
     ]
 

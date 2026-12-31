@@ -1649,11 +1649,19 @@ async def test_discovery_low_priority_domain_is_fallback_for_unrelated_devices(
 
 
 @requires_linked_devices
-async def test_discovery_prefers_higher_priority_device_representation(
+@pytest.mark.parametrize(
+    "model, expected",
+    [
+        pytest.param("discovery_type_device", "pc_preferred-device", id="preferred-matches"),
+        pytest.param("unsupported", "pc_low-priority-device", id="fallback"),
+    ],
+)
+async def test_discovery_priority_for_linked_devices(
     hass: HomeAssistant,
     mock_flow_init: AsyncMock,
+    model: str,
+    expected: str,
 ) -> None:
-    """A matching higher priority integration should win over a low priority representation."""
     low_priority_entry = MockConfigEntry(domain="low_priority")
     low_priority_entry.add_to_hass(hass)
     preferred_entry = MockConfigEntry(domain="preferred")
@@ -1670,7 +1678,7 @@ async def test_discovery_prefers_higher_priority_device_representation(
             "preferred-device": {
                 "config_entry_id": preferred_entry.entry_id,
                 "manufacturer": "test",
-                "model": "discovery_type_device",
+                "model": model,
                 "connections": {(dr.CONNECTION_NETWORK_MAC, "aa:bb:cc:dd:ee:ff")},
             },
         },
@@ -1683,42 +1691,4 @@ async def test_discovery_prefers_higher_priority_device_representation(
         await run_powercalc_setup(hass)
 
     unique_ids = {call[2]["data"][CONF_UNIQUE_ID] for call in mock_flow_init.mock_calls}
-    assert unique_ids == {"pc_preferred-device"}
-
-
-@requires_linked_devices
-async def test_discovery_uses_low_priority_device_when_preferred_representation_has_no_profile(
-    hass: HomeAssistant,
-    mock_flow_init: AsyncMock,
-) -> None:
-    """A low priority representation should be the fallback when preferred devices do not match a profile."""
-    low_priority_entry = MockConfigEntry(domain="low_priority")
-    low_priority_entry.add_to_hass(hass)
-    preferred_entry = MockConfigEntry(domain="preferred")
-    preferred_entry.add_to_hass(hass)
-    mock_devices(
-        hass,
-        {
-            "low-priority-device": {
-                "config_entry_id": low_priority_entry.entry_id,
-                "manufacturer": "test",
-                "model": "discovery_type_device",
-                "connections": {(dr.CONNECTION_NETWORK_MAC, "aa:bb:cc:dd:ee:ff")},
-            },
-            "preferred-device": {
-                "config_entry_id": preferred_entry.entry_id,
-                "manufacturer": "test",
-                "model": "unsupported",
-                "connections": {(dr.CONNECTION_NETWORK_MAC, "aa:bb:cc:dd:ee:ff")},
-            },
-        },
-    )
-
-    with patch(
-        "custom_components.powercalc.power_profile.loader.remote.RemoteLoader.get_discovery_low_priority_domains",
-        return_value={"low_priority"},
-    ):
-        await run_powercalc_setup(hass)
-
-    unique_ids = {call[2]["data"][CONF_UNIQUE_ID] for call in mock_flow_init.mock_calls}
-    assert unique_ids == {"pc_low-priority-device"}
+    assert unique_ids == {expected}
