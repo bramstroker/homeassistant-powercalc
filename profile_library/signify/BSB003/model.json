@@ -1,0 +1,31 @@
+{
+  "authors": [
+    {
+      "github": "dxmnkd316",
+      "name": "dxmnkd316"
+    }
+  ],
+  "calculation_strategy": "fixed",
+  "created_at": "2026-12-31T16:51:13Z",
+  "device_specs": {
+    "connectivity": [
+      "ethernet"
+    ]
+  },
+  "device_type": "generic_iot",
+  "discovery_by": "device",
+  "fixed_config": {
+    "power": 1.44
+  },
+  "mains_voltage": 120,
+  "measure_description": "Measured with Powercalc Measure. 15-minute average. Ethernet connection.",
+  "measure_device": "TP-Link Kasa KP125M",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 15.0,
+    "VERSION": "v0.14.3:app"
+  },
+  "name": "Hue Bridge Pro"
+}
