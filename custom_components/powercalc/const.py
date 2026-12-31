@@ -273,6 +273,19 @@ API_URL = "https://api.powercalc.nl"
 
 MANUFACTURER_WLED = "WLED"
 
+# HA 2026.6 lacks the entity attribute enums and HA 2027.1 deprecates the old constants.
+# Use the shared attribute keys until all supported versions provide the enums.
+ATTR_BRIGHTNESS = "brightness"
+ATTR_COLOR_MODE = "color_mode"
+ATTR_COLOR_TEMP_KELVIN = "color_temp_kelvin"
+ATTR_EFFECT = "effect"
+ATTR_HS_COLOR = "hs_color"
+ATTR_LAST_RESET = "last_reset"
+ATTR_MEDIA_VOLUME_LEVEL = "volume_level"
+ATTR_MEDIA_VOLUME_MUTED = "is_volume_muted"
+ATTR_PERCENTAGE = "percentage"
+ATTR_STATE_CLASS = "state_class"
+
 ATTR_CALCULATION_MODE = "calculation_mode"
 ATTR_MEMBERS = "members"
 ATTR_ENERGY_SENSOR_ENTITY_ID = "energy_sensor_entity_id"

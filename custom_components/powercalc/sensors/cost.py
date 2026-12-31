@@ -5,7 +5,7 @@ from decimal import Decimal
 from functools import partial
 import logging
 
-from homeassistant.components.sensor import ATTR_LAST_RESET, SensorDeviceClass, SensorEntity, SensorStateClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
@@ -26,6 +26,7 @@ from homeassistant.util import dt as dt_util
 
 from custom_components.powercalc.common import SourceEntity, create_source_entity
 from custom_components.powercalc.const import (
+    ATTR_LAST_RESET,
     CONF_COST,
     CONF_COST_SENSOR_PRECISION,
     CONF_ENERGY_PRICE,

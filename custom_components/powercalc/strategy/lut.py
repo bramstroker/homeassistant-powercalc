@@ -7,7 +7,7 @@ from enum import StrEnum
 from functools import partial
 import logging
 import os
-from typing import TYPE_CHECKING, Any, TextIO, cast
+from typing import Any, TextIO, cast
 
 from homeassistant.components.light.const import (
     COLOR_MODES_COLOR,
@@ -18,6 +18,13 @@ from homeassistant.core import HomeAssistant, State
 from homeassistant.util.color import color_temperature_kelvin_to_mired, color_temperature_to_hs
 
 from custom_components.powercalc.common import SourceEntity
+from custom_components.powercalc.const import (
+    ATTR_BRIGHTNESS,
+    ATTR_COLOR_MODE,
+    ATTR_COLOR_TEMP_KELVIN,
+    ATTR_EFFECT,
+    ATTR_HS_COLOR,
+)
 from custom_components.powercalc.errors import (
     LutFileNotFoundError,
     StrategyConfigurationError,
@@ -26,24 +33,6 @@ from custom_components.powercalc.power_profile.power_profile import PowerProfile
 
 from .profile_data import open_profile_csv
 from .strategy_interface import PowerCalculationStrategyInterface
-
-# These attributes were defined in the light component before moving to light.const.
-if TYPE_CHECKING:
-    from homeassistant.components.light.const import (
-        ATTR_BRIGHTNESS,
-        ATTR_COLOR_MODE,
-        ATTR_COLOR_TEMP_KELVIN,
-        ATTR_EFFECT,
-        ATTR_HS_COLOR,
-    )
-else:
-    from homeassistant.components.light import (
-        ATTR_BRIGHTNESS,
-        ATTR_COLOR_MODE,
-        ATTR_COLOR_TEMP_KELVIN,
-        ATTR_EFFECT,
-        ATTR_HS_COLOR,
-    )
 
 _LOGGER = logging.getLogger(__name__)
 
