@@ -5,11 +5,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.lawn_mower.const import DOMAIN as LAWN_MOWER_DOMAIN
 from homeassistant.components.light.const import DOMAIN as LIGHT_DOMAIN
-from homeassistant.components.media_player.const import (
-    ATTR_MEDIA_VOLUME_LEVEL,
-    ATTR_MEDIA_VOLUME_MUTED,
-    DOMAIN as MEDIA_PLAYER_DOMAIN,
-)
+from homeassistant.components.media_player.const import DOMAIN as MEDIA_PLAYER_DOMAIN
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.components.vacuum.const import DOMAIN as VACUUM_DOMAIN
 from homeassistant.const import CONF_ATTRIBUTE, STATE_PLAYING
@@ -19,6 +15,10 @@ from homeassistant.helpers.event import TrackTemplate
 
 from custom_components.powercalc.common import SourceEntity, create_source_entity
 from custom_components.powercalc.const import (
+    ATTR_BRIGHTNESS,
+    ATTR_MEDIA_VOLUME_LEVEL,
+    ATTR_MEDIA_VOLUME_MUTED,
+    ATTR_PERCENTAGE,
     CONF_CALIBRATE,
     CONF_GAMMA_CURVE,
     CONF_MAX_POWER,
@@ -35,11 +35,9 @@ from .strategy_interface import PowerCalculationStrategyInterface
 
 # Keep runtime imports compatible with older supported HA releases.
 if TYPE_CHECKING:
-    from homeassistant.components.fan.const import ATTR_PERCENTAGE, DOMAIN as FAN_DOMAIN
-    from homeassistant.components.light.const import ATTR_BRIGHTNESS
+    from homeassistant.components.fan.const import DOMAIN as FAN_DOMAIN
 else:
-    from homeassistant.components.fan import ATTR_PERCENTAGE, DOMAIN as FAN_DOMAIN
-    from homeassistant.components.light import ATTR_BRIGHTNESS
+    from homeassistant.components.fan import DOMAIN as FAN_DOMAIN
 
 ALLOWED_DOMAINS = [FAN_DOMAIN, LIGHT_DOMAIN, MEDIA_PLAYER_DOMAIN, VACUUM_DOMAIN, LAWN_MOWER_DOMAIN]
 CONFIG_SCHEMA = vol.Schema(

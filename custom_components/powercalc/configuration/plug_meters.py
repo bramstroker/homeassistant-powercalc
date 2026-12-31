@@ -5,7 +5,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from homeassistant.components.sensor import (
-    ATTR_STATE_CLASS,
     DOMAIN as SENSOR_DOMAIN,
     SensorDeviceClass,
     SensorStateClass,
@@ -19,6 +18,7 @@ from homeassistant.util.unit_conversion import EnergyConverter, PowerConverter
 
 from custom_components.powercalc.common import is_tasmota_daily_meter
 from custom_components.powercalc.const import (
+    ATTR_STATE_CLASS,
     CONF_APPLIANCE_ENERGY_SENSOR,
     CONF_APPLIANCE_POWER_SENSOR,
     DOMAIN,
