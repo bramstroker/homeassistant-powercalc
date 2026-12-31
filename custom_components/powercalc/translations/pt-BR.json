@@ -974,6 +974,10 @@
       "description": "Sua configuração YAML para {type} precisa ser atualizada para a nova estrutura."
     },
     "missing_entity": {
+      "title": "A entidade {entity_id} está ausente em {name}",
+      "description": "Verifique `{locations}` na configuração do Powercalc. Restaure `{entity_id}` ou atualize a referência."
+    },
+    "missing_source": {
       "fix_flow": {
         "abort": {
           "no_longer_applicable": "Este reparo não é mais necessário."
@@ -991,8 +995,7 @@
           }
         }
       },
-      "title": "A entidade {entity_id} está ausente em {name}",
-      "description": "Verifique `{locations}` na configuração do Powercalc. Restaure `{entity_id}` ou atualize a referência."
+      "title": "A entidade {entity_id} está ausente em {name}"
     },
     "sub_profile": {
       "fix_flow": {

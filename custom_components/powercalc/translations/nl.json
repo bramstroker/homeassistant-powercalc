@@ -974,6 +974,10 @@
       "description": "Je YAML configuratie voor {type} moet worden bijgewerkt naar de nieuwe structuur. Klik op 'Meer informatie' voor verder uitleg."
     },
     "missing_entity": {
+      "title": "Entiteit {entity_id} ontbreekt in {name}",
+      "description": "Controleer `{locations}` in de Powercalc-configuratie. Herstel `{entity_id}` of pas de verwijzing aan."
+    },
+    "missing_source": {
       "fix_flow": {
         "abort": {
           "no_longer_applicable": "Deze reparatie is niet meer nodig."
@@ -991,8 +995,7 @@
           }
         }
       },
-      "title": "Entiteit {entity_id} ontbreekt in {name}",
-      "description": "Controleer `{locations}` in de Powercalc-configuratie. Herstel `{entity_id}` of pas de verwijzing aan."
+      "title": "Entiteit {entity_id} ontbreekt in {name}"
     },
     "sub_profile": {
       "fix_flow": {

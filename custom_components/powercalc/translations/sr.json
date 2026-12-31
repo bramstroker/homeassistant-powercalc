@@ -974,6 +974,10 @@
       "description": "Вашу YAML конфигурацију за {type} је потребно ажурирати на нову структуру. Кликните на 'Сазнај више' за додатне информације."
     },
     "missing_entity": {
+      "title": "Недостаје ентитет {entity_id} у конфигурацији {name}",
+      "description": "Проверите `{locations}` у конфигурацији за Powercalc. Вратите ентитет `{entity_id}` или ажурирајте референцу."
+    },
+    "missing_source": {
       "fix_flow": {
         "abort": {
           "no_longer_applicable": "Ова поправка више није потребна."
@@ -991,8 +995,7 @@
           }
         }
       },
-      "title": "Недостаје ентитет {entity_id} у конфигурацији {name}",
-      "description": "Проверите `{locations}` у конфигурацији за Powercalc. Вратите ентитет `{entity_id}` или ажурирајте референцу."
+      "title": "Недостаје ентитет {entity_id} у конфигурацији {name}"
     },
     "sub_profile": {
       "fix_flow": {

@@ -974,6 +974,10 @@
       "description": "Twoja konfiguracja YAML dla {type} musi zostać zaktualizowana do nowej struktury. Aby uzyskać więcej informacji, kliknij 'Dowiedz się więcej'."
     },
     "missing_entity": {
+      "title": "Brak encji {entity_id} w {name}",
+      "description": "Sprawdź `{locations}` w konfiguracji Powercalc. Przywróć encję `{entity_id}` lub zaktualizuj odwołanie."
+    },
+    "missing_source": {
       "fix_flow": {
         "abort": {
           "no_longer_applicable": "Ta naprawa nie jest już potrzebna."
@@ -991,8 +995,7 @@
           }
         }
       },
-      "title": "Brak encji {entity_id} w {name}",
-      "description": "Sprawdź `{locations}` w konfiguracji Powercalc. Przywróć encję `{entity_id}` lub zaktualizuj odwołanie."
+      "title": "Brak encji {entity_id} w {name}"
     },
     "sub_profile": {
       "fix_flow": {

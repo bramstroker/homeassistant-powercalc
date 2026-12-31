@@ -974,6 +974,10 @@
       "description": "La tua configurazione YAML per {type} deve essere aggiornata alla nuova struttura. Fare clic su 'Ulteriori informazioni' per ulteriori informazioni."
     },
     "missing_entity": {
+      "title": "Entità {entity_id} mancante in {name}",
+      "description": "Controlla `{locations}` nella configurazione di Powercalc. Ripristina `{entity_id}` o aggiorna il riferimento."
+    },
+    "missing_source": {
       "fix_flow": {
         "abort": {
           "no_longer_applicable": "Questa riparazione non è più necessaria."
@@ -991,8 +995,7 @@
           }
         }
       },
-      "title": "Entità {entity_id} mancante in {name}",
-      "description": "Controlla `{locations}` nella configurazione di Powercalc. Ripristina `{entity_id}` o aggiorna il riferimento."
+      "title": "Entità {entity_id} mancante in {name}"
     },
     "sub_profile": {
       "fix_flow": {

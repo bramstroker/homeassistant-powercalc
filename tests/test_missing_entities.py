@@ -40,7 +40,7 @@ def missing_issues(registry: ir.IssueRegistry) -> list[ir.IssueEntry]:
     return [
         issue
         for (domain, _), issue in registry.issues.items()
-        if domain == DOMAIN and issue.translation_key == "missing_entity"
+        if domain == DOMAIN and issue.translation_key in {"missing_entity", "missing_source"}
     ]
 
 
@@ -125,7 +125,8 @@ async def test_check_after_startup(hass: HomeAssistant, issue_registry: ir.Issue
     assert issue.severity == ir.IssueSeverity.WARNING
     assert issue.is_fixable
     assert issue.data == {"config_entry_id": entry.entry_id}
-    assert issue.translation_placeholders == {"name": "Fan", "entity_id": "switch.fan", "locations": "entity_id"}
+    assert issue.translation_key == "missing_source"
+    assert issue.translation_placeholders == {"name": "Fan", "entity_id": "switch.fan"}
 
     hass.states.async_set("switch.fan", "unknown")
     await hass.async_block_till_done()
@@ -250,6 +251,7 @@ async def test_registry_changes(
     await hass.async_block_till_done()
     [issue] = missing_issues(issue_registry)
     assert not issue.is_fixable
+    assert issue.translation_key == "missing_entity"
     assert issue.translation_placeholders == {
         "name": "Kitchen",
         "entity_id": "sensor.plug",

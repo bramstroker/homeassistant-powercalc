@@ -974,6 +974,10 @@
       "description": "Vaša konfigurácia YAML pre {type} musí byť aktualizovaná na novú štruktúru."
     },
     "missing_entity": {
+      "title": "Chýbajúca entita {entity_id} v {name}",
+      "description": "Skontrolujte `{locations}` v konfigurácii Powercalc. Obnovte entitu `{entity_id}` alebo upravte odkaz."
+    },
+    "missing_source": {
       "fix_flow": {
         "abort": {
           "no_longer_applicable": "Táto oprava už nie je potrebná."
@@ -991,8 +995,7 @@
           }
         }
       },
-      "title": "Chýbajúca entita {entity_id} v {name}",
-      "description": "Skontrolujte `{locations}` v konfigurácii Powercalc. Obnovte entitu `{entity_id}` alebo upravte odkaz."
+      "title": "Chýbajúca entita {entity_id} v {name}"
     },
     "sub_profile": {
       "fix_flow": {

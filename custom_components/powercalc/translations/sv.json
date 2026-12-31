@@ -974,6 +974,10 @@
       "description": "Din YAML-konfiguration för {type} behöver uppdateras till den nya strukturen."
     },
     "missing_entity": {
+      "title": "Entiteten {entity_id} saknas i {name}",
+      "description": "Kontrollera `{locations}` i Powercalc-konfigurationen. Återställ `{entity_id}` eller uppdatera referensen."
+    },
+    "missing_source": {
       "fix_flow": {
         "abort": {
           "no_longer_applicable": "Den här reparationen behövs inte längre."
@@ -991,8 +995,7 @@
           }
         }
       },
-      "title": "Entiteten {entity_id} saknas i {name}",
-      "description": "Kontrollera `{locations}` i Powercalc-konfigurationen. Återställ `{entity_id}` eller uppdatera referensen."
+      "title": "Entiteten {entity_id} saknas i {name}"
     },
     "sub_profile": {
       "fix_flow": {

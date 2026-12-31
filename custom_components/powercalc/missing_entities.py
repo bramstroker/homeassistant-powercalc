@@ -73,21 +73,22 @@ class MissingEntityRepairs:
             ir.async_delete_issue(self.hass, DOMAIN, reference.issue_id)
             return
 
+        is_fixable = (
+            reference.entry is not None
+            and reference.locations == [CONF_ENTITY_ID]
+            and get_source_selector(reference.entry) is not None
+        )
+        placeholders = {"name": reference.name, "entity_id": entity_id}
+        if not is_fixable:
+            placeholders["locations"] = "`, `".join(reference.locations)
+
         async_create_config_entry_issue(
             self.hass,
             reference.entry,
             reference.issue_id,
-            is_fixable=(
-                reference.entry is not None
-                and reference.locations == [CONF_ENTITY_ID]
-                and get_source_selector(reference.entry) is not None
-            ),
-            translation_key="missing_entity",
-            translation_placeholders={
-                "name": reference.name,
-                "entity_id": entity_id,
-                "locations": "`, `".join(reference.locations),
-            },
+            is_fixable=is_fixable,
+            translation_key="missing_source" if is_fixable else "missing_entity",
+            translation_placeholders=placeholders,
         )
 
     def track_entry(self, entry: ConfigEntry) -> None:

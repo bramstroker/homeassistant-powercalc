@@ -974,6 +974,10 @@
       "description": "{type} 的 YAML 配置需要更新为新结构。点击“了解更多”查看详情。"
     },
     "missing_entity": {
+      "title": "实体 {entity_id} 在 {name} 中缺失",
+      "description": "请检查 Powercalc 配置中的 `{locations}`。请恢复 `{entity_id}` 或更新引用。"
+    },
+    "missing_source": {
       "fix_flow": {
         "abort": {
           "no_longer_applicable": "此修复已不再适用。"
@@ -991,8 +995,7 @@
           }
         }
       },
-      "title": "实体 {entity_id} 在 {name} 中缺失",
-      "description": "请检查 Powercalc 配置中的 `{locations}`。请恢复 `{entity_id}` 或更新引用。"
+      "title": "实体 {entity_id} 在 {name} 中缺失"
     },
     "sub_profile": {
       "fix_flow": {

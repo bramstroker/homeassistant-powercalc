@@ -16,6 +16,13 @@ def test_translations_keep_english_keys() -> None:
         assert translated_keys == english_keys, translation_file.name
 
 
+def test_repair_descriptions_and_fix_flows_are_mutually_exclusive() -> None:
+    issues = _load_translation("en.json")["issues"]
+    assert isinstance(issues, dict)
+    for key, issue in issues.items():
+        assert not ("description" in issue and "fix_flow" in issue), key
+
+
 def test_translated_strings_keep_english_placeholders() -> None:
     english_strings = _flatten_strings(_load_translation("en.json"))
 
