@@ -72,6 +72,15 @@ POWER_PROFILE_CATEGORY = CATEGORIES[0].title
 POWER_PROFILE_LABEL = "powerprofile"
 WHATS_NEW_URL = "https://library.powercalc.nl/whats-new"
 
+CONFIG_ENTRY_WARNING = (
+    "> [!WARNING]\n"
+    "> **Create a full Home Assistant backup before updating Powercalc.** "
+    "This release migrates UI configuration entries from version 9 to 10 (#5411). "
+    "On Home Assistant 2026.7 and later, Powercalc v1.28.0 cannot load the migrated entries. "
+    "On Home Assistant 2026.6, v1.28.0 can ignore settings moved to the new format. "
+    "To roll back safely, restore your pre-update backup.\n\n"
+)
+
 STABLE_TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 PROFILE_MODEL_PATH = re.compile(r"^profile_library/([^/]+)/([^/]+)/model\.json$")
 
@@ -218,6 +227,9 @@ def main() -> None:
         if POWER_PROFILE_LABEL in _labels(pull_request)
     }
     body = _build_body(pull_requests, _supporters_footer(), new_profile_counts)
+
+    if next_core == (1, 29, 0):
+        body = CONFIG_ENTRY_WARNING + body
 
     if channel == "beta":
         version = f"{format_version(next_core)}-beta.{_next_beta_number(releases, next_core)}"
