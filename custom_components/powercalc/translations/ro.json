@@ -181,7 +181,7 @@
               "disable_library_download": "Dezactivați descărcarea bibliotecii de la distanță"
             },
             "data_description": {
-              "enable_analytics": "Permiteți Powercalc să trimită statistici de utilizare anonime, agregate, pentru a ajuta la îmbunătățirea integrării",
+              "enable_analytics": "Partajează statistici de utilizare agregate, inclusiv producătorul, modelul și numărul de dispozitive pentru cel mult 50 de modele fără un profil de putere corespunzător.",
               "ignore_unavailable_state": "Păstrați senzorii Powercalc disponibili, chiar și atunci când entitatea sursă nu este disponibilă",
               "include_non_powercalc_sensors": "Controlați dacă doriți să includeți senzori non-Powercalc în grupuri",
               "disable_extended_attributes": "Dezactivați toate atributele suplimentare pe care Powercalc le adaugă stărilor de putere, energie și entități de grup. Acest lucru va ajuta la menținerea dimensiunii mici a bazei de date",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "Dezactivați descărcarea bibliotecii de la distanță"
             },
             "data_description": {
-              "enable_analytics": "Permiteți Powercalc să trimită statistici de utilizare anonime, agregate, pentru a ajuta la îmbunătățirea integrării",
+              "enable_analytics": "Partajează statistici de utilizare agregate, inclusiv producătorul, modelul și numărul de dispozitive pentru cel mult 50 de modele fără un profil de putere corespunzător.",
               "ignore_unavailable_state": "Păstrați senzorii Powercalc disponibili, chiar și atunci când entitatea sursă nu este disponibilă",
               "include_non_powercalc_sensors": "Controlați dacă doriți să includeți senzori non-Powercalc în grupuri",
               "disable_extended_attributes": "Dezactivați toate atributele suplimentare pe care Powercalc le adaugă stărilor de putere, energie și entități de grup. Acest lucru va ajuta la menținerea dimensiunii mici a bazei de date",

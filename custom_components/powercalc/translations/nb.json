@@ -181,7 +181,7 @@
               "disable_library_download": "Deaktiver nedlasting av eksternt bibliotek"
             },
             "data_description": {
-              "enable_analytics": "Tillat Powercalc å sende anonym, aggregert bruksstatistikk for å forbedre integrasjonen",
+              "enable_analytics": "Del samlet bruksstatistikk, inkludert produsent, modell og antall enheter for opptil 50 modeller uten en passende effektprofil.",
               "ignore_unavailable_state": "Hold Powercalc-sensorer tilgjengelige, selv når kildeentiteten er utilgjengelig",
               "include_non_powercalc_sensors": "Kontroller om du vil inkludere ikke-Powercalc-sensorer i grupper",
               "disable_extended_attributes": "Deaktiver alle ekstra attributter Powercalc legger til effekt-, energi- og gruppeentitetstilstander. Dette vil bidra til å holde databasestørrelsen liten",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "Deaktiver nedlasting av eksternt bibliotek"
             },
             "data_description": {
-              "enable_analytics": "Tillat Powercalc å sende anonym, aggregert bruksstatistikk for å forbedre integrasjonen",
+              "enable_analytics": "Del samlet bruksstatistikk, inkludert produsent, modell og antall enheter for opptil 50 modeller uten en passende effektprofil.",
               "ignore_unavailable_state": "Hold Powercalc-sensorer tilgjengelige, selv når kildeentiteten er utilgjengelig",
               "include_non_powercalc_sensors": "Kontroller om du vil inkludere ikke-Powercalc-sensorer i grupper",
               "disable_extended_attributes": "Deaktiver alle ekstra attributter Powercalc legger til effekt-, energi- og gruppeentitetstilstander. Dette vil bidra til å holde databasestørrelsen liten",

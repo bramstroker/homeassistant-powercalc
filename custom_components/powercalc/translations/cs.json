@@ -181,7 +181,7 @@
               "disable_library_download": "Zakázat stahování vzdálené knihovny"
             },
             "data_description": {
-              "enable_analytics": "Povolit Powercalc odesílat anonymní agregované statistiky používání pro zlepšení integrace",
+              "enable_analytics": "Sdílet souhrnné statistiky používání včetně výrobce, modelu a počtu zařízení až pro 50 modelů bez odpovídajícího profilu příkonu.",
               "ignore_unavailable_state": "Ponechat senzory Powercalc dostupné, i když je zdrojová entita nedostupná",
               "include_non_powercalc_sensors": "Určete, zda chcete do skupin zahrnout i senzory mimo Powercalc",
               "disable_extended_attributes": "Zakázat všechny dodatečné atributy, které Powercalc přidává ke stavům entit výkonu, energie a skupin. Pomůže to udržet menší velikost databáze",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "Zakázat stahování vzdálené knihovny"
             },
             "data_description": {
-              "enable_analytics": "Povolit Powercalc odesílat anonymní agregované statistiky používání pro zlepšení integrace",
+              "enable_analytics": "Sdílet souhrnné statistiky používání včetně výrobce, modelu a počtu zařízení až pro 50 modelů bez odpovídajícího profilu příkonu.",
               "ignore_unavailable_state": "Ponechat senzory Powercalc dostupné, i když je zdrojová entita nedostupná",
               "include_non_powercalc_sensors": "Určete, zda chcete do skupin zahrnout i senzory mimo Powercalc",
               "disable_extended_attributes": "Zakázat všechny dodatečné atributy, které Powercalc přidává ke stavům entit výkonu, energie a skupin. Pomůže to udržet menší velikost databáze",

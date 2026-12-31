@@ -181,7 +181,7 @@
               "disable_library_download": "Távoli könyvtár letöltésének letiltása"
             },
             "data_description": {
-              "enable_analytics": "Engedélyezze a Powercalc számára, hogy névtelen, összesített használati statisztikákat küldjön az integráció javítása érdekében",
+              "enable_analytics": "Összesített használati statisztikák megosztása, beleértve a gyártót, a modellt és az eszközök számát legfeljebb 50 olyan modell esetén, amelyhez nincs megfelelő teljesítményprofil.",
               "ignore_unavailable_state": "Tartsa elérhetővé a Powercalc-érzékelőket, még akkor is, ha a forrásentitás nem elérhető",
               "include_non_powercalc_sensors": "Adja meg, hogy kíván-e nem Powercalc-érzékelőket csoportokba foglalni",
               "disable_extended_attributes": "Tiltsa le az összes extra attribútumot, amelyet a Powercalc hozzáad a teljesítmény, az energia és a csoportentitásállapotokhoz. Ez segít kicsiben tartani az adatbázis méretét",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "Távoli könyvtár letöltésének letiltása"
             },
             "data_description": {
-              "enable_analytics": "Engedélyezze a Powercalc számára, hogy névtelen, összesített használati statisztikákat küldjön az integráció javítása érdekében",
+              "enable_analytics": "Összesített használati statisztikák megosztása, beleértve a gyártót, a modellt és az eszközök számát legfeljebb 50 olyan modell esetén, amelyhez nincs megfelelő teljesítményprofil.",
               "ignore_unavailable_state": "Tartsa elérhetővé a Powercalc-érzékelőket, még akkor is, ha a forrásentitás nem elérhető",
               "include_non_powercalc_sensors": "Adja meg, hogy kíván-e nem Powercalc-érzékelőket csoportokba foglalni",
               "disable_extended_attributes": "Tiltsa le az összes extra attribútumot, amelyet a Powercalc hozzáad a teljesítmény, az energia és a csoportentitásállapotokhoz. Ez segít kicsiben tartani az adatbázis méretét",

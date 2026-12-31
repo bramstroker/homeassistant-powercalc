@@ -181,7 +181,7 @@
               "disable_library_download": "Schakel downloaden van externe bibliotheek uit"
             },
             "data_description": {
-              "enable_analytics": "Sta Powercalc toe om anonieme en geaggregeerde gebruiksstatistieken te verzenden om de integratie te helpen verbeteren",
+              "enable_analytics": "Deel geaggregeerde gebruiksstatistieken, inclusief fabrikant, model en aantal apparaten voor maximaal 50 modellen zonder passend vermogensprofiel.",
               "ignore_unavailable_state": "Houd Powercalc sensoren beschikbaar, zelfs als de bron entiteit niet beschikbaar is",
               "include_non_powercalc_sensors": "Bepaal of je niet-powercalc sensoren wilt opnemen in groepen",
               "disable_extended_attributes": "Schakel alle extra attributen uit die Powercalc toevoegt aan de statussen van de vermogens-, energie- en groepsentiteiten. Dit helpt om de database klein te houden",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "Uitschakelen van externe bibliotheek download"
             },
             "data_description": {
-              "enable_analytics": "Sta Powercalc toe om anonieme en geaggregeerde gebruiksstatistieken te verzenden om de integratie te helpen verbeteren",
+              "enable_analytics": "Deel geaggregeerde gebruiksstatistieken, inclusief fabrikant, model en aantal apparaten voor maximaal 50 modellen zonder passend vermogensprofiel.",
               "ignore_unavailable_state": "Houd Powercalc sensoren beschikbaar, zelfs als de bron entiteit niet beschikbaar is",
               "include_non_powercalc_sensors": "Bepaal of je niet-powercalc sensoren wilt opnemen in groepen",
               "disable_extended_attributes": "Schakel alle extra attributen uit die Powercalc aan de energie, energie en groepsentiteit states toevoegt. Dit helpt de grootte van de database klein te houden",
