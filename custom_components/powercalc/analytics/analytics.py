@@ -18,6 +18,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 
+from custom_components.powercalc.analytics.health import collect_health_counts
 from custom_components.powercalc.common import SourceEntity
 from custom_components.powercalc.const import (
     API_URL,
@@ -31,6 +32,7 @@ from custom_components.powercalc.const import (
     DATA_MEASURE_APP_COORDINATOR,
     DATA_POWER_PROFILE_SOURCES,
     DATA_POWER_PROFILES,
+    DATA_PROFILE_DOWNLOADS,
     DATA_SENSOR_TYPES,
     DATA_SOURCE_DOMAINS,
     DATA_SOURCE_INTEGRATIONS,
@@ -219,6 +221,7 @@ class Analytics:
                     "ignored": entry_sources[SOURCE_IGNORE],
                 },
                 **discovery_counts,
+                **collect_health_counts(self.hass, entries),
                 "by_group_type": runtime_data.setdefault(DATA_GROUP_TYPES, Counter()),
                 "by_entity_type": runtime_data.setdefault(DATA_ENTITY_TYPES, Counter()),
                 "by_power_profile_source": runtime_data.setdefault(DATA_POWER_PROFILE_SOURCES, Counter()),
@@ -273,6 +276,9 @@ class Analytics:
             async with timeout(30):
                 response = await self.session.post(ENDPOINT_ANALYTICS, json=payload)
                 if 200 <= response.status < 300:
+                    # Preserve downloads that finished while the request was in flight.
+                    if downloads := payload.get("counts", {}).get("by_profile_download"):
+                        self.hass.data[DOMAIN][DATA_PROFILE_DOWNLOADS] -= downloads
                     _LOGGER.info(
                         ("Submitted Powercalc analytics. Information submitted includes %s"),
                         payload,
