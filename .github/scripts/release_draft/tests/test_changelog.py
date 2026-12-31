@@ -134,8 +134,49 @@ def test_format_version() -> None:
 # --- entry formatting & rendering -----------------------------------------
 
 
-def test_format_entry() -> None:
-    assert format_entry(pr(number=42, title="  feat: thing  ", author="alice")) == "- #42 feat: thing @alice"
+@pytest.mark.parametrize(
+    "title,expected",
+    [
+        ("  feat: thing  ", "Thing"),
+        (
+            "chore(profile): normalize the Shelly sub-profile naming scheme",
+            "Normalize the Shelly sub-profile naming scheme",
+        ),
+        ("chore(profile): use one uniform sub-profile remark text", "Use one uniform sub-profile remark text"),
+        (
+            "profile(shelly): correct the 3EM own consumption and contact handling",
+            "Correct the 3EM own consumption and contact handling",
+        ),
+        ("feat!: add MQTT support", "Add MQTT support"),
+        ("FIX(core)!:   keep Home Assistant IDs", "Keep Home Assistant IDs"),
+        ("✏️ docs: update the FAQ", "Update the FAQ"),
+        (":pencil2: fix: ✏ correct Zigbee IDs", "Correct Zigbee IDs"),
+        ("chore: :pencil: docs(readme): update setup", "Update setup"),
+        ("📝 add examples", "Add examples"),
+        (
+            "  Document EU dock measurements for Roborock RRE0VPC  ",
+            "Document EU dock measurements for Roborock RRE0VPC",
+        ),
+        ("Shelly: update the 3EM", "Shelly: update the 3EM"),
+        ("https://example.org", "https://example.org"),
+        ("iOS support", "iOS support"),
+        ("feat: iOS support", "iOS support"),
+        ("fix: handle the text 'feat: add' in titles", "Handle the text 'feat: add' in titles"),
+    ],
+)
+def test_format_entry(title: str, expected: str) -> None:
+    assert format_entry(pr(number=42, title=title, author="alice")) == f"- #42 {expected} @alice"
+
+
+def test_formatting_preserves_breaking_change_metadata() -> None:
+    request = pr(title="fix(core)!: drop legacy IDs")
+    assert format_entry(request) == "- #1 Drop legacy IDs @octocat"
+    assert category_title(request, CATEGORIES) == "💥 Breaking Changes"
+    assert bump_level(request, CATEGORIES) == MAJOR
+
+
+def test_prefix_without_a_subject_keeps_the_reference_and_author() -> None:
+    assert format_entry(pr(title="✏️ chore: ")) == "- #1 @octocat"
 
 
 def test_render_orders_sections_and_omits_empty() -> None:
