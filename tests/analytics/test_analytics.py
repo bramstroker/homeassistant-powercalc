@@ -8,6 +8,7 @@ import aiohttp
 from freezegun import freeze_time
 from homeassistant.const import CONF_ENTITIES, CONF_ENTITY_ID
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_registry import EntityRegistry
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt
 import pytest
@@ -326,6 +327,46 @@ async def test_entity_types(hass: HomeAssistant) -> None:
         EntityType.TARIFF_SELECT: 2,
     }
     assert payload["counts"]["by_config_type"] == {"yaml": 1}
+
+
+async def test_entity_counts_follow_loaded_entry(hass: HomeAssistant) -> None:
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            **get_simple_fixed_config("switch.plug"),
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+            CONF_CREATE_UTILITY_METERS: True,
+            CONF_UTILITY_METER_TYPES: ["daily", "monthly"],
+            CONF_UTILITY_METER_TARIFFS: ["peak", "offpeak"],
+        },
+    )
+    analytics = Analytics(hass)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    payload = await analytics._prepare_payload()  # noqa: SLF001
+    assert payload["counts"]["by_entity_type"] == {
+        EntityType.POWER_SENSOR: 1,
+        EntityType.ENERGY_SENSOR: 1,
+        EntityType.UTILITY_METER: 4,
+        EntityType.TARIFF_SELECT: 2,
+    }
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    payload = await analytics._prepare_payload()  # noqa: SLF001
+    assert not payload["counts"]["by_entity_type"]
+
+
+async def test_install_date_from_registry(hass: HomeAssistant, entity_registry: EntityRegistry) -> None:
+    await run_powercalc_setup(hass, {}, {CONF_CREATE_STANDBY_GROUP: False})
+    analytics = Analytics(hass)
+    with freeze_time("2021-01-01"):
+        entity_registry.async_get_or_create("sensor", "other", "old_sensor")
+    payload = await analytics._prepare_payload()  # noqa: SLF001
+    assert "install_date" not in payload
+
+    with freeze_time("2022-01-15"):
+        entity_registry.async_get_or_create("sensor", DOMAIN, "powercalc_sensor")
+    payload = await analytics._prepare_payload()  # noqa: SLF001
+    assert payload["install_date"] == "2022-01-15T00:00:00Z"
 
 
 async def test_install_date(hass: HomeAssistant) -> None:
