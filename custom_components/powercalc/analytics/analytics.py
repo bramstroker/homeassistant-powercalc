@@ -193,14 +193,7 @@ class Analytics:
         entries = get_entries_excluding_global_config(self.hass)
         entry_sources = Counter(entry.source for entry in entries)
         discovery_counts = {
-            f"by_discovery_{phase}": {
-                "low_priority_integration": stats.low_priority_integration,
-                "no_model_info": stats.no_model_info,
-                "no_profile_match": stats.no_profile_match,
-                "already_known": stats.already_configured,
-                "flows_initiated": stats.flows_initiated,
-                "errors": stats.errors,
-            }
+            f"by_discovery_{phase}": stats.as_analytics_counts()
             for phase, stats in get_discovery_manager(self.hass).last_scan.items()
         }
         global_config_entry = self.hass.config_entries.async_entry_for_domain_unique_id(

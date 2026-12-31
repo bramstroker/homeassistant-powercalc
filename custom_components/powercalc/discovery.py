@@ -158,6 +158,17 @@ class DiscoveryStats:
     flows_initiated: int = 0
     errors: int = 0
 
+    def as_analytics_counts(self) -> dict[str, int]:
+        """Report one outcome per candidate so the total is not counted twice."""
+        return {
+            "low_priority_integration": self.low_priority_integration,
+            "no_model_info": self.no_model_info,
+            "no_profile_match": self.no_profile_match,
+            "already_known": self.already_configured,
+            "flows_initiated": self.flows_initiated,
+            "errors": self.errors,
+        }
+
     def __str__(self) -> str:
         return ", ".join(f"{key}={value}" for key, value in asdict(self).items())
 
