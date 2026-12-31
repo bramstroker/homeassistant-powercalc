@@ -6,6 +6,9 @@
     }
   ],
   "calculation_strategy": "composite",
+  "compatible_integrations": [
+    "reolink"
+  ],
   "composite_config": {
     "mode": "stop_at_first",
     "strategies": [
@@ -46,7 +49,7 @@
   },
   "device_type": "camera",
   "mains_voltage": 230,
-  "measure_description": "Measured with Powercalc Measure in two independent runs, each covering infrared off (day) and infrared on (night), connected via Wi-Fi",
+  "measure_description": "Measured over Wi-Fi with Powercalc Measure in two independent runs. The infrared LEDs were off during the day and on at night. The night estimate assumes that infrared lighting is enabled.",
   "measure_device": "Shelly Plug S Gen3",
   "measure_device_firmware": "2.2.2",
   "measure_method": "script",
