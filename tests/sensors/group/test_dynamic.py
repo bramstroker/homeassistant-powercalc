@@ -256,3 +256,44 @@ async def test_renamed_and_replaced_energy_meter(hass: HomeAssistant, entity_reg
     hass.states.async_set(replacement.entity_id, "20", attrs)
     await refresh(hass)
     assert_entity_state(hass, "sensor.total_energy", "31.0000")
+
+
+@pytest.mark.parametrize(
+    "start_at_zero, unique_id, expected",
+    [
+        (False, "floor", "1001.0000"),
+        (True, "floor", "1.0000"),
+        (False, "replacement", "1701.0000"),
+        (True, "replacement", "0.0000"),
+    ],
+)
+async def test_meter_identity_after_reconnection(
+    hass: HomeAssistant, entity_registry: EntityRegistry, start_at_zero: bool, unique_id: str, expected: str
+) -> None:
+    attrs = {ATTR_UNIT_OF_MEASUREMENT: "kWh"}
+    for name, value in [("desk", "300"), ("floor", "700")]:
+        member = entity_registry.async_get_or_create(
+            "sensor", "test", name, suggested_object_id=name, original_device_class=SensorDeviceClass.ENERGY
+        )
+        hass.states.async_set(member.entity_id, value, attrs)
+    settings = {CONF_GROUP_ENERGY_START_AT_ZERO: start_at_zero}
+    await create_mock_group_entry(
+        hass, "Room", {**settings, CONF_GROUP_ENERGY_ENTITIES: ["sensor.desk", "sensor.floor"]}
+    )
+    await create_mock_group_entry(hass, "Total", {**settings, CONF_GROUP_TYPE: GroupType.DOMAIN, CONF_DOMAIN: "all"})
+    groups = ["sensor.room_energy", "sensor.total_energy"]
+    await refresh(hass)
+    for group in groups:
+        assert_entity_state(hass, group, "0.0000" if start_at_zero else "1000.0000")
+
+    hass.states.async_remove("sensor.floor")
+    entity_registry.async_remove("sensor.floor")
+    await refresh(hass)
+    meter = entity_registry.async_get_or_create(
+        "sensor", "test", unique_id, suggested_object_id="floor", original_device_class=SensorDeviceClass.ENERGY
+    )
+    assert meter.entity_id == "sensor.floor"
+    hass.states.async_set(meter.entity_id, "701", attrs)
+    await refresh(hass)
+    for group in groups:
+        assert_entity_state(hass, group, expected)

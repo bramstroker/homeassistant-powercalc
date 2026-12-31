@@ -138,7 +138,7 @@ _LOGGER = logging.getLogger(__name__)
 
 # Predicate used to narrow a list of entities down to the group members.
 EntityPredicate = Callable[[Entity], bool]
-# Shape persisted by PreviousStateStoreStore: group id -> entity id -> serialized State.
+# Group ID -> member entity ID -> serialized State with an optional registry_id.
 StoredStates = dict[str, dict[str, Any]]
 STORAGE_KEY = "powercalc_group"
 STORAGE_VERSION = 2
@@ -952,7 +952,9 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
     async def _track_members(self) -> None:
         # A returning meter would add its lifetime reading twice without its previous value.
         if self._start_at_zero or self.member_resolver is None:
-            self._prev_state_store.cleanup_entity_states(self.entity_id, self._entities)
+            self._prev_state_store.cleanup_entity_states(
+                self.entity_id, self._entities, keep_unregistered=self.member_resolver is not None
+            )
         await super()._track_members()
 
     @callback
@@ -1147,21 +1149,28 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
         )
 
 
+@dataclass(frozen=True, slots=True)
+class MemberReading:
+    state: State
+    registry_id: str | None
+
+
 class PreviousStateStore:
     @staticmethod
     @singleton("powercalc_group_storage")
     async def async_get_instance(hass: HomeAssistant) -> PreviousStateStore:
         """Get the singleton instance of this data helper."""
         instance = PreviousStateStore(hass)
-        instance.states = {}
 
         try:
             _LOGGER.debug("Load previous energy sensor states from store")
             stored_states = await instance.store.async_load() or {}
             for group, entities in stored_states.items():
-                instance.states[group] = {
-                    entity_id: State.from_dict(json_state) for (entity_id, json_state) in entities.items()
-                }
+                readings: dict[str, MemberReading] = {}
+                for entity_id, json_state in entities.items():
+                    if state := State.from_dict(json_state):
+                        readings[entity_id] = MemberReading(state, json_state.get("registry_id"))
+                instance.states[group] = readings
         except HomeAssistantError:  # pragma: no cover
             _LOGGER.exception("Error loading previous energy sensor states")
 
@@ -1177,30 +1186,36 @@ class PreviousStateStore:
             STORAGE_KEY,
             encoder=JSONEncoder,
         )
-        self.states: dict[str, dict[str, State | None]] = {}
+        self.states: dict[str, dict[str, MemberReading]] = {}
         self.hass = hass
 
     def get_entity_state(self, group: str, entity_id: str) -> State | None:
-        group_states = self.states.get(group)
-        if group_states is None:
+        reading = self.states.get(group, {}).get(entity_id)
+        if reading is None:
             return None
-        return group_states.get(entity_id)
+        # A reconnected meter can reclaim its registry ID. A replacement only reuses its name.
+        entry = er.async_get(self.hass).async_get(entity_id)
+        if entry and reading.registry_id and entry.id != reading.registry_id:
+            return None
+        return reading.state
 
     def set_entity_state(self, group: str, entity_id: str, state: State) -> None:
         """Set the state for an energy sensor."""
-        self.states.setdefault(group, {})[entity_id] = state
+        readings = self.states.setdefault(group, {})
+        entry = er.async_get(self.hass).async_get(entity_id)
+        registry_id = entry.id if entry else None
+        if entry is None and entity_id in readings:
+            # A final state update can arrive after the meter leaves the registry.
+            registry_id = readings[entity_id].registry_id
+        readings[entity_id] = MemberReading(state, registry_id)
 
     @callback
     def _registry_changed(self, event: Event[er.EventEntityRegistryUpdatedData]) -> None:
-        """Keep readings across reloads and renames until the group or meter is deleted."""
+        """Follow renames and discard readings only when the group itself is deleted."""
         data = event.data
         entity_id = data["entity_id"]
         if data["action"] == "remove":
             changed = self.states.pop(entity_id, None) is not None
-            for readings in self.states.values():
-                if entity_id in readings:
-                    del readings[entity_id]
-                    changed = True
         elif data["action"] == "update" and (old_id := data.get("old_entity_id")):
             changed = old_id in self.states
             if changed:
@@ -1214,17 +1229,16 @@ class PreviousStateStore:
         if changed:
             self.hass.async_create_task(self.persist_states())
 
-    def cleanup_entity_states(self, group: str, current_entities: set[str]) -> None:
-        """Remove entity states that are no longer part of the group."""
+    def cleanup_entity_states(self, group: str, current_entities: set[str], *, keep_unregistered: bool) -> None:
+        """Keep temporarily missing meters when refreshing a dynamic filter."""
         group_states = self.states.get(group)
         if group_states is None:
             return
 
-        # Find entities that are in the store but not in the current set
-        entities_to_remove = set(group_states.keys()) - current_entities
-
-        # Remove those entities from the store
-        for entity_id in entities_to_remove:
+        registry = er.async_get(self.hass)
+        for entity_id in group_states.keys() - current_entities:
+            if keep_unregistered and group_states[entity_id].registry_id and not registry.async_get(entity_id):
+                continue
             _LOGGER.debug("Removing entity %s from group %s in PreviousStateStore", entity_id, group)
             group_states.pop(entity_id, None)
 
@@ -1234,9 +1248,12 @@ class PreviousStateStore:
         While Home Assistant is stopping, Store only serializes the data at the final write,
         so the live dict would pick up member updates that arrive after the stop event.
         """
-        snapshot: dict[str, dict[str, State | None]] = {}
-        for group, entity_states in self.states.items():
-            snapshot[group] = dict(entity_states)
+        snapshot: StoredStates = {}
+        for group, readings in self.states.items():
+            snapshot[group] = {
+                entity_id: {**reading.state.as_dict(), "registry_id": reading.registry_id}
+                for entity_id, reading in readings.items()
+            }
         try:
             await self.store.async_save(snapshot)
         except HomeAssistantError:  # pragma: no cover
