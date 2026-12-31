@@ -1,10 +1,6 @@
 {
   "name": "Dongle Plus MG24",
   "description": "USB adapter for Zigbee and Thread based on the Silicon Labs EFR32MG24.",
-  "aliases": [
-    "Dongle Plus MG24",
-    "SONOFF Dongle Plus MG24"
-  ],
   "device_type": "generic_iot",
   "calculation_strategy": "fixed",
   "fixed_config": {
