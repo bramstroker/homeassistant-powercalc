@@ -194,6 +194,9 @@ class PowercalcCommonFlow(ABC, ConfigEntryBaseFlow):
         self.flow_handlers = {flow_type: handlers[flow_key](self) for flow_type, handlers in FLOW_HANDLERS.items()}
 
         for step in Step:
+            # Only Repairs provides handlers for these steps.
+            if step in {Step.SELECT_SOURCE, Step.CONFIRM}:
+                continue
             step_method = f"async_step_{step}"
             if hasattr(self, step_method):
                 continue

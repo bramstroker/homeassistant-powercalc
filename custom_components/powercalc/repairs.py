@@ -20,6 +20,7 @@ from custom_components.powercalc.const import (
     ISSUE_COST_CURRENCY_UNCONFIRMED,
 )
 from custom_components.powercalc.device_binding import is_composite_device_id
+from custom_components.powercalc.flow_helper.common import Step
 from custom_components.powercalc.flow_helper.schema import (
     build_sub_profile_schema,
     get_source_selector,
@@ -68,7 +69,7 @@ class MissingSourceRepairFlow(RepairsFlow):
             errors[CONF_ENTITY_ID] = "invalid_source"
 
         return self.async_show_form(
-            step_id="select_source",
+            step_id=Step.SELECT_SOURCE,
             data_schema=vol.Schema({vol.Required(CONF_ENTITY_ID): source_selector}),
             description_placeholders={"entity_id": self._source, "name": entry.title},
             errors=errors,
@@ -112,7 +113,7 @@ class SubProfileRepairFlow(RepairsFlow):
             remarks = "\n\n" + remarks
 
         return self.async_show_form(
-            step_id="sub_profile",
+            step_id=Step.SUB_PROFILE,
             data_schema=sub_profile_schema,
             description_placeholders={
                 "entity_id": source_entity.entity_id,
@@ -170,7 +171,7 @@ class CompositeDeviceIdRepairFlow(RepairsFlow):
                 return self.async_create_entry(title="", data={})
 
         return self.async_show_form(
-            step_id="select_device",
+            step_id=Step.SELECT_DEVICE,
             data_schema=vol.Schema({vol.Optional(CONF_DEVICE): selector.DeviceSelector()}),
             errors=errors,
             description_placeholders={"name": self._entry_title},
@@ -204,7 +205,7 @@ class CostCurrencyRepairFlow(RepairsFlow):
 
         self._shown_entity_ids = entity_ids
         return self.async_show_form(
-            step_id="confirm",
+            step_id=Step.CONFIRM,
             data_schema=vol.Schema({}),
             description_placeholders={
                 "symbol": self._symbol,
