@@ -22,11 +22,15 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import STORAGE_DIR
 import pytest
 
+from custom_components.powercalc.analytics.analytics import Analytics
 from custom_components.powercalc.const import (
     BUILT_IN_LIBRARY_DIR,
+    CONF_ENABLE_ANALYTICS,
     CONF_MANUFACTURER,
     CONF_MODEL,
+    DATA_ANALYTICS,
     DOMAIN,
+    DOMAIN_CONFIG,
     LIBRARY_DISCOVERY_LOW_PRIORITY_DOMAINS,
     SERVICE_UPDATE_LIBRARY,
 )
@@ -1300,6 +1304,31 @@ async def test_library_update_refreshes_from_remote(
 
     assert "acme" in loader.model_lookup
     assert "signify" not in loader.model_lookup
+
+
+async def test_profile_download_outcomes_after_retries(
+    hass: HomeAssistant,
+    initialized_loader: RemoteLoader,
+    mock_aioresponse: aioresponses,
+) -> None:
+    """Count a profile once, even when retries or a cached copy are involved."""
+    hass.data[DOMAIN] = {DOMAIN_CONFIG: {CONF_ENABLE_ANALYTICS: True}, DATA_ANALYTICS: {}}
+    url = re.compile(rf"{ENDPOINT_DOWNLOAD}/signify/LCA001.*")
+    mock_aioresponse.get(url, status=503, repeat=True)
+    with pytest.raises(ProfileDownloadError):
+        await initialized_loader.load_model("signify", "LCA001")
+
+    mock_aioresponse.clear()
+    mock_aioresponse.get(url, status=503)
+    mock_aioresponse.get(url, payload=[{"path": "model.json", "url": LIBRARY_RESOURCE_URL}])
+    resource = Path(get_test_profile_dir("signify_LCA001")) / "model.json"
+    mock_aioresponse.get(LIBRARY_RESOURCE_URL, body=resource.read_bytes())
+    assert await initialized_loader.load_model("signify", "LCA001")
+
+    mock_aioresponse.get(url, status=503, repeat=True)
+    assert await initialized_loader.load_model("signify", "LCA001", force_update=True)
+    payload = await Analytics(hass)._prepare_payload()  # noqa: SLF001
+    assert payload["counts"]["by_profile_download"] == {"failed": 1, "success": 1, "fallback": 1}
 
 
 async def test_fallback_to_local_profile(

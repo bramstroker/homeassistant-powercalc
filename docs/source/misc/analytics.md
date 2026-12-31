@@ -53,6 +53,28 @@ The same device can appear in more than one phase. Accepted and ignored entries 
 
 No per-device identifiers or unmatched model names are included.
 
+### Sensor health
+
+With analytics enabled, Powercalc takes a snapshot about ten minutes after Home Assistant starts
+and then once a day. It reports counts for these categories.
+
+- **Sensors** include loaded Powercalc sensors from the UI and YAML, including groups.
+- **Sources** count the primary source of each virtual power sensor that has one. Two sensors
+  using the same source contribute two counts.
+- **Configuration entries** include setup errors, migration errors and entries waiting for
+  another setup attempt. Disabled entries, ignored discoveries and global settings are excluded.
+- **Repairs** count open Powercalc issues by category. Dismissed and hidden issues are excluded.
+
+The sensor and source counts distinguish available, unavailable, unknown and missing.
+A registered entity with no current state counts as unavailable. An entity with neither a state
+nor a registry entry counts as missing. These snapshots cannot tell how long a problem lasted.
+
+Powercalc also counts profile downloads that succeeded, fell back to an installed copy or failed
+without a usable copy. Retries count as one operation. These counters stay in memory until a
+successful submission or a Home Assistant restart.
+
+Health data contains no readings, entity IDs, repair messages or error details.
+
 ??? abstract "example JSON payload"
 
     ```json
@@ -91,6 +113,28 @@ No per-device identifiers or unmatched model names are included.
           "hue": 4,
           "shelly": 2,
           "custom_plug": 1
+        },
+        "by_sensor_state": {
+          "available": 12,
+          "unavailable": 2,
+          "unknown": 1
+        },
+        "by_source_state": {
+          "available": 4,
+          "unavailable": 1,
+          "missing": 1
+        },
+        "by_config_entry_state": {
+          "loaded": 7,
+          "setup_retry": 1
+        },
+        "by_repair_type": {
+          "missing_entity": 1
+        },
+        "by_profile_download": {
+          "success": 3,
+          "fallback": 1,
+          "failed": 1
         },
         "by_discovery_entity": {
           "low_priority_integration": 1,

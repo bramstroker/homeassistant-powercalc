@@ -20,6 +20,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import STORAGE_DIR
 from homeassistant.loader import async_get_integration
 
+from custom_components.powercalc.analytics.health import ProfileDownloadResult, record_profile_download
 from custom_components.powercalc.const import (
     API_URL,
     BUILT_IN_LIBRARY_DIR,
@@ -669,12 +670,15 @@ class RemoteLoader(Loader):
             model_info = self._get_library_model(manufacturer, model)
             callback = partial(self._download_and_install_profile, manufacturer, model, storage_path, model_info)
             await self.download_with_retry(callback)
+            record_profile_download(self.hass, ProfileDownloadResult.SUCCESS)
             self.profile_hashes[f"{manufacturer}/{model}"] = str(model_info.get("hash"))
             await self.hass.async_add_executor_job(self._write_profile_hashes, dict(self.profile_hashes))
             return self.installed_profiles[f"{manufacturer}/{model}"]
         except ProfileDownloadError:
             if installed is None:
+                record_profile_download(self.hass, ProfileDownloadResult.FAILED)
                 raise
+            record_profile_download(self.hass, ProfileDownloadResult.FALLBACK)
             _LOGGER.warning("Could not download %s/%s, using the installed profile", manufacturer, model)
             return installed
 
