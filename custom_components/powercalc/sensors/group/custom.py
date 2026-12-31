@@ -1,5 +1,5 @@
 from abc import abstractmethod
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Iterator, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -40,6 +40,7 @@ from homeassistant.core import (
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import area_registry, device_registry, entity_registry as er, start
 from homeassistant.helpers.debounce import Debouncer
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.event import (
     EventStateChangedData,
@@ -99,6 +100,7 @@ from custom_components.powercalc.const import (
     ENTRY_DATA_POWER_ENTITY,
     HIDDEN_BY_PLUG_TOTALS,
     SERVICE_RESET_ENERGY,
+    SIGNAL_SENSORS_REGISTERED,
     UNAVAILABLE_STATES,
     GroupType,
     SensorType,
@@ -183,22 +185,17 @@ async def create_group_sensors_gui(
 
     energy_sensor_ids = await resolve_entity_ids_recursively(hass, entry, SensorDeviceClass.ENERGY)
 
+    dynamic = any(_has_member_filter(config) for config in _iter_group_configs(hass, entry))
     sensors = create_group_sensors_custom(
-        hass, group_name, sensor_config, power_sensor_ids, energy_sensor_ids, config_entry=entry
+        hass, group_name, sensor_config, power_sensor_ids, energy_sensor_ids, force_create=dynamic, config_entry=entry
     )
     for sensor in sensors:
         if isinstance(sensor, GroupedSensor):
-            if _has_dynamic_members(sensor_config):
+            if dynamic:
                 sensor.member_resolver = partial(resolve_entity_ids_recursively, hass, entry, sensor.member_class)
             if import_id := entry.data.get(CONF_GROUP_HISTORY_IMPORT_ID):
                 sensor.set_history_importer(hass, entry, import_id)
     return sensors
-
-
-def _has_dynamic_members(config: ConfigType) -> bool:
-    return any(
-        key in config for key in (CONF_INCLUDE, CONF_AREA, CONF_FLOOR, CONF_GROUP_MEMBER_DEVICES, CONF_SUB_GROUPS)
-    )
 
 
 def create_group_sensors_custom(
@@ -220,8 +217,7 @@ def create_group_sensors_custom(
     follow_device_name = should_follow_device_name(hass, sensor_config, config_entry)
 
     power_sensor = None
-    dynamic = _has_dynamic_members(sensor_config)
-    if power_sensor_ids or force_create or dynamic:
+    if power_sensor_ids or force_create or CONF_INCLUDE in sensor_config:
         power_sensor = create_grouped_power_sensor(
             hass,
             group_name,
@@ -290,32 +286,38 @@ def _build_entity_include_filter(hass: HomeAssistant, config: Mapping[str, Any])
     return CompositeFilter(filters, FilterOperator.OR)
 
 
+def _iter_group_configs(hass: HomeAssistant, group: ConfigEntry | Mapping[str, Any]) -> Iterator[Mapping[str, Any]]:
+    """Visit a saved group or preview and each of its subgroups once."""
+    pending = [group]
+    seen: set[str] = set()
+    while pending:
+        current = pending.pop()
+        config: Mapping[str, Any]
+        if isinstance(current, ConfigEntry):
+            if current.entry_id in seen:
+                continue
+            seen.add(current.entry_id)
+            config = get_entry_config(current)
+        else:
+            config = current
+        yield config
+        for entry_id in config.get(CONF_SUB_GROUPS) or []:
+            if entry := hass.config_entries.async_get_entry(entry_id):
+                pending.append(entry)
+            else:
+                _LOGGER.error("Subgroup config entry not found: %s", entry_id)
+
+
 async def resolve_entity_ids_recursively(
     hass: HomeAssistant,
     group: ConfigEntry | Mapping[str, Any],
     device_class: SensorDeviceClass,
-    resolved_ids: set[str] | None = None,
-    seen_entry_ids: set[str] | None = None,
 ) -> set[str]:
-    """Resolve members for a saved group or its preview, visiting each subgroup once."""
-    if resolved_ids is None:
-        resolved_ids = set()
-    if seen_entry_ids is None:
-        seen_entry_ids = set()
-
-    config: Mapping[str, Any]
-    if isinstance(group, ConfigEntry):
-        if group.entry_id in seen_entry_ids:
-            return resolved_ids
-        seen_entry_ids.add(group.entry_id)
-        config = get_entry_config(group)
-    else:
-        config = group
-
-    _add_member_entry_ids(hass, config, device_class, resolved_ids)
-    _add_specified_sensors(config, device_class, resolved_ids)
-    await _add_include_based_sensors(hass, config, device_class, resolved_ids)
-    await _add_subgroup_entities(hass, config, device_class, resolved_ids, seen_entry_ids)
+    resolved_ids: set[str] = set()
+    for config in _iter_group_configs(hass, group):
+        _add_member_entry_ids(hass, config, device_class, resolved_ids)
+        _add_specified_sensors(config, device_class, resolved_ids)
+        await _add_include_based_sensors(hass, config, device_class, resolved_ids)
     return resolved_ids
 
 
@@ -350,6 +352,10 @@ def _add_specified_sensors(config: Mapping[str, Any], device_class: SensorDevice
     resolved_ids.update(config.get(conf_key) or [])
 
 
+def _has_member_filter(config: Mapping[str, Any]) -> bool:
+    return any(config.get(key) for key in (CONF_AREA, CONF_FLOOR, CONF_GROUP_MEMBER_DEVICES))
+
+
 async def _add_include_based_sensors(
     hass: HomeAssistant,
     config: Mapping[str, Any],
@@ -357,7 +363,7 @@ async def _add_include_based_sensors(
     resolved_ids: set[str],
 ) -> None:
     """Add entities from the defined areas, devices and floors."""
-    if all(key not in config for key in (CONF_AREA, CONF_FLOOR, CONF_GROUP_MEMBER_DEVICES)):
+    if not _has_member_filter(config):
         return
 
     entity_filter = _build_entity_include_filter(hass, config)
@@ -365,23 +371,6 @@ async def _add_include_based_sensors(
         hass, entity_filter, bool(config.get(CONF_INCLUDE_NON_POWERCALC_SENSORS)), discover=False
     )
     resolved_ids.update(filter_entity_list_by_class(result.resolved, device_class))
-
-
-async def _add_subgroup_entities(
-    hass: HomeAssistant,
-    config: Mapping[str, Any],
-    device_class: SensorDeviceClass,
-    resolved_ids: set[str],
-    seen_entry_ids: set[str],
-) -> None:
-    """Recursively add entities from subgroups."""
-    for subgroup_entry_id in config.get(CONF_SUB_GROUPS) or []:
-        subgroup_entry = hass.config_entries.async_get_entry(subgroup_entry_id)
-        if subgroup_entry is None:
-            _LOGGER.error("Subgroup config entry not found: %s", subgroup_entry_id)
-            continue
-
-        await resolve_entity_ids_recursively(hass, subgroup_entry, device_class, resolved_ids, seen_entry_ids)
 
 
 @callback
@@ -630,6 +619,9 @@ class GroupedSensor(BaseEntity, SensorEntity):
             return
         refresh = Debouncer(self.hass, _LOGGER, cooldown=1, immediate=False, function=self._refresh_members)
         self.async_on_remove(refresh.async_shutdown)
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, SIGNAL_SENSORS_REGISTERED, refresh.async_schedule_call)
+        )
 
         @callback
         def registry_changed[T: Mapping[str, Any]](event: Event[T]) -> None:
@@ -676,8 +668,6 @@ class GroupedSensor(BaseEntity, SensorEntity):
             self._async_hide_members(True, members - self._entities)
         self._entities = members
         self._member_states.clear()
-        if isinstance(self, GroupedEnergySensor):
-            self._prev_state_store.cleanup_entity_states(self.entity_id, members)
         await self._track_members()
 
     async def on_start(self, _: HomeAssistant, /) -> None:
@@ -947,6 +937,7 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
             sensor_config.get(CONF_ENERGY_SENSOR_UNIT_PREFIX, UnitPrefix.NONE),
             UnitOfEnergy.WATT_HOUR,
         )
+        self._start_at_zero = bool(sensor_config.get(CONF_GROUP_ENERGY_START_AT_ZERO, True))
         self._prev_state_store: PreviousStateStore = PreviousStateStore(hass)
         self._history_start: GroupEnergyStart | None = None
 
@@ -954,11 +945,15 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
         """Register state listeners."""
 
         self._prev_state_store = await PreviousStateStore.async_get_instance(self.hass)
-        # Clean up any entities that are no longer part of the group
-        self._prev_state_store.cleanup_entity_states(self.entity_id, self._entities)
 
         await self.restore_last_state()
         await super().async_added_to_hass()
+
+    async def _track_members(self) -> None:
+        # A returning meter would add its lifetime reading twice without its previous value.
+        if self._start_at_zero or self.member_resolver is None:
+            self._prev_state_store.cleanup_entity_states(self.entity_id, self._entities)
+        await super()._track_members()
 
     @callback
     def _start_history_import(self) -> None:
@@ -1101,8 +1096,7 @@ class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
             state,
         )
 
-        start_at_zero = self._sensor_config.get(CONF_GROUP_ENERGY_START_AT_ZERO, True)
-        delta = Decimal(0) if prev_state is None and start_at_zero else cur_value - prev_value
+        delta = Decimal(0) if prev_state is None and self._start_at_zero else cur_value - prev_value
 
         if _LOGGER.isEnabledFor(logging.DEBUG):  # pragma: no cover
             _LOGGER.debug(
@@ -1198,16 +1192,23 @@ class PreviousStateStore:
 
     @callback
     def _registry_changed(self, event: Event[er.EventEntityRegistryUpdatedData]) -> None:
-        """Keep readings across reloads and renames, and drop permanently removed groups."""
+        """Follow renames and discard readings only when the group itself is deleted."""
         data = event.data
         entity_id = data["entity_id"]
-        if data["action"] == "remove" and entity_id in self.states:
-            del self.states[entity_id]
-        elif data["action"] == "update" and (old_id := data.get("old_entity_id")) and old_id in self.states:
-            self.states[entity_id] = self.states.pop(old_id)
+        if data["action"] == "remove":
+            changed = self.states.pop(entity_id, None) is not None
+        elif data["action"] == "update" and (old_id := data.get("old_entity_id")):
+            changed = old_id in self.states
+            if changed:
+                self.states[entity_id] = self.states.pop(old_id)
+            for readings in self.states.values():
+                if old_id in readings:
+                    readings[entity_id] = readings.pop(old_id)
+                    changed = True
         else:
             return
-        self.hass.async_create_task(self.persist_states())
+        if changed:
+            self.hass.async_create_task(self.persist_states())
 
     def cleanup_entity_states(self, group: str, current_entities: set[str]) -> None:
         """Remove entity states that are no longer part of the group."""

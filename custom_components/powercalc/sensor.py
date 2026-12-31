@@ -16,6 +16,7 @@ from homeassistant.const import (
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers.debounce import Debouncer
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 import homeassistant.helpers.entity_registry as er
@@ -68,6 +69,7 @@ from .const import (
     ENTRY_DATA_ENERGY_ENTITY,
     ENTRY_DATA_POWER_ENTITY,
     ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
+    SIGNAL_SENSORS_REGISTERED,
     EntityType,
     GroupType,
     PowercalcDiscoveryType,
@@ -214,6 +216,9 @@ async def _prepare_sensors(
             continue
         registry.register_sensor(config_entry.entry_id if config_entry else None, entity)
         collect_analytics(hass, config_entry).inc(DATA_ENTITY_TYPES, _resolve_entity_type(entity))
+
+    # Reloads and retries can repopulate the source index without changing the HA entity registry.
+    async_dispatcher_send(hass, SIGNAL_SENSORS_REGISTERED)
 
     # See: https://github.com/bramstroker/homeassistant-powercalc/issues/1454
     # Remove entities which are disabled because of a disabled device from the list of entities to add

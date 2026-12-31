@@ -300,6 +300,7 @@ SERVICE_SWITCH_SUB_PROFILE = "switch_sub_profile"
 SERVICE_UPDATE_LIBRARY = "update_library"
 SERVICE_RELOAD = "reload"
 
+SIGNAL_SENSORS_REGISTERED = "powercalc_sensors_registered"
 SIGNAL_POWER_SENSOR_STATE_CHANGE = "powercalc_power_sensor_state_change"
 
 OFF_STATES = {STATE_OFF, STATE_STANDBY, STATE_UNAVAILABLE}
