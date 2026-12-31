@@ -36,7 +36,6 @@ class MockConfigFactory(Protocol):
 def _mock_measurement_delays(monkeypatch: pytest.MonkeyPatch) -> None:
     """Skip hardware delays while allowing background threads to make progress during polling."""
     clock = SimpleNamespace(sleep=lambda _seconds: None)
-    monkeypatch.setattr("measure.cli.interaction.time", clock)
     monkeypatch.setattr("measure.runner.interaction.time", clock)
 
 

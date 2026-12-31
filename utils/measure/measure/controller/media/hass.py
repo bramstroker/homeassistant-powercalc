@@ -4,20 +4,11 @@ from homeassistant_api.errors import InternalServerError, ResponseError
 
 from measure.controller.hass_controller import HassControllerBase
 from measure.controller.media.controller import MediaController
-from measure.home_assistant.client import HomeAssistantManager
 
 _LOGGER = logging.getLogger("measure")
 
 
 class HassMediaController(HassControllerBase, MediaController):
-    def __init__(
-        self,
-        home_assistant: HomeAssistantManager,
-        *,
-        entity_id: str | None = None,
-    ) -> None:
-        super().__init__(home_assistant, entity_id=entity_id)
-
     def set_volume(self, volume: int) -> None:
         self.client.trigger_service(
             "media_player",

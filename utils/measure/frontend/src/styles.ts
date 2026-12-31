@@ -1,5 +1,26 @@
 import { css, html } from "lit";
 
+const lightTheme = css`
+  --measure-ink: #1b2634;
+  --measure-muted: #586779;
+  --measure-canvas: #f4f7fb;
+  --measure-surface: #ffffff;
+  --measure-surface-raised: #edf2f7;
+  --measure-well: #e8eef5;
+  --measure-field: #f8fafc;
+  --measure-line: #c5cfda;
+  --measure-track: #d6dee8;
+  --measure-grid: #9aa8b8;
+  --measure-signal: #326bc4;
+  --measure-signal-deep: #2459a6;
+  --measure-signal-strong: #174b91;
+  --measure-on-signal: #ffffff;
+  --measure-good: #147455;
+  --measure-warning: #8a5b00;
+  --measure-danger: #bc332d;
+  --measure-color-scheme: light;
+`;
+
 /** Theme tokens live on the app shell and inherit through every nested shadow root. */
 export const themeStyles = css`
   :host {
@@ -24,46 +45,12 @@ export const themeStyles = css`
   }
 
   :host([data-theme="light"]) {
-    --measure-ink: #1b2634;
-    --measure-muted: #586779;
-    --measure-canvas: #f4f7fb;
-    --measure-surface: #ffffff;
-    --measure-surface-raised: #edf2f7;
-    --measure-well: #e8eef5;
-    --measure-field: #f8fafc;
-    --measure-line: #c5cfda;
-    --measure-track: #d6dee8;
-    --measure-grid: #9aa8b8;
-    --measure-signal: #326bc4;
-    --measure-signal-deep: #2459a6;
-    --measure-signal-strong: #174b91;
-    --measure-on-signal: #ffffff;
-    --measure-good: #147455;
-    --measure-warning: #8a5b00;
-    --measure-danger: #bc332d;
-    --measure-color-scheme: light;
+    ${lightTheme}
   }
 
   @media (prefers-color-scheme: light) {
     :host([data-theme="system"]) {
-      --measure-ink: #1b2634;
-      --measure-muted: #586779;
-      --measure-canvas: #f4f7fb;
-      --measure-surface: #ffffff;
-      --measure-surface-raised: #edf2f7;
-      --measure-well: #e8eef5;
-      --measure-field: #f8fafc;
-      --measure-line: #c5cfda;
-      --measure-track: #d6dee8;
-      --measure-grid: #9aa8b8;
-      --measure-signal: #326bc4;
-      --measure-signal-deep: #2459a6;
-      --measure-signal-strong: #174b91;
-      --measure-on-signal: #ffffff;
-      --measure-good: #147455;
-      --measure-warning: #8a5b00;
-      --measure-danger: #bc332d;
-      --measure-color-scheme: light;
+      ${lightTheme}
     }
   }
 `;

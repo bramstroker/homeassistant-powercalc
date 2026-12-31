@@ -743,20 +743,20 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     target = Path(args.path)
-    if target.is_file():
-        root = target.parent
-        results = [
-            analyze_lut(
-                target,
-                root=root,
-                max_absolute_deviation=args.max_absolute_deviation,
-                max_relative_deviation=args.max_relative_deviation,
-                z_score=args.z_score,
-            ),
-        ]
-    else:
-        root = target
-        results = scan_library(
+    root = target.parent if target.is_file() else target
+
+    def scan_target() -> list[LutQualityResult]:
+        if target.is_file():
+            return [
+                analyze_lut(
+                    target,
+                    root=root,
+                    max_absolute_deviation=args.max_absolute_deviation,
+                    max_relative_deviation=args.max_relative_deviation,
+                    z_score=args.z_score,
+                )
+            ]
+        return scan_library(
             root,
             mode=args.mode,
             max_absolute_deviation=args.max_absolute_deviation,
@@ -764,6 +764,7 @@ def main() -> None:
             z_score=args.z_score,
         )
 
+    results = scan_target()
     if args.fix:
         fixed_results = [
             fix_lut_issues(root / result.path, result.issues, fix_mode=args.fix)
@@ -773,24 +774,7 @@ def main() -> None:
         fixed_points = sum(result.fixed_points for result in fixed_results)
         if fixed_points:
             print(f"Fixed {fixed_points} LUT point(s).", file=sys.stderr)  # noqa: T201
-            if target.is_file():
-                results = [
-                    analyze_lut(
-                        target,
-                        root=root,
-                        max_absolute_deviation=args.max_absolute_deviation,
-                        max_relative_deviation=args.max_relative_deviation,
-                        z_score=args.z_score,
-                    ),
-                ]
-            else:
-                results = scan_library(
-                    root,
-                    mode=args.mode,
-                    max_absolute_deviation=args.max_absolute_deviation,
-                    max_relative_deviation=args.max_relative_deviation,
-                    z_score=args.z_score,
-                )
+            results = scan_target()
 
     report_results = filter_results_by_severity(results, args.severity)
     report_min_score = 0.0 if args.severity != "all" else args.min_score
