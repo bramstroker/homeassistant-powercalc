@@ -2,7 +2,7 @@
 
 from unittest.mock import patch
 
-from homeassistant.components.repairs import RepairsFlowManager
+from homeassistant.components.repairs import RepairsFlowManager, RepairsFlowResult
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_UNIT_OF_MEASUREMENT,
@@ -25,6 +25,7 @@ from custom_components.powercalc.const import (
     CONF_GROUP_POWER_ENTITIES,
     CONF_POWER,
     CONF_SENSOR_TYPE,
+    CONF_STANDBY_POWER,
     DATA_MISSING_ENTITY_REPAIRS,
     DOMAIN,
     DUMMY_ENTITY_ID,
@@ -42,6 +43,17 @@ def missing_issues(registry: ir.IssueRegistry) -> list[ir.IssueEntry]:
         for (domain, _), issue in registry.issues.items()
         if domain == DOMAIN and issue.translation_key in {"missing_entity", "missing_source"}
     ]
+
+
+async def _start_source_repair(
+    hass: HomeAssistant, issue_registry: ir.IssueRegistry
+) -> tuple[RepairsFlowManager, RepairsFlowResult]:
+    [issue] = missing_issues(issue_registry)
+    assert await async_setup_component(hass, "repairs", {})
+    manager = RepairsFlowManager(hass)
+    form = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
+    assert form["step_id"] == "select_source"
+    return manager, form
 
 
 def test_nested_references() -> None:
@@ -124,7 +136,7 @@ async def test_check_after_startup(hass: HomeAssistant, issue_registry: ir.Issue
     [issue] = missing_issues(issue_registry)
     assert issue.severity == ir.IssueSeverity.WARNING
     assert issue.is_fixable
-    assert issue.data == {"config_entry_id": entry.entry_id}
+    assert issue.data == {"config_entry_id": entry.entry_id, CONF_ENTITY_ID: "switch.fan"}
     assert issue.translation_key == "missing_source"
     assert issue.translation_placeholders == {"name": "Fan", "entity_id": "switch.fan"}
 
@@ -152,11 +164,7 @@ async def test_repair_missing_source(
     assert energy
     hass.states.async_remove("switch.fan")
     await hass.async_block_till_done()
-    [issue] = missing_issues(issue_registry)
-    assert await async_setup_component(hass, "repairs", {})
-    manager = RepairsFlowManager(hass)
-    form = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
-    assert form["step_id"] == "select_source"
+    manager, form = await _start_source_repair(hass, issue_registry)
     assert form["description_placeholders"] == {"name": "Fan", "entity_id": "switch.fan"}
     with pytest.raises(vol.Invalid):
         form["data_schema"]({CONF_ENTITY_ID: "light.fan"})
@@ -190,10 +198,7 @@ async def test_repair_real_power_source(
     )
     energy = entity_registry.async_get("sensor.plug_energy")
     assert energy
-    [issue] = missing_issues(issue_registry)
-    assert await async_setup_component(hass, "repairs", {})
-    manager = RepairsFlowManager(hass)
-    form = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
+    manager, form = await _start_source_repair(hass, issue_registry)
     hass.states.async_set("sensor.temperature", "18", {ATTR_DEVICE_CLASS: "temperature"})
     form = await manager.async_configure(form["flow_id"], {CONF_ENTITY_ID: "sensor.temperature"})
     assert form["errors"] == {CONF_ENTITY_ID: "invalid_source"}
@@ -219,17 +224,17 @@ async def test_source_also_used_in_template(hass: HomeAssistant, issue_registry:
     assert not issue.is_fixable
 
 
-@pytest.mark.parametrize("change", ["restored", "reconfigured", "removed"])
+@pytest.mark.parametrize("change", ["restored", "reconfigured", "template", "removed"])
 async def test_stale_source_repair(hass: HomeAssistant, issue_registry: ir.IssueRegistry, change: str) -> None:
     entry = await create_mock_config_entry(hass, {CONF_ENTITY_ID: "switch.old", CONF_FIXED: {CONF_POWER: 20}})
-    [issue] = missing_issues(issue_registry)
-    assert await async_setup_component(hass, "repairs", {})
-    manager = RepairsFlowManager(hass)
-    form = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
+    manager, form = await _start_source_repair(hass, issue_registry)
     if change == "restored":
         hass.states.async_set("switch.old", "on")
     elif change == "reconfigured":
         hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_ENTITY_ID: "switch.other"})
+    elif change == "template":
+        options = {**entry.options, CONF_STANDBY_POWER: "{{ 0.5 if is_state('switch.old', 'off') else 0 }}"}
+        hass.config_entries.async_update_entry(entry, options=options)
     else:
         await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
