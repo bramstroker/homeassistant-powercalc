@@ -1,0 +1,28 @@
+{
+  "name": "Dongle Plus MG24",
+  "description": "USB adapter for Zigbee and Thread based on the Silicon Labs EFR32MG24.",
+  "device_type": "generic_iot",
+  "calculation_strategy": "fixed",
+  "fixed_config": {
+    "power": 0.1
+  },
+  "discovery_by": "device",
+  "device_specs": {
+    "connectivity": [
+      "usb",
+      "zigbee",
+      "thread"
+    ]
+  },
+  "product_url": "https://sonoff.tech/products/sonoff-zigbee-thread-usb-dongle-dongle-plus-mg24",
+  "measure_method": "manual",
+  "measure_device": "Generic USB power meter",
+  "measure_description": "Single manual USB-input reading while the dongle was running as a Thread adapter: 20 mA at 4.88 V = 0.0976 W, rounded to 0.1 W. The meter has a current display resolution of 20 mA. USB power supply losses are not included.",
+  "created_at": "2026-12-31T14:07:25Z",
+  "authors": [
+    {
+      "name": "Maxik933",
+      "github": "Maxik933"
+    }
+  ]
+}
