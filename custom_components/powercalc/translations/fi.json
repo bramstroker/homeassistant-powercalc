@@ -974,6 +974,23 @@
       "description": "Tyypin {type} YAML-määritys on päivitettävä uuteen rakenteeseen. Napsauta Lisätietoja nähdäksesi ohjeet."
     },
     "missing_entity": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "Tätä korjausta ei enää tarvita."
+        },
+        "error": {
+          "invalid_source": "Valitse kelvollinen lähde tämän määrityksen ulkopuolelta."
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "Lähde-entiteetti"
+            },
+            "description": "Valitse uusi lähde. Powercalc-antureiden historia säilyy.",
+            "title": "Entiteetti {entity_id} puuttuu kohteesta {name}"
+          }
+        }
+      },
       "title": "Entiteetti {entity_id} puuttuu kohteesta {name}",
       "description": "Tarkista `{locations}` Powercalcin asetuksista. Palauta `{entity_id}` tai päivitä viittaus."
     },

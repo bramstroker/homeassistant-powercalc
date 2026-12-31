@@ -974,6 +974,23 @@
       "description": "Din YAML-konfiguration for {type} skal opdateres til den nye struktur. Klik på 'Læs mere' for at få flere oplysninger."
     },
     "missing_entity": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "Denne reparation er ikke længere relevant."
+        },
+        "error": {
+          "invalid_source": "Vælg en gyldig kilde uden for denne konfiguration."
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "Kildeentitet"
+            },
+            "description": "Vælg en ny kilde. Dine Powercalc-sensorer beholder deres historik.",
+            "title": "Entiteten {entity_id} mangler i {name}"
+          }
+        }
+      },
       "title": "Entiteten {entity_id} mangler i {name}",
       "description": "Kontrollér `{locations}` i Powercalc-konfigurationen. Gendan `{entity_id}`, eller opdater henvisningen."
     },

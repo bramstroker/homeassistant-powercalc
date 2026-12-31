@@ -974,6 +974,23 @@
       "description": "Je YAML configuratie voor {type} moet worden bijgewerkt naar de nieuwe structuur. Klik op 'Meer informatie' voor verder uitleg."
     },
     "missing_entity": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "Deze reparatie is niet meer nodig."
+        },
+        "error": {
+          "invalid_source": "Kies een geldige bron buiten deze configuratie."
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "Bronentiteit"
+            },
+            "description": "Kies een nieuwe bron. Je Powercalc-sensoren behouden hun geschiedenis.",
+            "title": "Entiteit {entity_id} ontbreekt in {name}"
+          }
+        }
+      },
       "title": "Entiteit {entity_id} ontbreekt in {name}",
       "description": "Controleer `{locations}` in de Powercalc-configuratie. Herstel `{entity_id}` of pas de verwijzing aan."
     },

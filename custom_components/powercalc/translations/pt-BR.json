@@ -974,6 +974,23 @@
       "description": "Sua configuração YAML para {type} precisa ser atualizada para a nova estrutura."
     },
     "missing_entity": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "Este reparo não é mais necessário."
+        },
+        "error": {
+          "invalid_source": "Selecione uma fonte válida fora desta configuração."
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "Entidade de origem"
+            },
+            "description": "Selecione uma nova fonte. Os sensores do Powercalc manterão o histórico.",
+            "title": "A entidade {entity_id} está ausente em {name}"
+          }
+        }
+      },
       "title": "A entidade {entity_id} está ausente em {name}",
       "description": "Verifique `{locations}` na configuração do Powercalc. Restaure `{entity_id}` ou atualize a referência."
     },

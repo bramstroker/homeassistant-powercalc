@@ -2,14 +2,17 @@
 
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
 from homeassistant.const import CONF_DEVICE, CONF_ENTITY_ID, CONF_NAME
 from homeassistant.helpers import selector
 
 from custom_components.powercalc.const import SensorType
 from custom_components.powercalc.flow_helper.common import PowercalcFormStep, Step
-from custom_components.powercalc.flow_helper.schema import SCHEMA_RECONFIGURE_NAME, SCHEMA_UTILITY_METER_TOGGLE
+from custom_components.powercalc.flow_helper.schema import (
+    REAL_POWER_SOURCE,
+    SCHEMA_RECONFIGURE_NAME,
+    SCHEMA_UTILITY_METER_TOGGLE,
+)
 from custom_components.powercalc.validation import vol
 
 if TYPE_CHECKING:
@@ -17,9 +20,7 @@ if TYPE_CHECKING:
 
 SCHEMA_REAL_POWER_OPTIONS = vol.Schema(
     {
-        vol.Required(CONF_ENTITY_ID): selector.EntitySelector(
-            selector.EntitySelectorConfig(device_class=SensorDeviceClass.POWER),
-        ),
+        vol.Required(CONF_ENTITY_ID): REAL_POWER_SOURCE,
         vol.Optional(CONF_DEVICE): selector.DeviceSelector(),
     },
 )

@@ -6,7 +6,6 @@ from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.config_entries import ConfigEntry, ConfigFlowResult
 from homeassistant.const import (
     CONF_ATTRIBUTE,
-    CONF_DEVICE,
     CONF_ENTITIES,
     CONF_ENTITY_ID,
     CONF_ID,
@@ -65,6 +64,7 @@ from custom_components.powercalc.flow_helper.schema import (
     SCHEMA_SENSOR_ENERGY_OPTIONS,
     SCHEMA_STANDBY_ENERGY_SENSOR_TOGGLE,
     SCHEMA_UTILITY_METER_TOGGLE,
+    get_source_selector,
 )
 from custom_components.powercalc.flow_helper.strategy_form import (
     FIXED_CHOICES,
@@ -409,16 +409,8 @@ class VirtualPowerConfigFlow(VirtualPowerFlow):
         self, entry: ConfigEntry, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         schema = SCHEMA_RECONFIGURE_NAME
-        source = entry.data.get(CONF_ENTITY_ID)
-        # A device profile can bind multiple channels to the same physical device.
-        if source and source != DUMMY_ENTITY_ID and not entry.data.get(CONF_DEVICE):
-            schema = schema.extend(
-                {
-                    vol.Required(CONF_ENTITY_ID): selector.EntitySelector(
-                        selector.EntitySelectorConfig(domain=source.split(".", 1)[0])
-                    )
-                }
-            )
+        if source := get_source_selector(entry):
+            schema = schema.extend({vol.Required(CONF_ENTITY_ID): source})
         return await self.flow.async_handle_reconfigure_step(
             entry, PowercalcFormStep(step=Step.RECONFIGURE, schema=schema), user_input
         )

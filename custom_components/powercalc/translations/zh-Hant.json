@@ -974,6 +974,23 @@
       "description": "您 {type} 的 YAML 設定需要更新為新結構。點擊「了解更多」以取得進一步資訊。"
     },
     "missing_entity": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "此修復已不再適用。"
+        },
+        "error": {
+          "invalid_source": "請選擇此設定以外的有效來源。"
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "來源實體"
+            },
+            "description": "請選擇新的來源。Powercalc 感測器將保留歷史記錄。",
+            "title": "實體 {entity_id} 在 {name} 中遺失"
+          }
+        }
+      },
       "title": "實體 {entity_id} 在 {name} 中遺失",
       "description": "請檢查 Powercalc 設定中的 `{locations}`。請還原 `{entity_id}` 或更新參照。"
     },

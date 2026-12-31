@@ -974,6 +974,23 @@
       "description": "Vaša konfigurácia YAML pre {type} musí byť aktualizovaná na novú štruktúru."
     },
     "missing_entity": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "Táto oprava už nie je potrebná."
+        },
+        "error": {
+          "invalid_source": "Vyberte platný zdroj mimo tejto konfigurácie."
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "Zdrojová entita"
+            },
+            "description": "Vyberte nový zdroj. História senzorov Powercalc zostane zachovaná.",
+            "title": "Chýbajúca entita {entity_id} v {name}"
+          }
+        }
+      },
       "title": "Chýbajúca entita {entity_id} v {name}",
       "description": "Skontrolujte `{locations}` v konfigurácii Powercalc. Obnovte entitu `{entity_id}` alebo upravte odkaz."
     },

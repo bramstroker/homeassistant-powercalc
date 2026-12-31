@@ -2,7 +2,11 @@
 
 Open **Settings → System → Repairs** in Home Assistant. The warning shows the missing entity ID, the affected Powercalc configuration and the fields that use it.
 
-For example, if the Kitchen group still lists `sensor.old_plug_power` under `group_power_entities` after you replace a plug, the group can keep reporting a total that leaves out the new plug.
+Powercalc follows source entity ID changes in the Home Assistant entity registry. If you replace a device or change an MQTT entity's `unique_id`, Home Assistant may register a new entity instead.
+
+If the repair offers a source selector, choose the replacement and submit the form. Powercalc keeps the existing sensors and their history. For example, you can replace `switch.old_plug` with `switch.new_plug` without recreating the virtual power sensor. Virtual power sensors require a source in the same domain. Real power configurations require a power sensor.
+
+If there is no source selector, check the references manually. This applies to YAML, device-bound virtual power profiles, groups and templates.
 
 1. Find the replacement entity in **Settings → Devices & services → Entities**.
 2. Edit the affected Powercalc sensor or group. Select the replacement or remove the reference if you no longer need it. For YAML, edit the indicated field and [reload Powercalc](../../actions/reload.md).

@@ -974,6 +974,23 @@
       "description": "A {type} YAML konfigurációját frissíteni kell az új szerkezetre. További információkért kattintson a További információ gombra."
     },
     "missing_entity": {
+      "fix_flow": {
+        "abort": {
+          "no_longer_applicable": "Erre a javításra már nincs szükség."
+        },
+        "error": {
+          "invalid_source": "Válassz érvényes forrást ezen a konfiguráción kívül."
+        },
+        "step": {
+          "select_source": {
+            "data": {
+              "entity_id": "Forrásentitás"
+            },
+            "description": "Válassz új forrást. A Powercalc-érzékelők előzményei megmaradnak.",
+            "title": "Hiányzó entitás ({entity_id}) a(z) {name} beállításaiban"
+          }
+        }
+      },
       "title": "Hiányzó entitás ({entity_id}) a(z) {name} beállításaiban",
       "description": "Ellenőrizze a(z) `{locations}` mezőt a Powercalc beállításaiban. Állítsa vissza a(z) `{entity_id}` entitást, vagy frissítse a hivatkozást."
     },
