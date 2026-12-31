@@ -21,12 +21,12 @@ from custom_components.powercalc.const import (
 )
 from custom_components.powercalc.device_binding import is_composite_device_id
 from custom_components.powercalc.flow_helper.common import Step
-from custom_components.powercalc.flow_helper.schema import (
-    build_sub_profile_schema,
-    get_source_selector,
-    is_valid_source_entity,
+from custom_components.powercalc.flow_helper.schema import build_sub_profile_schema, is_valid_source_entity
+from custom_components.powercalc.missing_entities import (
+    get_missing_entity_issue_prefix,
+    get_repair_source_selector,
+    is_missing_entity,
 )
-from custom_components.powercalc.missing_entities import is_missing_entity
 from custom_components.powercalc.power_profile.factory import get_power_profile
 from custom_components.powercalc.sensors.cost import CostSensor
 from custom_components.powercalc.validation import vol
@@ -50,9 +50,8 @@ class MissingSourceRepairFlow(RepairsFlow):
         # The source may have returned or been reconfigured while the form was open.
         if (
             entry is None
-            or entry.data.get(CONF_ENTITY_ID) != self._source
             or not is_missing_entity(self.hass, self._source)
-            or (source_selector := get_source_selector(entry)) is None
+            or (source_selector := get_repair_source_selector(entry, self._source)) is None
         ):
             return self.async_abort(reason="no_longer_applicable")
 
@@ -229,9 +228,11 @@ async def async_create_fix_flow(
         raise ValueError("Missing config entry ID for repair flow")
 
     config_entry_id = str(data["config_entry_id"])
-    missing_prefix = f"missing_entity_{config_entry_id}_"
-    if issue_id.startswith(missing_prefix):
-        return MissingSourceRepairFlow(config_entry_id, issue_id.removeprefix(missing_prefix))
+    if issue_id.startswith(get_missing_entity_issue_prefix(config_entry_id)):
+        source = data.get(CONF_ENTITY_ID)
+        if not isinstance(source, str):
+            raise ValueError("Missing source entity ID for repair flow")
+        return MissingSourceRepairFlow(config_entry_id, source)
 
     config_entry = hass.config_entries.async_get_entry(config_entry_id)
     if issue_id == f"{ISSUE_COMPOSITE_DEVICE_ID}_{config_entry_id}":

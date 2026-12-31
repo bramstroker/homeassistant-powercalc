@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ENTITY_ID, CONF_NAME, MATCH_ALL
 from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.helpers import entity_registry as er, issue_registry as ir, selector
 from homeassistant.helpers.event import async_track_state_added_domain, async_track_state_removed_domain
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
@@ -19,9 +19,26 @@ from .flow_helper.schema import get_source_selector
 from .issues import async_create_config_entry_issue
 
 
+def get_missing_entity_issue_prefix(owner: str) -> str:
+    return f"missing_entity_{owner}_"
+
+
 def is_missing_entity(hass: HomeAssistant, entity_id: str) -> bool:
     # Entities without a unique ID may exist only in the state machine.
     return not er.async_get(hass).async_is_registered(entity_id) and hass.states.get(entity_id) is None
+
+
+def get_repair_source_selector(
+    entry: ConfigEntry, entity_id: str, locations: list[str] | None = None
+) -> selector.Selector[selector.EntitySelectorConfig] | None:
+    """Only replace a source when no other field still depends on it."""
+    if entry.data.get(CONF_ENTITY_ID) != entity_id:
+        return None
+    if locations is None:
+        locations = collect_entity_references(get_entry_config(entry)).get(entity_id)
+    if locations != [CONF_ENTITY_ID]:
+        return None
+    return get_source_selector(entry)
 
 
 @dataclass
@@ -73,10 +90,8 @@ class MissingEntityRepairs:
             ir.async_delete_issue(self.hass, DOMAIN, reference.issue_id)
             return
 
-        is_fixable = (
-            reference.entry is not None
-            and reference.locations == [CONF_ENTITY_ID]
-            and get_source_selector(reference.entry) is not None
+        is_fixable = reference.entry is not None and (
+            get_repair_source_selector(reference.entry, entity_id, reference.locations) is not None
         )
         placeholders = {"name": reference.name, "entity_id": entity_id}
         if not is_fixable:
@@ -86,6 +101,7 @@ class MissingEntityRepairs:
             self.hass,
             reference.entry,
             reference.issue_id,
+            extra_data={CONF_ENTITY_ID: entity_id} if is_fixable else None,
             is_fixable=is_fixable,
             translation_key="missing_source" if is_fixable else "missing_entity",
             translation_placeholders=placeholders,
@@ -127,7 +143,7 @@ class MissingEntityRepairs:
     ) -> CALLBACK_TYPE:
         references = collect_entity_references(config)
         for entity_id, locations in references.items():
-            issue_id = f"missing_entity_{owner}_{entity_id}"
+            issue_id = f"{get_missing_entity_issue_prefix(owner)}{entity_id}"
             issue_ids.add(issue_id)
             reference = Reference(issue_id, name, locations, entry)
             self._references.setdefault(entity_id, {})[owner] = reference
@@ -148,7 +164,7 @@ class MissingEntityRepairs:
 
     def clear_stale_issues(self, owner: str, keep: set[str]) -> None:
         """Keep unresolved warnings across reloads, including user dismissals."""
-        prefix = f"missing_entity_{owner}_"
+        prefix = get_missing_entity_issue_prefix(owner)
         for domain, issue_id in list(ir.async_get(self.hass).issues):
             if domain == DOMAIN and issue_id.startswith(prefix) and issue_id not in keep:
                 ir.async_delete_issue(self.hass, DOMAIN, issue_id)

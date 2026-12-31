@@ -31,7 +31,7 @@ SCHEMA_REAL_POWER = vol.Schema(
         **SCHEMA_REAL_POWER_OPTIONS.schema,
         **SCHEMA_UTILITY_METER_TOGGLE.schema,
     },
-).extend(SCHEMA_REAL_POWER_OPTIONS.schema)
+)
 
 
 class RealPowerConfigFlow:

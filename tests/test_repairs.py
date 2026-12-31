@@ -175,20 +175,22 @@ async def test_removing_entry_cleans_up_legacy_repairs(
 
 
 @pytest.mark.parametrize(
-    "issue_data, error",
+    "issue_id, issue_data, error",
     [
-        (None, "Missing config entry ID for repair flow"),
-        ({"config_entry_id": "missing"}, "Unknown config entry: missing"),
+        ("sub_profile_missing", None, "Missing config entry ID for repair flow"),
+        ("sub_profile_missing", {"config_entry_id": "missing"}, "Unknown config entry: missing"),
+        ("missing_entity_test_switch.old", {"config_entry_id": "test"}, "Missing source entity ID for repair flow"),
     ],
 )
 async def test_invalid_repair_flow_data(
     hass: HomeAssistant,
+    issue_id: str,
     issue_data: dict[str, str] | None,
     error: str,
 ) -> None:
     """Invalid repair metadata raises a descriptive error."""
     with pytest.raises(ValueError, match=error):
-        await async_create_fix_flow(hass, "sub_profile_missing", issue_data)
+        await async_create_fix_flow(hass, issue_id, issue_data)
 
 
 @pytest.fixture
