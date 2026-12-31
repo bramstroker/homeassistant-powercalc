@@ -195,6 +195,7 @@ class DiscoveryManager:
         self._exclude_self_usage_profiles = exclude_self_usage_profiles
         self._cancel_library_update_interval: CALLBACK_TYPE | None = None
         self._cancel_initial_discovery: CALLBACK_TYPE | None = None
+        self.last_scan: dict[DiscoveryBy, DiscoveryStats] = {}
         self._status = DiscoveryStatus.NOT_STARTED if enabled else DiscoveryStatus.DISABLED
 
     def setup(self) -> None:
@@ -303,12 +304,22 @@ class DiscoveryManager:
             )
             _LOGGER.debug("Done config entry discovery (%s)", config_entry_stats)
 
+            if self.status == DiscoveryStatus.DISABLED:
+                return
+            # Publish all phases together so a partial scan cannot replace the last complete one.
+            self.last_scan = {
+                DiscoveryBy.ENTITY: entity_stats,
+                DiscoveryBy.DEVICE: device_stats,
+                DiscoveryBy.CONFIG_ENTRY: config_entry_stats,
+            }
+
             _LOGGER.debug(
                 "Done auto discovery, initiated %d discovery flow(s)",
                 entity_stats.flows_initiated + device_stats.flows_initiated + config_entry_stats.flows_initiated,
             )
         finally:
-            self._status = DiscoveryStatus.FINISHED
+            if self.status != DiscoveryStatus.DISABLED:
+                self._status = DiscoveryStatus.FINISHED
 
     def initialize_existing_entries(self) -> None:
         """Build a list of config entries which are already setup, to prevent duplicate discovery flows"""
@@ -747,6 +758,7 @@ class DiscoveryManager:
             self._cancel_initial_discovery()
             self._cancel_initial_discovery = None
         self._status = DiscoveryStatus.DISABLED
+        self.last_scan.clear()
         self._configured_discovery_keys.clear()
         self._pending_discovery_keys.clear()
         flows = self.hass.config_entries.flow.async_progress_by_handler(DOMAIN)

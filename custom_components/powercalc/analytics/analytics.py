@@ -10,7 +10,7 @@ from typing import Any, TypedDict
 import uuid
 
 import aiohttp
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import __version__ as HA_VERSION  # noqa: N812
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry
@@ -18,6 +18,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 
+from custom_components.powercalc.common import SourceEntity
 from custom_components.powercalc.const import (
     API_URL,
     CONF_ENABLE_ANALYTICS,
@@ -32,6 +33,7 @@ from custom_components.powercalc.const import (
     DATA_POWER_PROFILES,
     DATA_SENSOR_TYPES,
     DATA_SOURCE_DOMAINS,
+    DATA_SOURCE_INTEGRATIONS,
     DATA_STRATEGIES,
     DOMAIN,
     DOMAIN_CONFIG,
@@ -42,6 +44,8 @@ from custom_components.powercalc.const import (
     PowerProfileSource,
     SensorType,
 )
+from custom_components.powercalc.device_binding import get_config_entry_ids
+from custom_components.powercalc.discovery import get_discovery_manager
 from custom_components.powercalc.power_profile.library import ProfileLibrary
 from custom_components.powercalc.power_profile.power_profile import PowerProfile
 from custom_components.powercalc.sensors.group.config_entry_utils import get_entries_excluding_global_config
@@ -54,12 +58,57 @@ STORAGE_VERSION = 1
 _LOGGER = logging.getLogger(__name__)
 
 
+# Never send arbitrary platform names from custom integrations.
+SOURCE_INTEGRATIONS = {
+    "cast",
+    "deconz",
+    "esphome",
+    "hue",
+    "lifx",
+    "matter",
+    "mqtt",
+    "shelly",
+    "smartthings",
+    "sonos",
+    "tasmota",
+    "template",
+    "tplink",
+    "tradfri",
+    "tuya",
+    "unifi",
+    "wiz",
+    "wled",
+    "yeelight",
+    "zha",
+    "zwave_js",
+}
+
+
+def get_source_integration(hass: HomeAssistant, source: SourceEntity, power_sensor_id: str | None) -> str:
+    """Identify a source by its entity platform or the sole owner of a device-only source."""
+    entity = source.entity_entry
+    if source.is_dummy and power_sensor_id:
+        entity = entity_registry.async_get(hass).async_get(power_sensor_id)
+    if entity:
+        platform = entity.platform
+    elif source.device_entry:
+        owners = get_config_entry_ids(source.device_entry)
+        owner = hass.config_entries.async_get_entry(next(iter(owners))) if len(owners) == 1 else None
+        if not owner:
+            return "unknown"
+        platform = owner.domain
+    else:
+        return "unknown"
+    return platform if platform in SOURCE_INTEGRATIONS else "other"
+
+
 class RuntimeAnalyticsData(TypedDict, total=False):
     sensor_types: Counter[SensorType]
     config_types: Counter[str]
     strategies: Counter[CalculationStrategy]
     power_profiles: list[PowerProfile]
     source_domains: Counter[str]
+    source_integrations: Counter[str]
     group_types: Counter[GroupType]
     group_sizes: list[int]
     power_profile_sources: Counter[PowerProfileSource]
@@ -170,6 +219,19 @@ class Analytics:
         power_profiles: list[PowerProfile] = runtime_data.get(DATA_POWER_PROFILES, [])
         non_custom_profiles = [profile for profile in power_profiles if not profile.is_custom_profile]
         group_sizes: list[int] = runtime_data.get(DATA_GROUP_SIZES, [])
+        entries = get_entries_excluding_global_config(self.hass)
+        entry_sources = Counter(entry.source for entry in entries)
+        discovery_counts = {
+            f"by_discovery_{phase}": {
+                "low_priority_integration": stats.low_priority_integration,
+                "no_model_info": stats.no_model_info,
+                "no_profile_match": stats.no_profile_match,
+                "already_known": stats.already_configured,
+                "flows_initiated": stats.flows_initiated,
+                "errors": stats.errors,
+            }
+            for phase, stats in get_discovery_manager(self.hass).last_scan.items()
+        }
         global_config_entry = self.hass.config_entries.async_entry_for_domain_unique_id(
             DOMAIN,
             ENTRY_GLOBAL_CONFIG_UNIQUE_ID,
@@ -181,7 +243,7 @@ class Analytics:
             "powercalc_version": powercalc_integration.version,
             "ha_version": HA_VERSION,
             "language": self.hass.config.language,
-            "config_entry_count": len(get_entries_excluding_global_config(self.hass)),
+            "config_entry_count": len(entries),
             "custom_profile_count": await self._get_custom_profile_count(),
             "has_global_gui_config": global_config_entry is not None,
             "has_group_include": runtime_data.get(DATA_HAS_GROUP_INCLUDE, False),
@@ -195,6 +257,12 @@ class Analytics:
                 "by_model": Counter(f"{profile.manufacturer}:{profile.model}" for profile in non_custom_profiles),
                 "by_strategy": runtime_data.setdefault(DATA_STRATEGIES, Counter()),
                 "by_source_domain": runtime_data.setdefault(DATA_SOURCE_DOMAINS, Counter()),
+                "by_source_integration": runtime_data.get(DATA_SOURCE_INTEGRATIONS, Counter()),
+                "by_discovery_decision": {
+                    "accepted": entry_sources[SOURCE_INTEGRATION_DISCOVERY],
+                    "ignored": entry_sources[SOURCE_IGNORE],
+                },
+                **discovery_counts,
                 "by_group_type": runtime_data.setdefault(DATA_GROUP_TYPES, Counter()),
                 "by_entity_type": runtime_data.setdefault(DATA_ENTITY_TYPES, Counter()),
                 "by_power_profile_source": runtime_data.setdefault(DATA_POWER_PROFILE_SOURCES, Counter()),
