@@ -96,7 +96,7 @@ def test_rebuilds_draft_from_all_measure_prs_since_current_tag(
     client = FakeClient(
         releases=[release(body="- #99 stale entry @octocat\n", release_id=77)],
         pull_requests=[
-            pull_request(10, "Add measurement mode"),
+            pull_request(10, "feat(measure): add measurement mode"),
             pull_request(11, "Fix adapter cleanup"),
         ],
     )
@@ -134,7 +134,7 @@ def test_release_verification_accepts_exact_changelog_notes() -> None:
 
 ### 🚀 Features
 
-- #10 feat: Add measurement mode @octocat
+- #10 Add measurement mode @octocat
 
 ## 0.0.1 - 2026-07-17
 
@@ -162,7 +162,7 @@ def test_release_verification_reports_intervening_missing_pull_request() -> None
 
 ### 🚀 Features
 
-- #10 feat: Add measurement mode @octocat
+- #10 Add measurement mode @octocat
 
 ## 0.0.1 - 2026-07-17
 
@@ -173,7 +173,7 @@ def test_release_verification_reports_intervening_missing_pull_request() -> None
         entry.verify_release(client, changelog, "0.1.0", head_ref="master")
 
     assert "out of date" in str(error.value)
-    assert "#11 fix: Keep release notes complete" in str(error.value)
+    assert "#11 Keep release notes complete" in str(error.value)
 
 
 def test_release_verification_ignores_excluded_pull_requests() -> None:
@@ -193,7 +193,7 @@ def test_release_verification_ignores_excluded_pull_requests() -> None:
 
 ### 🚀 Features
 
-- #10 feat: Add measurement mode @octocat
+- #10 Add measurement mode @octocat
 
 ## 0.0.1 - 2026-07-17
 
@@ -222,7 +222,7 @@ def test_release_verification_ignores_release_infrastructure_only_pull_requests(
 
 ### 🚀 Features
 
-- #10 feat: Add measurement mode @octocat
+- #10 Add measurement mode @octocat
 
 ## 0.0.1 - 2026-07-17
 
@@ -268,7 +268,7 @@ def test_release_verification_accepts_explicit_previous_tag() -> None:
 
 ### 🐛 Bug Fixes
 
-- #10 fix: Correct meter probing @octocat
+- #10 Correct meter probing @octocat
 
 ## 0.0.1 - 2026-07-17
 
@@ -347,4 +347,4 @@ def test_verify_cli_exits_nonzero_with_actionable_drift(
     error = capsys.readouterr().err
     assert "out of date" in error
     assert "Regenerate the release from the current rolling draft" in error
-    assert "#10 fix: Correct release notes" in error
+    assert "#10 Correct release notes" in error

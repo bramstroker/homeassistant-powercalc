@@ -90,7 +90,7 @@ def test_stable_creates_draft_and_resolves_minor(monkeypatch: pytest.MonkeyPatch
     assert payload["prerelease"] is False
     assert payload["draft"] is True
     assert "### 🚀 Features" in payload["body"]
-    assert "- #10 feat: add sensor @octocat" in payload["body"]
+    assert "- #10 Add sensor @octocat" in payload["body"]
     assert client.release_requests == 1
 
 
@@ -115,6 +115,7 @@ def test_beta_creates_prerelease_with_first_beta_number(monkeypatch: pytest.Monk
 
     payload = client.created[0]
     assert payload["tag_name"] == "v1.23.0-beta.0"
+    assert "- #10 Add sensor @octocat" in payload["body"]
     assert payload["prerelease"] is True
 
 
@@ -198,7 +199,7 @@ def test_new_power_profiles_are_grouped_with_unique_authors(monkeypatch: pytest.
     assert "#10 Add one" not in body
     assert "#11 Add two" not in body
     assert "#12 Add another" not in body
-    assert "- #13 fix: ordinary change @carol" in body
+    assert "- #13 Ordinary change @carol" in body
 
 
 def test_single_new_profile_uses_singular_wording(monkeypatch: pytest.MonkeyPatch) -> None:

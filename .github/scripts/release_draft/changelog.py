@@ -23,6 +23,17 @@ PATCH_LABELS = frozenset({"patch"})
 # breaking with a trailing "!": "feat:", "fix(core):", "refactor!:".
 CONVENTIONAL_TITLE = re.compile(r"^(?P<type>[a-z]++)(?:\([^)]*+\))?(?P<breaking>!)?:")
 
+# Accept custom scoped types such as "profile(shelly):", but keep ordinary
+# headings such as "Shelly: ..." and URLs intact.
+RELEASE_PREFIX = re.compile(
+    r"^(?:"
+    r"(?:build|chore|ci|deps|docs|feat|feature|fix|perf|profile|refactor|revert|style|test|wip):"
+    r"|[a-z][a-z0-9_-]*+(?:\([^)]*+\)!?|!):"
+    r"|✏\ufe0f?|📝|:pencil2?:|:memo:"
+    r")\s*",
+    re.IGNORECASE,
+)
+
 VERSION_CORE = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 
 # The uncategorised bucket is rendered first, without a heading.
@@ -121,8 +132,23 @@ def format_version(version: tuple[int, int, int]) -> str:
     return "{}.{}.{}".format(*version)
 
 
+def release_title(title: str) -> str:
+    """Clean the displayed subject without changing the PR used for categorisation or versioning."""
+    title = title.strip()
+    subject = title
+    while match := RELEASE_PREFIX.match(subject):
+        subject = subject[match.end() :]
+    # Preserve the spelling of names like iOS and eWeLink.
+    if subject == title or subject[1:2].isupper():
+        return subject
+    return subject[:1].upper() + subject[1:]
+
+
 def format_entry(pull_request: dict[str, Any]) -> str:
-    return f"- #{pull_request['number']} {pull_request['title'].strip()} @{pull_request['user']['login']}"
+    title = release_title(pull_request["title"])
+    reference = f"- #{pull_request['number']}"
+    author = f"@{pull_request['user']['login']}"
+    return f"{reference} {title} {author}" if title else f"{reference} {author}"
 
 
 def parse_sections(body: str) -> dict[str, list[str]]:
