@@ -23,7 +23,7 @@ We collect analytics to:
 
 ## What data is collected
 
-The payload only contains **aggregated counts**, for example:
+Powercalc sends aggregate counts and installation details, including the following information.
 
 - total number of Powercalc entities
 - counts per sensor type (e.g. virtual power, group, daily energy)
@@ -31,6 +31,9 @@ The payload only contains **aggregated counts**, for example:
 - counts per device type (e.g. light, smart_switch)
 - counts per calculation strategy (e.g. lut, fixed)
 - counts per source domain (e.g. light, switch, input_boolean)
+- counts per source integration (e.g. Hue, MQTT or ZHA)
+- outcomes of the last complete automatic discovery scan, grouped by entity, device and configuration entry
+- counts of accepted and ignored discovery suggestions still in Home Assistant
 - counts per group type (e.g. custom, standby)
 - counts per entity type (e.g. power_sensor, energy_sensor, utility_meter)
 - group sizes (number of entities in each group)
@@ -40,7 +43,15 @@ The payload only contains **aggregated counts**, for example:
 - installation date
 - your country-code (derived server-side from your IP-address), example: "NL" for Netherlands.
 
-No per-device identifiers are included.
+Powercalc reports the domain of each source integration, including custom integrations.
+If Powercalc cannot identify a single source integration, it reports `unknown`.
+
+Each discovery candidate contributes one outcome per phase. A scan can skip a low-priority integration,
+find incomplete model information, find no matching profile, recognize an existing or pending suggestion,
+start a new suggestion, or encounter an error. Repeated scans replace the previous counts.
+The same device can appear in more than one phase. Accepted and ignored entries can come from earlier scans.
+
+No per-device identifiers or unmatched model names are included.
 
 ??? abstract "example JSON payload"
 
@@ -76,6 +87,39 @@ No per-device identifiers are included.
           "light": 4,
           "switch": 1
         },
+        "by_source_integration": {
+          "hue": 4,
+          "shelly": 2,
+          "custom_plug": 1
+        },
+        "by_discovery_entity": {
+          "low_priority_integration": 1,
+          "no_model_info": 2,
+          "no_profile_match": 3,
+          "already_known": 4,
+          "flows_initiated": 1,
+          "errors": 0
+        },
+        "by_discovery_device": {
+          "low_priority_integration": 0,
+          "no_model_info": 2,
+          "no_profile_match": 5,
+          "already_known": 1,
+          "flows_initiated": 0,
+          "errors": 0
+        },
+        "by_discovery_config_entry": {
+          "low_priority_integration": 0,
+          "no_model_info": 1,
+          "no_profile_match": 2,
+          "already_known": 0,
+          "flows_initiated": 0,
+          "errors": 0
+        },
+        "by_discovery_decision": {
+          "accepted": 3,
+          "ignored": 1
+        },
         "by_group_type": {
           "custom": 1,
           "standby": 1
@@ -87,7 +131,7 @@ No per-device identifiers are included.
       },
       "ha_version": "2025.10.0.dev0",
       "install_id": "081ac191-2667-4242-8226-ecc66b1f7e9e",
-      "install_date": "2023-01-15T12:34:56.789012",
+      "install_date": "2023-01-15T12:34:56Z",
       "language": "en",
       "group_sizes": {
         "2": 1,

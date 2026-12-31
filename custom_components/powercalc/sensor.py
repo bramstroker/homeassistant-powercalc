@@ -29,7 +29,7 @@ from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 
 from custom_components.powercalc.configuration.entry import get_entry_config
 
-from .analytics.analytics import collect_analytics
+from .analytics.analytics import collect_analytics, get_source_integration
 from .common import (
     SourceEntity,
     create_source_entity,
@@ -53,6 +53,7 @@ from .const import (
     CONF_INCLUDE,
     CONF_INCLUDE_NON_POWERCALC_SENSORS,
     CONF_MODEL,
+    CONF_POWER_SENSOR_ID,
     CONF_SENSOR_TYPE,
     DATA_CONFIG_TYPES,
     DATA_ENTITY_TYPES,
@@ -60,6 +61,7 @@ from .const import (
     DATA_MEASURE_APP_COORDINATOR,
     DATA_SENSOR_TYPES,
     DATA_SOURCE_DOMAINS,
+    DATA_SOURCE_INTEGRATIONS,
     DISCOVERY_TYPE,
     DOMAIN,
     DOMAIN_CONFIG,
@@ -641,7 +643,10 @@ async def _create_source_sensors(
     )
 
     assign_device_to_entities(hass, config_entry, entities, source_entity, sensor_config)
-    collect_analytics(hass, config_entry).inc(DATA_SOURCE_DOMAINS, source_entity.domain)
+    analytics = collect_analytics(hass, config_entry)
+    analytics.inc(DATA_SOURCE_DOMAINS, source_entity.domain)
+    integration = get_source_integration(hass, source_entity, sensor_config.get(CONF_POWER_SENSOR_ID))
+    analytics.inc(DATA_SOURCE_INTEGRATIONS, integration)
     return EntitiesBucket(new=entities)
 
 

@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 import aiohttp
 from freezegun import freeze_time
-from homeassistant.const import CONF_ENTITIES, CONF_ENTITY_ID
+from homeassistant.config_entries import SOURCE_IGNORE, SOURCE_INTEGRATION_DISCOVERY
+from homeassistant.const import CONF_DEVICE, CONF_ENTITIES, CONF_ENTITY_ID, CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_registry import EntityRegistry
 from homeassistant.setup import async_setup_component
@@ -28,10 +29,12 @@ from custom_components.powercalc.const import (
     CONF_GROUP_POWER_ENTITIES,
     CONF_MANUFACTURER,
     CONF_MODEL,
+    CONF_POWER_SENSOR_ID,
     CONF_SENSORS,
     DATA_MEASURE_APP_COORDINATOR,
     DOMAIN,
     DOMAIN_CONFIG,
+    DUMMY_ENTITY_ID,
     SERVICE_RELOAD,
     CalculationStrategy,
     EntityType,
@@ -39,15 +42,18 @@ from custom_components.powercalc.const import (
     PowerProfileSource,
     SensorType,
 )
+from custom_components.powercalc.discovery import DiscoveryStats, DiscoveryStatus, get_discovery_manager
 from custom_components.powercalc.measure import MeasureAppCoordinator
 from tests.common import (
     async_advance_time,
     create_mock_config_entry,
     create_mock_group_entry,
     get_simple_fixed_config,
+    mock_devices,
+    mock_entities_in_registry,
     run_powercalc_setup,
 )
-from tests.ha_test import AiohttpClientMocker
+from tests.ha_test import AiohttpClientMocker, MockConfigEntry
 
 MOCK_PAYLOAD = {
     "test": "data",
@@ -434,3 +440,130 @@ async def test_power_profile_sources(hass: HomeAssistant) -> None:
         PowerProfileSource.MANUAL: 1,
         PowerProfileSource.LIBRARY_BUILTIN: 1,
     }
+
+
+async def test_source_integration_counts(hass: HomeAssistant) -> None:
+    mock_entities_in_registry(
+        hass,
+        {
+            "light.lamp": {"platform": "hue"},
+            "switch.custom": {"platform": "private_component"},
+            "sensor.meter": {"platform": "mqtt"},
+        },
+    )
+    await run_powercalc_setup(
+        hass,
+        [
+            get_simple_fixed_config("switch.custom"),
+            get_simple_fixed_config("switch.unregistered"),
+            {CONF_POWER_SENSOR_ID: "sensor.meter", CONF_NAME: "Meter"},
+        ],
+    )
+    entry = await create_mock_config_entry(
+        hass,
+        {
+            **get_simple_fixed_config("light.lamp"),
+            CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+        },
+    )
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    analytics = Analytics(hass)
+    payload = await analytics._prepare_payload()  # noqa: SLF001
+    assert payload["counts"]["by_source_integration"] == {"hue": 1, "mqtt": 1, "private_component": 1, "unknown": 1}
+
+    await hass.config_entries.async_remove(entry.entry_id)
+    payload = await analytics._prepare_payload()  # noqa: SLF001
+    assert "hue" not in payload["counts"]["by_source_integration"]
+
+
+async def test_device_source_integration(hass: HomeAssistant) -> None:
+    owner = MockConfigEntry(domain="custom_plug")
+    owner.add_to_hass(hass)
+    mock_devices(
+        hass,
+        {
+            "plug": {"config_entry_id": owner.entry_id},
+            "orphan": {"config_entry_id": "missing"},
+        },
+    )
+    for device_id in ["plug", "orphan"]:
+        await create_mock_config_entry(
+            hass,
+            {
+                **get_simple_fixed_config(DUMMY_ENTITY_ID),
+                CONF_SENSOR_TYPE: SensorType.VIRTUAL_POWER,
+                CONF_DEVICE: device_id,
+                CONF_NAME: device_id,
+            },
+        )
+    payload = await Analytics(hass)._prepare_payload()  # noqa: SLF001
+    assert payload["counts"]["by_source_integration"] == {"custom_plug": 1, "unknown": 1}
+
+
+async def test_discovery_outcomes_follow_last_scan(hass: HomeAssistant) -> None:
+    mock_devices(
+        hass,
+        {
+            "lamp": {"manufacturer": "signify", "model": "LCT010"},
+            "unknown": {"manufacturer": "signify", "model": "private_model"},
+            "no_model": {},
+        },
+    )
+    mock_entities_in_registry(
+        hass,
+        {
+            "light.lamp": {"device_id": "lamp"},
+            "light.unknown": {"device_id": "unknown"},
+            "light.no_model": {"device_id": "no_model"},
+        },
+    )
+    await run_powercalc_setup(hass)
+    analytics = Analytics(hass)
+    manager = get_discovery_manager(hass)
+    payload = await analytics._prepare_payload()  # noqa: SLF001
+    counts = payload["counts"]
+    assert counts["by_discovery_entity"] == {
+        "low_priority_integration": 0,
+        "no_model_info": 1,
+        "no_profile_match": 1,
+        "already_known": 0,
+        "flows_initiated": 1,
+        "errors": 0,
+    }
+    assert sum(counts["by_discovery_device"].values()) == 3
+    assert sum(counts["by_discovery_config_entry"].values()) == 1
+
+    await manager.start_discovery()
+    payload = await analytics._prepare_payload()  # noqa: SLF001
+    assert payload["counts"]["by_discovery_entity"] == {
+        **counts["by_discovery_entity"],
+        "already_known": 1,
+        "flows_initiated": 0,
+    }
+    await manager.disable()
+    payload = await analytics._prepare_payload()  # noqa: SLF001
+    assert "by_discovery_entity" not in payload["counts"]
+
+
+async def test_discovery_decisions(hass: HomeAssistant) -> None:
+    await run_powercalc_setup(hass)
+    await create_mock_config_entry(hass, {}, source=SOURCE_IGNORE, setup=False)
+    await create_mock_config_entry(hass, {}, source=SOURCE_INTEGRATION_DISCOVERY, setup=False)
+    await create_mock_config_entry(hass, {}, setup=False)
+    payload = await Analytics(hass)._prepare_payload()  # noqa: SLF001
+    assert payload["counts"]["by_discovery_decision"] == {"accepted": 1, "ignored": 1}
+
+
+async def test_disabling_mid_scan_drops_discovery_counts(hass: HomeAssistant) -> None:
+    await run_powercalc_setup(hass)
+    manager = get_discovery_manager(hass)
+
+    async def disable_during_scan(_candidates: object) -> DiscoveryStats:
+        await manager.disable()
+        return DiscoveryStats()
+
+    with patch.object(manager, "perform_discovery", side_effect=disable_during_scan):
+        await manager.start_discovery()
+    assert manager.status == DiscoveryStatus.DISABLED
+    payload = await Analytics(hass)._prepare_payload()  # noqa: SLF001
+    assert "by_discovery_device" not in payload["counts"]
