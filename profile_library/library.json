@@ -8,7 +8,7 @@
     "unifi",
     "wake_on_lan"
   ],
-  "profile_count": 882,
+  "profile_count": 883,
   "manufacturers": [
     {
       "aliases": [
@@ -24971,6 +24971,49 @@
             "max": 4.08
           },
           "hash": "8cab56ffddc886686782e4e6daa025b8"
+        },
+        {
+          "authors": [
+            {
+              "github": "toot",
+              "name": "toot"
+            }
+          ],
+          "calculation_strategy": "composite",
+          "compatible_integrations": [
+            "reolink"
+          ],
+          "created_at": "2026-12-30T22:12:48Z",
+          "device_specs": {
+            "connectivity": [
+              "wifi",
+              "ethernet"
+            ]
+          },
+          "device_type": "camera",
+          "mains_voltage": 230,
+          "measure_description": "Measured over Wi-Fi with Powercalc Measure in two independent runs. The infrared LEDs were off during the day and on at night. The night estimate assumes that infrared lighting is enabled.",
+          "measure_device": "Shelly Plug S Gen3",
+          "measure_device_firmware": "2.2.2",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2,
+            "VERSION": "v0.14.3:app"
+          },
+          "name": "E1 Zoom",
+          "product_url": "https://reolink.com/product/e1-zoom",
+          "voltage_range": {
+            "max": 239.8,
+            "min": 238.6
+          },
+          "id": "E340",
+          "manufacturer": "reolink",
+          "updated_at": "2026-12-31T12:59:05",
+          "max_power": null,
+          "sub_profile_count": 0,
+          "hash": "fc2ebc87b4abdfa5c1174f6d1c3f8496"
         },
         {
           "calculation_strategy": "fixed",
