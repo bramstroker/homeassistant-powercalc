@@ -8,7 +8,7 @@
     "unifi",
     "wake_on_lan"
   ],
-  "profile_count": 881,
+  "profile_count": 882,
   "manufacturers": [
     {
       "aliases": [
@@ -22901,6 +22901,53 @@
       ],
       "device_types": [
         "light"
+      ]
+    },
+    {
+      "aliases": [],
+      "name": "nabu casa",
+      "full_name": "Nabu Casa",
+      "dir_name": "nabu casa",
+      "website": "https://www.nabucasa.com",
+      "country": "US",
+      "description": "Company behind Home Assistant Cloud. Makes the official Home Assistant hardware, such as the Green and Yellow hubs.",
+      "models": [
+        {
+          "name": "Home Assistant Green",
+          "device_type": "generic_iot",
+          "discovery_by": "manual",
+          "calculation_strategy": "fixed",
+          "measure_method": "manual",
+          "measure_device": "IKEA GRILLPLATS smart plug",
+          "measure_description": "Measured at the wall on 230 V UK mains, including the supplied 12 V power supply, with Ethernet connected and Home Assistant OS in normal use. Both sub profiles were measured on the same Green with the same plug.\n\n- No USB devices: mean 1.69 W over 70 minutes, with both USB ports empty and Zigbee2MQTT stopped.\n- Sonoff ZBDongle-P: mean 2.00 W over 18 hours, with the stick powered from a USB port and running Zigbee2MQTT. Hourly means were 1.96 to 2.06 W.\n\nThe 0.3 W difference therefore covers the stick and the Zigbee2MQTT workload together. These are absolute readings from a plug with 0.1 W resolution. An earlier 8 day run of the same Green with the stick on an IKEA INSPELNING gave 2.19 W, so treat the figures as +/- 0.2 W.",
+          "mains_voltage": 230,
+          "device_specs": {
+            "connectivity": [
+              "ethernet"
+            ]
+          },
+          "product_url": "https://www.home-assistant.io/green/",
+          "created_at": "2026-12-07T21:05:03Z",
+          "authors": [
+            {
+              "name": "Tom Moses",
+              "github": "tomhmoses"
+            }
+          ],
+          "id": "NC-GREEN-1175",
+          "manufacturer": "nabu casa",
+          "updated_at": "2026-12-31T08:22:28",
+          "max_power": 2.0,
+          "sub_profile_count": 2,
+          "power_range": {
+            "min": 1.7,
+            "max": 2.0
+          },
+          "hash": "479b41c8d275efe45f43c32aca695b9b"
+        }
+      ],
+      "device_types": [
+        "generic_iot"
       ]
     },
     {
