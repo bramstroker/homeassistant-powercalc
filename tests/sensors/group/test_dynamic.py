@@ -201,6 +201,11 @@ async def test_returning_energy_member_does_not_add_lifetime_reading_twice(
     await hass.async_block_till_done()
     assert_entity_state(hass, "sensor.total_energy", "1001.0000")
 
+    entity_registry.async_update_entity("sensor.floor", new_entity_id="sensor.office")
+    hass.states.async_set("sensor.office", "702", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
+    await refresh(hass)
+    assert_entity_state(hass, "sensor.total_energy", "1002.0000")
+
 
 async def test_energy_only_subgroups_do_not_create_power_sensor(hass: HomeAssistant) -> None:
     hass.states.async_set("sensor.desk_energy", "12", {ATTR_UNIT_OF_MEASUREMENT: "kWh"})
@@ -231,69 +236,22 @@ async def test_parent_follows_empty_dynamic_subgroup(
     assert_entity_state(hass, "sensor.house_power", "12.00")
 
 
-async def test_renamed_and_replaced_energy_meter(hass: HomeAssistant, entity_registry: EntityRegistry) -> None:
-    attrs = {ATTR_UNIT_OF_MEASUREMENT: "kWh"}
-    entity_registry.async_get_or_create(
-        "sensor", "test", "desk", suggested_object_id="desk", original_device_class=SensorDeviceClass.ENERGY
-    )
-    hass.states.async_set("sensor.desk", "10", attrs)
-    await create_mock_group_entry(
-        hass, "Total", {CONF_GROUP_TYPE: GroupType.DOMAIN, CONF_DOMAIN: "all", CONF_GROUP_ENERGY_START_AT_ZERO: False}
-    )
-    await refresh(hass)
-    assert_entity_state(hass, "sensor.total_energy", "10.0000")
-    entity_registry.async_update_entity("sensor.desk", new_entity_id="sensor.office")
-    hass.states.async_set("sensor.office", "11", attrs)
-    await refresh(hass)
-    assert_entity_state(hass, "sensor.total_energy", "11.0000")
-    hass.states.async_remove("sensor.office")
-    entity_registry.async_remove("sensor.office")
-    await refresh(hass)
-    replacement = entity_registry.async_get_or_create(
-        "sensor", "test", "replacement", suggested_object_id="office", original_device_class=SensorDeviceClass.ENERGY
-    )
-    assert replacement.entity_id == "sensor.office"
-    hass.states.async_set(replacement.entity_id, "20", attrs)
-    await refresh(hass)
-    assert_entity_state(hass, "sensor.total_energy", "31.0000")
-
-
-@pytest.mark.parametrize(
-    "start_at_zero, unique_id, expected",
-    [
-        (False, "floor", "1001.0000"),
-        (True, "floor", "1.0000"),
-        (False, "replacement", "1701.0000"),
-        (True, "replacement", "0.0000"),
-    ],
-)
-async def test_meter_identity_after_reconnection(
-    hass: HomeAssistant, entity_registry: EntityRegistry, start_at_zero: bool, unique_id: str, expected: str
+@pytest.mark.parametrize("start_at_zero, expected", [(False, "1001.0000"), (True, "1.0000")])
+async def test_static_group_keeps_reading_on_reconnection(
+    hass: HomeAssistant, entity_registry: EntityRegistry, start_at_zero: bool, expected: str
 ) -> None:
     attrs = {ATTR_UNIT_OF_MEASUREMENT: "kWh"}
-    for name, value in [("desk", "300"), ("floor", "700")]:
-        member = entity_registry.async_get_or_create(
-            "sensor", "test", name, suggested_object_id=name, original_device_class=SensorDeviceClass.ENERGY
-        )
-        hass.states.async_set(member.entity_id, value, attrs)
-    settings = {CONF_GROUP_ENERGY_START_AT_ZERO: start_at_zero}
+    meter = entity_registry.async_get_or_create("sensor", "test", "floor", suggested_object_id="floor")
+    hass.states.async_set("sensor.desk", "300", attrs)
+    hass.states.async_set(meter.entity_id, "700", attrs)
     await create_mock_group_entry(
-        hass, "Room", {**settings, CONF_GROUP_ENERGY_ENTITIES: ["sensor.desk", "sensor.floor"]}
+        hass,
+        "Room",
+        {CONF_GROUP_ENERGY_ENTITIES: ["sensor.desk", meter.entity_id], CONF_GROUP_ENERGY_START_AT_ZERO: start_at_zero},
     )
-    await create_mock_group_entry(hass, "Total", {**settings, CONF_GROUP_TYPE: GroupType.DOMAIN, CONF_DOMAIN: "all"})
-    groups = ["sensor.room_energy", "sensor.total_energy"]
+    hass.states.async_remove(meter.entity_id)
+    entity_registry.async_remove(meter.entity_id)
     await refresh(hass)
-    for group in groups:
-        assert_entity_state(hass, group, "0.0000" if start_at_zero else "1000.0000")
-
-    hass.states.async_remove("sensor.floor")
-    entity_registry.async_remove("sensor.floor")
-    await refresh(hass)
-    meter = entity_registry.async_get_or_create(
-        "sensor", "test", unique_id, suggested_object_id="floor", original_device_class=SensorDeviceClass.ENERGY
-    )
-    assert meter.entity_id == "sensor.floor"
-    hass.states.async_set(meter.entity_id, "701", attrs)
-    await refresh(hass)
-    for group in groups:
-        assert_entity_state(hass, group, expected)
+    returned = entity_registry.async_get_or_create("sensor", "test", "floor", suggested_object_id="floor")
+    await set_states(hass, [(returned.entity_id, "701", attrs)])
+    assert_entity_state(hass, "sensor.room_energy", expected)

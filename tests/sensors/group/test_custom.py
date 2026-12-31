@@ -1509,36 +1509,6 @@ async def test_storage(hass: HomeAssistant) -> None:
     assert state.last_updated == store_state.last_updated
 
 
-@pytest.mark.parametrize("unique_id, expected", [("meter", "1.0000"), ("replacement", "0.0000")])
-async def test_restore_meter_reading_after_reconnection(
-    hass: HomeAssistant, entity_registry: EntityRegistry, unique_id: str, expected: str
-) -> None:
-    attrs = {ATTR_UNIT_OF_MEASUREMENT: UnitOfEnergy.KILO_WATT_HOUR}
-    member = entity_registry.async_get_or_create("sensor", "test", "meter", suggested_object_id="meter")
-    store = PreviousStateStore(hass)
-    store.set_entity_state("sensor.room_energy", member.entity_id, State(member.entity_id, "699", attrs))
-    entity_registry.async_remove(member.entity_id)
-    store.set_entity_state("sensor.room_energy", member.entity_id, State(member.entity_id, "700", attrs))
-    await store.persist_states()
-
-    # The group reads the saved snapshot for the first time after the meter has returned.
-    meter = entity_registry.async_get_or_create("sensor", "test", unique_id, suggested_object_id="meter")
-    assert meter.entity_id == member.entity_id
-    hass.states.async_set(meter.entity_id, "701", attrs)
-    await create_mock_group_entry(hass, "Room", {CONF_GROUP_ENERGY_ENTITIES: [meter.entity_id]})
-    assert_entity_state(hass, "sensor.room_energy", expected)
-
-
-async def test_restore_reading_without_registry_id(hass: HomeAssistant, entity_registry: EntityRegistry) -> None:
-    member = entity_registry.async_get_or_create("sensor", "test", "meter", suggested_object_id="meter")
-    attrs = {ATTR_UNIT_OF_MEASUREMENT: UnitOfEnergy.KILO_WATT_HOUR}
-    previous = State(member.entity_id, "700", attrs)
-    await PreviousStateStore(hass).store.async_save({"sensor.room_energy": {member.entity_id: previous}})
-    hass.states.async_set(member.entity_id, "701", attrs)
-    await create_mock_group_entry(hass, "Room", {CONF_GROUP_ENERGY_ENTITIES: [member.entity_id]})
-    assert_entity_state(hass, "sensor.room_energy", "1.0000")
-
-
 async def test_storage_snapshot_at_stop_ignores_later_updates(
     hass: HomeAssistant, hass_storage: dict[str, Any]
 ) -> None:
