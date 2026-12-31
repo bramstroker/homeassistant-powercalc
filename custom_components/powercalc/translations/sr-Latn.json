@@ -181,7 +181,7 @@
               "disable_library_download": "Onemogući preuzimanje udaljene biblioteke"
             },
             "data_description": {
-              "enable_analytics": "Dozvolite da Powercalc šalje anonimnu, objedinjenu statistiku korišćenja kako bi pomogao u poboljšanju integracije",
+              "enable_analytics": "Deli zbirnu statistiku korišćenja, uključujući proizvođača, model i broj uređaja za najviše 50 modela bez odgovarajućeg profila snage.",
               "ignore_unavailable_state": "Zadrži Powercalc senzore dostupnim, čak i kada je izvorni entitet nedostupan",
               "include_non_powercalc_sensors": "Kontrolišite da li želite da uključite senzore koji nisu powercalc u grupe",
               "disable_extended_attributes": "Onemogućite sve dodatne atribute koje powercalc dodaje stanjima entiteta snage, energije i grupe. Ovo će pomoći da veličina baze podataka ostane mala",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "Onemogući preuzimanje udaljene biblioteke"
             },
             "data_description": {
-              "enable_analytics": "Dozvolite da Powercalc šalje anonimnu, objedinjenu statistiku korišćenja kako bi pomogao u poboljšanju integracije",
+              "enable_analytics": "Deli zbirnu statistiku korišćenja, uključujući proizvođača, model i broj uređaja za najviše 50 modela bez odgovarajućeg profila snage.",
               "ignore_unavailable_state": "Zadrži Powercalc senzore dostupnim, čak i kada je izvorni entitet nedostupan",
               "include_non_powercalc_sensors": "Kontrolišite da li želite da uključite senzore koji nisu powercalc u grupe",
               "disable_extended_attributes": "Onemogućite sve dodatne atribute koje powercalc dodaje stanjima entiteta snage, energije i grupe. Ovo će pomoći da veličina baze podataka ostane mala",

@@ -181,7 +181,7 @@
               "disable_library_download": "Wyłącz pobieranie biblioteki zdalnej"
             },
             "data_description": {
-              "enable_analytics": "Pozwól Powercalc na wysyłanie anonimowych, zagregowanych statystyk użytkowania, aby pomóc ulepszyć integrację",
+              "enable_analytics": "Udostępniaj zbiorcze statystyki użytkowania, w tym producenta, model i liczbę urządzeń dla maksymalnie 50 modeli bez pasującego profilu mocy.",
               "ignore_unavailable_state": "Zachowaj dostępne sensory Powercalc, nawet gdy encja źródłowa jest niedostępna",
               "include_non_powercalc_sensors": "Zdecyduj, czy chcesz włączyć sensory nie-Powercalc w grupach",
               "disable_extended_attributes": "Wyłącz wszystkie dodatkowe atrybuty, które Powercalc dodaje do stanów encji zasilania, energii i grup. To pomoże zachować mały rozmiar bazy danych",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "Wyłącz pobieranie biblioteki zdalnej"
             },
             "data_description": {
-              "enable_analytics": "Pozwól Powercalc na wysyłanie anonimowych, zagregowanych statystyk użytkowania, aby pomóc ulepszyć integrację",
+              "enable_analytics": "Udostępniaj zbiorcze statystyki użytkowania, w tym producenta, model i liczbę urządzeń dla maksymalnie 50 modeli bez pasującego profilu mocy.",
               "ignore_unavailable_state": "Zachowaj dostępne sensory Powercalc, nawet gdy encja źródłowa jest niedostępna",
               "include_non_powercalc_sensors": "Zdecyduj, czy chcesz włączyć czujniki nieenergetyczne do grup",
               "disable_extended_attributes": "Wyłącz wszystkie dodatkowe atrybuty, które Powercalc dodaje do stanów encji mocy, energii i grup. To pomoże zachować mały rozmiar bazy danych",

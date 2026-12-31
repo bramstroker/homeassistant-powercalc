@@ -181,7 +181,7 @@
               "disable_library_download": "禁用远程配置文件库下载"
             },
             "data_description": {
-              "enable_analytics": "允许 Powercalc 发送匿名汇总的使用统计信息，以帮助改进此集成",
+              "enable_analytics": "分享汇总的使用统计数据，包括最多 50 种没有匹配功率配置文件的设备型号及其制造商和设备数量。",
               "ignore_unavailable_state": "即使源实体不可用，也让 Powercalc 传感器保持可用",
               "include_non_powercalc_sensors": "控制是否在组中包括非 Powercalc 传感器",
               "disable_extended_attributes": "禁用 Powercalc 添加到功率、能源及组实体状态中的所有额外属性。这有助于减小数据库大小",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "禁用远程配置文件库下载"
             },
             "data_description": {
-              "enable_analytics": "允许 Powercalc 发送匿名汇总的使用统计信息，以帮助改进此集成",
+              "enable_analytics": "分享汇总的使用统计数据，包括最多 50 种没有匹配功率配置文件的设备型号及其制造商和设备数量。",
               "ignore_unavailable_state": "即使源实体不可用，也让 Powercalc 传感器保持可用",
               "include_non_powercalc_sensors": "控制是否在组中包括非 Powercalc 传感器",
               "disable_extended_attributes": "禁用 Powercalc 添加到功率、能源及组实体状态中的所有额外属性。这有助于减小数据库大小",

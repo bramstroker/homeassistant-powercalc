@@ -19,9 +19,11 @@ from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 
 from custom_components.powercalc.analytics.health import collect_health_counts
+from custom_components.powercalc.analytics.missing_profiles import collect_missing_profiles
 from custom_components.powercalc.common import SourceEntity
 from custom_components.powercalc.const import (
     API_URL,
+    CONF_DISABLE_LIBRARY_DOWNLOAD,
     CONF_ENABLE_ANALYTICS,
     DATA_ANALYTICS,
     DATA_CONFIG_TYPES,
@@ -227,6 +229,9 @@ class Analytics:
                 "by_power_profile_source": runtime_data.setdefault(DATA_POWER_PROFILE_SOURCES, Counter()),
             },
         }
+        config = self.hass.data[DOMAIN][DOMAIN_CONFIG]
+        if config.get(CONF_ENABLE_ANALYTICS) and not config.get(CONF_DISABLE_LIBRARY_DOWNLOAD):
+            payload["counts"]["by_missing_model"] = await collect_missing_profiles(self.hass)
         if install_date := await self._get_install_date():
             payload["install_date"] = install_date
         return payload
@@ -279,10 +284,7 @@ class Analytics:
                     # Preserve downloads that finished while the request was in flight.
                     if downloads := payload.get("counts", {}).get("by_profile_download"):
                         self.hass.data[DOMAIN][DATA_PROFILE_DOWNLOADS] -= downloads
-                    _LOGGER.info(
-                        ("Submitted Powercalc analytics. Information submitted includes %s"),
-                        payload,
-                    )
+                    _LOGGER.info("Submitted Powercalc analytics")
                 else:
                     _LOGGER.warning(
                         "Sending analytics failed with statuscode %s from %s",

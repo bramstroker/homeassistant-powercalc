@@ -181,7 +181,7 @@
               "disable_library_download": "Download der Internet-Bibliothek deaktivieren"
             },
             "data_description": {
-              "enable_analytics": "Powercalc ermöglicht es, anonyme, aggregierte Nutzungsstatistiken zu senden, um die Integration zu verbessern",
+              "enable_analytics": "Zusammengefasste Nutzungsstatistiken teilen, einschließlich Hersteller, Modell und Geräteanzahl für bis zu 50 Modelle ohne passendes Leistungsprofil.",
               "ignore_unavailable_state": "Powercalc-Sensoren verfügbar halten, auch wenn die Quell-Entität nicht verfügbar ist",
               "include_non_powercalc_sensors": "Legen Sie fest, ob Sie Nicht-Powercalc Sensoren in Gruppen einschließen möchten",
               "disable_extended_attributes": "Deaktivieren Sie alle zusätzlichen Attribute, die Powercalc zu den Status der Leistungs-, Energie- und Gruppeneinheiten hinzufügt. Dies wird helfen, die Größe der Datenbank gering zu halten",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "Download der Internet-Bibliothek deaktivieren"
             },
             "data_description": {
-              "enable_analytics": "Powercalc ermöglicht es, anonyme, aggregierte Nutzungsstatistiken zu senden, um die Integration zu verbessern",
+              "enable_analytics": "Zusammengefasste Nutzungsstatistiken teilen, einschließlich Hersteller, Modell und Geräteanzahl für bis zu 50 Modelle ohne passendes Leistungsprofil.",
               "ignore_unavailable_state": "Powercalc-Sensoren verfügbar halten, auch wenn die Quell-Entität nicht verfügbar ist",
               "include_non_powercalc_sensors": "Legen Sie fest, ob Sie Nicht-Powercalc Sensoren in Gruppen einschließen möchten",
               "disable_extended_attributes": "Deaktivieren Sie alle zusätzlichen Attribute, die Powercalc zu den Status der Leistungs-, Energie- und Gruppeneinheiten hinzufügt. Dies wird helfen, die Größe der Datenbank gering zu halten",

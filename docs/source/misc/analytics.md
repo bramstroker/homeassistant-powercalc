@@ -1,6 +1,6 @@
 # Analytics
 
-Powercalc can optionally send a small amount of anonymous, aggregated usage data. This helps us understand real-world usage and improve the integration over time.
+Powercalc can optionally send aggregated usage data under a randomly generated installation ID. This helps us understand real-world usage and improve the integration over time.
 
 This feature is **opt-in**, can be disabled at any time.
 
@@ -51,7 +51,23 @@ find incomplete model information, find no matching profile, recognize an existi
 start a new suggestion, or encounter an error. Repeated scans replace the previous counts.
 The same device can appear in more than one phase. Accepted and ignored entries can come from earlier scans.
 
-No per-device identifiers or unmatched model names are included.
+### Models without a matching power profile
+
+When analytics is enabled, Powercalc also sends the manufacturer, model ID (or model name)
+and device count for up to 50 unmatched models per installation. This includes devices
+you haven't configured in Powercalc. These product labels come from Home Assistant integrations.
+Integrations can supply arbitrary product labels. Powercalc filters out common identifier
+formats and skips labels that contain the device's registered serial number.
+
+Powercalc checks enabled control entities against the locally available library, including aliases
+and custom profiles. It groups linked devices, skips services, devices with battery sensors and
+some virtual or generic integrations, and prioritizes the most common models. If library downloads
+are disabled, Powercalc skips this report.
+
+The server checks the latest report from each qualifying installation against the current library
+on each aggregation run. A model appears publicly only when at least five distinct installations
+report it. Only installations seen on more than one day qualify. An unfamiliar model may need
+a new alias or a new profile.
 
 ### Sensor health
 
@@ -84,6 +100,9 @@ Health data contains no readings, entity IDs, repair messages or error details.
           "signify:LCT024": 2,
           "signify:LLC020": 2,
           "shelly:shelly plug s": 1
+        },
+        "by_missing_model": {
+          "acme:lp-1": 2
         },
         "by_config_type": {
           "gui": 8
@@ -213,8 +232,7 @@ You can enable analytics in two ways:
 
 #### Using the GUI
 
-See [Global Configuration](../configuration/global-configuration.md) how to modify the global configuration options
-You can find the toggle in `Basic Options`
+Open [Global Configuration](../configuration/global-configuration.md) and enable analytics in the advanced section.
 
 #### Using YAML configuration
 
@@ -238,7 +256,7 @@ If you've enabled analytics, you can disable it at any time by:
 
 We keep analytics data only as long as needed to support development and maintenance of Powercalc.
 
-Access to the data is restricted to the Powercalc maintainer(s).
+Access to individual reports is restricted to Powercalc maintainers. The public dashboards show aggregated results.
 
 ---
 

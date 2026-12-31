@@ -181,7 +181,7 @@
               "disable_library_download": "Désactiver le téléchargement distant de la bibliothèque"
             },
             "data_description": {
-              "enable_analytics": "Autoriser Powercalc à envoyer des statistiques d'utilisation anonymes et agrégées pour aider à améliorer l'intégration",
+              "enable_analytics": "Partager des statistiques d’utilisation agrégées, y compris le fabricant, le modèle et le nombre d’appareils pour un maximum de 50 modèles sans profil de puissance correspondant.",
               "ignore_unavailable_state": "Garder les capteurs Powercalc disponibles, même lorsque l'entité source est indisponible",
               "include_non_powercalc_sensors": "Contrôler si vous souhaitez inclure les capteurs non Powercalc dans les groupes",
               "disable_extended_attributes": "Désactiver tous les attributs supplémentaires que Powercalc ajoute aux états des entités de puissance, d'énergie et de groupe. Cela aidera à garder la base de données petite",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "Désactiver le téléchargement distant de la bibliothèque"
             },
             "data_description": {
-              "enable_analytics": "Autoriser Powercalc à envoyer des statistiques d'utilisation anonymes et agrégées pour aider à améliorer l'intégration",
+              "enable_analytics": "Partager des statistiques d’utilisation agrégées, y compris le fabricant, le modèle et le nombre d’appareils pour un maximum de 50 modèles sans profil de puissance correspondant.",
               "ignore_unavailable_state": "Garder les capteurs Powercalc disponibles, même lorsque l'entité source est indisponible",
               "include_non_powercalc_sensors": "Contrôler si vous souhaitez inclure les capteurs non Powercalc dans les groupes",
               "disable_extended_attributes": "Désactiver tous les attributs supplémentaires que Powercalc ajoute aux états des entités de puissance, d'énergie et de groupe. Cela aidera à garder la base de données petite",

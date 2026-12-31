@@ -181,7 +181,7 @@
               "disable_library_download": "Desativar download da biblioteca remota"
             },
             "data_description": {
-              "enable_analytics": "Permitir que o Powercalc envie estatísticas de uso anônimas e agregadas para ajudar a melhorar a integração",
+              "enable_analytics": "Compartilhar estatísticas de uso agregadas, incluindo fabricante, modelo e número de dispositivos para até 50 modelos sem um perfil de potência correspondente.",
               "ignore_unavailable_state": "Manter os sensores do Powercalc disponíveis mesmo quando a entidade de origem estiver indisponível",
               "include_non_powercalc_sensors": "Controle se você deseja incluir sensores não powercalc em grupos",
               "disable_extended_attributes": "Desativar todos os atributos extras que o powercalc adiciona aos estados da energia, energia e entidade de grupo. Isso ajudará a manter o tamanho do banco de dados pequeno",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "Desativar o download da biblioteca remota"
             },
             "data_description": {
-              "enable_analytics": "Permitir que o Powercalc envie estatísticas de uso anônimas e agregadas para ajudar a melhorar a integração",
+              "enable_analytics": "Compartilhar estatísticas de uso agregadas, incluindo fabricante, modelo e número de dispositivos para até 50 modelos sem um perfil de potência correspondente.",
               "ignore_unavailable_state": "Manter os sensores do Powercalc disponíveis mesmo quando a entidade de origem estiver indisponível",
               "include_non_powercalc_sensors": "Controle se você deseja incluir sensores não powercalc em grupos",
               "disable_extended_attributes": "Desativar todos os atributos extras que o powercalc adiciona aos estados de potência, energia e entidade de grupo. Isso ajudará a manter o tamanho do banco de dados pequeno",

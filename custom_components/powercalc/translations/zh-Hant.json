@@ -181,7 +181,7 @@
               "disable_library_download": "停用遠端資料庫下載"
             },
             "data_description": {
-              "enable_analytics": "允許 Powercalc 傳送匿名的彙總使用統計資料，以協助改善此整合",
+              "enable_analytics": "分享彙整的使用統計資料，包括最多 50 種沒有相符功率設定檔的裝置型號及其製造商和裝置數量。",
               "ignore_unavailable_state": "即使來源實體無法使用，仍讓 Powercalc 感測器保持可用",
               "include_non_powercalc_sensors": "控制是否要在群組中包含非 powercalc 感測器",
               "disable_extended_attributes": "停用 powercalc 加在功率、能源與群組實體狀態上的所有額外屬性。這有助於維持較小的資料庫大小",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "停用遠端資料庫下載"
             },
             "data_description": {
-              "enable_analytics": "允許 Powercalc 傳送匿名的彙總使用統計資料，以協助改善此整合",
+              "enable_analytics": "分享彙整的使用統計資料，包括最多 50 種沒有相符功率設定檔的裝置型號及其製造商和裝置數量。",
               "ignore_unavailable_state": "即使來源實體無法使用，仍讓 Powercalc 感測器保持可用",
               "include_non_powercalc_sensors": "控制是否要在群組中包含非 powercalc 感測器",
               "disable_extended_attributes": "停用 powercalc 加在功率、能源與群組實體狀態上的所有額外屬性。這有助於維持較小的資料庫大小",

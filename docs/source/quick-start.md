@@ -21,7 +21,7 @@ Install Powercalc from the Marketplace in Home Assistant 2026.11 or later.
 
     !!! tip
 
-        Enabling [analytics](misc/analytics.md) helps the development team understand how Powercalc is being used and prioritize improvements. The data collected is anonymous and includes information like the number of sensors, types of configurations, and device models. You can opt in during the Global Configuration setup.
+        Enabling [analytics](misc/analytics.md) helps the development team understand how Powercalc is being used and prioritize improvements. Reports include sensor counts, configuration types and device models, including up to 50 models without a matching power profile. You can opt in during the Global Configuration setup.
 
 === "YAML"
 

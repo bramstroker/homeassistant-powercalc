@@ -181,7 +181,7 @@
               "disable_library_download": "Poista etäkirjaston lataus käytöstä"
             },
             "data_description": {
-              "enable_analytics": "Salli Powercalc lähettää nimettömiä, koostettuja käyttötilastoja integroinnin parantamiseksi",
+              "enable_analytics": "Jaa koottuja käyttötilastoja, mukaan lukien valmistaja, malli ja laitteiden määrä enintään 50 mallista, joille ei löydy sopivaa tehoprofiilia.",
               "ignore_unavailable_state": "Pidä Powercalc-anturit saatavilla, vaikka lähde-entiteetti ei olisi käytettävissä",
               "include_non_powercalc_sensors": "Valitse, haluatko sisällyttää ryhmiin muita kuin Powercalc-antureita",
               "disable_extended_attributes": "Poista käytöstä kaikki ylimääräiset attribuutit, jotka Powercalc lisää teho-, energia- ja ryhmäentiteetteihin. Tämä auttaa pitämään tietokannan koon pienenä",
@@ -1173,7 +1173,7 @@
               "disable_library_download": "Poista etäkirjaston lataus käytöstä"
             },
             "data_description": {
-              "enable_analytics": "Salli Powercalc lähettää nimettömiä, koostettuja käyttötilastoja integroinnin parantamiseksi",
+              "enable_analytics": "Jaa koottuja käyttötilastoja, mukaan lukien valmistaja, malli ja laitteiden määrä enintään 50 mallista, joille ei löydy sopivaa tehoprofiilia.",
               "ignore_unavailable_state": "Pidä Powercalc-anturit saatavilla, vaikka lähde-entiteetti ei olisi käytettävissä",
               "include_non_powercalc_sensors": "Valitse, haluatko sisällyttää ryhmiin muita kuin Powercalc-antureita",
               "disable_extended_attributes": "Poista käytöstä kaikki ylimääräiset attribuutit, jotka Powercalc lisää teho-, energia- ja ryhmäentiteetteihin. Tämä auttaa pitämään tietokannan koon pienenä",
