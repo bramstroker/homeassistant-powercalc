@@ -25010,10 +25010,10 @@
           },
           "id": "E340",
           "manufacturer": "reolink",
-          "updated_at": "2026-12-31T12:59:05",
+          "updated_at": "2026-12-31T13:00:32",
           "max_power": null,
           "sub_profile_count": 0,
-          "hash": "fc2ebc87b4abdfa5c1174f6d1c3f8496"
+          "hash": "8cea98c64dd0714e79af166d6b577ac2"
         },
         {
           "calculation_strategy": "fixed",
