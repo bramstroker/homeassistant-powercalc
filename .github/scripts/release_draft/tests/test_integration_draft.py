@@ -94,6 +94,23 @@ def test_stable_creates_draft_and_resolves_minor(monkeypatch: pytest.MonkeyPatch
     assert client.release_requests == 1
 
 
+@pytest.mark.parametrize("channel", ["stable", "beta"])
+def test_config_entry_warning_only_for_1_29_0(monkeypatch: pytest.MonkeyPatch, channel: str) -> None:
+    client = FakeClient([release("v1.28.0")], [pr(5411, "refactor: migrate settings"), pr(5412, "feat: groups")])
+    run(monkeypatch, client, channel, head_ref="master")
+    body = client.created[0]["body"]
+    assert body.startswith("> [!WARNING]")
+    assert "backup before updating" in body
+    assert "v1.28.0 cannot load" in body
+    assert "v1.28.0 can ignore settings" in body
+    assert "restore your pre-update backup" in body
+    assert "## Changes" in body
+
+    following = FakeClient([release("v1.29.0")], [pr(5500, "fix: sensor")])
+    run(monkeypatch, following, channel, head_ref="master")
+    assert following.created[0]["body"].startswith("## Changes")
+
+
 def test_stable_updates_existing_draft(monkeypatch: pytest.MonkeyPatch) -> None:
     client = FakeClient(
         releases=[release("v1.22.0"), release("v1.23.0", draft=True, release_id=77)],
