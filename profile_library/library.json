@@ -10679,7 +10679,8 @@
         {
           "aliases": [
             "ASKVADER",
-            "On/Off plug (ASKVADER on/off switch)"
+            "On/Off plug (ASKVADER on/off switch)",
+            "ASKVADER on/off switch"
           ],
           "calculation_strategy": "fixed",
           "created_at": "2023-12-31T20:16:31Z",
@@ -10694,32 +10695,48 @@
           "legacy_ids": [
             "ASKVADER"
           ],
-          "measure_description": "Manually measured.",
-          "measure_device": "Shelly Plus Plug S / AVM FRITZ!DECT 200",
-          "measure_method": "manual",
+          "measure_description": "measured using the PowerCalc HA app with a resistive dummy load (25W Osram E14 incandescent oven bulb)",
+          "measure_device": "Shelly Plug S Gen3",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": true,
+            "DUMMY_LOAD_POWER": 24.87,
+            "DUMMY_LOAD_RESISTANCE": 2174.23,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.15.0:app"
+          },
           "mains_voltage": 230,
+          "voltage_range": {
+            "max": 233.5,
+            "min": 232.1
+          },
           "name": "ASKVADER on/off switch",
           "product_url": "https://www.ikea.com/de/en/p/askvaeder-on-off-switch-50463880/",
           "only_self_usage": false,
-          "standby_power": 0.21,
-          "standby_power_on": 0.78,
+          "standby_power": 0.446,
+          "standby_power_on": 0.97,
           "authors": [
             {
               "name": "confucius78",
               "email": "dekker.wj@gmail.com",
               "github": "confucius78"
+            },
+            {
+              "name": "ps1noob",
+              "github": "ps1noob"
             }
           ],
           "id": "E1836",
           "manufacturer": "ikea",
-          "updated_at": "2026-12-26T09:50:43",
-          "max_power": 0.78,
+          "updated_at": "2027-01-01T20:20:51",
+          "max_power": 0.97,
           "sub_profile_count": 0,
           "power_range": {
-            "min": 0.21,
-            "max": 0.78
+            "min": 0.446,
+            "max": 0.97
           },
-          "hash": "908c53bba8a8445656a285c97970b69f"
+          "hash": "002872d045352f68781cbb2b1ccb84be"
         },
         {
           "aliases": [
