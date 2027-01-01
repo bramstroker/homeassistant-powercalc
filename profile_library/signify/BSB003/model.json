@@ -9,7 +9,10 @@
   "created_at": "2026-12-31T16:51:13Z",
   "device_specs": {
     "connectivity": [
-      "ethernet"
+      "ethernet",
+      "wifi",
+      "zigbee",
+      "matter"
     ],
     "form_factor": "bridge"
   },
