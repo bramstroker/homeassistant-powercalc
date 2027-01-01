@@ -8,7 +8,7 @@
     "unifi",
     "wake_on_lan"
   ],
-  "profile_count": 884,
+  "profile_count": 886,
   "manufacturers": [
     {
       "aliases": [
@@ -32026,6 +32026,48 @@
           "hash": "cf760586142be6612f76cef69b6227ad"
         },
         {
+          "authors": [
+            {
+              "github": "dxmnkd316",
+              "name": "dxmnkd316"
+            }
+          ],
+          "calculation_strategy": "fixed",
+          "created_at": "2026-12-31T16:51:13Z",
+          "device_specs": {
+            "connectivity": [
+              "ethernet",
+              "wifi",
+              "zigbee",
+              "matter"
+            ],
+            "form_factor": "bridge"
+          },
+          "device_type": "network",
+          "discovery_by": "device",
+          "mains_voltage": 120,
+          "measure_description": "Measured with Powercalc Measure. 15-minute average. Ethernet connection.",
+          "measure_device": "TP-Link Kasa KP125M",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 15.0,
+            "VERSION": "v0.14.3:app"
+          },
+          "name": "Hue Bridge Pro",
+          "id": "BSB003",
+          "manufacturer": "signify",
+          "updated_at": "2027-01-01T20:21:42",
+          "max_power": 1.44,
+          "sub_profile_count": 0,
+          "power_range": {
+            "min": 1.44,
+            "max": 1.44
+          },
+          "hash": "4e6ac7e5bada172e93ccba2c95108e4b"
+        },
+        {
           "aliases": [
             "9290022166",
             "9290022574",
@@ -35600,6 +35642,58 @@
             "color_temp": 99.3
           },
           "hash": "703694763d03fc5d43cc97d4276a0300"
+        },
+        {
+          "aliases": [
+            "7121131PU/7120031PH/7120131PH/7120231PU"
+          ],
+          "authors": [
+            {
+              "github": "Tomschin",
+              "name": "Tomschin"
+            }
+          ],
+          "calculation_strategy": "lut",
+          "created_at": "2027-01-01T20:24:10Z",
+          "device_type": "light",
+          "mains_voltage": 230,
+          "measure_description": "Measured with Powercalc Measure. Two LLM001 modules (up and down) of one Hue Beyond table lamp were measured together, connected through ZHA. Values are per module. Minimum brightness 2, because the modules switch off at brightness 1. Standby was at the limit of the plug's resolution, so the estimated value is used.",
+          "measure_device": "Shelly Plus Plug S",
+          "measure_device_firmware": "1.7.6",
+          "measure_method": "script",
+          "measure_settings": {
+            "DUMMY_LOAD": false,
+            "NUM_LIGHTS": 2,
+            "SAMPLE_COUNT": 1,
+            "SLEEP_TIME": 2.0,
+            "VERSION": "v0.15.0:app"
+          },
+          "name": "Hue Beyond",
+          "standby_power": 0.4,
+          "standby_power_estimated": true,
+          "voltage_range": {
+            "max": 236.9,
+            "min": 227.3
+          },
+          "id": "LLM001",
+          "manufacturer": "signify",
+          "updated_at": "2027-01-01T21:24:11",
+          "max_power": 4.25,
+          "sub_profile_count": 0,
+          "measurement_updated_at": "2027-01-01T21:24:11",
+          "power_range": {
+            "min": 1.05,
+            "max": 4.25
+          },
+          "color_modes": [
+            "color_temp",
+            "hs"
+          ],
+          "lut_quality": {
+            "score": 97.1,
+            "color_temp": 97.1
+          },
+          "hash": "dfe9967f871ddc727644b40f5f2fb5e8"
         },
         {
           "aliases": [
