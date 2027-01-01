@@ -1,7 +1,8 @@
 {
   "name": "AirPort Express (2nd generation)",
   "aliases": [
-    "AirPort10,115"
+    "AirPort10,115",
+    "AirPort Express (Gen 2)"
   ],
   "device_type": "smart_speaker",
   "device_specs": {

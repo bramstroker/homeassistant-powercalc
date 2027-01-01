@@ -1,6 +1,7 @@
 {
   "aliases": [
-    "Home Hub Max"
+    "Home Hub Max",
+    "Google Nest Hub Max"
   ],
   "calculation_enabled_condition": "{{ is_state('[[entity]]', 'playing') }}",
   "calculation_strategy": "linear",
