@@ -1,0 +1,33 @@
+{
+  "aliases": [
+    "7121131PU/7120031PH/7120131PH/7120231PU"
+  ],
+  "authors": [
+    {
+      "github": "Tomschin",
+      "name": "Tomschin"
+    }
+  ],
+  "calculation_strategy": "lut",
+  "created_at": "2027-01-01T20:24:10Z",
+  "device_type": "light",
+  "mains_voltage": 230,
+  "measure_description": "Measured with Powercalc Measure. Two LLM001 modules (up and down) of one Hue Beyond table lamp were measured together, connected through ZHA. Values are per module. Minimum brightness 2, because the modules switch off at brightness 1. Standby was at the limit of the plug's resolution, so the estimated value is used.",
+  "measure_device": "Shelly Plus Plug S",
+  "measure_device_firmware": "1.7.6",
+  "measure_method": "script",
+  "measure_settings": {
+    "DUMMY_LOAD": false,
+    "NUM_LIGHTS": 2,
+    "SAMPLE_COUNT": 1,
+    "SLEEP_TIME": 2.0,
+    "VERSION": "v0.15.0:app"
+  },
+  "name": "Hue Beyond",
+  "standby_power": 0.4,
+  "standby_power_estimated": true,
+  "voltage_range": {
+    "max": 236.9,
+    "min": 227.3
+  }
+}
