@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 0.15.0 - 2027-01-01
+
+- #5215 Use the Home Assistant Marketplace in installation docs @bramstroker
+- #5216 Update Measure to Python 3.15 and align CI runtimes @bramstroker
+- #5425 Speed up the Powercalc and measure test suites @bramstroker
+- #5457 License Powercalc profile data under CC BY 4.0 @bramstroker
+- #5474 Reduce duplication in Powercalc and its measurement tools @bramstroker
+
+### 🚀 Features
+
+- #5199 Offer all relays of a multi-channel device @Maxik933
+- #5237 Show the session name while a measurement session is open @kirill-morozov-n
+- #5390 Standardize robot vacuum standby power with the robot docked @bramstroker
+
+### 🐛 Bug Fixes
+
+- #5195 Offer the session name for every measurement type @Maxik933
+- #5203 Address SonarCloud findings across PowerCalc and Measure @bramstroker
+- #5316 Keep light color temperature commands inside the advertised range @Maxik933
+
 ## 0.14.3 - 2026-11-18
 
 ### 🐛 Bug Fixes
