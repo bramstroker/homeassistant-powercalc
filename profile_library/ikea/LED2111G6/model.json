@@ -1,6 +1,7 @@
 {
   "aliases": [
-    "TRADFRI bulb E14 CWS globe 806lm"
+    "TRADFRI bulb E14 CWS globe 806lm",
+    "TRADFRI bulb E14 CWS globe 806l"
   ],
   "calculation_strategy": "lut",
   "created_at": "2025-11-27T15:17:19Z",

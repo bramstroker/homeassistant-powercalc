@@ -1,6 +1,7 @@
 {
   "aliases": [
-    "E1 Pro (E330)"
+    "E1 Pro (E330)",
+    "E Series E330"
   ],
   "calculation_strategy": "fixed",
   "compatible_integrations": [
