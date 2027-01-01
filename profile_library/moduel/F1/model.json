@@ -32,7 +32,7 @@
   },
   "name": "Smart Matter Control Module",
   "only_self_usage": true,
-  "product_url": "https://www.moduel.com/products/smart-matter-control-module-f1",
+  "product_url": "https://www.moduel.com/products/smart-module",
   "standby_power": 1.034,
   "standby_power_on": 1.568,
   "authors": [
