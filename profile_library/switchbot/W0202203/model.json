@@ -18,7 +18,7 @@
   "product_url": "https://www.switch-bot.com/products/switchbot-hub-mini-matter-enabled",
   "calculation_strategy": "fixed",
   "fixed_config": {
-    "power": 0.16
+    "power": 0.17
   },
   "measure_method": "manual",
   "measure_device": "Treedix TRX5-0814",
