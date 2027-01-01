@@ -163,6 +163,6 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.codespell]
-ignore-words-list = 'hass'
+ignore-words-list = 'hass,moduel'
 check-filenames = true
 skip = '*/translations/*.json,*/package-lock.json,*/model.json,*/library.json,uv.lock'
