@@ -370,6 +370,19 @@ class GroupType(StrEnum):
     TRACKED_UNTRACKED = "tracked_untracked"
 
 
+class SensorKind(StrEnum):
+    """Kind of loaded sensor, distinct from the configuration that created it."""
+
+    VIRTUAL_POWER = "virtual_power"
+    GROUP_POWER = "group_power"
+    GROUP_ENERGY = "group_energy"
+    DAILY_ENERGY = "daily_energy"
+    ENERGY = "energy"
+    UTILITY_METER = "utility_meter"
+    COST = "cost"
+    OTHER = "other"
+
+
 class EntityType(StrEnum):
     """Possible powercalc entity types."""
 

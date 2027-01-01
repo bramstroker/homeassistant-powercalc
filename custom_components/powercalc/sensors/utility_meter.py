@@ -34,6 +34,7 @@ from custom_components.powercalc.const import (
     DEFAULT_ENERGY_SENSOR_PRECISION,
     DOMAIN,
     EntityType,
+    SensorKind,
 )
 from custom_components.powercalc.device_naming import DeviceName
 from custom_components.powercalc.entity import BaseEntity
@@ -285,6 +286,7 @@ class VirtualTariffSelect(BaseEntity, TariffSelect):
 
 
 class VirtualUtilityMeter(BaseEntity, UtilityMeterSensor):
+    sensor_kind = SensorKind.UTILITY_METER
     device_name: DeviceName | None = DeviceName("utility_meter_cycle")
     rounding_digits: int = DEFAULT_ENERGY_SENSOR_PRECISION
     _sensor_config: ConfigType

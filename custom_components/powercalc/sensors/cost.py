@@ -41,6 +41,7 @@ from custom_components.powercalc.const import (
     DOMAIN_CONFIG,
     ENERGY_COUNTER_RESET_THRESHOLD,
     ISSUE_COST_CURRENCY_UNCONFIRMED,
+    SensorKind,
 )
 from custom_components.powercalc.device_binding import assign_device_to_entities
 from custom_components.powercalc.device_naming import DeviceName, should_follow_device_name
@@ -268,6 +269,7 @@ def create_cost_sensor_for_energy_entity(
 class CostSensor(BaseEntity, RestoreEntity, SensorEntity):
     """Cost sensor, accumulating the cost of the energy consumed at price-at-consumption."""
 
+    sensor_kind = SensorKind.COST
     device_name: DeviceName | None = DeviceName("cost")
     _attr_device_class = SensorDeviceClass.MONETARY
     _attr_state_class: SensorStateClass | None = SensorStateClass.TOTAL

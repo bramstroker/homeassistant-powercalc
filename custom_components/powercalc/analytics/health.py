@@ -16,7 +16,9 @@ from custom_components.powercalc.const import (
     DOMAIN,
     DOMAIN_CONFIG,
     DUMMY_ENTITY_ID,
+    SensorKind,
 )
+from custom_components.powercalc.entity import BaseEntity
 
 
 class ProfileDownloadResult(StrEnum):
@@ -58,40 +60,27 @@ def _count_repairs(hass: HomeAssistant) -> Counter[str]:
 
 def collect_health_counts(hass: HomeAssistant, entries: list[ConfigEntry]) -> dict[str, Counter[str]]:
     """Snapshot loaded sensors, their primary sources and outstanding setup problems."""
-    # Sensor modules import analytics during setup. Order subclasses before their base types.
-    from custom_components.powercalc.sensors.cost import CostSensor
-    from custom_components.powercalc.sensors.daily_energy import DailyEnergySensor
-    from custom_components.powercalc.sensors.energy import EnergySensor
-    from custom_components.powercalc.sensors.group.custom import GroupedEnergySensor, GroupedPowerSensor
-    from custom_components.powercalc.sensors.group.standby import SumPowerSensor
-    from custom_components.powercalc.sensors.power import VirtualPowerSensor
-    from custom_components.powercalc.sensors.utility_meter import VirtualUtilityMeter
-
-    sensor_types = (
-        (VirtualPowerSensor, "virtual_power"),
-        (GroupedPowerSensor, "group_power"),
-        (SumPowerSensor, "group_power"),
-        (GroupedEnergySensor, "group_energy"),
-        (DailyEnergySensor, "daily_energy"),
-        (EnergySensor, "energy"),
-        (VirtualUtilityMeter, "utility_meter"),
-        (CostSensor, "cost"),
-    )
+    sensors: Counter[str] = Counter()
     type_states: Counter[str] = Counter()
+    sources: Counter[str] = Counter()
     source_pairs: Counter[str] = Counter()
 
-    sensors: Counter[str] = Counter()
-    sources: Counter[str] = Counter()
     for platform in async_get_platforms(hass, DOMAIN):
         for entity in platform.entities.values():
             if not isinstance(entity, SensorEntity):
                 continue
             sensor_state = _state_category(hass, entity.entity_id)
             sensors[sensor_state] += 1
-            sensor_type = next((name for cls, name in sensor_types if isinstance(entity, cls)), "other")
-            type_states[f"{sensor_type}:{sensor_state}"] += 1
-            if isinstance(entity, VirtualPowerSensor) and entity.source_entity != DUMMY_ENTITY_ID:
-                source_state = _state_category(hass, entity.source_entity)
+
+            kind = SensorKind.OTHER
+            source_id = None
+            if isinstance(entity, BaseEntity):
+                kind = entity.sensor_kind
+                source_id = entity.source_entity
+            type_states[f"{kind}:{sensor_state}"] += 1
+
+            if source_id is not None and source_id != DUMMY_ENTITY_ID:
+                source_state = _state_category(hass, source_id)
                 sources[source_state] += 1
                 source_pairs[f"{sensor_state}:{source_state}"] += 1
 

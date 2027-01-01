@@ -31,6 +31,7 @@ from custom_components.powercalc.const import (
     DOMAIN,
     DUMMY_ENTITY_ID,
     SIGNAL_POWER_SENSOR_STATE_CHANGE,
+    SensorKind,
 )
 from custom_components.powercalc.device_naming import DeviceName
 from custom_components.powercalc.sensor_naming import get_entity_id_by_unique_id
@@ -97,6 +98,7 @@ def _create_sensors(
 class SumPowerSensor(PowerSensor, SensorEntity):
     """Total of all power values tracked in a shared registry."""
 
+    sensor_kind = SensorKind.GROUP_POWER
     _attr_device_class = SensorDeviceClass.POWER
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.WATT
