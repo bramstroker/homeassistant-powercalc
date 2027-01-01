@@ -22,7 +22,7 @@
   },
   "measure_method": "manual",
   "measure_device": "Treedix TRX5-0814",
-  "measure_description": "Measured at ~5.15V DC on the USB-C input using a Treedix TRX5-0814 inline meter. Because the display refreshes rapidly, a 16-second video was recorded and evaluated with Gemini across 16 one-second samples (0.130–0.290 W, average 0.158 W, rounded to 0.16 W).",
+  "measure_description": "Measured at the 5.15 V DC USB-C input with Wi-Fi and Matter active and no Bluetooth devices connected. Two idle recordings (16 s and 11 s) averaged 0.17 W across 27 samples. Excludes adapter losses and brief IR transmission peaks.",
   "created_at": "2026-12-30T17:17:46Z",
   "authors": [
     {
