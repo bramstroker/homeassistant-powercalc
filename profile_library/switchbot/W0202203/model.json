@@ -1,0 +1,33 @@
+{
+  "name": "Hub Mini (Matter Enabled)",
+  "description": "Compact smart home hub with IR blaster and Matter bridge support for SwitchBot Bluetooth devices",
+  "aliases": [
+    "2024"
+  ],
+  "device_type": "network",
+  "discovery_by": "device",
+  "device_specs": {
+    "form_factor": "gateway",
+    "connectivity": [
+      "wifi",
+      "bluetooth",
+      "matter",
+      "infrared"
+    ]
+  },
+  "product_url": "https://www.switch-bot.com/products/switchbot-hub-mini-matter-enabled",
+  "calculation_strategy": "fixed",
+  "fixed_config": {
+    "power": 0.17
+  },
+  "measure_method": "manual",
+  "measure_device": "Treedix TRX5-0814",
+  "measure_description": "Measured at the 5.15 V DC USB-C input with Wi-Fi and Matter active and no Bluetooth devices connected. Two idle recordings (16 s and 11 s) averaged 0.17 W across 27 samples. Excludes adapter losses and brief IR transmission peaks.",
+  "created_at": "2026-12-30T17:17:46Z",
+  "authors": [
+    {
+      "name": "ps1noob",
+      "github": "ps1noob"
+    }
+  ]
+}
