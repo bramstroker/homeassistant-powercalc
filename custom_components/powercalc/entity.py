@@ -1,15 +1,22 @@
-from typing import cast
+from typing import ClassVar, cast
 
 from homeassistant.helpers.device_registry import DeviceEntry
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.typing import ConfigType
 
+from custom_components.powercalc.const import SensorKind
 from custom_components.powercalc.device_binding import bind_entity_to_registry_metadata
 from custom_components.powercalc.device_naming import DeviceName
 
 
 class BaseEntity(Entity):
     device_name: DeviceName | None = None
+    sensor_kind: ClassVar[SensorKind] = SensorKind.OTHER
+
+    @property
+    def source_entity(self) -> str | None:
+        """Return the primary source entity ID when this sensor has one."""
+        return None
 
     def enable_device_naming(self) -> None:
         """Use a translated relative name after legacy names and IDs have been consumed."""

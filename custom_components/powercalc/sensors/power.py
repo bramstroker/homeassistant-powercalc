@@ -90,6 +90,7 @@ from custom_components.powercalc.const import (
     UNAVAILABLE_STATES,
     CalculationStrategy,
     PowerProfileSource,
+    SensorKind,
 )
 from custom_components.powercalc.device_naming import DeviceName
 from custom_components.powercalc.discovery import get_discovery_manager
@@ -397,6 +398,7 @@ class PowerSensor(BaseEntity):
 class VirtualPowerSensor(PowerSensor, SensorEntity):
     """Virtual power sensor."""
 
+    sensor_kind = SensorKind.VIRTUAL_POWER
     device_name = DeviceName("power")
 
     _attr_device_class = SensorDeviceClass.POWER

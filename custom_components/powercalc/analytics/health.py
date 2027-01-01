@@ -16,7 +16,9 @@ from custom_components.powercalc.const import (
     DOMAIN,
     DOMAIN_CONFIG,
     DUMMY_ENTITY_ID,
+    SensorKind,
 )
+from custom_components.powercalc.entity import BaseEntity
 
 
 class ProfileDownloadResult(StrEnum):
@@ -58,22 +60,35 @@ def _count_repairs(hass: HomeAssistant) -> Counter[str]:
 
 def collect_health_counts(hass: HomeAssistant, entries: list[ConfigEntry]) -> dict[str, Counter[str]]:
     """Snapshot loaded sensors, their primary sources and outstanding setup problems."""
-    # The power sensor module imports the analytics collector during setup.
-    from custom_components.powercalc.sensors.power import VirtualPowerSensor
-
     sensors: Counter[str] = Counter()
+    type_states: Counter[str] = Counter()
     sources: Counter[str] = Counter()
+    source_pairs: Counter[str] = Counter()
+
     for platform in async_get_platforms(hass, DOMAIN):
         for entity in platform.entities.values():
             if not isinstance(entity, SensorEntity):
                 continue
-            sensors[_state_category(hass, entity.entity_id)] += 1
-            if isinstance(entity, VirtualPowerSensor) and entity.source_entity != DUMMY_ENTITY_ID:
-                sources[_state_category(hass, entity.source_entity)] += 1
+            sensor_state = _state_category(hass, entity.entity_id)
+            sensors[sensor_state] += 1
+
+            kind = SensorKind.OTHER
+            source_id = None
+            if isinstance(entity, BaseEntity):
+                kind = entity.sensor_kind
+                source_id = entity.source_entity
+            type_states[f"{kind}:{sensor_state}"] += 1
+
+            if source_id is not None and source_id != DUMMY_ENTITY_ID:
+                source_state = _state_category(hass, source_id)
+                sources[source_state] += 1
+                source_pairs[f"{sensor_state}:{source_state}"] += 1
 
     return {
         "by_sensor_state": sensors,
         "by_source_state": sources,
+        "by_sensor_type_state": type_states,
+        "by_sensor_source_state": source_pairs,
         "by_config_entry_state": Counter(
             entry.state.value for entry in entries if entry.source != SOURCE_IGNORE and entry.disabled_by is None
         ),

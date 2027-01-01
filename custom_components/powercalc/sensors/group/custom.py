@@ -103,6 +103,7 @@ from custom_components.powercalc.const import (
     SIGNAL_SENSORS_REGISTERED,
     UNAVAILABLE_STATES,
     GroupType,
+    SensorKind,
     SensorType,
     UnitPrefix,
 )
@@ -857,6 +858,7 @@ class GroupedSensor(BaseEntity, SensorEntity):
 class GroupedPowerSensor(GroupedSensor, PowerSensor):
     """Grouped power sensor. Sums all values of underlying individual power sensors."""
 
+    sensor_kind = SensorKind.GROUP_POWER
     device_name = DeviceName("power")
     _attr_device_class = SensorDeviceClass.POWER
     _attr_state_class = SensorStateClass.MEASUREMENT
@@ -908,6 +910,7 @@ class GroupEnergyExtraStoredData(SensorExtraStoredData):
 class GroupedEnergySensor(GroupedSensor, RestoreSensor, EnergySensor):
     """Grouped energy sensor. Sums all values of underlying individual energy sensors."""
 
+    sensor_kind = SensorKind.GROUP_ENERGY
     device_name = DeviceName("energy")
     _attr_device_class = SensorDeviceClass.ENERGY
     _attr_state_class = SensorStateClass.TOTAL

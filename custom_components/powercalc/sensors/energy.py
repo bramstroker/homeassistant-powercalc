@@ -42,6 +42,7 @@ from custom_components.powercalc.const import (
     DEFAULT_ENERGY_SENSOR_PRECISION,
     DEFAULT_ENERGY_UPDATE_INTERVAL,
     UNAVAILABLE_STATES,
+    SensorKind,
     UnitPrefix,
 )
 from custom_components.powercalc.device_naming import DeviceName
@@ -249,6 +250,8 @@ def _find_related_real_energy_sensor(
 # Home Assistant allows live properties to override its writable cached properties.
 class EnergySensor(BaseEntity):
     """Class which all energy sensors should extend from."""
+
+    sensor_kind = SensorKind.ENERGY
 
 
 class VirtualEnergyExtraStoredData(IntegrationSensorExtraStoredData):
