@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "此修复已不再适用。"
+          "ignored": "此警告已隐藏。如需再次查看，请在“修复”菜单中选择“显示已忽略的修复”。",
+          "no_longer_applicable": "此修复已不再适用。",
+          "unignored": "此警告已恢复显示。"
         },
         "error": {
           "invalid_source": "请选择此配置之外的有效来源。"
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "更换来源",
+              "ignore": "忽略",
+              "unignore": "取消忽略"
+            },
+            "title": "实体 {entity_id} 在 {name} 中缺失"
+          },
           "select_source": {
             "data": {
               "entity_id": "源实体"

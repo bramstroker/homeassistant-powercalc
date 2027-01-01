@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Ta naprawa nie jest już potrzebna."
+          "ignored": "To ostrzeżenie jest ukryte. Aby ponownie je zobaczyć, wybierz „Pokaż ignorowane problemy” w menu napraw.",
+          "no_longer_applicable": "Ta naprawa nie jest już potrzebna.",
+          "unignored": "To ostrzeżenie jest znów widoczne."
         },
         "error": {
           "invalid_source": "Wybierz prawidłowe źródło spoza tej konfiguracji."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Zastąp źródło",
+              "ignore": "Ignoruj",
+              "unignore": "Nie ignoruj"
+            },
+            "title": "Brak encji {entity_id} w {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Encja źródłowa"

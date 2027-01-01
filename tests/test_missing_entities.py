@@ -51,7 +51,8 @@ async def _start_source_repair(
     [issue] = missing_issues(issue_registry)
     assert await async_setup_component(hass, "repairs", {})
     manager = RepairsFlowManager(hass)
-    form = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
+    menu = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
+    form = await manager.async_configure(menu["flow_id"], {"next_step_id": "select_source"})
     assert form["step_id"] == "select_source"
     return manager, form
 
@@ -140,6 +141,7 @@ async def test_check_after_startup(hass: HomeAssistant, issue_registry: ir.Issue
     assert issue.translation_key == "missing_source"
     assert issue.translation_placeholders == {"name": "Fan", "entity_id": "switch.fan"}
 
+    issue_registry.async_ignore(DOMAIN, issue.issue_id, True)
     hass.states.async_set("switch.fan", "unknown")
     await hass.async_block_till_done()
     assert not missing_issues(issue_registry)
@@ -147,6 +149,53 @@ async def test_check_after_startup(hass: HomeAssistant, issue_registry: ir.Issue
     await hass.async_block_till_done()
     [reopened] = missing_issues(issue_registry)
     assert reopened.issue_id == issue.issue_id
+    assert reopened.dismissed_version is None
+
+
+async def test_ignore_missing_source(hass: HomeAssistant, issue_registry: ir.IssueRegistry) -> None:
+    """Keep the dismissal on reload and allow the user to undo it from Repairs."""
+    entry = await create_mock_config_entry(
+        hass, {CONF_ENTITY_ID: "switch.fan", CONF_FIXED: {CONF_POWER: 20}}, title="Fan"
+    )
+    original_data = dict(entry.data)
+    [issue] = missing_issues(issue_registry)
+    await create_mock_config_entry(hass, {CONF_ENTITY_ID: "switch.lamp", CONF_FIXED: {CONF_POWER: 10}})
+    assert await async_setup_component(hass, "repairs", {})
+    manager = RepairsFlowManager(hass)
+    menu = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
+    assert menu["menu_options"] == ["select_source", "ignore"]
+    assert menu["description_placeholders"] == {"name": "Fan", "entity_id": "switch.fan"}
+
+    result = await manager.async_configure(menu["flow_id"], {"next_step_id": "ignore"})
+    assert result["reason"] == "ignored"
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert entry.data == original_data
+    issues = missing_issues(issue_registry)
+    assert len(issues) == 2
+    assert [item.issue_id for item in issues if item.dismissed_version] == [issue.issue_id]
+
+    menu = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
+    assert menu["menu_options"] == ["select_source", "unignore"]
+    result = await manager.async_configure(menu["flow_id"], {"next_step_id": "unignore"})
+    assert result["reason"] == "unignored"
+    assert issue_registry.async_get_issue(DOMAIN, issue.issue_id).dismissed_version is None
+    assert entry.data == original_data
+
+
+@pytest.mark.parametrize("user_input", [None, {"next_step_id": "ignore"}])
+async def test_missing_source_returns_while_menu_open(
+    hass: HomeAssistant, issue_registry: ir.IssueRegistry, user_input: dict[str, str] | None
+) -> None:
+    await create_mock_config_entry(hass, {CONF_ENTITY_ID: "switch.fan", CONF_FIXED: {CONF_POWER: 20}})
+    [issue] = missing_issues(issue_registry)
+    assert await async_setup_component(hass, "repairs", {})
+    manager = RepairsFlowManager(hass)
+    menu = await manager.async_init(DOMAIN, data={"issue_id": issue.issue_id})
+    hass.states.async_set("switch.fan", "off")
+    await hass.async_block_till_done()
+    result = await manager.async_configure(menu["flow_id"], user_input)
+    assert result["reason"] == "no_longer_applicable"
+    assert not missing_issues(issue_registry)
 
 
 async def test_repair_missing_source(

@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Denne reparation er ikke længere relevant."
+          "ignored": "Advarslen er skjult. Vælg “Vis ignorerede reparationer” i menuen Reparationer for at se den igen.",
+          "no_longer_applicable": "Denne reparation er ikke længere relevant.",
+          "unignored": "Advarslen er synlig igen."
         },
         "error": {
           "invalid_source": "Vælg en gyldig kilde uden for denne konfiguration."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Erstat kilde",
+              "ignore": "Ignorér",
+              "unignore": "Stop med at ignorere"
+            },
+            "title": "Entiteten {entity_id} mangler i {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Kildeentitet"

@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "This repair no longer applies."
+          "ignored": "This warning is hidden. To see it again, select “Show ignored repairs” in the Repairs menu.",
+          "no_longer_applicable": "This repair no longer applies.",
+          "unignored": "This warning is visible again."
         },
         "error": {
           "invalid_source": "Select a valid source outside this configuration."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Replace source",
+              "ignore": "Ignore",
+              "unignore": "Unignore"
+            },
+            "title": "Missing entity {entity_id} in {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Source entity"

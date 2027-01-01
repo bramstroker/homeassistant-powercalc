@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Esta reparação já não é necessária."
+          "ignored": "Este aviso está oculto. Para voltar a vê-lo, selecione «Mostrar reparações ignoradas» no menu de reparações.",
+          "no_longer_applicable": "Esta reparação já não é necessária.",
+          "unignored": "Este aviso está novamente visível."
         },
         "error": {
           "invalid_source": "Selecione uma origem válida fora desta configuração."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Substituir origem",
+              "ignore": "Ignorar",
+              "unignore": "Considerar"
+            },
+            "title": "Falta a entidade {entity_id} em {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Entidade de origem"

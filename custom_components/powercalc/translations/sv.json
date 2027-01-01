@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Den här reparationen behövs inte längre."
+          "ignored": "Varningen är dold. Välj ”Visa ignorerade lagningar” i menyn för lagningar för att se den igen.",
+          "no_longer_applicable": "Den här reparationen behövs inte längre.",
+          "unignored": "Varningen visas igen."
         },
         "error": {
           "invalid_source": "Välj en giltig källa utanför den här konfigurationen."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Byt källa",
+              "ignore": "Ignorera",
+              "unignore": "Sluta ignorera"
+            },
+            "title": "Entiteten {entity_id} saknas i {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Källentitet"

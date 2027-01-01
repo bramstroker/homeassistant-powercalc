@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Questa riparazione non è più necessaria."
+          "ignored": "Questo avviso è nascosto. Per rivederlo, seleziona «Mostra riparazioni ignorate» nel menu delle riparazioni.",
+          "no_longer_applicable": "Questa riparazione non è più necessaria.",
+          "unignored": "Questo avviso è di nuovo visibile."
         },
         "error": {
           "invalid_source": "Seleziona una sorgente valida esterna a questa configurazione."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Sostituisci sorgente",
+              "ignore": "Ignora",
+              "unignore": "Non ignorare"
+            },
+            "title": "Entità {entity_id} mancante in {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Entità sorgente"

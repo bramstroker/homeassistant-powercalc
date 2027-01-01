@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Tätä korjausta ei enää tarvita."
+          "ignored": "Varoitus on piilotettu. Saat sen uudelleen näkyviin valitsemalla Korjaukset-valikosta ”Näytä sivutetut korjaukset”.",
+          "no_longer_applicable": "Tätä korjausta ei enää tarvita.",
+          "unignored": "Varoitus näkyy taas."
         },
         "error": {
           "invalid_source": "Valitse kelvollinen lähde tämän määrityksen ulkopuolelta."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Vaihda lähde",
+              "ignore": "Sivuta",
+              "unignore": "Huomioi"
+            },
+            "title": "Entiteetti {entity_id} puuttuu kohteesta {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Lähde-entiteetti"

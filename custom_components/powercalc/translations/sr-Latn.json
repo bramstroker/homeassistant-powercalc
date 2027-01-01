@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Ova popravka više nije potrebna."
+          "ignored": "Ovo upozorenje je skriveno. Da biste ga ponovo videli, izaberite „Prikaži ignorisane popravke” u meniju za popravke.",
+          "no_longer_applicable": "Ova popravka više nije potrebna.",
+          "unignored": "Ovo upozorenje je ponovo vidljivo."
         },
         "error": {
           "invalid_source": "Izaberite važeći izvor van ove konfiguracije."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Zameni izvor",
+              "ignore": "Ignoriši",
+              "unignore": "Poništi ignorisanje"
+            },
+            "title": "Nedostaje entitet {entity_id} u konfiguraciji {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Izvorni entitet"
