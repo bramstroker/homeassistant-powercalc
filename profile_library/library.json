@@ -1399,7 +1399,8 @@
         {
           "name": "AirPort Express (2nd generation)",
           "aliases": [
-            "AirPort10,115"
+            "AirPort10,115",
+            "AirPort Express (Gen 2)"
           ],
           "device_type": "smart_speaker",
           "device_specs": {
@@ -1425,14 +1426,14 @@
           ],
           "id": "A1392",
           "manufacturer": "apple",
-          "updated_at": "2026-12-01T00:11:57",
+          "updated_at": "2027-01-01T20:03:26",
           "max_power": 2.5,
           "sub_profile_count": 0,
           "power_range": {
             "min": 2.3,
             "max": 2.5
           },
-          "hash": "a6d458f1fe86c13dcd5bcc367e36f823"
+          "hash": "e4a90ea6e2ff2077f8b0bc9b93cdab5d"
         },
         {
           "name": "Apple TV HD",
@@ -6996,7 +6997,8 @@
             "20EBO8301",
             "20ECL1301",
             "20EBT8601",
-            "80"
+            "80",
+            "83"
           ],
           "calculation_strategy": "fixed",
           "created_at": "2025-01-19T12:28:06Z",
@@ -7029,14 +7031,14 @@
           ],
           "id": "20EBU4101",
           "manufacturer": "eve",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-01T20:03:26",
           "max_power": 0.9,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.4,
             "max": 0.9
           },
-          "hash": "fb766cb50d9e31235d594f72435a0439"
+          "hash": "4fcc564dc3cfb799553f20c0f7c176e2"
         }
       ],
       "device_types": [
@@ -8665,7 +8667,8 @@
         },
         {
           "aliases": [
-            "Home"
+            "Home",
+            "Google Home"
           ],
           "calculation_strategy": "linear",
           "created_at": "2025-02-10T17:04:27Z",
@@ -8704,18 +8707,19 @@
           ],
           "id": "H0ME",
           "manufacturer": "google",
-          "updated_at": "2026-12-26T09:50:43",
+          "updated_at": "2027-01-01T20:03:26",
           "max_power": 3.69,
           "sub_profile_count": 0,
           "power_range": {
             "min": 2.56,
             "max": 3.69
           },
-          "hash": "3227e1bce3acb8294f1219b568115900"
+          "hash": "88ee54873806dd18d0d8a491d2df5004"
         },
         {
           "aliases": [
-            "Home Hub Max"
+            "Home Hub Max",
+            "Google Nest Hub Max"
           ],
           "calculation_strategy": "linear",
           "created_at": "2025-01-08T16:05:27Z",
@@ -8755,14 +8759,14 @@
           ],
           "id": "H2A",
           "manufacturer": "google",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-01T20:03:26",
           "max_power": 10.2,
           "sub_profile_count": 0,
           "power_range": {
             "min": 3.2,
             "max": 10.2
           },
-          "hash": "3799dbefd64a15ee395e32a0a3a470bd"
+          "hash": "5aaad38f3673a41eab7f40fa6acc05a3"
         },
         {
           "aliases": [
@@ -13657,7 +13661,8 @@
         },
         {
           "aliases": [
-            "TRADFRI bulb E14 CWS globe 806lm"
+            "TRADFRI bulb E14 CWS globe 806lm",
+            "TRADFRI bulb E14 CWS globe 806l"
           ],
           "calculation_strategy": "lut",
           "created_at": "2025-11-27T15:17:19Z",
@@ -13690,7 +13695,7 @@
           ],
           "id": "LED2111G6",
           "manufacturer": "ikea",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2027-01-01T20:03:26",
           "max_power": 6.92,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -13706,7 +13711,7 @@
             "score": 18.5,
             "color_temp": 18.5
           },
-          "hash": "026de0d57dcfc08af3cecb858a5db2e9"
+          "hash": "90ae132e06210778aebc69ee89657095"
         },
         {
           "aliases": [
@@ -22161,7 +22166,8 @@
           "standby_power": 0.6,
           "standby_power_on": 1.05,
           "aliases": [
-            "40963"
+            "40963",
+            "MSS315-UK"
           ],
           "device_specs": {
             "form_factor": "plug",
@@ -22182,14 +22188,14 @@
           "only_self_usage": true,
           "id": "MSS315",
           "manufacturer": "meross",
-          "updated_at": "2026-12-28T13:25:34",
+          "updated_at": "2027-01-01T20:03:26",
           "max_power": 1.05,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.6,
             "max": 1.05
           },
-          "hash": "7d1b80741b41c994e42faff77f9ea675"
+          "hash": "6136e95a9f3b5e56cc02ea3e05f9592f"
         }
       ],
       "device_types": [
@@ -24927,7 +24933,8 @@
       "models": [
         {
           "aliases": [
-            "E1 Pro (E330)"
+            "E1 Pro (E330)",
+            "E Series E330"
           ],
           "calculation_strategy": "fixed",
           "compatible_integrations": [
@@ -24963,14 +24970,14 @@
           ],
           "id": "E330",
           "manufacturer": "reolink",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-01T20:03:26",
           "max_power": 4.08,
           "sub_profile_count": 2,
           "power_range": {
             "min": 2.51,
             "max": 4.08
           },
-          "hash": "8cab56ffddc886686782e4e6daa025b8"
+          "hash": "28d1114765250cf01bc092452478e42d"
         },
         {
           "authors": [
@@ -26567,6 +26574,9 @@
           "hash": "b1240d8281f6c77168be200f64a86cf7"
         },
         {
+          "aliases": [
+            "6225"
+          ],
           "authors": [
             {
               "github": "Maxik933",
@@ -26612,11 +26622,11 @@
           },
           "id": "S4PL-00416EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T11:27:21",
+          "updated_at": "2027-01-01T20:03:26",
           "max_power": null,
           "sub_profile_count": 8,
           "standby_power": 0.686,
-          "hash": "7d0d179cd6d0b92de92200558d888c1d"
+          "hash": "4c2e4be499e0cc2e30c180fdcd9124e5"
         },
         {
           "aliases": [
@@ -42614,7 +42624,9 @@
         },
         {
           "aliases": [
-            "plug-mini-eu"
+            "plug-mini-eu",
+            "Plug Mini (EU)",
+            "Plug Mini EU"
           ],
           "calculation_strategy": "fixed",
           "created_at": "2026-09-01T01:00:25Z",
@@ -42646,14 +42658,14 @@
           ],
           "id": "W7732300",
           "manufacturer": "switchbot",
-          "updated_at": "2026-10-04T17:09:04",
+          "updated_at": "2027-01-01T20:03:26",
           "max_power": 1.11,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.72,
             "max": 1.11
           },
-          "hash": "b926886e1ea70c29d5f0f91e9e005fa9"
+          "hash": "e4a99db6d3d690d33468775e71529fa1"
         }
       ],
       "device_types": [
@@ -45565,7 +45577,8 @@
     },
     {
       "aliases": [
-        "Linkplay"
+        "Linkplay",
+        "Linkplay Technology Inc"
       ],
       "name": "wiim",
       "full_name": "WiiM",
@@ -47040,6 +47053,9 @@
           "hash": "cbdce50478967c5813dd6347677469e5"
         },
         {
+          "aliases": [
+            "Mi Smart Speaker"
+          ],
           "authors": [
             {
               "github": "thewan056",
@@ -47075,14 +47091,14 @@
           },
           "id": "L09G",
           "manufacturer": "xiaomi",
-          "updated_at": "2026-10-03T10:01:01",
+          "updated_at": "2027-01-01T20:03:26",
           "max_power": 4.37,
           "sub_profile_count": 0,
           "power_range": {
             "min": 1.83,
             "max": 4.37
           },
-          "hash": "0a033dbf250aa94be391b86557047466"
+          "hash": "710f765897c09680e5d0092303115164"
         },
         {
           "created_at": "2025-05-01T21:56:26Z",
@@ -47315,6 +47331,9 @@
           "hash": "201ef4b9ef75b784fbb494e061981363"
         },
         {
+          "aliases": [
+            "yeelink.light.lamp4"
+          ],
           "calculation_strategy": "lut",
           "created_at": "2023-02-13T19:22:16Z",
           "device_type": "light",
@@ -47349,7 +47368,7 @@
           ],
           "id": "MJTD01SYL",
           "manufacturer": "yeelight",
-          "updated_at": "2026-09-24T18:09:05",
+          "updated_at": "2027-01-01T20:03:26",
           "max_power": 9.86,
           "sub_profile_count": 0,
           "measurement_updated_at": "2026-09-24T18:09:05",
@@ -47364,7 +47383,7 @@
             "score": 97.5,
             "color_temp": 97.5
           },
-          "hash": "9fabec39b31c98e2ec9cd60d0ea1fe4d"
+          "hash": "3422e4ad9a39bb63f19ddf864a931692"
         },
         {
           "calculation_strategy": "lut",
