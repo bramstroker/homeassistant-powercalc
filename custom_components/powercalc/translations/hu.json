@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Erre a javításra már nincs szükség."
+          "ignored": "A figyelmeztetés el van rejtve. Az újbóli megtekintéséhez válaszd a Javítások menü „Mellőzött javítások megjelenítése” pontját.",
+          "no_longer_applicable": "Erre a javításra már nincs szükség.",
+          "unignored": "A figyelmeztetés ismét látható."
         },
         "error": {
           "invalid_source": "Válassz érvényes forrást ezen a konfiguráción kívül."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Forrás cseréje",
+              "ignore": "Mellőzés",
+              "unignore": "Mellőzés visszavonása"
+            },
+            "title": "Hiányzó entitás ({entity_id}) a(z) {name} beállításaiban"
+          },
           "select_source": {
             "data": {
               "entity_id": "Forrásentitás"

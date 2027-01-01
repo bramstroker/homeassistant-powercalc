@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Diese Reparatur ist nicht mehr erforderlich."
+          "ignored": "Diese Warnung ist ausgeblendet. Wähle im Menü „Reparaturen“ die Option „Ignorierte Reparaturen einblenden“, um sie wieder zu sehen.",
+          "no_longer_applicable": "Diese Reparatur ist nicht mehr erforderlich.",
+          "unignored": "Diese Warnung ist wieder sichtbar."
         },
         "error": {
           "invalid_source": "Wähle eine gültige Quelle außerhalb dieser Konfiguration."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Quelle ersetzen",
+              "ignore": "Ignorieren",
+              "unignore": "Nicht ignorieren"
+            },
+            "title": "Entität {entity_id} fehlt in {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Quell-Entität"

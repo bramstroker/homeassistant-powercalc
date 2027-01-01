@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Táto oprava už nie je potrebná."
+          "ignored": "Toto upozornenie je skryté. Ak ho chcete znova zobraziť, v ponuke opráv vyberte možnosť „Zobraziť ignorované opravy“.",
+          "no_longer_applicable": "Táto oprava už nie je potrebná.",
+          "unignored": "Toto upozornenie je opäť viditeľné."
         },
         "error": {
           "invalid_source": "Vyberte platný zdroj mimo tejto konfigurácie."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Nahradiť zdroj",
+              "ignore": "Ignorovať",
+              "unignore": "Odignorovať"
+            },
+            "title": "Chýbajúca entita {entity_id} v {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Zdrojová entita"

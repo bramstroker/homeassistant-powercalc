@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Această reparație nu mai este necesară."
+          "ignored": "Acest avertisment este ascuns. Pentru a-l vedea din nou, selectează „Afișează reparațiile ignorate” din meniul de reparații.",
+          "no_longer_applicable": "Această reparație nu mai este necesară.",
+          "unignored": "Acest avertisment este din nou vizibil."
         },
         "error": {
           "invalid_source": "Selectează o sursă validă din afara acestei configurații."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Înlocuiește sursa",
+              "ignore": "Ignoră",
+              "unignore": "Nu ignora"
+            },
+            "title": "Entitatea {entity_id} lipsește din {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Entitatea sursă"

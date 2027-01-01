@@ -980,12 +980,22 @@
     "missing_source": {
       "fix_flow": {
         "abort": {
-          "no_longer_applicable": "Deze reparatie is niet meer nodig."
+          "ignored": "Deze waarschuwing is verborgen. Kies ‘Toon genegeerde reparaties’ in het menu van Reparaties om de waarschuwing terug te vinden.",
+          "no_longer_applicable": "Deze reparatie is niet meer nodig.",
+          "unignored": "Deze waarschuwing is weer zichtbaar."
         },
         "error": {
           "invalid_source": "Kies een geldige bron buiten deze configuratie."
         },
         "step": {
+          "init": {
+            "menu_options": {
+              "select_source": "Bron vervangen",
+              "ignore": "Negeer",
+              "unignore": "Niet meer negeren"
+            },
+            "title": "Entiteit {entity_id} ontbreekt in {name}"
+          },
           "select_source": {
             "data": {
               "entity_id": "Bronentiteit"

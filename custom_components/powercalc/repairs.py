@@ -36,14 +36,39 @@ if TYPE_CHECKING:
 
 
 class MissingSourceRepairFlow(RepairsFlow):
-    """Replace a missing input without recreating the Powercalc sensors."""
+    """Replace a missing input or change the visibility of its warning."""
 
     def __init__(self, entry_id: str, source: str) -> None:
         self._entry_id = entry_id
         self._source = source
 
     async def async_step_init(self, _: dict[str, Any] | None = None) -> RepairsFlowResult:
-        return await self.async_step_select_source()
+        issue = ir.async_get(self.hass).async_get_issue(DOMAIN, self.issue_id)
+        if issue is None or not issue.is_fixable:
+            return self.async_abort(reason="no_longer_applicable")
+
+        return self.async_show_menu(
+            step_id=Step.INIT,
+            menu_options=[Step.SELECT_SOURCE, "unignore" if issue.dismissed_version else "ignore"],
+            description_placeholders=issue.translation_placeholders,
+        )
+
+    async def async_step_ignore(self, _: dict[str, Any] | None = None) -> RepairsFlowResult:
+        return self._set_ignored(True)
+
+    async def async_step_unignore(self, _: dict[str, Any] | None = None) -> RepairsFlowResult:
+        return self._set_ignored(False)
+
+    def _set_ignored(self, ignore: bool) -> RepairsFlowResult:
+        # The source may have returned or the configuration changed while the menu was open.
+        registry = ir.async_get(self.hass)
+        issue = registry.async_get_issue(DOMAIN, self.issue_id)
+        if issue is None or not issue.is_fixable:
+            return self.async_abort(reason="no_longer_applicable")
+
+        registry.async_ignore(DOMAIN, self.issue_id, ignore)
+        # Completing a repair would delete the issue and its dismissal.
+        return self.async_abort(reason="ignored" if ignore else "unignored")
 
     async def async_step_select_source(self, user_input: dict[str, str] | None = None) -> RepairsFlowResult:
         entry = self.hass.config_entries.async_get_entry(self._entry_id)
