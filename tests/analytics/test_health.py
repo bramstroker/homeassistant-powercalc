@@ -50,11 +50,56 @@ async def test_health_tracks_live_sensors_and_sources(hass: HomeAssistant, entit
     assert counts["by_sensor_state"] == {"available": 2, "unavailable": 3, "unknown": 1}
     assert counts["by_source_state"] == {"available": 1, "unavailable": 2, "unknown": 1, "missing": 1}
 
+    assert counts["by_sensor_type_state"] == {
+        "virtual_power:available": 2,
+        "virtual_power:unavailable": 3,
+        "virtual_power:unknown": 1,
+    }
+    assert counts["by_sensor_source_state"] == {
+        "available:available": 1,
+        "unavailable:unavailable": 2,
+        "unknown:unknown": 1,
+        "unavailable:missing": 1,
+    }
+
     hass.states.async_set("switch.gone", STATE_ON)
     await hass.async_block_till_done()
     payload = await analytics._prepare_payload()  # noqa: SLF001
     assert payload["counts"]["by_source_state"] == {"available": 2, "unavailable": 2, "unknown": 1}
     assert payload["counts"]["by_sensor_state"]["available"] == 3
+    assert payload["counts"]["by_sensor_source_state"]["available:available"] == 2
+    assert "unavailable:missing" not in payload["counts"]["by_sensor_source_state"]
+
+
+async def test_health_pairs_each_sensor_with_its_own_source(hass: HomeAssistant) -> None:
+    hass.states.async_set("switch.desk", STATE_ON)
+    hass.states.async_set("switch.fan", STATE_UNAVAILABLE)
+    await run_powercalc_setup(
+        hass,
+        [get_simple_fixed_config("switch.desk"), get_simple_fixed_config("switch.fan")],
+        {CONF_CREATE_STANDBY_GROUP: False, CONF_CREATE_ENERGY_SENSORS: False},
+    )
+    hass.states.async_set("sensor.desk_power", STATE_UNAVAILABLE)
+    hass.states.async_set("sensor.fan_power", "0")
+    payload = await Analytics(hass)._prepare_payload()  # noqa: SLF001
+    assert payload["counts"]["by_sensor_source_state"] == {"unavailable:available": 1, "available:unavailable": 1}
+
+
+async def test_one_source_outage_affects_power_and_energy(hass: HomeAssistant) -> None:
+    hass.states.async_set("switch.desk", STATE_ON)
+    await run_powercalc_setup(hass, get_simple_fixed_config("switch.desk"), {CONF_CREATE_STANDBY_GROUP: False})
+    analytics = Analytics(hass)
+    hass.states.async_set("switch.desk", STATE_UNAVAILABLE)
+    await hass.async_block_till_done()
+    counts = (await analytics._prepare_payload())["counts"]  # noqa: SLF001
+    assert counts["by_sensor_type_state"] == {"virtual_power:unavailable": 1, "energy:unavailable": 1}
+    assert counts["by_sensor_source_state"] == {"unavailable:unavailable": 1}
+
+    hass.states.async_set("switch.desk", STATE_ON)
+    await hass.async_block_till_done()
+    counts = (await analytics._prepare_payload())["counts"]  # noqa: SLF001
+    assert counts["by_sensor_source_state"] == {"available:available": 1}
+    assert "unavailable" not in counts["by_sensor_state"]
 
 
 async def test_health_excludes_inactive_entries_and_unloaded_sensors(hass: HomeAssistant) -> None:
@@ -81,6 +126,8 @@ async def test_health_excludes_inactive_entries_and_unloaded_sensors(hass: HomeA
     payload = await analytics._prepare_payload()  # noqa: SLF001
     assert not payload["counts"]["by_sensor_state"]
     assert not payload["counts"]["by_source_state"]
+    assert not payload["counts"]["by_sensor_type_state"]
+    assert not payload["counts"]["by_sensor_source_state"]
     assert payload["counts"]["by_config_entry_state"]["not_loaded"] == 1
 
 

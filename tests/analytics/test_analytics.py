@@ -306,6 +306,10 @@ async def test_group_sizes(hass: HomeAssistant) -> None:
     analytics = Analytics(hass)
     payload = await analytics._prepare_payload()  # noqa: SLF001
 
+    type_states = payload["counts"]["by_sensor_type_state"]
+    assert any(key.startswith("group_power:") for key in type_states)
+    assert any(key.startswith("group_energy:") for key in type_states)
+    assert sum(type_states.values()) == sum(payload["counts"]["by_sensor_state"].values())
     assert payload["group_sizes"] == {6: 1, 10: 1}
     assert payload["counts"]["by_group_type"] == {GroupType.CUSTOM: 2, GroupType.STANDBY: 1}
     assert payload["counts"]["by_config_type"] == {"yaml": 7}
@@ -333,6 +337,11 @@ async def test_entity_types(hass: HomeAssistant) -> None:
         EntityType.TARIFF_SELECT: 2,
     }
     assert payload["counts"]["by_config_type"] == {"yaml": 1}
+    type_states = payload["counts"]["by_sensor_type_state"]
+    assert sum(value for key, value in type_states.items() if key.startswith("utility_meter:")) == 4
+    assert sum(value for key, value in type_states.items() if key.startswith("energy:")) == 1
+    assert sum(type_states.values()) == 6
+    assert sum(payload["counts"]["by_sensor_source_state"].values()) == 1
 
 
 async def test_entity_counts_follow_loaded_entry(hass: HomeAssistant) -> None:

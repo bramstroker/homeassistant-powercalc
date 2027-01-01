@@ -77,6 +77,12 @@ and then once a day. It reports counts for these categories.
 - **Sensors** include loaded Powercalc sensors from the UI and YAML, including groups.
 - **Sources** count the primary source of each virtual power sensor that has one. Two sensors
   using the same source contribute two counts.
+- **Sensor types and states** split loaded sensors by kind, including virtual power, energy,
+  group power, group energy, daily energy, utility meters, cost and other sensors.
+- **Sensor and source states** pair each virtual power sensor with its own primary source.
+  For example, `unavailable:available` means the sensor is unavailable while the source is
+  available. This can also happen when another dependency is unavailable. Sensors without
+  a primary source contribute only to the sensor counts.
 - **Configuration entries** include setup errors, migration errors and entries waiting for
   another setup attempt. Disabled entries, ignored discoveries and global settings are excluded.
 - **Repairs** count open Powercalc issues by category. Dismissed and hidden issues are excluded.
@@ -142,6 +148,18 @@ Health data contains no readings, entity IDs, repair messages or error details.
           "available": 4,
           "unavailable": 1,
           "missing": 1
+        },
+        "by_sensor_type_state": {
+          "virtual_power:available": 4,
+          "virtual_power:unavailable": 2,
+          "energy:available": 8,
+          "energy:unknown": 1
+        },
+        "by_sensor_source_state": {
+          "available:available": 3,
+          "available:unavailable": 1,
+          "unavailable:available": 1,
+          "unavailable:missing": 1
         },
         "by_config_entry_state": {
           "loaded": 7,
