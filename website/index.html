@@ -1,636 +1,676 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
       content="Powercalc creates virtual power and energy sensors in Home Assistant for devices without their own power meter."
-    >
+    />
     <title>Powercalc - Home Assistant virtual power sensors</title>
+    <script>
+      document.documentElement.dataset.mode = matchMedia("(prefers-color-scheme:dark)").matches
+        ? "dark"
+        : "light";
+    </script>
     <style>
-      :root {
-        color-scheme: light;
-        --bg: #f6f8fb;
-        --panel: #ffffff;
-        --panel-soft: #eef3ff;
-        --text: #17202a;
-        --muted: #5d6b76;
-        --line: #dce5ea;
-        --accent: #5488e8;
-        --accent-dark: #3869c7;
-        --sun: #f4c542;
-        --leaf: #42a66b;
-        --shadow: 0 22px 60px rgba(20, 36, 52, 0.14);
-      }
-
       * {
         box-sizing: border-box;
       }
-
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        --bar: #303f9f;
+        --accent: #3f51b5;
+        --ink: #17203a;
+        --sub: #505c74;
+        --page: #fff;
+        --soft: #f4f6fd;
+        --border: #dfe3f0;
+        --on: #fff;
+      }
+      [data-mode="dark"] {
+        color-scheme: dark;
+        --bar: #4350a8;
+        --accent: #a9b5ff;
+        --ink: #f6f7ff;
+        --sub: #c0c6d9;
+        --page: #121212;
+        --soft: #1d1f29;
+        --border: #363a4a;
+        --on: #151938;
+      }
       body {
         margin: 0;
-        background:
-          radial-gradient(circle at top left, rgba(244, 197, 66, 0.24), transparent 30rem),
-          linear-gradient(135deg, #f8fbfd 0%, var(--bg) 42%, #eaf0ff 100%);
-        color: var(--text);
-        font-family:
-          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        background: var(--page);
+        color: var(--ink);
+        font:
+          16px/1.6 Roboto,
+          "Helvetica Neue",
+          Arial,
           sans-serif;
-        line-height: 1.5;
       }
-
       a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 600;
+      }
+      a:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+      }
+      button {
         color: inherit;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
       }
-
-      .page {
-        min-height: 100vh;
-        overflow: hidden;
+      a,
+      button {
+        touch-action: manipulation;
       }
-
-      .wrap {
-        width: min(1120px, calc(100% - 32px));
-        margin: 0 auto;
+      :focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 3px;
       }
-
-      .topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 24px;
-        padding: 24px 0;
-      }
-
-      .brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        text-decoration: none;
-      }
-
-      .brand img {
-        width: 166px;
-        height: auto;
+      svg {
         display: block;
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
       }
-
-      .nav {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-      }
-
-      .nav a,
-      .button {
-        min-height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        border-radius: 7px;
-        padding: 10px 16px;
-        text-decoration: none;
-        font-weight: 700;
-        font-size: 0.95rem;
-      }
-
-      .nav a {
-        color: var(--muted);
-      }
-
-      .nav a:hover {
-        color: var(--text);
-        background: rgba(255, 255, 255, 0.72);
-      }
-
-      .link-icon {
-        width: 1.1em;
-        height: 1.1em;
-        flex: 0 0 auto;
-        fill: currentColor;
-      }
-
-      .hero {
-        display: grid;
-        grid-template-columns: minmax(0, 1.36fr) minmax(260px, 0.64fr);
-        gap: 44px;
-        align-items: center;
-        padding: 48px 0 72px;
-      }
-
-      .eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin: 0 0 18px;
-        color: var(--accent-dark);
-        font-size: 0.88rem;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-
-      h1 {
-        max-width: 740px;
-        margin: 0;
-        font-size: clamp(2.55rem, 4.7vw, 4.35rem);
-        line-height: 1;
-        letter-spacing: 0;
-      }
-
-      .lede {
-        max-width: 680px;
-        margin: 24px 0 0;
-        color: var(--muted);
-        font-size: clamp(1.08rem, 2vw, 1.28rem);
-      }
-
-      .actions {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-top: 32px;
-      }
-
-      .button.primary {
-        color: #ffffff;
-        background: var(--accent-dark);
-        box-shadow: 0 16px 34px rgba(84, 136, 232, 0.28);
-      }
-
-      .button.secondary {
-        color: var(--text);
-        background: #ffffff;
-        border: 1px solid var(--line);
-      }
-
-      .button:hover {
-        transform: translateY(-1px);
-      }
-
-      .highlights {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-        margin-top: 38px;
-      }
-
-      .highlight-item {
-        padding: 16px;
-        border: 1px solid rgba(220, 229, 234, 0.9);
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.74);
-      }
-
-      .highlight-item strong {
-        display: block;
-        font-size: 1rem;
-        line-height: 1.25;
-      }
-
-      .highlight-item span {
-        display: block;
-        margin-top: 8px;
-        color: var(--muted);
-        font-size: 0.9rem;
-      }
-
-      .preview {
+      header {
+        background: var(--bar);
+        box-shadow: 0 2px 6px #0003;
+        color: white;
         position: relative;
-        width: min(100%, 520px);
-        justify-self: end;
       }
-
-      .preview-frame {
-        overflow: hidden;
-        border: 1px solid rgba(220, 229, 234, 0.8);
-        border-radius: 8px;
-        background: var(--panel);
-        box-shadow: var(--shadow);
-      }
-
-      .preview-top {
+      .bar,
+      .brand,
+      nav,
+      .actions,
+      .btn,
+      .play,
+      .more,
+      footer,
+      .links {
         display: flex;
-        gap: 7px;
-        padding: 13px 16px;
-        border-bottom: 1px solid var(--line);
-        background: #f8fafb;
+        align-items: center;
       }
-
-      .dot {
-        width: 10px;
-        height: 10px;
+      .bar {
+        margin: auto;
+        max-width: 1536px;
+        min-height: 80px;
+        padding: 0 20px 0 24px;
+        gap: 22px;
+      }
+      header a {
+        color: inherit;
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .brand {
+        gap: 16px;
+        margin-right: auto;
+      }
+      .brand:hover,
+      .btn:hover {
+        text-decoration: none;
+      }
+      .brand svg {
+        height: 48px;
+        width: 40px;
+        fill: currentColor;
+        stroke: none;
+      }
+      .brand b {
+        display: block;
+        font: 700 20px/1.15 monospace;
+        letter-spacing: 3.2px;
+      }
+      .brand small {
+        display: block;
+        font:
+          400 12px/20px Roboto,
+          Arial,
+          sans-serif;
+        letter-spacing: 0.12em;
+        opacity: 0.82;
+      }
+      nav {
+        gap: 32px;
+      }
+      nav a,
+      .links a {
+        padding: 10px 0;
+      }
+      #mode {
+        height: 42px;
+        width: 42px;
         border-radius: 50%;
-        background: var(--line);
+        display: grid;
+        place-items: center;
       }
-
-      .dot:nth-child(1) {
-        background: #ff6b6b;
+      #mode:hover {
+        background: #ffffff21;
       }
-
-      .dot:nth-child(2) {
-        background: var(--sun);
+      [data-mode="dark"] .moon,
+      [data-mode="light"] .sun {
+        display: none;
       }
-
-      .dot:nth-child(3) {
-        background: var(--leaf);
+      .wrap {
+        width: min(1216px, 90%);
+        margin: auto;
       }
-
-      .preview video {
+      .hero {
+        background: linear-gradient(155deg, var(--page) 15%, var(--soft));
+        border-bottom: 1px solid var(--border);
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: 1fr 1.13fr;
+        gap: 5%;
+        align-items: center;
+        padding: clamp(60px, 5.2vw, 86px) 0;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(38px, 4.18vw, 60px);
+        letter-spacing: -0.048em;
+        line-height: 1.08;
+        text-wrap: balance;
+      }
+      h1 span {
+        color: var(--accent);
+        display: block;
+      }
+      p {
+        color: var(--sub);
+      }
+      .lead {
+        margin: 23px 0 28px;
+        font-size: clamp(17px, 1.42vw, 20px);
+        line-height: 1.55;
+        max-width: 46ch;
+      }
+      .actions {
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        min-height: 48px;
+        padding: 10px 18px;
+        font-size: 16px;
+        justify-content: center;
+        gap: 9px;
+        border-radius: 6px;
+        border: 1px solid var(--accent);
+      }
+      .primary {
+        background: var(--accent);
+        color: var(--on);
+        box-shadow: 0 2px 4px #17255021;
+      }
+      .btn:hover {
+        box-shadow: 0 3px 8px #17255033;
+        filter: brightness(0.93);
+      }
+      .more {
+        margin-top: 21px;
+        gap: 6px;
+        font-size: 15px;
+      }
+      .more svg,
+      .btn svg {
+        width: 20px;
+        height: 20px;
+      }
+      .frame {
+        padding: 6px;
+        border-radius: 15px;
+        background: var(--page);
+        box-shadow:
+          0 16px 40px -10px #16255640,
+          0 1px 5px #14265d19;
+        border: 1px solid var(--border);
+      }
+      video {
         width: 100%;
         display: block;
+        aspect-ratio: 1050/556;
+        border-radius: 10px;
+        background: #1a1a1a;
       }
-
-      .preview-caption {
+      figcaption {
         display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        margin-top: 14px;
-        color: var(--muted);
-        font-size: 0.92rem;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        color: var(--sub);
+        font-size: 14px;
+        margin: 12px 4px 0;
       }
-
-      .preview-caption strong {
-        color: var(--text);
+      .play {
+        font: inherit;
+        font-weight: 600;
+        gap: 5px;
+        color: var(--accent);
+        padding: 5px;
+        flex-shrink: 0;
       }
-
-      section {
+      .play svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+        stroke: none;
+      }
+      .explain {
         padding: 54px 0;
       }
-
-      .section-heading {
-        max-width: 720px;
-        margin-bottom: 28px;
+      h2 {
+        font-size: clamp(28px, 2.4vw, 36px);
+        line-height: 1.2;
+        letter-spacing: -0.032em;
       }
-
-      .section-heading h2 {
-        margin: 0;
-        font-size: clamp(1.9rem, 3.4vw, 3rem);
-        line-height: 1.05;
-        letter-spacing: 0;
-      }
-
-      .section-heading p {
-        margin: 14px 0 0;
-        color: var(--muted);
-        font-size: 1.06rem;
-      }
-
-      .grid {
+      .steps {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 18px;
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 30px;
       }
-
-      .card {
-        min-height: 100%;
-        padding: 24px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.84);
+      article {
+        padding: 0 10%;
+        border-left: 1px solid var(--border);
       }
-
-      .card h3 {
-        margin: 0;
-        font-size: 1.18rem;
+      article:first-child {
+        padding-left: 0;
+        border-left: 0;
       }
-
-      .card p {
-        margin: 12px 0 0;
-        color: var(--muted);
+      article:last-child {
+        padding-right: 0;
       }
-
-      .icon {
-        width: 42px;
-        height: 42px;
-        display: inline-grid;
-        place-items: center;
-        margin-bottom: 18px;
-        border-radius: 8px;
-        background: var(--panel-soft);
-        color: var(--accent-dark);
-        font-weight: 900;
+      article > svg {
+        width: 32px;
+        height: 32px;
+        color: var(--accent);
+        margin-bottom: 13px;
       }
-
-      .sustainability {
-        display: grid;
-        grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-        gap: 34px;
+      h3 {
+        font-size: 21px;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+      article p {
+        margin: 9px 0 12px;
+        max-width: 40ch;
+      }
+      article a {
+        font-size: 15px;
+      }
+      .assist {
+        border-block: 1px solid var(--border);
+        background: var(--soft);
+      }
+      .assist .wrap {
+        padding: 32px 0;
+        display: flex;
         align-items: center;
-        padding: 36px;
-        border: 1px solid #cfe4d7;
-        border-radius: 8px;
-        background:
-          linear-gradient(135deg, rgba(66, 166, 107, 0.13), rgba(84, 136, 232, 0.08)),
-          #ffffff;
+        justify-content: space-between;
+        gap: 16px;
       }
-
-      .sustainability h2 {
-        margin: 0;
-        font-size: clamp(1.9rem, 3vw, 2.7rem);
-        line-height: 1.05;
-        letter-spacing: 0;
+      .assist h2 {
+        font-size: 24px;
+        margin-bottom: 6px;
       }
-
-      .sustainability p {
-        margin: 14px 0 0;
-        color: var(--muted);
-        font-size: 1.06rem;
-      }
-
-      .impact-list {
-        display: grid;
+      footer {
+        padding: 24px 0;
+        justify-content: space-between;
         gap: 14px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
+        color: var(--sub);
+        font-size: 14px;
       }
-
-      .impact-list li {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 12px;
-        align-items: start;
-        color: var(--muted);
+      .links {
+        gap: 24px;
+        flex-wrap: wrap;
       }
-
-      .impact-list strong {
-        display: block;
-        color: var(--text);
+      @media (max-width: 1100px) {
+        .flow {
+          gap: 4%;
+          grid-template-columns: 1fr 1fr;
+        }
+        .btn {
+          padding-inline: 13px;
+          font-size: 15px;
+        }
+        .actions {
+          gap: 9px;
+        }
+        figcaption {
+          font-size: 13px;
+        }
       }
-
-      .impact-mark {
-        width: 28px;
-        height: 28px;
-        display: inline-grid;
-        place-items: center;
-        border-radius: 50%;
-        background: rgba(66, 166, 107, 0.16);
-        color: #247347;
-        font-weight: 900;
-      }
-
-      .split {
-        display: grid;
-        grid-template-columns: 0.88fr 1.12fr;
-        gap: 28px;
-        align-items: start;
-        padding: 42px;
-        border-radius: 8px;
-        background: #17202a;
-        color: #ffffff;
-      }
-
-      .split h2 {
-        margin: 0;
-        font-size: clamp(1.9rem, 3vw, 2.7rem);
-        line-height: 1.05;
-        letter-spacing: 0;
-      }
-
-      .split p {
-        color: #ccdade;
-      }
-
-      .link-list {
-        display: grid;
-        gap: 12px;
-        margin: 0;
-        padding: 0;
-        list-style: none;
-      }
-
-      .link-list a {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        min-height: 62px;
-        padding: 16px 18px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 8px;
-        color: #ffffff;
-        text-decoration: none;
-        background: rgba(255, 255, 255, 0.06);
-      }
-
-      .link-list a:hover {
-        background: rgba(255, 255, 255, 0.12);
-      }
-
-      .footer {
-        padding: 30px 0 42px;
-        color: var(--muted);
-        font-size: 0.95rem;
-      }
-
-      .footer .wrap {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        border-top: 1px solid var(--line);
-        padding-top: 24px;
-      }
-
-      .footer a {
-        color: var(--accent-dark);
-        font-weight: 700;
-        text-decoration: none;
-      }
-
-      @media (max-width: 880px) {
-        .topbar {
+      @media (max-width: 930px) {
+        .flow {
+          grid-template-columns: auto;
+          gap: 38px;
+          max-width: 660px;
+          padding: 52px 0;
+        }
+        h1 {
+          font-size: clamp(38px, 7vw, 56px);
+        }
+        .lead {
+          max-width: 55ch;
+        }
+        .steps {
+          grid-template-columns: 1fr;
+          gap: 22px;
+        }
+        article,
+        article:first-child,
+        article:last-child {
+          padding: 0 0 0 50px;
+          position: relative;
+          border: 0;
+        }
+        article > svg {
+          position: absolute;
+          left: 0;
+          top: 2px;
+        }
+        article p {
+          max-width: 62ch;
+          margin: 5px 0;
+        }
+        .assist .wrap,
+        footer {
           align-items: flex-start;
           flex-direction: column;
         }
-
-        .hero,
-        .split {
-          grid-template-columns: 1fr;
+        nav {
+          gap: 18px;
         }
-
-        .hero {
-          padding-top: 28px;
+        .bar {
+          gap: 12px;
         }
-
-        .grid,
-        .highlights {
-          grid-template-columns: 1fr;
+      }
+      @media (max-width: 670px) {
+        .bar {
+          padding: 0 16px;
+          flex-wrap: wrap;
+          gap: 0;
+          min-height: 56px;
         }
-
-        .sustainability {
-          grid-template-columns: 1fr;
-          padding: 26px;
+        .brand {
+          gap: 10px;
+          min-height: 60px;
         }
-
-        .preview {
-          justify-self: stretch;
+        .brand svg {
+          width: 30px;
+          height: 36px;
+        }
+        .brand b {
+          font-size: 18px;
+        }
+        .brand small {
+          font-size: 10px;
+          line-height: 14px;
+        }
+        nav {
+          width: 100%;
+          justify-content: space-between;
+          order: 3;
+          gap: 9px;
+          border-top: 1px solid #ffffff38;
+        }
+        nav a {
+          font-size: 14px;
+        }
+        .flow {
+          padding: 38px 0;
+          gap: 28px;
+        }
+        .lead {
+          margin: 16px 0 22px;
+        }
+        .more {
+          margin-top: 12px;
+        }
+        .explain {
+          padding: 38px 0;
+        }
+        .links {
+          gap: 14px;
+        }
+        figcaption {
+          margin: 9px 0 0;
+        }
+        .frame {
+          padding: 3px;
+        }
+      }
+      @media (max-width: 460px) {
+        .actions .btn {
           width: 100%;
         }
-
-        .split {
-          padding: 26px;
+        .more {
+          justify-content: center;
         }
-
-        .footer .wrap {
-          align-items: flex-start;
-          flex-direction: column;
+        h1 {
+          font-size: clamp(34px, 9vw, 42px);
+        }
+        nav a {
+          font-size: 13px;
         }
       }
     </style>
   </head>
   <body>
     <svg aria-hidden="true" style="display: none">
-      <symbol id="icon-github" viewBox="0 0 16 16">
-        <path d="M8 0C3.58 0 0 3.67 0 8.2c0 3.62 2.29 6.69 5.47 7.78.4.08.55-.18.55-.4 0-.2-.01-.85-.01-1.54-2.01.38-2.53-.5-2.69-.96-.09-.24-.48-.96-.82-1.15-.28-.16-.68-.55-.01-.56.63-.01 1.08.59 1.23.84.72 1.24 1.87.89 2.33.68.07-.53.28-.89.51-1.1-1.78-.21-3.64-.91-3.64-4.05 0-.89.31-1.63.82-2.2-.08-.21-.36-1.04.08-2.17 0 0 .67-.22 2.2.84A7.35 7.35 0 0 1 8 3.94c.68 0 1.36.09 2 .28 1.53-1.06 2.2-.84 2.2-.84.44 1.13.16 1.96.08 2.17.51.57.82 1.3.82 2.2 0 3.15-1.87 3.84-3.65 4.05.29.26.54.75.54 1.52 0 1.1-.01 1.98-.01 2.26 0 .22.15.48.55.4A8.09 8.09 0 0 0 16 8.2C16 3.67 12.42 0 8 0Z"></path>
-      </symbol>
+      <defs>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+        <symbol id="search" viewBox="0 0 24 24">
+          <circle cx="10.5" cy="10.5" r="6.8" />
+          <path d="m16 16 5 5" />
+        </symbol>
+      </defs>
     </svg>
-    <div class="page">
-      <header class="wrap topbar">
-        <a class="brand" href="https://docs.powercalc.nl" aria-label="Powercalc documentation">
-          <img src="assets/powercalc-logo.svg" alt="Powercalc">
+    <header>
+      <div class="bar">
+        <a class="brand" href="/">
+          <svg aria-hidden="true" viewBox="0 0 50.41 60.79">
+            <path
+              d="m16.17 26.61-8.08 6.84v-23.2c0-.61.5-1.11 1.11-1.11h6.97v17.48Zm10.55-8.92-8.08 6.84V9.14h8.08v8.55Zm2.47-2.1V9.13h7.63l-7.63 6.46ZM6.11 59.15s0-.01.01-.02l7.18-12.54.47-.81 5.31-9.29H8.43c-.39 0-.57-.48-.27-.73l8-6.77 2.47-2.09 8.08-6.84 2.47-2.09 8.08-6.84-8.08 14.61-2.47 4.48h6.98c.77 0 1.26.81.92 1.49L25.2 50.52l2.19-.19c6.09-.52 11.55-3.21 15.63-7.29a25.066 25.066 0 0 0 7.38-17.65C50.49 11.44 38.7.02 24.75.02H9.64C4.32 0 0 4.32 0 9.64v47.87c0 3.35 4.44 4.54 6.11 1.65Z"
+            />
+          </svg>
+          <span>
+            <b>Powercalc</b>
+            <small>Home Assistant</small>
+          </span>
         </a>
-        <nav class="nav" aria-label="Primary navigation">
-          <a href="https://docs.powercalc.nl/quick-start/">Quick start</a>
-          <a href="https://library.powercalc.nl">Library</a>
-          <a href="https://github.com/bramstroker/homeassistant-powercalc">
-            <svg class="link-icon" aria-hidden="true"><use href="#icon-github"></use></svg>
-            GitHub
-          </a>
+        <nav aria-label="Primary">
+          <a href="https://library.powercalc.nl/">Profile Library</a>
+          <a href="https://docs.powercalc.nl/">Documentation</a>
+          <a href="https://github.com/bramstroker/homeassistant-powercalc">GitHub</a>
         </nav>
-      </header>
-
-      <main>
-        <section class="wrap hero">
+        <button hidden type="button" id="mode" aria-label="Toggle dark mode">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 15a9 9 0 0 1-11-12 9.2 9.2 0 1 0 11 12Z" /></svg
+          ><svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="wrap flow">
           <div>
-            <p class="eyebrow">Home Assistant virtual power sensors</p>
-            <h1>Energy insight without smart plugs everywhere.</h1>
-            <p class="lede">
-              Powercalc estimates power, energy, cost, and utility meter data for lights, fans, media players,
-              and other devices that cannot measure consumption themselves.
+            <h1>
+              Track energy use
+              <span>without extra meters.</span>
+            </h1>
+            <p class="lead">
+              Powercalc automatically discovers supported devices in Home Assistant and offers to add virtual
+              sensors. These estimate electricity use from device activity and community measurements.
             </p>
-            <div class="actions" aria-label="Important links">
-              <a class="button primary" href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&amp;repository=homeassistant-powercalc&amp;category=integration">Install Powercalc in Home Assistant</a>
-              <a class="button secondary" href="https://library.powercalc.nl">Find a device profile</a>
-              <a class="button secondary" href="https://github.com/bramstroker/homeassistant-powercalc">
-                <svg class="link-icon" aria-hidden="true"><use href="#icon-github"></use></svg>
-                Star on GitHub
+            <div class="actions">
+              <a
+                class="btn primary"
+                href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&amp;repository=homeassistant-powercalc&amp;category=integration"
+              >
+                Install Powercalc
+              </a>
+              <a class="btn" href="https://library.powercalc.nl/">
+                <svg aria-hidden="true"><use href="#search" /></svg>
+                Check device support
               </a>
             </div>
-            <div class="highlights" aria-label="Powercalc highlights">
-              <div class="highlight-item">
-                <strong>Use devices you already own</strong>
-                <span>Estimate consumption for lights, fans, switches, media players, and more without adding meters everywhere.</span>
-              </div>
-              <div class="highlight-item">
-                <strong>Start from measured profiles</strong>
-                <span>Match supported devices from the shared library, then fine-tune with standby power and custom strategies.</span>
-              </div>
-              <div class="highlight-item">
-                <strong>Feed Home Assistant Energy</strong>
-                <span>Create power, energy, utility meter, group, and cost sensors for dashboards and automations.</span>
-              </div>
-            </div>
+            <a class="more" href="https://docs.powercalc.nl/quick-start/">
+              Read the Quick Start
+              <svg aria-hidden="true"><use href="#arrow" /></svg>
+            </a>
           </div>
-
-          <div class="preview" aria-label="Powercalc preview">
-            <div class="preview-frame">
-              <div class="preview-top" aria-hidden="true">
-                <span class="dot">&nbsp;</span>
-                <span class="dot">&nbsp;</span>
-                <span class="dot">&nbsp;</span>
-              </div>
-              <video autoplay loop muted playsinline aria-label="Powercalc sensors inside Home Assistant">
-                <source src="assets/powercalc-preview.webm" type="video/webm">
-                <source src="assets/powercalc-preview.mp4" type="video/mp4">
+          <figure>
+            <div class="frame">
+              <video
+                muted
+                playsinline
+                loop
+                controls
+                preload="metadata"
+                aria-label="Powercalc sensors in Home Assistant"
+              >
+                <source src="assets/powercalc-preview.webm" type="video/webm" />
+                <source src="assets/powercalc-preview.mp4" type="video/mp4" />
               </video>
             </div>
-            <p class="preview-caption"><strong>Realtime estimates</strong></p>
-          </div>
-        </section>
-
-        <section class="wrap">
-          <div class="section-heading">
-            <h2>Built for the devices Home Assistant already knows about.</h2>
+            <figcaption>
+              Powercalc in Home Assistant
+              <button hidden class="play" type="button">
+                <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 2v12l10-6Z" /></svg>
+                <span>Play demo</span>
+              </button>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="wrap explain">
+        <h2>Try it with a smart bulb</h2>
+        <div class="steps">
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9Zm0 3h6m-5 3h4" />
+            </svg>
+            <h3>Accept the discovery prompt</h3>
             <p>
-              Add realistic consumption data where physical meters are expensive, impractical, or simply missing.
+              When Powercalc recognises your bulb, Home Assistant offers to add its power and energy sensors.
+              Select
+              <strong>Add</strong>
+              to create them.
+            </p>
+            <a href="https://library.powercalc.nl/profiles/signify/lca001">View a Philips Hue profile →</a>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V4m0 15h18M7 14l4-5 4 3 6-8" /></svg>
+            <h3>Watch the watts change</h3>
+            <p>
+              Dim the bulb or change its colour. The virtual power sensor uses the profile to update its
+              estimate in watts.
+            </p>
+            <a href="https://docs.powercalc.nl/sensor-types/virtual-power-library/">
+              Explore library sensors →
+            </a>
+          </article>
+          <article>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20v-6h3v6zm7 0V4h3v16zm7 0V9h3v11z" />
+            </svg>
+            <h3>See the energy used</h3>
+            <p>
+              Add the energy sensor to your Home Assistant Energy dashboard to track kWh over time. Add a
+              tariff to estimate costs.
+            </p>
+            <a href="https://docs.powercalc.nl/sensor-types/cost-sensor/">Set up cost tracking →</a>
+          </article>
+        </div>
+      </section>
+      <section class="assist">
+        <div class="wrap">
+          <div>
+            <h2>Device not discovered?</h2>
+            <p>
+              Check
+              <a href="https://docs.powercalc.nl/library/discovery/">how discovery works</a>
+              or search the library for a matching profile.
             </p>
           </div>
-          <div class="grid">
-            <article class="card">
-              <span class="icon">W</span>
-              <h3>Virtual power sensors</h3>
-              <p>Estimate live wattage from entity state, brightness, color temperature, fan speed, or custom strategies.</p>
-            </article>
-            <article class="card">
-              <span class="icon">kWh</span>
-              <h3>Energy and utility meters</h3>
-              <p>Create energy totals and daily, weekly, monthly, or yearly utility meters for dashboards and automations.</p>
-            </article>
-            <article class="card">
-              <span class="icon">$</span>
-              <h3>Cost tracking</h3>
-              <p>Translate estimated energy use into spending so rooms, groups, and devices become easier to compare.</p>
-            </article>
-          </div>
-        </section>
-
-        <section class="wrap">
-          <div class="sustainability">
-            <div>
-              <p class="eyebrow">Sustainability</p>
-              <h2>Use energy insight to lower your footprint.</h2>
-              <p>
-                Powercalc makes power patterns visible across your home, helping you choose smarter devices,
-                reduce waste, and avoid extra hardware where virtual sensors are accurate enough.
-              </p>
-            </div>
-            <ul class="impact-list">
-              <li>
-                <span class="impact-mark">1</span>
-                <span><strong>Reduce unnecessary plugs</strong>Use virtual sensors where estimates are good enough, and reserve physical meters for devices that need exact measurements.</span>
-              </li>
-              <li>
-                <span class="impact-mark">2</span>
-                <span><strong>Understand power patterns</strong>Standby power, room totals, and utility meters make recurring waste easier to find, compare, and automate away.</span>
-              </li>
-              <li>
-                <span class="impact-mark">3</span>
-                <span><strong>Choose efficient devices</strong>The profile library can support purchasing decisions by comparing devices on measured or estimated consumption.</span>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <section class="wrap">
-          <div class="split">
-            <div>
-              <h2>Next steps</h2>
-              <p>
-                Check whether your device is already supported, add Powercalc to Home Assistant, and use the
-                documentation to refine sensors for standby power, grouped rooms, tariffs, and custom strategies.
-              </p>
-            </div>
-            <ul class="link-list">
-              <li><a href="https://docs.powercalc.nl/quick-start/"><span>Install and configure Powercalc</span><strong>Quick start</strong></a></li>
-              <li><a href="https://library.powercalc.nl"><span>Search supported lights, fans, and other profiles</span><strong>Library</strong></a></li>
-              <li><a href="https://docs.powercalc.nl/library/discovery/"><span>Understand automatic profile discovery</span><strong>Discovery</strong></a></li>
-              <li><a href="https://docs.powercalc.nl/contributing/measure/"><span>Measure a device and improve the shared library</span><strong>Contribute</strong></a></li>
-            </ul>
-          </div>
-        </section>
-      </main>
-
-      <footer class="footer">
-        <div class="wrap">
-          <span>Powercalc is an open source Home Assistant integration.</span>
-          <a href="https://www.buymeacoffee.com/bramski">Support the project</a>
+          <a class="btn" href="https://library.powercalc.nl/">Find a device profile</a>
         </div>
-      </footer>
-    </div>
-    <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"4a69b15124334ced87f7e166cbb500f1","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>Powercalc for Home Assistant</span>
+      <div class="links">
+        <a href="https://library.powercalc.nl/contribute">Contribute a profile</a>
+        <a href="https://library.powercalc.nl/whats-new">What’s new</a>
+        <a href="https://www.buymeacoffee.com/bramski">Support the project</a>
+      </div>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const mode = document.querySelector("#mode");
+      mode.hidden = false;
+      mode.setAttribute("aria-pressed", String(root.dataset.mode === "dark"));
+      mode.addEventListener("click", () => {
+        const dark = root.dataset.mode !== "dark";
+        root.dataset.mode = dark ? "dark" : "light";
+        mode.setAttribute("aria-pressed", String(dark));
+      });
+
+      const demo = document.querySelector("video");
+      const playback = document.querySelector(".play");
+      demo.controls = false;
+      playback.hidden = false;
+
+      function updatePlayback() {
+        playback.querySelector("span").textContent = demo.paused ? "Play demo" : "Pause demo";
+        playback
+          .querySelector("path")
+          .setAttribute("d", demo.paused ? "M4 2v12l10-6Z" : "M3 2h4v12H3zm6 0h4v12H9z");
+      }
+
+      demo.addEventListener("play", updatePlayback);
+      demo.addEventListener("pause", updatePlayback);
+      playback.addEventListener("click", () => {
+        if (demo.paused) {
+          demo.play().catch(updatePlayback);
+        } else {
+          demo.pause();
+        }
+      });
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        demo.play().catch(updatePlayback);
+      }
+    </script>
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496"
+      integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ=="
+      data-cf-beacon='{"version":"2024.11.0","token":"4a69b15124334ced87f7e166cbb500f1","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}'
+      crossorigin="anonymous"
+    ></script>
   </body>
 </html>
