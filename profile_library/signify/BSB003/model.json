@@ -10,9 +10,10 @@
   "device_specs": {
     "connectivity": [
       "ethernet"
-    ]
+    ],
+    "form_factor": "bridge"
   },
-  "device_type": "generic_iot",
+  "device_type": "network",
   "discovery_by": "device",
   "fixed_config": {
     "power": 1.44
