@@ -300,6 +300,7 @@
           "created_at": "2025-07-14T23:55:00Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 1800,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -327,14 +328,14 @@
           ],
           "id": "ZWA023",
           "manufacturer": "aeotec",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.8,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.7,
             "max": 0.8
           },
-          "hash": "3003e5289ad40ea0cc91ad3515d5fc24"
+          "hash": "a119015890a90e2822cf82af8842c82d"
         }
       ],
       "device_types": [
@@ -1890,6 +1891,7 @@
           "created_at": "2023-12-17T16:08:15Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2300,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -1919,14 +1921,14 @@
           ],
           "id": "SP-EUC01",
           "manufacturer": "aqara",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.46,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.17,
             "max": 0.46
           },
-          "hash": "efc012a9ad6f6144e41d4f265cc94ad5"
+          "hash": "55eb7b36c327b5118e20bd907dc6375b"
         },
         {
           "calculation_strategy": "lut",
@@ -2282,6 +2284,7 @@
           "created_at": "2022-09-06T08:26:19Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2400,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -2306,14 +2309,14 @@
           ],
           "id": "PC191HA",
           "manufacturer": "arlec",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.144,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.267,
             "max": 1.144
           },
-          "hash": "535e27771bcef16465a59e3ce6c1dc0a"
+          "hash": "4bd8b5756c154dd804bf3f4908815cc8"
         },
         {
           "calculation_strategy": "fixed",
@@ -2358,6 +2361,7 @@
           "created_at": "2022-09-06T08:26:19Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2400,
             "form_factor": "power_strip",
             "power_monitoring": true,
             "connectivity": [
@@ -2382,14 +2386,14 @@
           ],
           "id": "PC287HA",
           "manufacturer": "arlec",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 2.565,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.29,
             "max": 2.565
           },
-          "hash": "e8ce0994e9152855750f4afd376eb01b"
+          "hash": "02a0c427796cf2ec1408d682b4054fcb"
         }
       ],
       "device_types": [
@@ -2805,6 +2809,7 @@
           "created_at": "2023-12-31T08:21:16Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3450,
             "form_factor": "plug",
             "power_monitoring": true,
             "rated_power": 1.5,
@@ -2832,14 +2837,14 @@
           ],
           "id": "FRITZ!DECT 210",
           "manufacturer": "avm",
-          "updated_at": "2026-12-26T09:50:43",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.1,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.35,
             "max": 1.1
           },
-          "hash": "9ddc522d3d07690bdc1dcd380fd5bcdb"
+          "hash": "b82fb9f19af23ed34d6ec3638b989ba4"
         },
         {
           "gtin": [
@@ -3558,6 +3563,7 @@
           "created_at": "2025-01-19T11:44:40Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 1800,
             "form_factor": "plug",
             "power_monitoring": false,
             "connectivity": [
@@ -3584,14 +3590,14 @@
           ],
           "id": "F7C063",
           "manufacturer": "belkin",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.3,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.75,
             "max": 1.3
           },
-          "hash": "4e53897d6b6373e14795da3186c5b8b4"
+          "hash": "5dcbcaed75846c9c25e8ff65989e4335"
         }
       ],
       "device_types": [
@@ -4128,6 +4134,7 @@
           ],
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 1000,
             "form_factor": "wall_switch",
             "power_monitoring": false,
             "connectivity": [
@@ -4151,14 +4158,14 @@
           ],
           "id": "SL-GL86ZTS11B",
           "manufacturer": "bseed",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.3,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.1,
             "max": 0.3
           },
-          "hash": "0ef37de239590db59addd37a382edc4d"
+          "hash": "b0d97a51e40d3fd047f9c2f222f6a2dc"
         }
       ],
       "device_types": [
@@ -6367,6 +6374,7 @@
           "description": "Homematic DIN rail-mounted smart switch with integrated power measurement. This profile only models the switch's self-consumption because the connected load is measured by the device.",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3680,
             "form_factor": "din_rail",
             "power_monitoring": true,
             "rated_power": 0.3,
@@ -6393,14 +6401,14 @@
           ],
           "id": "HM-ES-PMSw1-DR",
           "manufacturer": "eq-3",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.73,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.37,
             "max": 0.73
           },
-          "hash": "35f4723081003cbdbdcb775a62677b58"
+          "hash": "7b26d8e42e036a026648f835ca10ae0d"
         },
         {
           "calculation_strategy": "fixed",
@@ -6408,6 +6416,7 @@
           "description": "Homematic DIN rail-mounted smart switch. This profile only models the switch's self-consumption; configure the connected load separately.",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 1380,
             "form_factor": "din_rail",
             "power_monitoring": false,
             "rated_power": 0.35,
@@ -6437,14 +6446,14 @@
           ],
           "id": "HM-LC-Sw1-DR",
           "manufacturer": "eq-3",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.52,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.32,
             "max": 0.52
           },
-          "hash": "7977c9a79351a86a8a676efb5e81737c"
+          "hash": "73eddc6181108dad0c8b9aee0cd8a8e7"
         },
         {
           "calculation_strategy": "fixed",
@@ -6452,6 +6461,7 @@
           "description": "Homematic flush-mounted smart switch actuator for brand switch systems. This profile only models the switch's self-consumption; configure the connected load separately.",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 1000,
             "form_factor": "wall_switch",
             "power_monitoring": false,
             "rated_power": 1,
@@ -6482,14 +6492,14 @@
           ],
           "id": "HM-LC-Sw1PBU-FM",
           "manufacturer": "eq-3",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.42,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.83,
             "max": 1.42
           },
-          "hash": "14fc46cb3a8a16a967a4a2e5a5e44ead"
+          "hash": "15afd3284b8ef2718c563966034c1841"
         },
         {
           "authors": [
@@ -6501,6 +6511,7 @@
           "calculation_strategy": "multi_switch",
           "created_at": "2026-12-24T12:06:18Z",
           "device_specs": {
+            "max_load_watts": 5750,
             "form_factor": "din_rail",
             "power_monitoring": false,
             "connectivity": [
@@ -6534,10 +6545,10 @@
           },
           "id": "HM-LC-Sw4-DR",
           "manufacturer": "eq-3",
-          "updated_at": "2026-12-28T08:50:44",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": null,
           "sub_profile_count": 0,
-          "hash": "58b7290bb32e421e65ee963136044e6a"
+          "hash": "680f784d3f357d9e506e5ea1f1cb7aed"
         },
         {
           "calculation_strategy": "linear",
@@ -6632,6 +6643,7 @@
           "description": "Homematic IP single-channel DIN rail-mounted smart switch. This profile only models the switch's self-consumption; configure the connected load separately.",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2300,
             "form_factor": "din_rail",
             "power_monitoring": false,
             "rated_power": 0.3,
@@ -6661,14 +6673,14 @@
           ],
           "id": "HmIP-DRSI1",
           "manufacturer": "eq-3",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.3,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.25,
             "max": 0.3
           },
-          "hash": "7b21f5413fe008c9e232016262af9f99"
+          "hash": "e9b94ebd2c4e3a6ba47f86a725f77307"
         },
         {
           "calculation_strategy": "linear",
@@ -7286,6 +7298,7 @@
           "created_at": "2022-09-06T08:26:19Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2500,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -7317,14 +7330,14 @@
           ],
           "id": "FGWP-102",
           "manufacturer": "fibaro",
-          "updated_at": "2026-12-26T09:50:43",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.8,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.5,
             "max": 0.8
           },
-          "hash": "626e23c0fb47b7753b68e3e08bedf274"
+          "hash": "ddb6bb1b105cbb73c9e76cf2f0c93fe0"
         }
       ],
       "device_types": [
@@ -10607,6 +10620,7 @@
           "created_at": "2022-11-23T08:42:12Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3840,
             "form_factor": "plug",
             "power_monitoring": false,
             "connectivity": [
@@ -10632,14 +10646,14 @@
           ],
           "id": "E1603",
           "manufacturer": "ikea",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.98,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.23,
             "max": 0.98
           },
-          "hash": "79abde60f4474ee44402e86b27c3b600"
+          "hash": "da49ec82eaa33f46e31250711c76eb7c"
         },
         {
           "calculation_strategy": "fixed",
@@ -10786,6 +10800,7 @@
           "created_at": "2025-02-02T13:27:12Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3680,
             "form_factor": "plug",
             "power_monitoring": false,
             "connectivity": [
@@ -10813,14 +10828,14 @@
           ],
           "id": "E2204",
           "manufacturer": "ikea",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.73,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.13,
             "max": 0.73
           },
-          "hash": "0098da10db5b9660d899554a841bf0d7"
+          "hash": "4ca0b85a476efdbee81332438f77e198"
         },
         {
           "aliases": [
@@ -10830,6 +10845,7 @@
           "created_at": "2025-01-24T08:23:25Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3680,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -10856,14 +10872,14 @@
           ],
           "id": "E2206",
           "manufacturer": "ikea",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.8,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.23,
             "max": 0.8
           },
-          "hash": "f896c41066c1fb678d4ef2f6a7f259ad"
+          "hash": "ac1ef7b3d928484187167e85c87bc036"
         },
         {
           "aliases": [
@@ -10873,6 +10889,7 @@
           "created_at": "2026-04-08T10:46:42Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 1000,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -10895,14 +10912,14 @@
           ],
           "id": "E2221",
           "manufacturer": "ikea",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.7,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.2,
             "max": 0.7
           },
-          "hash": "7c1fa311c7cda8c4441e966753a831c9"
+          "hash": "5faa12a358dcbfd4b52ba6a943a53fcb"
         },
         {
           "aliases": [
@@ -10912,6 +10929,7 @@
           "created_at": "2026-11-28T22:26:26Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3680,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -10936,14 +10954,14 @@
           ],
           "id": "E2435-EU",
           "manufacturer": "ikea",
-          "updated_at": "2026-12-03T18:54:33",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.52,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.23,
             "max": 0.52
           },
-          "hash": "3c6fb8937584ad11c965f893b7e41984"
+          "hash": "0832ed4c7769145242c1102fb1c5e055"
         },
         {
           "aliases": [
@@ -10953,6 +10971,7 @@
           "created_at": "2026-04-18T23:21:36Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3680,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -10977,14 +10996,14 @@
           ],
           "id": "E2491",
           "manufacturer": "ikea",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.47,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.22,
             "max": 0.47
           },
-          "hash": "d7e6fcdf5ce51a546c082396eb5ed960"
+          "hash": "32c34f5e94a794f284f871a31d0868a0"
         },
         {
           "name": "ALPSTUGA air quality monitor",
@@ -17113,6 +17132,7 @@
           "created_at": "2026-09-18T22:59:43Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3500,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -17137,14 +17157,14 @@
           ],
           "id": "M01",
           "manufacturer": "laundrify",
-          "updated_at": "2026-09-19T07:53:11",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.983,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.686,
             "max": 0.983
           },
-          "hash": "6befd7efca1a23fa01a32ccbea5e9580"
+          "hash": "34e0bd325f3a423caf64bfddd479da65"
         }
       ],
       "device_types": [
@@ -22187,6 +22207,7 @@
             "MSS315-UK"
           ],
           "device_specs": {
+            "max_load_watts": 3120,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -22205,14 +22226,14 @@
           "only_self_usage": true,
           "id": "MSS315",
           "manufacturer": "meross",
-          "updated_at": "2027-01-01T20:03:26",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.05,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.6,
             "max": 1.05
           },
-          "hash": "6136e95a9f3b5e56cc02ea3e05f9592f"
+          "hash": "fe74ff16da76d1226826302131bd2aec"
         }
       ],
       "device_types": [
@@ -23467,6 +23488,7 @@
           "created_at": "2022-10-04T18:58:32Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 1800,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -23498,14 +23520,14 @@
           ],
           "id": "MSP-3-1-X1",
           "manufacturer": "nodon",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.96,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.67,
             "max": 0.96
           },
-          "hash": "624bd314b02ffa380fc0311239a24d76"
+          "hash": "4f2004453764e1f9bb3fdaf40157fc29"
         }
       ],
       "device_types": [
@@ -23921,6 +23943,7 @@
           "created_at": "2022-09-06T08:26:19Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3680,
             "form_factor": "plug",
             "power_monitoring": false,
             "connectivity": [
@@ -23950,14 +23973,14 @@
           ],
           "id": "AB3257001NJ",
           "manufacturer": "osram",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.04,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.44,
             "max": 1.04
           },
-          "hash": "0bdf934c82ade9f1c5ff38d74100154a"
+          "hash": "cbd034ec84aaa0cefebe7644f5d55f9f"
         },
         {
           "aliases": [
@@ -25965,7 +25988,7 @@
           ],
           "id": "EF3PL-00112EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T11:27:21",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.1,
           "sub_profile_count": 8,
           "power_range": {
@@ -25973,7 +25996,7 @@
             "max": 1.1
           },
           "standby_power": 0.82,
-          "hash": "d654cbbb3c510d19501e851ffdc1bf7e"
+          "hash": "7e661bcb4f049a5b786b424ffce8e634"
         },
         {
           "min_version": "v1.28.0",
@@ -26095,6 +26118,7 @@
           "created_at": "2026-11-01T21:30:05Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2500,
             "form_factor": "plug",
             "power_monitoring": true,
             "rated_power": 1,
@@ -26136,7 +26160,7 @@
           ],
           "id": "S3PL-00112EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T11:27:21",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.1,
           "sub_profile_count": 8,
           "power_range": {
@@ -26144,7 +26168,7 @@
             "max": 1.1
           },
           "standby_power": 0.82,
-          "hash": "1e47dc6f34f893ad203cce51df259592"
+          "hash": "d5089a1dc1e0bd6d902e80f89fcb1836"
         },
         {
           "min_version": "v1.28.0",
@@ -26470,6 +26494,7 @@
           "created_at": "2025-02-23T11:56:26Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2000,
             "form_factor": "in_wall",
             "power_monitoring": false,
             "rated_power": 1.2,
@@ -26500,7 +26525,7 @@
           ],
           "id": "S3SW-001X8EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T11:27:21",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.81,
           "sub_profile_count": 3,
           "power_range": {
@@ -26508,7 +26533,7 @@
             "max": 0.81
           },
           "standby_power": 0.53,
-          "hash": "4560bdc6611ac7db06209ea8ac38a8eb"
+          "hash": "614c2b2b0f271a41cfbd4a0d00bf38df"
         },
         {
           "min_version": "v1.28.0",
@@ -26565,6 +26590,7 @@
           "created_at": "2026-01-05T19:06:00Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 200,
             "form_factor": "in_wall",
             "power_monitoring": false,
             "connectivity": [
@@ -26599,7 +26625,7 @@
           ],
           "id": "S3SW-0A1X1EUL",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T11:27:21",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 2.366,
           "sub_profile_count": 5,
           "power_range": {
@@ -26607,7 +26633,7 @@
             "max": 2.366
           },
           "standby_power": 0.15,
-          "hash": "adaa05eee44e33c10cd6591879adf105"
+          "hash": "c8755ec4f832344b1905ac1d51e3b2b7"
         },
         {
           "aliases": [
@@ -26782,6 +26808,7 @@
           "created_at": "2025-11-29T09:48:00Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2000,
             "form_factor": "in_wall",
             "power_monitoring": true,
             "connectivity": [
@@ -26816,7 +26843,7 @@
           ],
           "id": "S4SW-001P8EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T11:27:21",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.996,
           "sub_profile_count": 4,
           "power_range": {
@@ -26824,7 +26851,7 @@
             "max": 0.996
           },
           "standby_power": 0.732,
-          "hash": "e543b6e56de1ab1bc5a2e11c0e4c1587"
+          "hash": "4de26ec268bb1d2b0a5fb866ba12c717"
         },
         {
           "aliases": [
@@ -26892,6 +26919,7 @@
           "created_at": "2025-05-10T00:00:00Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2000,
             "form_factor": "in_wall",
             "power_monitoring": false,
             "rated_power": 1.2,
@@ -26926,7 +26954,7 @@
           ],
           "id": "S4SW-001X8EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T11:27:21",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.94,
           "sub_profile_count": 4,
           "power_range": {
@@ -26934,7 +26962,7 @@
             "max": 0.94
           },
           "standby_power": 0.655,
-          "hash": "8115fb64707a6e007097612a6b654a5b"
+          "hash": "01fb93dd43d84c001c049775a612d321"
         },
         {
           "min_version": "v1.28.0",
@@ -27060,6 +27088,7 @@
           "created_at": "2024-01-09T21:22:00Z",
           "device_type": "smart_dimmer",
           "device_specs": {
+            "max_load_watts": 220,
             "form_factor": "in_wall",
             "power_monitoring": true,
             "connectivity": [
@@ -27091,10 +27120,10 @@
           ],
           "id": "SHDM-1",
           "manufacturer": "shelly",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.0,
           "sub_profile_count": 0,
-          "hash": "9848a1b7d569e2f860453c0d149e71cf"
+          "hash": "50080ff680c607f3b0896c4f8112524d"
         },
         {
           "aliases": [
@@ -27320,6 +27349,7 @@
           "created_at": "2025-06-07T00:00:00Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2500,
             "form_factor": "plug",
             "power_monitoring": true,
             "rated_power": 1,
@@ -27347,7 +27377,7 @@
           ],
           "id": "SHPLG-S",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T11:27:21",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.8,
           "sub_profile_count": 2,
           "power_range": {
@@ -27355,7 +27385,7 @@
             "max": 0.8
           },
           "standby_power": 0.5,
-          "hash": "3ef94764daf0e71958f84d7404406bd4"
+          "hash": "b0c0138c4cc949f20755ff4c3f7f0c95"
         },
         {
           "aliases": [
@@ -27369,6 +27399,7 @@
           "created_at": "2024-01-05T12:55:00Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3500,
             "form_factor": "in_wall",
             "power_monitoring": false,
             "rated_power": 1,
@@ -27403,14 +27434,14 @@
           ],
           "id": "SHSW-1",
           "manufacturer": "shelly",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.618,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.376,
             "max": 0.618
           },
-          "hash": "55fb2f43309d48f82281e893c73ea270"
+          "hash": "f5182a73fe75f190766951a4a0fe933b"
         },
         {
           "aliases": [
@@ -27478,6 +27509,7 @@
           "created_at": "2024-01-09T19:21:00Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3500,
             "form_factor": "in_wall",
             "power_monitoring": true,
             "rated_power": 1,
@@ -27512,14 +27544,14 @@
           ],
           "id": "SHSW-PM",
           "manufacturer": "shelly",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.85,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.589,
             "max": 0.85
           },
-          "hash": "b3a3054e7ab79edb7ea642d897cbf103"
+          "hash": "4e2eb257fac6b2246220d56119d21298"
         },
         {
           "name": "BLU Gateway",
@@ -27573,6 +27605,7 @@
           "description": "Smart Wi-Fi Plug with Power Monitoring",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2500,
             "form_factor": "plug",
             "power_monitoring": true,
             "rated_power": 1,
@@ -27606,14 +27639,14 @@
           "standby_power_on": 1.01,
           "id": "SNPL-00112EU",
           "manufacturer": "shelly",
-          "updated_at": "2026-12-28T11:27:21",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.021,
           "sub_profile_count": 8,
           "power_range": {
             "min": 0.133,
             "max": 1.021
           },
-          "hash": "62f5589bac31a400899932dcb1840959"
+          "hash": "3df98f48b73235eb7e2d8e5c92ca6770"
         },
         {
           "name": "Plus Plug US",
@@ -41334,6 +41367,7 @@
           "created_at": "2023-10-27T09:03:14Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2200,
             "form_factor": "plug",
             "power_monitoring": false,
             "connectivity": [
@@ -41360,14 +41394,14 @@
           ],
           "id": "S20",
           "manufacturer": "sonoff",
-          "updated_at": "2026-12-26T09:50:43",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.14,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.29,
             "max": 1.14
           },
-          "hash": "8cf17c07704d74ff6743b60cfbe20dce"
+          "hash": "cd4ecfe5040dc7147e9fa26f588ebfe6"
         },
         {
           "aliases": [
@@ -41423,6 +41457,7 @@
           "product_url": "https://sonoff.tech/products/sonoff-micro-zigbee-usb-smart-adaptor",
           "discovery_by": "device",
           "device_specs": {
+            "max_load_watts": 36,
             "form_factor": "plug",
             "power_monitoring": false,
             "connectivity": [
@@ -41443,14 +41478,14 @@
           "standby_power_on": 0.06,
           "id": "ZBMicro",
           "manufacturer": "sonoff",
-          "updated_at": "2026-10-04T20:07:38",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.06,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.05,
             "max": 0.06
           },
-          "hash": "3b9010a400c293be6830f40cac570318"
+          "hash": "a8aee590eeadecb60129d9d5ea45564b"
         },
         {
           "aliases": [
@@ -41464,6 +41499,7 @@
           "created_at": "2023-03-12T09:13:10Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2200,
             "form_factor": "in_wall",
             "power_monitoring": false,
             "connectivity": [
@@ -41486,14 +41522,14 @@
           ],
           "id": "ZBMINI",
           "manufacturer": "sonoff",
-          "updated_at": "2026-12-26T09:50:43",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.49,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.33,
             "max": 0.49
           },
-          "hash": "bc2586bec129d82960bd1aadc0a7fcc1"
+          "hash": "1fcb6ee22f3b77f5b3248ec104f3dc71"
         },
         {
           "aliases": [
@@ -41506,6 +41542,7 @@
           "created_at": "2025-11-13T14:22:10Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2400,
             "form_factor": "in_wall",
             "power_monitoring": false,
             "connectivity": [
@@ -41537,14 +41574,14 @@
           ],
           "id": "ZBMINIR2",
           "manufacturer": "sonoff",
-          "updated_at": "2026-12-23T13:32:55",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.53,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.14,
             "max": 0.53
           },
-          "hash": "4b34b9d9cebaad7150ae7586744f812f"
+          "hash": "f2af1edabb2564049663e7460caa9d82"
         }
       ],
       "device_types": [
@@ -43315,6 +43352,7 @@
           "created_at": "2025-06-07T00:00:00Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2500,
             "form_factor": "plug",
             "power_monitoring": true,
             "rated_power": 1,
@@ -43350,7 +43388,7 @@
             "max": 0.8
           },
           "standby_power": 0.5,
-          "hash": "dd414447a1b35359673997c661db163a"
+          "hash": "a10616e36ef5e36460d6e5f1ce7325be"
         },
         {
           "name": "Plus Plug S",
@@ -43367,6 +43405,7 @@
           "description": "Smart Wi-Fi Plug with Power Monitoring",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2500,
             "form_factor": "plug",
             "power_monitoring": true,
             "rated_power": 1,
@@ -43407,7 +43446,7 @@
             "min": 0.133,
             "max": 1.021
           },
-          "hash": "0c13bbcbec8cb8b615107dcb8ba71051"
+          "hash": "e22225ead3d75e4cf1b2b8db07d09fd0"
         }
       ],
       "device_types": [
@@ -44029,6 +44068,7 @@
           "created_at": "2025-01-20T10:00:00Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 1800,
             "form_factor": "plug",
             "power_monitoring": false,
             "connectivity": [
@@ -44056,14 +44096,14 @@
           ],
           "id": "EP10",
           "manufacturer": "tp-link",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.09,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.58,
             "max": 1.09
           },
-          "hash": "9e4695a11ac0c2381171dc9733c72e21"
+          "hash": "4ad2b2cee461351533a28fdc2e25c715"
         },
         {
           "aliases": [
@@ -44156,6 +44196,7 @@
           "created_at": "2025-01-21T10:00:00Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 1800,
             "form_factor": "plug",
             "power_monitoring": false,
             "connectivity": [
@@ -44183,14 +44224,14 @@
           ],
           "id": "HS105",
           "manufacturer": "tp-link",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.72,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.23,
             "max": 0.72
           },
-          "hash": "bfb9ce0f430fa1c5e45465847b5ce97f"
+          "hash": "85098debd66eb407a26e2d1ffedcc6b3"
         },
         {
           "aliases": [
@@ -44245,6 +44286,7 @@
           "created_at": "2025-09-08T09:20:48Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 1875,
             "form_factor": "power_strip",
             "power_monitoring": true,
             "connectivity": [
@@ -44276,10 +44318,10 @@
           ],
           "id": "HS300",
           "manufacturer": "tp-link",
-          "updated_at": "2026-12-29T12:11:56",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": null,
           "sub_profile_count": 0,
-          "hash": "0c3c4b97be716190cedeb76f047316e2"
+          "hash": "5aca8c82b64e304390281b0cde2b9268"
         },
         {
           "aliases": [
@@ -44391,6 +44433,7 @@
           "created_at": "2025-01-19T12:28:06Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 1800,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -44415,14 +44458,14 @@
           ],
           "id": "KP125M",
           "manufacturer": "tp-link",
-          "updated_at": "2026-08-31T12:33:32",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 0.92,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.475,
             "max": 0.92
           },
-          "hash": "38f1f3aae5af42cb8a282e52238a49f6"
+          "hash": "a6a1224f4863ee5a8aafda606358d75d"
         },
         {
           "calculation_strategy": "lut",
@@ -44639,6 +44682,7 @@
           "created_at": "2022-09-06T08:26:19Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 2300,
             "form_factor": "plug",
             "power_monitoring": false,
             "connectivity": [
@@ -44666,14 +44710,14 @@
           ],
           "id": "P100",
           "manufacturer": "tp-link",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.39,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.633,
             "max": 1.39
           },
-          "hash": "0b38b883a9812e6f6a7b5c58e74e5217"
+          "hash": "9f8c94fa5e9daf078dffd34c0f5610a5"
         },
         {
           "aliases": [
@@ -44683,6 +44727,7 @@
           "created_at": "2025-03-05T17:26:19Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3680,
             "form_factor": "plug",
             "power_monitoring": true,
             "rated_power": 1.64,
@@ -44711,14 +44756,14 @@
           ],
           "id": "P110",
           "manufacturer": "tp-link",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.0,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.6,
             "max": 1.0
           },
-          "hash": "7302caee5c70b6c6a5f4c0458d4b3b9b"
+          "hash": "2e04701a2ad6010bb65b30abe1904003"
         },
         {
           "aliases": [
@@ -44771,6 +44816,7 @@
           "created_at": "2025-11-14T10:49:34Z",
           "device_type": "smart_switch",
           "device_specs": {
+            "max_load_watts": 3680,
             "form_factor": "plug",
             "power_monitoring": true,
             "connectivity": [
@@ -44798,14 +44844,14 @@
           ],
           "id": "P115",
           "manufacturer": "tp-link",
-          "updated_at": "2026-09-13T09:41:49",
+          "updated_at": "2027-01-02T10:39:37",
           "max_power": 1.0,
           "sub_profile_count": 0,
           "power_range": {
             "min": 0.6,
             "max": 1.0
           },
-          "hash": "9d16135daa9d4aa00714a8ed559db9d3"
+          "hash": "42c3b14b662185b964fb5afb58c56331"
         }
       ],
       "device_types": [
