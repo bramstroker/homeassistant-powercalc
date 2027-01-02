@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Denne profil indeholder kun effektværdier for standby. \n Hvis du har et apparat, der bruger en fast mængde effekt, når det er tændt, kan du angive denne værdi i næste trin i konfigurationsforløbet",
     "remarks_smart_dimmer": "Indtast effekten for de tilsluttede lyskilder ved laveste og højeste lysstyrke uden driverens eget forbrug. Lad alle felter være tomme for kun at registrere driverens eget forbrug.",
     "calculate_from_power": "Beregn ud fra effekt",
+    "meter_load_only": "Kun den tilsluttede belastning",
+    "meter_load_and_device": "Inkluderer stikkontaktens eget forbrug",
+    "meter_configurable": "Kontrollér, om stikkontakten er indstillet til at medregne sit eget forbrug.",
     "view_measurement_details": "Se måledetaljer"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Samlet forbrug for stik og apparat",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Medregn apparatets målte effekt"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Samlet forbrug for stik og apparat",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Apparatets effektsensor",
           "appliance_energy_sensor": "Kilde til energiforbrug"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Samlet forbrug for stik og apparat",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Medregn apparatets målte effekt"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Samlet forbrug for stik og apparat",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Apparatets effektsensor",
           "appliance_energy_sensor": "Kilde til energiforbrug"

@@ -76,9 +76,10 @@ When the dimmer already has a built-in powermeter, the following configuration c
   "standby_power": 0.3,
   "device_type": "smart_dimmer",
   "calculation_strategy": "linear",
+  "device_specs": {"power_monitoring": true},
   "only_self_usage": true
 }
 ```
 
-The `only_self_usage` flag is set to true to indicate that the power consumption of the connected light is already measured by the dimmer itself.
+The `only_self_usage` flag limits the profile to the dimmer’s own consumption. Document what the built-in meter includes separately under [device specs](../structure.md#device-specs).
 In this scenario the user also won't be asked to provide the power consumption of the connected light during the configuration wizard.

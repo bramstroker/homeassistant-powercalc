@@ -328,6 +328,11 @@ class PowerProfile:
         return mode == self.calculation_strategy
 
     @property
+    def metering_scope(self) -> dict[str, str]:
+        scope: dict[str, str] = self._json_data.get("device_specs", {}).get("metering_scope", {})
+        return scope
+
+    @property
     def supports_plug_totals(self) -> bool:
         return (
             self.device_type == DeviceType.SMART_SWITCH

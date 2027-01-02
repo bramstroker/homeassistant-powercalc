@@ -314,6 +314,11 @@ async def process_model_file(json_path: str) -> dict[str, Any]:
         model_data["id"] = os.path.basename(model_directory)
         if "linked_profile" in model_data:
             model_directory = os.path.join(DATA_DIR, model_data["linked_profile"])
+            # Linked measurements carry their attribution, not the source device's hardware ratings.
+            async with aiofiles.open(os.path.join(model_directory, "model.json")) as linked_file:
+                linked_model = json.loads(await linked_file.read())
+            if sources := linked_model.get("measurement_sources"):
+                model_data["measurement_sources"] = sources
 
         # Get these values concurrently
         (

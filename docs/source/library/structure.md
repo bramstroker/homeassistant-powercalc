@@ -35,9 +35,10 @@ Below is a comprehensive table of all fields that can be used in a `model.json` 
 | `name`                            | string           | Yes | The full name of the device (used only for display in the [Library](https://library.powercalc.nl))                                      |
 | `device_type`                     | string           | Yes | Type of device (e.g., light, camera, fan). See [Device Types](device-types/index.md) for implementation examples                        |
 | `calculation_strategy`            | string           | Yes | Strategy used for power calculation (lut, linear, fixed, multi_switch, composite). See [Calculation Strategies](../strategies/index.md) |
-| `measure_method`                  | string           | Yes | How the device was measured (manual, script)                                                                                            |
-| `measure_device`                  | string           | Yes | Device which was used to measure (e.g., `Shelly PM Gen 3`)                                                                              |
+| `measure_method`                  | string           | Usually | How the device was measured (manual, script)                                                                                            |
+| `measure_device`                  | string           | Usually | Device which was used to measure (e.g., `Shelly PM Gen 3`)                                                                              |
 | `created_at`                      | string           | Yes | Creation date of the profile (ISO 8601 format, e.g., `2023-06-19T08:02:31`)                                                             |
+| `measurement_sources`             | array of objects | No | [Manufacturer measurement sources](#manufacturer-measurement-sources) and the values they supplied |
 | `authors`                         | array of objects | No | Contributors to the profile; each object has required `name` and `github`, plus optional `email`                                      |
 | `aliases`                         | array of strings | No | Alternative model id's for this model, used for discovery purposes                                                                      |
 | `compatible_integrations`         | array of strings | No | List of compatible integration platforms (e.g., "hue", "lifx"). Only entities from these integrations will be discovered                     |
@@ -90,6 +91,48 @@ For example, a camera drawing 2.3 W for 12 hours and 3.2 W for the other 12 hour
 Include the assumptions and any excluded loads when estimating from individual modes.
 Leave both fields out if the profile already has a single constant draw or if the available data cannot support a representative day.
 
+#### Manufacturer measurement sources
+
+Keep the people who created the profile in `authors`. Credit the organisation that supplied
+data separately. For example, a contributor can replace an estimated standby value with a
+manufacturer's lab measurement while retaining the community's dimming curve and meter details.
+
+```json
+{
+  "standby_power": 0.24,
+  "measurement_sources": [
+    {
+      "type": "manufacturer_lab",
+      "name": "Example Lighting",
+      "fields": ["standby_power"],
+      "credit": "Measurements supplied by Example Lighting",
+      "measured_on": "2026-10-15",
+      "url": "https://example.org/measurements"
+    }
+  ]
+}
+```
+
+- Use `manufacturer_lab` for lab data supplied by the manufacturer and
+  `manufacturer_specification` for published specifications. Supply a public `name`.
+  Optional fields include the requested `credit`, a public HTTPS `url` and the actual
+  test date `measured_on` (YYYY-MM-DD).
+- List the covered `fields` for every partial source and whenever there are multiple sources.
+  Supported values are `standby_power`, `standby_power_on`, `lut`, `fixed_config.power`,
+  `linear_config.power_curve` and `multi_switch_config.power`. Omit `fields` only for a
+  single source covering every measurement. Only a complete lab source allows you to omit
+  an unknown `measure_method` or `measure_device`.
+- Check the exact model, supply voltage, firmware and hardware revision. Record conditions
+  and any processing in `measure_description`. A limit such as “below 0.5 W” does not
+  provide an average. Remove `standby_power_estimated` when you replace the estimate with
+  a measured value. Never attribute an estimated standby value to a lab.
+- Confirm permission to publish and adapt the data under the
+  [library licence](https://github.com/bramstroker/homeassistant-powercalc/blob/master/profile_library/LICENSE.md).
+  Keep correspondence, private reports and contact details out of the public profile.
+- If a variant changes a credited measurement, supply its own complete source list.
+  Linked profiles use the original measurement credits. Verify hardware specifications
+  separately for each model.
+
 #### Device specs
 
 `device_specs` holds what the box or manufacturer datasheet says about the device, as opposed to what the measurements say.
@@ -126,12 +169,50 @@ Additional smart switch and smart dimmer specifications:
 |--------------------|---------|-----------------------------------------------------------------------------------------------------|
 | `form_factor`      | string  | `plug`, `wall_switch`, `in_wall`, `inline`, `din_rail`, `power_strip`, `led_driver` or `other`     |
 | `max_load_watts`   | number  | Maximum connected load supported by the device, in watts; this is not the device's own power draw |
+| `metering_scope`   | object  | What the built-in power and energy readings include |
 | `power_monitoring` | boolean | Whether the device can monitor the connected load's power consumption                              |
 
 For a smart switch or dimmer, `only_self_usage: true` implies `power_monitoring: true`: the profile
 models only the device's own consumption because the connected load is already measured by the device.
 The reverse is not required; a monitoring-capable device can still have a profile that models more than
 its own consumption.
+
+Use `max_load_watts` for the manufacturer's maximum connected load in watts for this
+specific variant. Check voltage, load type and per-channel versus combined limits.
+Omit the field when no single rating applies. The library's **Maximum connected load**
+filter excludes unknown ratings. Device consumption and current ratings alone do not
+establish this value.
+
+For a switch, plug or dimmer with `power_monitoring: true`, document the scope of
+each verified reading independently. For example, a plug might report load power
+while its energy counter already includes the electronics.
+
+```json
+{
+  "device_specs": {
+    "form_factor": "plug",
+    "max_load_watts": 600,
+    "power_monitoring": true,
+    "metering_scope": {
+      "power": "load_only",
+      "energy": "load_and_device",
+      "url": "https://example.org/manual"
+    }
+  }
+}
+```
+
+| Scope for `power` (W) or `energy` (kWh) | Meaning |
+| --- | --- |
+| `load_only` | Only the connected load is measured. |
+| `load_and_device` | The reading already includes the device's own consumption. Adding it again counts it twice. |
+| `configurable` | Include `notes` explaining how to check the setting. |
+
+Omit an unknown reading and omit `metering_scope` entirely if neither is verified.
+Use optional `notes` and a public HTTPS `url` for supporting documentation. Check
+relay states and individual channels. A rounded zero cannot establish scope.
+The setup flow displays this information for supported plug totals. It does not change
+the calculation or the user's `self_usage_included` setting.
 
 Additional network device specifications:
 

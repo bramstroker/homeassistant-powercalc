@@ -10,8 +10,6 @@
   "required": [
     "name",
     "device_type",
-    "measure_method",
-    "measure_device",
     "calculation_strategy",
     "created_at"
   ],
@@ -195,6 +193,70 @@
         "required": [
           "battery_rate_config"
         ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "measurement_sources"
+        ],
+        "properties": {
+          "measurement_sources": {
+            "maxItems": 1,
+            "items": {
+              "properties": {
+                "type": {
+                  "const": "manufacturer_lab"
+                }
+              },
+              "not": {
+                "required": [
+                  "fields"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "measure_device",
+          "measure_method"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "device_specs"
+        ],
+        "properties": {
+          "device_specs": {
+            "required": [
+              "metering_scope"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "device_type": {
+            "enum": [
+              "smart_switch",
+              "smart_dimmer"
+            ]
+          },
+          "device_specs": {
+            "required": [
+              "power_monitoring"
+            ],
+            "properties": {
+              "power_monitoring": {
+                "const": true
+              }
+            }
+          }
+        }
       }
     }
   ],
@@ -834,6 +896,25 @@
     },
     "battery_rate_config": {
       "$ref": "#/definitions/battery_rate"
+    },
+    "measurement_sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/definitions/measurement_source"
+      },
+      "description": "External sources for this profile. Omit fields only for a single source covering all measurements. Preserve contributor credits in authors.",
+      "if": {
+        "minItems": 2
+      },
+      "then": {
+        "items": {
+          "required": [
+            "fields"
+          ]
+        }
+      }
     }
   },
   "definitions": {
@@ -970,6 +1051,80 @@
             "power_monitoring": {
               "type": "boolean",
               "description": "Whether the device can monitor the connected load's power consumption"
+            },
+            "metering_scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "anyOf": [
+                {
+                  "required": [
+                    "power"
+                  ]
+                },
+                {
+                  "required": [
+                    "energy"
+                  ]
+                }
+              ],
+              "properties": {
+                "power": {
+                  "enum": [
+                    "load_only",
+                    "load_and_device",
+                    "configurable"
+                  ],
+                  "description": "What the built-in meter reports. Omit when unknown. Configurable requires a note on how the setting works.",
+                  "title": "Power reading (W)"
+                },
+                "energy": {
+                  "enum": [
+                    "load_only",
+                    "load_and_device",
+                    "configurable"
+                  ],
+                  "description": "What the built-in meter reports. Omit when unknown. Configurable requires a note on how the setting works.",
+                  "title": "Cumulative energy reading (kWh)"
+                },
+                "notes": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://[^/\\s?#@]+(?:[/?#][^\\s]*)?$"
+                }
+              },
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "power"
+                    ],
+                    "properties": {
+                      "power": {
+                        "const": "configurable"
+                      }
+                    }
+                  },
+                  {
+                    "required": [
+                      "energy"
+                    ],
+                    "properties": {
+                      "energy": {
+                        "const": "configurable"
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "required": [
+                  "notes"
+                ]
+              }
             }
           }
         }
@@ -1129,6 +1284,56 @@
         "energy_per_percent"
       ],
       "additionalProperties": false
+    },
+    "measurement_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "name"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "manufacturer_lab",
+            "manufacturer_specification"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Public name of the organisation supplying the data."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^/\\s?#@]+(?:[/?#][^\\s]*)?$"
+        },
+        "credit": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Public attribution wording requested by the source, if different from the name."
+        },
+        "measured_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "standby_power",
+              "standby_power_on",
+              "lut",
+              "multi_switch_config.power",
+              "fixed_config.power",
+              "linear_config.power_curve"
+            ]
+          }
+        }
+      }
     }
   }
 }

@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Ovaj profil pruža samo vrednosti potrošnje u stanju pripravnosti. \n Kada imate uređaj koji troši fiksnu količinu energije dok je uključen, tu vrednost možete uneti u sledećem koraku konfiguracije",
     "remarks_smart_dimmer": "Ovaj profil pruža samo vrednosti potrošnje u stanju pripravnosti. \n U sledećem koraku opciono možete uneti vrednosti povezanog svetla",
     "calculate_from_power": "Izračunaj iz snage",
+    "meter_load_only": "Samo priključeno opterećenje",
+    "meter_load_and_device": "Uključuje sopstvenu potrošnju utičnice",
+    "meter_configurable": "Proverite da li je utičnica podešena da uračunava sopstvenu potrošnju.",
     "view_measurement_details": "Prikaži detalje merenja"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Ukupna potrošnja utičnice i uređaja",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Uključi izmerenu snagu uređaja"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Ukupna potrošnja utičnice i uređaja",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Senzor snage uređaja",
           "appliance_energy_sensor": "Izvor podataka o potrošnji"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Ukupna potrošnja utičnice i uređaja",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Uključi izmerenu snagu uređaja"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Ukupna potrošnja utičnice i uređaja",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Senzor snage uređaja",
           "appliance_energy_sensor": "Izvor podataka o potrošnji"

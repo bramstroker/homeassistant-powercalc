@@ -5,6 +5,9 @@
     "remarks_smart_switch": "This profile only provides standby power values. \n When you have an appliance which consumes a fixed amount of power when turned on, you can provide that value in next step of the config flow",
     "remarks_smart_dimmer": "Enter the power of the connected lights at minimum and maximum brightness, excluding the driver's own consumption. Leave all fields blank to track only the driver's own consumption.",
     "calculate_from_power": "Calculate from power",
+    "meter_load_only": "Connected load only",
+    "meter_load_and_device": "Includes the plug’s own consumption",
+    "meter_configurable": "Check whether the plug is set to include its own consumption.",
     "view_measurement_details": "View measurement details"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Plug and appliance totals",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Include measured appliance power"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Plug and appliance totals",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Appliance power sensor",
           "appliance_energy_sensor": "Energy source"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Plug and appliance totals",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Include measured appliance power"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Plug and appliance totals",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Appliance power sensor",
           "appliance_energy_sensor": "Energy source"
