@@ -127,16 +127,10 @@ class PowerCalculatorStrategyFactory:
         power_profile: PowerProfile | None,
     ) -> LinearStrategy | FixedStrategy:
         """Create the linear strategy."""
-        if (
-            power_profile
-            and power_profile.allows_manual_power
-            and power_profile.calculation_strategy == CalculationStrategy.LINEAR
-            and config.get(CalculationStrategy.LINEAR) == {}
-        ):
+        linear_config = self._get_linear_config(config, power_profile)
+        if linear_config is None:
             # No connected load was entered. Only the profile's driver power is added.
             return FixedStrategy(source_entity, power=0, per_state_power=None)
-
-        linear_config = self._get_linear_config(config, power_profile)
 
         return LinearStrategy(
             linear_config,
@@ -146,8 +140,8 @@ class PowerCalculatorStrategyFactory:
         )
 
     @staticmethod
-    def _get_linear_config(config: ConfigType, power_profile: PowerProfile | None) -> ConfigType:
-        """Combine an incomplete profile configuration with user supplied power values."""
+    def _get_linear_config(config: ConfigType, power_profile: PowerProfile | None) -> ConfigType | None:
+        """Combine profile and user settings, or return None for a dimmer without a load."""
         user_config = cast(ConfigType | None, config.get(CalculationStrategy.LINEAR))
 
         if power_profile is None or not power_profile.is_strategy_supported(CalculationStrategy.LINEAR):
@@ -155,25 +149,18 @@ class PowerCalculatorStrategyFactory:
                 return user_config
             raise StrategyConfigurationError("No linear configuration supplied")
 
-        profile_config = dict(power_profile.linear_config or {})
+        # Older config entries stored a zero range for self-usage profiles.
+        if power_profile.only_self_usage and user_config == {CONF_MIN_POWER: 0, CONF_MAX_POWER: 0}:
+            return None
 
-        # Preserve the existing behavior for complete profiles: an explicitly supplied
-        # user configuration replaces the profile configuration entirely.
         if not power_profile.needs_linear_config:
-            return user_config if user_config is not None else profile_config
+            return user_config if user_config is not None else power_profile.linear_config
 
-        # Smart dimmer profiles without load values can be used from YAML to measure
-        # only the dimmer's own consumption. Keep that behavior when the profile adds
-        # defaults such as gamma_curve but the user omits the linear configuration.
         if not user_config:
-            return {
-                CONF_MIN_POWER: 0,
-                CONF_MAX_POWER: 0,
-                **profile_config,
-            }
+            return None
 
         linear_config = {
-            **profile_config,
+            **(power_profile.linear_config or {}),
             **user_config,
         }
 
