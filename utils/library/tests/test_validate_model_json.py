@@ -486,7 +486,21 @@ def test_variant_must_credit_overridden_measurement(tmp_path: Path) -> None:
 
 def test_variant_checks_scope_against_parent_device_type(tmp_path: Path) -> None:
     folder = tmp_path / "example" / "light"
-    write_json(folder / "model.json", complete_model("light"))
+    write_json(folder / "model.json", complete_model("light", standby_power=0.2))
     specs = {"power_monitoring": True, "metering_scope": {"energy": "load_only"}}
     write_json(folder / "other" / "model.json", {"device_specs": specs})
+    assert not validate_models_with_glob(str(tmp_path), str(MODEL_SCHEMA))
+
+
+def test_variant_can_inherit_lut_credit_only_while_reusing_the_curve(tmp_path: Path) -> None:
+    folder = tmp_path / "example" / "light"
+    model = complete_model(
+        "light", standby_power=0.2, calculation_strategy="lut", measurement_sources=[{**LAB, "fields": ["lut"]}]
+    )
+    del model["fixed_config"]
+    write_json(folder / "model.json", model)
+    variant = folder / "other" / "model.json"
+    write_json(variant, {"standby_power": 0.3})
+    assert validate_models_with_glob(str(tmp_path), str(MODEL_SCHEMA))
+    write_json(variant, {"linked_lut": "example/different"})
     assert not validate_models_with_glob(str(tmp_path), str(MODEL_SCHEMA))
