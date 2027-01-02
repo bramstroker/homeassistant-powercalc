@@ -35,7 +35,7 @@ Assuming the user provides a value of 50W the following power values will be cal
 
 ## Smart switch with built-in powermeter
 
-The built-in meter measures the connected appliance. By default, Powercalc estimates the switch's own consumption separately.
+A built-in meter may include the switch's own consumption. Check its [metering scope](../structure.md#device-specs) for power and energy separately. By default, Powercalc estimates the switch's own consumption separately.
 
 ```json
 {
@@ -80,6 +80,10 @@ For example, the daily meter is `sensor.plug_pow_pc_total_energy_daily` and the 
     Enabling **Include measured appliance power** on an existing plug hides its self-consumption utility meters and cost sensors.
     They stop updating and become unavailable. Update any dashboards and automations that use them to reference the new total-based sensors.
     Turning the option off restores the original meters and cost sensors with their existing entity IDs.
+
+If the power reading already includes the plug, leave totals disabled. If only the energy
+counter includes the plug, choose **Calculate from power** to avoid counting the plug twice.
+For configurable meters, verify the current setting before enabling totals.
 
 Under **Energy source**, Powercalc preselects the appliance's energy meter if there is only one suitable counter.
 If there are several, choose the one that measures lifetime consumption. Avoid daily, monthly and returned energy counters.
@@ -128,6 +132,7 @@ Examples of this type of smart switch are:
 ```json
 {
   "calculation_strategy": "multi_switch",
+  "device_specs": {"power_monitoring": true},
   "discovery_by": "device",
   "standby_power": 0.25,
   "multi_switch_config": {
@@ -145,7 +150,7 @@ So assuming switch with 4 relays, and 2 are activated the following power values
 
 Select **Smart switch** in the [Measure app](../../contributing/measure/index.md). The automated runner measures the switch's own power use, not an appliance connected to its output. **Disconnect every load from every relay output** and disable automations that could switch a relay during the run. The ready screen asks you to confirm this before PowerCalc operates any relay.
 
-Connect a precise external power meter upstream of the switch. Its resolution must be good enough to distinguish the switch's small off and on power draws. The switch's built-in power sensor cannot measure its own self consumption. When the external meter cannot resolve these low readings, a calibrated resistive dummy load may be connected **in parallel with the switch**, upstream of the relay outputs. Never connect the dummy load to a switched output. Follow the [low-power measurement guide](../../contributing/measure/low-power-measurements.md).
+Connect a precise external power meter upstream of the switch. Its resolution must be good enough to distinguish the switch's small off and on power draws. Do not assume the built-in meter can isolate the switch's own consumption. When the external meter cannot resolve these low readings, a calibrated resistive dummy load may be connected **in parallel with the switch**, upstream of the relay outputs. Never connect the dummy load to a switched output. Follow the [low-power measurement guide](../../contributing/measure/low-power-measurements.md).
 
 Select one relay for a fixed profile, or all relays on the same Home Assistant device for a `multi_switch` profile. State whether the switch has built-in power monitoring; this sets `device_specs.power_monitoring`. PowerCalc repeats the off and on measurements, checks their consistency, saves the individual readings, and restores the original relay states when it finishes or is cancelled.
 

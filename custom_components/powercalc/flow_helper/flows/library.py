@@ -387,16 +387,32 @@ class LibraryFlow:
     async def async_step_plug_totals(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The absence of a power meter means totals are disabled."""
         if user_input is None:
-            return self._show_plug_totals()
+            return await self._show_plug_totals()
         if user_input.get(CONF_INCLUDE_APPLIANCE_POWER):
             return await self.async_step_appliance_power()
         clear_plug_meters(self.flow.sensor_config)
         return self.flow.persist_config_entry()
 
-    def _show_plug_totals(self, error: str | None = None) -> ConfigFlowResult:
+    async def _metering_description(self) -> dict[str, str]:
+        profile = self.flow.selected_profile
+        scope = profile.metering_scope if profile else {}
+        lines = []
+        if scope:
+            translations = await self._get_translations("common")
+            for key, unit in [("power", "W"), ("energy", "kWh")]:
+                if value := scope.get(key):
+                    label = translations.get(f"component.{DOMAIN}.common.meter_{value}")
+                    if label:
+                        lines.append(f"**{unit}** — {label}")
+            if notes := scope.get("notes"):
+                lines.append(notes)
+        return {"metering_scope": "\n\n".join(lines)}
+
+    async def _show_plug_totals(self, error: str | None = None) -> ConfigFlowResult:
         enabled = CONF_APPLIANCE_POWER_SENSOR in self.flow.sensor_config
         return self.flow.async_show_form(
             step_id=Step.PLUG_TOTALS,
+            description_placeholders=await self._metering_description(),
             errors={"base": error} if error else {},
             data_schema=vol.Schema(
                 {vol.Optional(CONF_INCLUDE_APPLIANCE_POWER, default=enabled): selector.BooleanSelector()}
@@ -408,7 +424,7 @@ class LibraryFlow:
         meters = self._get_appliance_meters()
         candidates = meters.power_sensors
         if not candidates:
-            return self._show_plug_totals("no_appliance_power_sensor")
+            return await self._show_plug_totals("no_appliance_power_sensor")
         counters = {}
         if self.flow.has_main_energy_sensor():
             counters = {
@@ -440,6 +456,7 @@ class LibraryFlow:
         energy_schema = await self._energy_source_schema(counters)
         return self.flow.async_show_form(
             step_id=Step.APPLIANCE_POWER,
+            description_placeholders=await self._metering_description(),
             data_schema=schema.extend(energy_schema.schema),
             last_step=True,
         )

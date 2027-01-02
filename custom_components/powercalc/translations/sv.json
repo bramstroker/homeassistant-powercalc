@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Denna profil visar endast effekt i standby-läge. \n Har du apparater som förbrukar ett fast effekt-värde när de är påslagna, kan du ange detta värde i nästa steg",
     "remarks_smart_dimmer": "Ange effekten för de anslutna ljuskällorna vid lägsta och högsta ljusstyrka, utan drivdonets egenförbrukning. Lämna alla fält tomma för att bara följa drivdonets egenförbrukning.",
     "calculate_from_power": "Beräkna från effekt",
+    "meter_load_only": "Endast ansluten last",
+    "meter_load_and_device": "Inkluderar uttagets egen förbrukning",
+    "meter_configurable": "Kontrollera om uttaget är inställt på att räkna med sin egen förbrukning.",
     "view_measurement_details": "Visa mätdetaljer"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Total förbrukning för kontakt och apparat",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Inkludera apparatens uppmätta effekt"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Total förbrukning för kontakt och apparat",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Apparatens effektsensor",
           "appliance_energy_sensor": "Källa för energiförbrukning"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Total förbrukning för kontakt och apparat",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Inkludera apparatens uppmätta effekt"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Total förbrukning för kontakt och apparat",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Apparatens effektsensor",
           "appliance_energy_sensor": "Källa för energiförbrukning"

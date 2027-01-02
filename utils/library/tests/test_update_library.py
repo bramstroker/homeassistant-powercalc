@@ -449,3 +449,34 @@ def test_empty_or_unsupported_profile_has_no_power_range(
     expected: tuple[float | None, float | None],
 ) -> None:
     assert asyncio.run(update_library.get_power_range(str(tmp_path), model_data)) == expected
+
+
+def test_linked_profile_keeps_measurement_credits_but_own_specs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(update_library, "DATA_DIR", str(tmp_path))
+    original = create_model_directory(tmp_path)
+    sources = [{"type": "manufacturer_lab", "name": "Example"}]
+    (original / "model.json").write_text(
+        json.dumps(
+            {
+                "measurement_sources": sources,
+                "device_specs": {"max_load_watts": 350},
+            }
+        )
+    )
+    variant = original.parent / "other"
+    variant.mkdir()
+    path = variant / "model.json"
+    path.write_text(
+        json.dumps(
+            {
+                "linked_profile": "signify/LCT012",
+                "calculation_strategy": "fixed",
+                "device_specs": {"max_load_watts": 500},
+            }
+        )
+    )
+    model = asyncio.run(process_model_file(str(path)))
+    assert model["measurement_sources"] == sources
+    assert model["device_specs"] == {"max_load_watts": 500}

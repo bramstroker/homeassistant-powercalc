@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Ez a profil csak készenléti teljesítményértékeket tartalmaz. \n Ha egy eszköz bekapcsolva állandó teljesítményt vesz fel, ezt az értéket a konfiguráció következő lépésében adhatja meg",
     "remarks_smart_dimmer": "Add meg a csatlakoztatott lámpák teljesítményét a legkisebb és a legnagyobb fényerőnél, a meghajtó saját fogyasztása nélkül. Hagyd üresen az összes mezőt, ha csak a meghajtó saját fogyasztását szeretnéd követni.",
     "calculate_from_power": "Számítás a teljesítményből",
+    "meter_load_only": "Csak a csatlakoztatott terhelés",
+    "meter_load_and_device": "A konnektor saját fogyasztását is tartalmazza",
+    "meter_configurable": "Ellenőrizze, hogy a konnektor beállításai szerint a saját fogyasztása is beleszámít-e.",
     "view_measurement_details": "Mérési részletek megtekintése"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "A konnektor és a készülék együttes fogyasztása",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "A készülék mért teljesítményének beszámítása"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "A konnektor és a készülék együttes fogyasztása",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "A készülék teljesítményérzékelője",
           "appliance_energy_sensor": "Az energiafogyasztás forrása"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "A konnektor és a készülék együttes fogyasztása",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "A készülék mért teljesítményének beszámítása"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "A konnektor és a készülék együttes fogyasztása",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "A készülék teljesítményérzékelője",
           "appliance_energy_sensor": "Az energiafogyasztás forrása"

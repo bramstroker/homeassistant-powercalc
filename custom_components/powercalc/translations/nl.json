@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Dit profiel biedt alleen stand-by stroomwaarden. \n Wanneer je een apparaat hebt dat een vaste hoeveelheid stroom verbruikt wanneer het is ingeschakeld, kunt u die waarde opgeven in de volgende stap van de configuratie flow",
     "remarks_smart_dimmer": "Vul het vermogen van de aangesloten verlichting in bij de laagste en hoogste helderheid, zonder het eigen verbruik van de driver. Laat alle velden leeg om alleen het eigen verbruik van de driver bij te houden.",
     "calculate_from_power": "Berekenen uit vermogen",
+    "meter_load_only": "Alleen het aangesloten apparaat",
+    "meter_load_and_device": "Inclusief het eigen verbruik van de stekker",
+    "meter_configurable": "Controleer of de stekker zo is ingesteld dat het eigen verbruik meetelt.",
     "view_measurement_details": "Meetdetails bekijken"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Totaalverbruik van stekker en apparaat",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Gemeten vermogen van het apparaat meetellen"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Totaalverbruik van stekker en apparaat",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Vermogenssensor van het apparaat",
           "appliance_energy_sensor": "Bron voor energieverbruik"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Totaalverbruik van stekker en apparaat",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Gemeten vermogen van het apparaat meetellen"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Totaalverbruik van stekker en apparaat",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Vermogenssensor van het apparaat",
           "appliance_energy_sensor": "Bron voor energieverbruik"

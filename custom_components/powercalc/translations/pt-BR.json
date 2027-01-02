@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Este perfil só fornece valores da potência em standby.\nQuando você tem um aparelho que consome uma quantidade fixa de energia quando ativado, você pode informar esse valor no próximo passo do fluxo de configuração",
     "remarks_smart_dimmer": "Informe a potência das luzes conectadas nos níveis mínimo e máximo de brilho, sem incluir o consumo do driver. Deixe todos os campos em branco para monitorar apenas o consumo do driver.",
     "calculate_from_power": "Calcular com base na potência",
+    "meter_load_only": "Somente a carga conectada",
+    "meter_load_and_device": "Inclui o consumo da própria tomada",
+    "meter_configurable": "Verifique se a tomada está configurada para incluir o próprio consumo.",
     "view_measurement_details": "Ver detalhes da medição"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Consumo total da tomada e do aparelho",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Incluir a potência medida do aparelho"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Consumo total da tomada e do aparelho",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Sensor de potência do aparelho",
           "appliance_energy_sensor": "Fonte do consumo de energia"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Consumo total da tomada e do aparelho",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Incluir a potência medida do aparelho"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Consumo total da tomada e do aparelho",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Sensor de potência do aparelho",
           "appliance_energy_sensor": "Fonte do consumo de energia"

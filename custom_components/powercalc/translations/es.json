@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Este perfil solo provee valores de potencia en espera. \nCuando tienes un aparato que encendido consume una cantidad fija de potencia, puedes proveer ese valor en el siguiente paso de la configuración",
     "remarks_smart_dimmer": "Introduce la potencia de las luces conectadas al brillo mínimo y máximo, sin incluir el consumo del controlador. Deja todos los campos en blanco para registrar solo el consumo del controlador.",
     "calculate_from_power": "Calcular a partir de la potencia",
+    "meter_load_only": "Solo la carga conectada",
+    "meter_load_and_device": "Incluye el consumo propio del enchufe",
+    "meter_configurable": "Comprueba si el enchufe está configurado para incluir su propio consumo.",
     "view_measurement_details": "Ver detalles de la medición"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Consumo total del enchufe y del aparato",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Incluir la potencia medida del aparato"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Consumo total del enchufe y del aparato",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Sensor de potencia del aparato",
           "appliance_energy_sensor": "Fuente del consumo de energía"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Consumo total del enchufe y del aparato",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Incluir la potencia medida del aparato"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Consumo total del enchufe y del aparato",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Sensor de potencia del aparato",
           "appliance_energy_sensor": "Fuente del consumo de energía"

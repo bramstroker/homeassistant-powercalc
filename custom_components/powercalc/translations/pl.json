@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Ten profil dostarcza tylko wartości poboru mocy w trybie czuwania. \n Gdy masz urządzenie, które zużywa stałą ilość energii po włączeniu, możesz podać tę wartość w następnym kroku przepływu konfiguracji",
     "remarks_smart_dimmer": "Podaj moc podłączonego oświetlenia przy minimalnej i maksymalnej jasności, z pominięciem zużycia energii przez sam zasilacz. Pozostaw wszystkie pola puste, aby monitorować tylko zużycie energii przez zasilacz.",
     "calculate_from_power": "Oblicz na podstawie mocy",
+    "meter_load_only": "Tylko podłączone obciążenie",
+    "meter_load_and_device": "Uwzględnia zużycie własne gniazdka",
+    "meter_configurable": "Sprawdź, czy w ustawieniach gniazdka włączono uwzględnianie zużycia własnego.",
     "view_measurement_details": "Zobacz szczegóły pomiaru"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Łączne zużycie gniazdka i urządzenia",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Uwzględnij zmierzoną moc urządzenia"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Łączne zużycie gniazdka i urządzenia",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Czujnik mocy urządzenia",
           "appliance_energy_sensor": "Źródło danych o zużyciu energii"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Łączne zużycie gniazdka i urządzenia",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Uwzględnij zmierzoną moc urządzenia"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Łączne zużycie gniazdka i urządzenia",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Czujnik mocy urządzenia",
           "appliance_energy_sensor": "Źródło danych o zużyciu energii"

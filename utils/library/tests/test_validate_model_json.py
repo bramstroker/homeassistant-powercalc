@@ -416,3 +416,77 @@ def test_battery_rate_profile_requires_configuration(tmp_path: Path) -> None:
     profile = complete_model("vacuum_robot", calculation_strategy="battery_rate")
     path = write_json(tmp_path / "model.json", profile)
     assert validate_file(str(path), load_json(str(MODEL_SCHEMA))) is False
+
+
+LAB = {"name": "Example Lighting", "type": "manufacturer_lab"}
+
+
+@pytest.mark.parametrize(
+    "sources,valid",
+    [
+        ([LAB], True),
+        ([{**LAB, "fields": ["standby_power"]}], False),
+        ([{**LAB, "type": "manufacturer_specification"}], False),
+        ([{**LAB, "measured_on": "2026-02-29"}], False),
+        ([{**LAB, "url": "http://example.org"}], False),
+    ],
+)
+def test_complete_lab_source(tmp_path: Path, sources: list[dict[str, object]], valid: bool) -> None:
+    model = complete_model("smart_switch", standby_power=0.3, measurement_sources=sources)
+    del model["measure_device"], model["measure_method"]
+    path = write_json(tmp_path / "model.json", model)
+    assert validate_file(str(path), load_json(str(MODEL_SCHEMA))) is valid
+
+
+@pytest.mark.parametrize(
+    "sources,estimated,valid",
+    [
+        ([{**LAB, "fields": ["standby_power"]}], False, True),
+        ([{**LAB, "fields": ["standby_power"]}], True, False),
+        ([{**LAB, "fields": ["standby_power_on"]}], False, False),
+        ([LAB, {**LAB, "fields": ["fixed_config.power"]}], False, False),
+        ([{**LAB, "fields": ["standby_power"]}, {**LAB, "fields": ["fixed_config.power"]}], False, True),
+    ],
+)
+def test_partial_sources(tmp_path: Path, sources: list[dict[str, object]], estimated: bool, valid: bool) -> None:
+    model = complete_model(
+        "smart_switch", standby_power=0.3, measurement_sources=sources, standby_power_estimated=estimated
+    )
+    path = write_json(tmp_path / "model.json", model)
+    assert validate_file(str(path), load_json(str(MODEL_SCHEMA))) is valid
+
+
+@pytest.mark.parametrize(
+    "kind,monitoring,scope,valid",
+    [
+        ("smart_switch", True, {"power": "load_only", "energy": "load_and_device"}, True),
+        ("smart_dimmer", True, {"energy": "configurable", "notes": "Check the setting."}, True),
+        ("smart_switch", False, {"power": "load_only"}, False),
+        ("light", True, {"power": "load_only"}, False),
+        ("smart_switch", True, {"energy": "configurable"}, False),
+        ("smart_switch", True, {"power": "unknown"}, False),
+        ("smart_switch", True, {}, False),
+    ],
+)
+def test_metering_scope(tmp_path: Path, kind: str, monitoring: bool, scope: dict[str, str], valid: bool) -> None:
+    specs = {"power_monitoring": monitoring, "metering_scope": scope, "max_load_watts": 500}
+    path = write_json(tmp_path / "model.json", complete_model(kind, device_specs=specs))
+    assert validate_file(str(path), load_json(str(MODEL_SCHEMA))) is valid
+
+
+def test_variant_must_credit_overridden_measurement(tmp_path: Path) -> None:
+    folder = tmp_path / "example" / "plug"
+    write_json(folder / "model.json", complete_model("smart_switch", standby_power=0.3, measurement_sources=[LAB]))
+    variant = folder / "v2" / "model.json"
+    write_json(variant, {"standby_power": 0.4})
+    assert not validate_models_with_glob(str(tmp_path), str(MODEL_SCHEMA))
+    write_json(variant, {"standby_power": 0.4, "measurement_sources": [LAB]})
+    assert validate_models_with_glob(str(tmp_path), str(MODEL_SCHEMA))
+
+
+def test_variant_checks_scope_against_parent_device_type(tmp_path: Path) -> None:
+    folder = tmp_path / "example" / "light"
+    write_json(folder / "model.json", complete_model("light"))
+    specs = {"power_monitoring": True, "metering_scope": {"energy": "load_only"}}
+    write_json(folder / "other" / "model.json", {"device_specs": specs})
+    assert not validate_models_with_glob(str(tmp_path), str(MODEL_SCHEMA))

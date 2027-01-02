@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Ce profil ne fournit que des valeurs de puissance en veille. \n Si vous avez un appareil qui consomme une quantité fixe de puissance lorsqu'il est allumé, vous pouvez fournir cette valeur à l'étape suivante du flux de configuration",
     "remarks_smart_dimmer": "Saisissez la puissance des luminaires raccordés aux niveaux de luminosité minimal et maximal, hors consommation propre du pilote. Laissez tous les champs vides pour suivre uniquement la consommation propre du pilote.",
     "calculate_from_power": "Calculer à partir de la puissance",
+    "meter_load_only": "Charge raccordée uniquement",
+    "meter_load_and_device": "Inclut la consommation propre de la prise",
+    "meter_configurable": "Vérifiez si la prise est configurée pour inclure sa propre consommation.",
     "view_measurement_details": "Voir les détails de mesure"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Consommation totale de la prise et de l’appareil",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Inclure la puissance mesurée de l’appareil"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Consommation totale de la prise et de l’appareil",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Capteur de puissance de l’appareil",
           "appliance_energy_sensor": "Source de la consommation d’énergie"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Consommation totale de la prise et de l’appareil",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Inclure la puissance mesurée de l’appareil"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Consommation totale de la prise et de l’appareil",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Capteur de puissance de l’appareil",
           "appliance_energy_sensor": "Source de la consommation d’énergie"

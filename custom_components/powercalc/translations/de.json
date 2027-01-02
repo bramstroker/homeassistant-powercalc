@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Dieses Profil liefert nur Werte für die Standby-Leistung. \n Wenn Sie ein Gerät haben, das beim Einschalten eine bestimmte Menge an Strom verbraucht, können Sie diesen Wert im nächsten Schritt des Konfigurationsablaufs angeben",
     "remarks_smart_dimmer": "Gib die Leistung der angeschlossenen Leuchten bei minimaler und maximaler Helligkeit ohne den Eigenverbrauch des LED-Treibers ein. Lass alle Felder leer, um nur den Eigenverbrauch des LED-Treibers zu erfassen.",
     "calculate_from_power": "Aus der Leistung berechnen",
+    "meter_load_only": "Nur angeschlossene Last",
+    "meter_load_and_device": "Einschließlich Eigenverbrauch der Steckdose",
+    "meter_configurable": "Prüfe, ob die Steckdose so eingestellt ist, dass sie den Eigenverbrauch mitmisst.",
     "view_measurement_details": "Messdetails anzeigen"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Gesamtverbrauch von Steckdose und Gerät",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Gemessene Geräteleistung einbeziehen"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Gesamtverbrauch von Steckdose und Gerät",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Leistungssensor des Geräts",
           "appliance_energy_sensor": "Quelle für den Energieverbrauch"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Gesamtverbrauch von Steckdose und Gerät",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Gemessene Geräteleistung einbeziehen"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Gesamtverbrauch von Steckdose und Gerät",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Leistungssensor des Geräts",
           "appliance_energy_sensor": "Quelle für den Energieverbrauch"

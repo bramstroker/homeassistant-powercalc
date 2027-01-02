@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Questo profilo fornisce solo valori di potenza in standby. Quando hai un dispositivo che consuma una quantità fissa di potenza quando è acceso, puoi fornire quel valore nel passaggio successivo del flusso di configurazione",
     "remarks_smart_dimmer": "Inserisci la potenza delle luci collegate alla luminosità minima e massima, escludendo il consumo dell'alimentatore. Lascia tutti i campi vuoti per monitorare solo il consumo dell'alimentatore.",
     "calculate_from_power": "Calcola dalla potenza",
+    "meter_load_only": "Solo il carico collegato",
+    "meter_load_and_device": "Include il consumo della presa stessa",
+    "meter_configurable": "Verifica se la presa è configurata per includere il proprio consumo.",
     "view_measurement_details": "Visualizza i dettagli della misurazione"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Consumo totale della presa e dell’apparecchio",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Includi la potenza misurata dell’apparecchio"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Consumo totale della presa e dell’apparecchio",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Sensore di potenza dell’apparecchio",
           "appliance_energy_sensor": "Fonte dei dati di consumo"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Consumo totale della presa e dell’apparecchio",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Includi la potenza misurata dell’apparecchio"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Consumo totale della presa e dell’apparecchio",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Sensore di potenza dell’apparecchio",
           "appliance_energy_sensor": "Fonte dei dati di consumo"

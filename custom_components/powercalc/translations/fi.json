@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Tämä profiili sisältää vain valmiustilan tehoarvot. \n Jos laite kuluttaa käynnissä ollessaan kiinteän määrän tehoa, voit antaa arvon määrityksen seuraavassa vaiheessa",
     "remarks_smart_dimmer": "Syötä liitettyjen valojen teho pienimmällä ja suurimmalla kirkkaudella ilman liitäntälaitteen omaa kulutusta. Jätä kaikki kentät tyhjiksi, jos haluat seurata vain liitäntälaitteen omaa kulutusta.",
     "calculate_from_power": "Laske tehosta",
+    "meter_load_only": "Vain kytketty kuorma",
+    "meter_load_and_device": "Sisältää pistorasian oman kulutuksen",
+    "meter_configurable": "Tarkista, onko pistorasia asetettu laskemaan mukaan oma kulutuksensa.",
     "view_measurement_details": "Näytä mittaustiedot"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Pistorasian ja laitteen kokonaiskulutus",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Sisällytä laitteen mitattu teho"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Pistorasian ja laitteen kokonaiskulutus",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Laitteen tehoanturi",
           "appliance_energy_sensor": "Energiankulutuksen lähde"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Pistorasian ja laitteen kokonaiskulutus",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Sisällytä laitteen mitattu teho"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Pistorasian ja laitteen kokonaiskulutus",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Laitteen tehoanturi",
           "appliance_energy_sensor": "Energiankulutuksen lähde"

@@ -5,6 +5,9 @@
     "remarks_smart_switch": "此設定檔僅提供待機功率值。\n 如果您的電器在開啟時會消耗固定功率，可以在設定流程的下一步提供該數值",
     "remarks_smart_dimmer": "輸入所連接燈具在最低和最高亮度時的功率，不計入驅動器本身的耗電。將所有欄位留空，即可只追蹤驅動器本身的耗電。",
     "calculate_from_power": "依功率計算",
+    "meter_load_only": "僅連接的負載",
+    "meter_load_and_device": "包含插座本身的耗電量",
+    "meter_configurable": "請檢查插座是否設定為計入本身的耗電量。",
     "view_measurement_details": "檢視量測詳細資訊"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "插座與電器的總用電量",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "計入電器的實測功率"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "插座與電器的總用電量",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "電器功率感測器",
           "appliance_energy_sensor": "耗電量資料來源"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "插座與電器的總用電量",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "計入電器的實測功率"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "插座與電器的總用電量",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "電器功率感測器",
           "appliance_energy_sensor": "耗電量資料來源"

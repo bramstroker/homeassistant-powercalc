@@ -5,6 +5,9 @@
     "remarks_smart_switch": "Tento profil poskytuje pouze hodnoty napájení v pohotovostním režimu. \n Pokud máte spotřebič, který zapnutí spotřebovává pevně dané množství energie, můžete zadat tuto hodnotu v dalším kroku v nastavení",
     "remarks_smart_dimmer": "Zadejte příkon připojených světel při minimálním a maximálním jasu bez vlastní spotřeby napájecího zdroje. Chcete-li sledovat pouze vlastní spotřebu napájecího zdroje, nechte všechna pole prázdná.",
     "calculate_from_power": "Vypočítat z příkonu",
+    "meter_load_only": "Pouze připojená zátěž",
+    "meter_load_and_device": "Zahrnuje vlastní spotřebu zásuvky",
+    "meter_configurable": "Zkontrolujte, zda je zásuvka nastavena tak, aby započítávala vlastní spotřebu.",
     "view_measurement_details": "Zobrazit podrobnosti měření"
   },
   "config": {
@@ -769,6 +772,7 @@
       },
       "plug_totals": {
         "title": "Celková spotřeba zásuvky a spotřebiče",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Zahrnout naměřený příkon spotřebiče"
         },
@@ -778,6 +782,7 @@
       },
       "appliance_power": {
         "title": "Celková spotřeba zásuvky a spotřebiče",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Senzor příkonu spotřebiče",
           "appliance_energy_sensor": "Zdroj údajů o spotřebě"
@@ -1579,6 +1584,7 @@
       },
       "plug_totals": {
         "title": "Celková spotřeba zásuvky a spotřebiče",
+        "description": "{metering_scope}",
         "data": {
           "include_appliance_power": "Zahrnout naměřený příkon spotřebiče"
         },
@@ -1588,6 +1594,7 @@
       },
       "appliance_power": {
         "title": "Celková spotřeba zásuvky a spotřebiče",
+        "description": "{metering_scope}",
         "data": {
           "appliance_power_sensor": "Senzor příkonu spotřebiče",
           "appliance_energy_sensor": "Zdroj údajů o spotřebě"

@@ -492,3 +492,15 @@ async def test_switching_from_explicit_integration_keeps_elapsed_interval(
     freezer.tick(timedelta(minutes=1))
     await set_states(hass, [(COUNTER, 10.01, KWH)], block_count=5)
     assert_entity_state(hass, TOTAL_ENERGY, "0.0084")
+
+
+async def test_plug_metering_guidance(hass: HomeAssistant) -> None:
+    scope = {"power": "load_only", "energy": "configurable", "notes": "Check parameter 7."}
+    with patch.object(PowerProfile, "metering_scope", new_callable=PropertyMock, return_value=scope):
+        result = await discover_plug(hass)
+        description = result["description_placeholders"]["metering_scope"]
+        assert "**W** — Connected load only" in description
+        assert "**kWh** — Check whether" in description
+        assert "Check parameter 7." in description
+        result = await submit_form_step(hass, result, {CONF_INCLUDE_APPLIANCE_POWER: True})
+        assert result["description_placeholders"]["metering_scope"] == description
