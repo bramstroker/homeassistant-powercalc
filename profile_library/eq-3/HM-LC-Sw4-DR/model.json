@@ -8,6 +8,7 @@
   "calculation_strategy": "multi_switch",
   "created_at": "2026-12-24T12:06:18Z",
   "device_specs": {
+    "max_load_watts": 5750,
     "form_factor": "din_rail",
     "power_monitoring": false,
     "connectivity": [

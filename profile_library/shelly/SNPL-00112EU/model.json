@@ -14,6 +14,7 @@
   "description": "Smart Wi-Fi Plug with Power Monitoring",
   "device_type": "smart_switch",
   "device_specs": {
+    "max_load_watts": 2500,
     "form_factor": "plug",
     "power_monitoring": true,
     "rated_power": 1,

@@ -13,6 +13,7 @@
     "MSS315-UK"
   ],
   "device_specs": {
+    "max_load_watts": 3120,
     "form_factor": "plug",
     "power_monitoring": true,
     "connectivity": [

@@ -5,6 +5,7 @@
   "product_url": "https://sonoff.tech/products/sonoff-micro-zigbee-usb-smart-adaptor",
   "discovery_by": "device",
   "device_specs": {
+    "max_load_watts": 36,
     "form_factor": "plug",
     "power_monitoring": false,
     "connectivity": [

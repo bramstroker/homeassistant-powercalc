@@ -3,6 +3,7 @@
   "created_at": "2022-09-06T08:26:19Z",
   "device_type": "smart_switch",
   "device_specs": {
+    "max_load_watts": 2400,
     "form_factor": "plug",
     "power_monitoring": true,
     "connectivity": [
