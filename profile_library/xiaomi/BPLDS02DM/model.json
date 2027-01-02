@@ -1,5 +1,5 @@
 {
-  "calculation_strategy": "linear",
+  "calculation_strategy": "composite",
   "created_at": "2025-08-14T08:10:08Z",
   "device_type": "fan",
   "device_specs": {
@@ -9,29 +9,93 @@
       "wifi"
     ]
   },
-  "linear_config": {
-    "attribute": "percentage",
-    "calibrate": [
-      "33 -> 24",
-      "66 -> 26",
-      "100 -> 34"
-    ]
-  },
-  "measure_description": "Manually measured",
-  "measure_device": "Meross MSS310",
-  "measure_method": "manual",
+  "measure_description": "Measured over Wi-Fi with the xiaomi_miio integration, Powercalc Measure and a Shelly Plug S Gen3 (two runs, 5-100 % in 5 % steps, averaged), cross-checked with an IKEA INSPELNING plug and with an additional 32 W resistive load. Power jumps by about 5.7 W between 70 and 71 %. Absolute values varied by about 0.4 W between sessions. Nature mode fluctuates and is measured at 50 and 100 % only, 1 % is assumed. Oscillation adds about 1 W. Standby was measured as the difference with and without the fan on top of the resistive load (about +-0.2 W), because the plug reads 0 W for it alone.",
+  "measure_device": "Shelly Plug S Gen3",
+  "measure_method": "script",
   "mains_voltage": 230,
   "name": "Mi Smart Standing Fan 2",
   "product_url": "https://www.mi.com/global/product/mi-smart-standing-fan-2/",
-  "standby_power": 1,
+  "standby_power": 0.4,
   "authors": [
     {
       "name": "olivr2s",
       "email": "olivr2s@users.noreply.github.com",
       "github": "olivr2s"
+    },
+    {
+      "name": "toot",
+      "github": "toot"
     }
   ],
   "legacy_ids": [
     "Mi Smart Standing Fan 2"
+  ],
+  "composite_config": {
+    "mode": "sum_all",
+    "strategies": [
+      {
+        "condition": {
+          "condition": "template",
+          "value_template": "{{ not is_state_attr('[[entity]]', 'preset_mode', 'Nature') }}"
+        },
+        "linear": {
+          "attribute": "percentage",
+          "calibrate": [
+            "1 -> 1.20",
+            "5 -> 1.29",
+            "10 -> 1.44",
+            "15 -> 1.54",
+            "20 -> 1.75",
+            "25 -> 1.96",
+            "30 -> 2.15",
+            "35 -> 2.38",
+            "40 -> 2.67",
+            "45 -> 3.00",
+            "50 -> 3.26",
+            "55 -> 3.67",
+            "60 -> 3.99",
+            "65 -> 4.36",
+            "70 -> 4.88",
+            "71 -> 10.55",
+            "75 -> 10.84",
+            "80 -> 11.12",
+            "85 -> 11.37",
+            "90 -> 11.66",
+            "95 -> 11.93",
+            "100 -> 12.49"
+          ]
+        }
+      },
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity]]",
+          "attribute": "preset_mode",
+          "state": "Nature"
+        },
+        "linear": {
+          "attribute": "percentage",
+          "calibrate": [
+            "1 -> 1.20",
+            "50 -> 1.80",
+            "100 -> 2.40"
+          ]
+        }
+      },
+      {
+        "condition": {
+          "condition": "state",
+          "entity_id": "[[entity]]",
+          "attribute": "oscillating",
+          "state": true
+        },
+        "fixed": {
+          "power": 1.0
+        }
+      }
+    ]
+  },
+  "aliases": [
+    "dmaker.fan.p18"
   ]
 }
