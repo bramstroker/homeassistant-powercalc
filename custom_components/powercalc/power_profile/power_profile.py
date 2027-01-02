@@ -30,7 +30,6 @@ from custom_components.powercalc.const import (
     CONF_CALIBRATE,
     CONF_ENERGY_SENSOR_NAMING,
     CONF_MAX_POWER,
-    CONF_MIN_POWER,
     CONF_MULTIPLY_FACTOR,
     CONF_POWER,
     CONF_POWER_SENSOR_NAMING,
@@ -272,10 +271,7 @@ class PowerProfile:
     @property
     def linear_config(self) -> ConfigType | None:
         """Get configuration to set up linear strategy."""
-        config = self.get_strategy_config(CalculationStrategy.LINEAR)
-        if config is None:
-            return {CONF_MIN_POWER: 0, CONF_MAX_POWER: 0}
-        return config
+        return self.get_strategy_config(CalculationStrategy.LINEAR)
 
     @property
     def min_version(self) -> str | None:

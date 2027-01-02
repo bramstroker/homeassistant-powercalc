@@ -247,11 +247,34 @@ async def test_smart_dimmer_without_linear_config(hass: HomeAssistant, profile: 
         },
     )
 
+    await set_states(hass, [("light.test", STATE_ON)])
+    assert_entity_state(hass, "sensor.test_power", "0.50")
+
     await set_states(hass, [("light.test", STATE_ON, {ATTR_BRIGHTNESS: 255})])
     assert_entity_state(hass, "sensor.test_power", "0.50")
 
     await set_states(hass, [("light.test", STATE_OFF)])
     assert_entity_state(hass, "sensor.test_power", "0.30")
+
+
+@pytest.mark.parametrize("linear_config", [None, {CONF_MIN_POWER: 0, CONF_MAX_POWER: 0}])
+async def test_smart_dimmer_self_usage(
+    hass: HomeAssistant,
+    linear_config: dict[str, int] | None,
+) -> None:
+    """Self-usage profiles also work with the zero range stored in older entries."""
+    config = {
+        CONF_ENTITY_ID: "light.test",
+        CONF_MANUFACTURER: "test",
+        CONF_MODEL: "smart_dimmer_with_pm",
+        CONF_MODE: CalculationStrategy.LINEAR,
+    }
+    if linear_config is not None:
+        config[CONF_LINEAR] = linear_config
+
+    await create_mock_config_entry(hass, config)
+    await set_states(hass, [("light.test", STATE_ON)])
+    assert_entity_state(hass, "sensor.test_device_power", "0.30")
 
 
 @pytest.mark.parametrize(
