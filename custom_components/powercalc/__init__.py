@@ -28,6 +28,8 @@ from homeassistant.helpers.typing import ConfigType
 from custom_components.powercalc.configuration.entry import get_entry_config
 from custom_components.powercalc.validation import vol
 
+# Preload select alongside sensor to avoid a blocking import on HA < 2027.1 (home-assistant/core#196589).
+from . import select as _select  # noqa: F401
 from .analytics.analytics import ANALYTICS_INTERVAL, Analytics
 from .common import validate_name_pattern
 from .configuration.global_config import (
