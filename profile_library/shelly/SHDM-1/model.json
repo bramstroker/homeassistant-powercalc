@@ -10,6 +10,7 @@
   "created_at": "2024-01-09T21:22:00Z",
   "device_type": "smart_dimmer",
   "device_specs": {
+    "max_load_watts": 220,
     "form_factor": "in_wall",
     "power_monitoring": true,
     "connectivity": [
